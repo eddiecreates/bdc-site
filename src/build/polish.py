@@ -853,5 +853,15 @@ rep("</style>", """@media(min-width:761px) and (max-width:1150px){
 }
 </style>""")
 
+# ---- weeks without stats (no board photo): left out of averages and lowest-average awards ----
+rep("n.r.slice().sort((a, b) => a.avg - b.avg)[0]", "n.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0]", 3)
+rep("n.r.slice().sort((x, y) => x.avg - y.avg)[0]", "n.r.filter(r => r.avg != null).sort((x, y) => x.avg - y.avg)[0]")
+rep("last.r.slice().sort((a, b) => a.avg - b.avg)", "last.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)")
+rep("all.slice().sort((a, b) => a.avg - b.avg)[0]", "all.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0]")
+rep("avg: (sum('avg') / rs.length).toFixed(1)", "avg: (() => { const a = rs.filter(r => r.avg != null); return (a.length ? a.reduce((x, r) => x + r.avg, 0) / a.length : 0).toFixed(1); })()")
+rep("t1 = L.full ? ['Highest average',", "t1 = L.full && byAvg.length ? ['Highest average',")
+rep("t2 = L.full ? ['Wooden spoon',", "t2 = L.full && byAvg.length ? ['Wooden spoon',")
+rep("· avg ${r.avg} ·", "· ${r.avg == null ? 'no stats' : 'avg ' + r.avg} ·")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

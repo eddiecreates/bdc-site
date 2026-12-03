@@ -1114,7 +1114,7 @@ async function loadSheet(S) {
   /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
   const looks = {}; players.forEach(p => { if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() }; });
   const cz = { looks, seasons: seasons.filter(s => s.nights.length).map(s => ({ no: s.no, name: s.name, acc: s.acc })) };
-  const all = cur.nights.flatMap(n => n.r), full = all.length > 0 && all.every(r => r.avg !== null);
+  const all = cur.nights.flatMap(n => n.r), full = all.some(r => r.avg !== null);   /* a season has stats if any week does: weeks without a board photo keep avg null and are left out of averages */
   if (!full) all.forEach(r => { if (r.avg === null) r.avg = 0; });
   const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
@@ -1183,12 +1183,12 @@ const N = L.nights.length, last = L.nights[N - 1] || { n: 0, r: [], games: [], h
 const tableAt = k => { const t = {}; L.nights.slice(0, k).forEach(n => n.r.forEach(r => { const x = t[r.p] || (t[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, bonus: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.bonus += (r.tv || 0) + (r.fp || 0); })); return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); };
 const ST = {};
 P.forEach(p => { const rs = []; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (r) rs.push(Object.assign({ n: n.n }, r)); }); const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
-  ST[p] = { name: p, nick: (L.nicks[p] || '[NICKNAME]').toUpperCase(), rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (sum('avg') / rs.length).toFixed(1), t180: sum('t180'), ton: sum('ton'), best: Math.max(...rs.map(r => r.v || 0)), co: Math.max(...rs.map(r => r.co || 0)), first: rs[0].n, ppn: (sum('tot') / rs.length).toFixed(2), bestNight: Math.max(...rs.map(r => r.tot)) }; });
+  ST[p] = { name: p, nick: (L.nicks[p] || '[NICKNAME]').toUpperCase(), rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (() => { const a = rs.filter(r => r.avg != null); return (a.length ? a.reduce((x, r) => x + r.avg, 0) / a.length : 0).toFixed(1); })(), t180: sum('t180'), ton: sum('ton'), best: Math.max(...rs.map(r => r.v || 0)), co: Math.max(...rs.map(r => r.co || 0)), first: rs[0].n, ppn: (sum('tot') / rs.length).toFixed(2), bestNight: Math.max(...rs.map(r => r.tot)) }; });
 let SHINY = (() => { const q = new URLSearchParams(location.search).get('shiny'); if (q !== null) return P.find(p => p.toLowerCase() === q.toLowerCase()) || P[Math.floor(Math.random() * P.length)]; return P.length && Math.random() < 1 / 50 ? P[Math.floor(Math.random() * P.length)] : null; })();
 const standings = tableAt(N).map((s, i) => Object.assign({ rank: i + 1 }, s));
 standings.forEach(s => { const o = standings.filter(x => x.name !== s.name).sort((a, b) => Math.abs(a.pts - s.pts) - Math.abs(b.pts - s.pts))[0]; ST[s.name].rival = o ? o.name : '—'; ST[s.name].rank = s.rank; });
 const streakOf = p => { let c = 0; for (let i = N - 1; i >= 0; i--) { const r = L.nights[i].r.find(x => x.p === p); if (!r) continue; if (r.f === 1) c++; else break; } return c; };
-const byAvg = last.r.slice().sort((a, b) => a.avg - b.avg), spoon = byAvg[0] || {};
+const byAvg = last.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg), spoon = byAvg[0] || {};
 const bestAvgP = P.slice().sort((a, b) => ST[b].avg - ST[a].avg)[0];
 const placeLabel = f => f === 1 ? 'Won' : f === 2 ? '2nd' : f === 3 ? '3rd' : f + 'th';
 const BOUNTY = (() => { const out = [], cum = {}; L.nights.forEach((n, k) => { const set = new Set();
@@ -1212,7 +1212,7 @@ const stickersFor = p => { const lr = last.r.find(x => x.p === p), s = streakOf(
 const hsh = t => { let x = 7; for (const ch of String(t)) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
 const collectionOf = p => { let best = 0, cur = 0; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (!r) return; if (r.f === 1) { cur++; best = Math.max(best, cur); } else cur = 0; });
   const rs = ST[p].rs, cfl = L.flairCounts ? (L.flairCounts[p] || 0) : L.nights.filter(n => n.flair === p).length;
-  let sp = 0; if (L.full) L.nights.forEach(n => { const s = n.r.slice().sort((a, b) => a.avg - b.avg)[0]; if (s && s.p === p) sp++; });
+  let sp = 0; if (L.full) L.nights.forEach(n => { const s = n.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0]; if (s && s.p === p) sp++; });
   return [{ kind: 'flame', label: 'BEST STREAK', n: best >= 2 ? best : 0, plain: true }, { kind: 'shard', label: '50+ AVG', n: L.full ? rs.filter(r => r.avg >= 50).length : 0 }, { kind: 'bull', label: 'BULLSEYE', n: L.full ? rs.filter(r => r.bull).length : 0 }, { kind: 'ton', label: 'TON CLUB', n: L.full ? rs.filter(r => r.ton >= 3).length : 0 }, { kind: 'paper', label: '180', n: rs.reduce((a, r) => a + (r.t180 || 0), 0) }, { kind: 'paper', label: 'FLAIR', n: cfl }, { kind: 'spoon', label: 'SPOON', n: sp }, { kind: 'clutch', label: 'CLUTCH', n: HAS_GAMES ? tbWins(p) : 0 }]
     .concat([{ kind: 'bounty', label: 'BOUNTY', n: BOUNTY.filter(b => b.has(p)).length }]).concat(((L.titles || {})[p] || []).map(t => { const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no; return { kind: 'title', label: (sn ? 'S' + sn : t) + ' CHAMP', n: 1 }; })).filter(x => x.n > 0); };
 const cardOf = p => { const s = ST[p], tally = n => String(n || 0);
@@ -1525,7 +1525,7 @@ function weekBox(n, isLast, title) {
     const tags = (isLast ? st.slice(0, 2).map(x => `<span class="wr-t k-${x.kind}">${esc(x.label)}</span>`) : (r.tv ? ['<span class="wr-t">TOP SCORE</span>'] : []).concat(r.fp ? ['<span class="wr-t">FLAIR</span>'] : [])).join('');
     const rk = ST[r.p] ? ST[r.p].rank : 9, tier = rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : '';
     const img = `<button class="wr-mini ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="Open ${esc(r.p)}'s card">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].img}" alt="" loading="lazy">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
-    const sub = L.full ? `${placeLabel(r.f)} · avg ${r.avg} · best ${r.v}` : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
+    const sub = L.full ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${r.v}` : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
     return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small></span><span class="wr-ts">${tags}</span><span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\u2019s week"}</h2><div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div></div><div class="wk">${rows}</div></div>`;
 }
@@ -1538,8 +1538,8 @@ function heroTitle(P) {
 }
 function home() {
   const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p, prev = N > 1 ? tableAt(N - 1) : [];
-  const t1 = L.full ? ['Highest average', `${byAvg[byAvg.length - 1].avg} · ${byAvg[byAvg.length - 1].p}`] : (last.top ? ['Top score', `${last.top.p} · ${last.top.v}`] : ['Top of the table', `${(standings[0] || {}).name || ''} · ${(standings[0] || {}).pts || 0}`]);
-  const t2 = L.full ? ['Wooden spoon', `${spoon.p} · ${spoon.avg}`] : ['Players', last.r.length];
+  const t1 = L.full && byAvg.length ? ['Highest average', `${byAvg[byAvg.length - 1].avg} · ${byAvg[byAvg.length - 1].p}`] : (last.top ? ['Top score', `${last.top.p} · ${last.top.v}`] : ['Top of the table', `${(standings[0] || {}).name || ''} · ${(standings[0] || {}).pts || 0}`]);
+  const t2 = L.full && byAvg.length ? ['Wooden spoon', `${spoon.p} · ${spoon.avg}`] : ['Players', last.r.length];
   const t3 = L.full ? ['Best visit', `${last.tv} · ${(last.by || []).joinAnd()}`] : ['Lead at the top', `${standings[0].pts - (standings[1] ? standings[1].pts : 0)} pts · ${standings[0].name}`];
   const pod = [standings[1], standings[0], standings[2]].filter(Boolean).map((s, i) => `<div class="fan-c ${['l', 'm', 'r'][i]}">${cardHTML(cardOf(s.name), ({ 1: 180, 2: 162, 3: 144 }[s.rank]) * (innerWidth < 560 ? .7 : 1), { compact: true, delay: 300 + i * 120 })}</div>`).join('');
   const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
@@ -1625,7 +1625,7 @@ function compare() {
   const pod = p => ST[p].rs.filter(r => r.f <= 3).length;
   const fl = p => L.flairCounts ? (L.flairCounts[p] || 0) : L.nights.filter(n => n.flair === p).length;
   const cnt = (p, f) => ST[p].rs.filter(f).length;
-  const spoons = p => L.nights.filter(n => { const s = n.r.slice().sort((x, y) => x.avg - y.avg)[0]; return s && s.p === p; }).length;
+  const spoons = p => L.nights.filter(n => { const s = n.r.filter(r => r.avg != null).sort((x, y) => x.avg - y.avg)[0]; return s && s.p === p; }).length;
   let rows = [['Total points', p => ST[p].pts], ['1st places', p => ST[p].wins], ['Podiums', pod], ['Weeks played', p => ST[p].played], ['Points per week', p => +ST[p].ppn], ['Best week', p => ST[p].bestNight], ['Best win streak', best], ['180s', p => ST[p].t180], ['Flair points', fl]];
   if (L.full) rows = rows.concat([['Season average', p => +ST[p].avg], ['Best visit', p => ST[p].best], ['100+ visits', p => ST[p].ton], ['Highest checkout', p => ST[p].co], ['50+ average weeks', p => cnt(p, r => r.avg >= 50)], ['Bullseye finishes', p => cnt(p, r => r.bull)], ['Ton Club weeks', p => cnt(p, r => r.ton >= 3)], ['Wooden spoons', spoons, true]]);
   let wa = 0, wb = 0;
@@ -1736,10 +1736,10 @@ function e180() { colSet('eggs', { e180: 1 }); if (document.querySelector('.e180
   document.body.appendChild(w); document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); setTimeout(() => { w.remove(); document.body.classList.remove('shake'); }, 3200); }
 function shame() { if (!N) return; colSet('eggs', { shame: 1 }); const all = []; L.nights.forEach(n => n.r.forEach(r => all.push(Object.assign({ n: n.n, cnt: n.r.length }, r))));
   const cnt = f => { const c = {}; L.nights.forEach(n => { const p = f(n); if (p) c[p] = (c[p] || 0) + 1; }); const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? [k, c[k]] : null; };
-  const spoons = L.full ? cnt(n => (n.r.slice().sort((a, b) => a.avg - b.avg)[0] || {}).p) : null, lasts = cnt(n => (n.r.slice().sort((a, b) => b.f - a.f)[0] || {}).p);
+  const spoons = L.full ? cnt(n => (n.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0] || {}).p) : null, lasts = cnt(n => (n.r.slice().sort((a, b) => b.f - a.f)[0] || {}).p);
   const lost = {}; GL.filter(g => g.t === 'Tiebreak').forEach(g => [g.p2, g.p3].concat(g.l || []).filter(Boolean).forEach(p => lost[p] = (lost[p] || 0) + 1)); const lk = Object.keys(lost).sort((a, b) => lost[b] - lost[a])[0];
   const dr = P.map(p => { let c = 0, m = 0; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (!r) return; if (r.f > 3) { c++; m = Math.max(m, c); } else c = 0; }); return [p, m]; }).sort((a, b) => b[1] - a[1])[0];
-  const low = L.full ? all.slice().sort((a, b) => a.avg - b.avg)[0] : null;
+  const low = L.full ? all.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0] : null;
   const row = (lab, p, v, line) => p ? `<div class="sh-r">${IMAGES[p] ? `<span class="wr-mini"><img src="${IMAGES[p].img}" alt=""><i>${esc(p)}</i></span>` : ''}<div><small>${lab}</small><span><b style="font-size:16px;color:var(--ink);font-style:normal;font-family:inherit">${esc(p)}</b> · ${line}</span></div><b>${v}</b></div>` : '';
   const html = `<div class="modal" id="shb" style="align-items:center;justify-content:center;padding:20px"><div class="shame" role="dialog" aria-label="Hall of Shame"><div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><h2>Hall of Shame</h2><div style="font-size:13px;color:#a08758;margin-bottom:6px">You found it. Nobody asked for this.</div></div><button class="btn" id="shx" aria-label="Close" style="padding:8px 12px">×</button></div>
 ${spoons ? row('Wooden spoons', spoons[0], spoons[1], 'Collecting cutlery like it’s a pension plan.') : ''}${row('Last places', lasts && lasts[0], lasts && lasts[1], 'Holding the league up from underneath. Someone has to.')}${lk ? row('Tiebreaks lost', lk, lost[lk], 'Brilliant under pressure. For the other bloke.') : ''}${dr && dr[1] > 1 ? row('Podium drought', dr[0], dr[1], 'Weeks in a row off the podium. Thoughts and prayers.') : ''}${low ? row('Lowest average', low.p, low.avg, `Week ${low.n}. The board is still recovering.`) : ''}</div></div>`;
@@ -1786,7 +1786,7 @@ function lifetimeMedals() {
     const pts = {}, run = {}, prev = {};
     se.nights.forEach(n => {
       const before = Object.keys(pts).map(p => ({ p, t: pts[p] })).sort((a, b) => b.t - a.t), leader = before[0], half = Math.ceil(before.length / 2);
-      const maxF = Math.max(...n.r.map(r => r.f)), lowAvg = n.r.some(r => r.avg != null) ? n.r.slice().sort((a, b) => a.avg - b.avg)[0].p : null, gs = n.games || [];
+      const maxF = Math.max(...n.r.map(r => r.f)), lowAvg = n.r.some(r => r.avg != null) ? n.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0].p : null, gs = n.games || [];
       n.r.forEach(r => { const p = r.p, s = gp(p), when = `${se.label} · Week ${n.n}`, un = id => { if (!s.got[id]) s.got[id] = when; };
         if (r.f === 1) { run[p] = (run[p] || 0) + 1; un('first'); } else run[p] = 0; s.best = Math.max(s.best, run[p]); if (run[p] >= 2) un('double'); if (run[p] >= 3) un('hat');
         if (r.f <= 3) { s.pods++; if (s.pods >= 5) un('podium'); }
