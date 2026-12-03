@@ -1005,5 +1005,29 @@ rep("</style>", """.rc-bar{flex-wrap:wrap;align-items:center}
 rep('<div class="kick" style="margin-top:6px">Points by week</div>', '<div class="kick" style="margin-top:6px" id="rck">Points by week</div>')
 rep("  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';", "  { const k = document.getElementById('rck'); if (k) k.textContent = PW ? 'Power rating by week' : 'Points by week'; }\n  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';")
 
+
+# ---- Results + Archive in one place: This season | Hall of fame | Trophy room ----
+rep('<a href="#archive">Archive</a>', '')
+s = _re.sub(r'<a href="#archive"><svg[^`]*?</svg>Archive</a>', '', s, count=1)
+assert '>Archive</a>' not in s.split('<main>')[0], 'archive tab still in header'
+rep("  if (!N && key !== 'archive' && key !== 'rules') key = 'home';", "  if (!N && key === 'nights') key = 'archive';\n  if (!N && key !== 'archive' && key !== 'rules') key = 'home';")
+rep("['#home', '#archive', '#rules'].indexOf(a.getAttribute('href'))", "['#home', '#nights', '#rules'].indexOf(a.getAttribute('href'))")
+rep("a.classList.toggle('on', a.getAttribute('href') === '#' + key));", "a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key)));")
+rep("document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : PAGES[key]();",
+    "document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();\n  if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }")
+rep("function render() {", r"""function rvSeg(key) { const on = key === 'nights' ? 'season' : S.av === 'trophy' ? 'trophy' : 'hof';
+  const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist">${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('trophy', 'Trophy room')}</div></div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; const k = b.dataset.rv;
+  if (k === 'season') { location.hash = 'nights'; return; }
+  S.av = k === 'trophy' ? 'trophy' : 'champs'; if (location.hash === '#archive') { render(); scrollTo(0, 0); } else location.hash = 'archive'; });
+function render() {""")
+rep("</style>", """.rv-w{display:flex;justify-content:center;margin:4px 0 26px}
+.rv-seg button{white-space:nowrap}
+@media(max-width:560px){.rv-w{margin:0 0 18px}.rv-seg{width:100%}.rv-seg button{flex:1;padding:10px 6px;font-size:12px;letter-spacing:.06em}}
+</style>""")
+
+rep('<a class="btn" href="#archive">Archive</a>', '<a class="btn" href="#archive">Hall of fame</a>', 2)
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
