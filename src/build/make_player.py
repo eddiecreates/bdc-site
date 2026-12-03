@@ -27,6 +27,7 @@ player = ImageChops.invert(mask)            # 255 = player
 
 # 1. card photo
 photo.save(f'{out}/{key}-card.jpg', quality=88, optimize=True, progressive=True)
+import card_webp; card_webp.write(photo, f'{out}/{key}')   # fast copies the site loads
 
 # 2. foil mask (white with alpha = background), 760 wide, quantised like the originals
 mh = round(CH * MW / CW)

@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0E1014">
 <title>Bad Darts Club</title>
 <link rel="icon" href="assets/favicon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bad Darts">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://eddiecreates.github.io" crossorigin><link rel="preconnect" href="https://docs.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Kanit:ital,wght@0,300;0,400;0,600;1,300;1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: office darts league, cheeky but clean; stats and cards first
@@ -1049,6 +1049,41 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 .lt>.lt-fan .fc{z-index:1}.lt>.lt-fan .fc.m{z-index:3}
 .lt>.lt-t>.ltr{order:4}
 }
+.pc-pr{display:inline-flex;align-items:center;gap:.25em;margin-top:.35em;padding:.18em .5em .18em .38em;border-radius:99px;background:rgba(10,12,18,.72);color:#fff;font:700 .7em/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.04em;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pc-pr svg{width:1.05em;height:1.05em;fill:var(--acc,#3be08f)}
+.pcard.compact .pc-pr{font-size:.62em}
+/* skeleton screen (shown until the first data arrives) */
+.boot .brand{visibility:visible!important}
+.sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
+.sk-b{display:block;border-radius:10px;background:#1a1f29;background:linear-gradient(100deg,#171b24 30%,#232a37 50%,#171b24 70%) 0 0/300% 100%;animation:skw 1.3s linear infinite}
+@keyframes skw{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.sk-b{animation:none}}
+.sk-hero{display:flex;gap:32px;align-items:center}
+.sk-l{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sk-k{width:140px;height:14px}.sk-big{width:min(420px,80%);height:96px;border-radius:14px}.sk-h{width:90%;height:22px}.sk-h2{width:60%;height:22px}
+.sk-tks{display:flex;gap:14px;margin-top:10px}.sk-tk{flex:1;height:84px;border-radius:14px}
+.sk-card{flex:none;width:230px;height:322px;border-radius:16px}
+.sk-pan{border:1px solid var(--pan-b,#232833);border-radius:var(--r1,18px);padding:22px;display:flex;flex-direction:column;gap:14px}
+.sk-pt2{width:160px;height:26px;margin-bottom:6px}
+.sk-row{display:flex;align-items:center;gap:12px}.sk-n{width:22px;height:16px}.sk-av{width:34px;height:48px;border-radius:6px}.sk-nm{flex:1;height:16px;max-width:260px}.sk-pt{width:46px;height:16px;margin-left:auto}
+@media(max-width:560px){
+.sk{padding-top:14px;gap:22px}
+.sk-hero{display:grid;grid-template-columns:44% 1fr;gap:16px 14px}
+.sk-l{display:contents}.sk-k{grid-column:1/-1;width:120px}.sk-big{grid-column:1/-1;height:64px;width:85%}.sk-h,.sk-h2{display:none}
+.sk-card{grid-column:1;grid-row:3;width:100%;max-width:170px;height:auto;aspect-ratio:1/1.4}
+.sk-tks{grid-column:2;grid-row:3;flex-direction:column;margin:0;align-self:center;gap:12px}.sk-tk{flex:none;height:64px}
+.sk-pan{padding:16px 12px}
+}
+/* phone: tabs pinned to the bottom of the screen */
+@media(max-width:760px){
+body .tabbar,body.mini .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;order:0;width:auto;margin:0;flex:none;display:flex;gap:2px;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(9,12,19,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--pan-b,#232833)}
+body .tabbar a,body.mini .tabbar a{min-height:48px!important;padding:6px 0 5px!important;gap:4px!important;font-size:10px!important;letter-spacing:.02em!important}
+body .tabbar a svg,body.mini .tabbar a svg{width:22px!important;height:22px!important}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.demo-bar{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+#bdcnew{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -1058,9 +1093,9 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav id="nav" aria-label="Main">
 <a href="#home">Home</a><a href="#deck">The Deck</a><a href="#nights">Results</a><a href="#compare">Compare</a><a href="#archive">Archive</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>
-</nav><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg>Compare</a><a href="#archive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Archive</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
-</div></header>
-<main><div class="wrap" id="app"><div class="boot-ld" aria-label="Loading the latest results"><svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#14161C" stroke="#2a2f39" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#2a2f39" stroke-width="2"/><circle cx="50" cy="50" r="16" fill="none" stroke="#2a2f39" stroke-width="2"/><circle class="boot-b" cx="50" cy="50" r="5"/><path class="boot-r" d="M50 4a46 46 0 0 1 46 46" fill="none" stroke-width="4" stroke-linecap="round"/></svg><span>Loading the latest results</span></div></div></main>
+</nav>
+</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg>Compare</a><a href="#archive"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Archive</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
+<main><div class="wrap" id="app"><div class="sk" aria-busy="true" aria-label="Loading the latest results"><div class="sk-hero"><div class="sk-l"><i class="sk-b sk-k"></i><i class="sk-b sk-big"></i><i class="sk-b sk-h"></i><i class="sk-b sk-h2"></i><div class="sk-tks"><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i></div></div><i class="sk-b sk-card"></i></div><div class="sk-pan"><i class="sk-b sk-pt2"></i><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div></div></div></div></main>
 <div id="modal"></div>
 <script>
 const SNAPSHOT = null;
@@ -1202,22 +1237,52 @@ function demoData() {
   return m === 'fin' ? Object.assign({}, SNAPSHOT, { nights: [], start: 'Fri 8 Jan 2027', total: 17 }) : SNAPSHOT;
 }
 async function boot() {
-  let d = LIVE ? null : demoData();
-  if (LIVE) { try { d = await loadSheet(SHEET); try { localStorage.setItem('darts_cache', JSON.stringify(d)); } catch (e) {} } catch (e) { console.warn('Sheet load failed', e); try { const c = localStorage.getItem('darts_cache'); if (c) d = JSON.parse(c); } catch (x) {} } }
+  const T0 = Date.now(), CK = 'darts_cache', KK = 'bdc_keys';
+  const getLS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const setLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  /* players.json (which players have photos) loads alongside the sheet */
+  const keysP = (async () => { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'players.json', { cache: 'no-cache', signal: ctl.signal }); clearTimeout(t);
+    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.players) && j.players.length) return j.players.map(String); } } catch (e) {} return null; })();
+  const keysNow = (k => Array.isArray(k) && k.length ? k : null)(getLS(KK));
+  const start = (d, keys) => { if (keys) ASSET_KEYS = keys;
+    { const st = document.createElement('style'); st.textContent = ASSET_KEYS.filter(k => /^[a-z0-9_-]+$/i.test(k)).map(k => `.pl-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-outline.png);mask-image:url(${IMG_BASE}players/${k}-outline.png)}.pm-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-foil-mask.png);mask-image:url(${IMG_BASE}players/${k}-foil-mask.png)}`).join(''); document.head.appendChild(st); }
+    if (d.history) Object.assign(HISTORY, d.history); app(d); };
+  if (!LIVE) { const d = demoData(), k = await keysP; if (!d || !d.nights) { waiting(d); return; } start(d, k || keysNow); return; }
+  const cached = getLS(CK);
+  if (cached && cached.nights && keysNow) {
+    /* repeat visit: draw straight away from the last saved data, then check the sheet behind the scenes */
+    start(cached, keysNow);
+    try {
+      const [d, k] = await Promise.all([loadSheet(SHEET), keysP]);
+      const keys = k || keysNow, same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
+      setLS(CK, d); setLS(KK, keys);
+      if (!same) bdcFresh(T0);
+    } catch (e) {}
+    return;
+  }
+  /* first visit: the skeleton shows while the sheet and players.json load together */
+  let d = null, k = null;
+  try { [d, k] = await Promise.all([loadSheet(SHEET), keysP]); setLS(CK, d); if (k) setLS(KK, k); }
+  catch (e) { console.warn('Sheet load failed', e); d = cached; k = await keysP; }
   if (!d || !d.nights) { waiting(d); return; }
-  try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'players.json', { cache: 'no-cache', signal: ctl.signal }); clearTimeout(t);
-    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.players) && j.players.length) { ASSET_KEYS = j.players.map(String); try { localStorage.setItem('bdc_keys', JSON.stringify(ASSET_KEYS)); } catch (e) {} } } }
-  catch (e) { try { const c = JSON.parse(localStorage.getItem('bdc_keys') || 'null'); if (Array.isArray(c) && c.length) ASSET_KEYS = c; } catch (x) {} }
-  { const st = document.createElement('style'); st.textContent = ASSET_KEYS.filter(k => /^[a-z0-9_-]+$/i.test(k)).map(k => `.pl-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-outline.png);mask-image:url(${IMG_BASE}players/${k}-outline.png)}.pm-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-foil-mask.png);mask-image:url(${IMG_BASE}players/${k}-foil-mask.png)}`).join(''); document.head.appendChild(st); }
-  if (d.history) Object.assign(HISTORY, d.history);
-  app(d);
+  start(d, k || keysNow);
+}
+/* newer data arrived after a cached draw: swap it in quietly if the visitor has only just arrived, otherwise offer it */
+function bdcFresh(T0) {
+  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm');
+  let tried = ''; try { tried = sessionStorage.getItem('bdc_fresh') || ''; } catch (e) {}
+  if (!busy && Date.now() - T0 < 8000 && !tried) { try { sessionStorage.setItem('bdc_fresh', '1'); } catch (e) {} location.reload(); return; }
+  if (document.getElementById('bdcnew')) return;
+  const t = document.createElement('div'); t.className = 'toast in'; t.id = 'bdcnew';
+  t.innerHTML = '<div><b>New results are in</b>Tap to update</div><button aria-label="Update">↻</button>';
+  t.onclick = () => location.reload(); document.body.appendChild(t);
 }
 
 function app(L) {
 window.BDC = { L, st: () => ST, card: (p, w, o) => cardHTML(cardOf(p), w, o), czItems: s => czItems(s), czUnlocked: p => czUnlocked(p), czLook: (p, o) => czLook(p, o), rerender: () => render(), openCard: p => openCard(p) };
 document.body.classList.remove('boot');
 const IMAGES = {}, CUT = {};
-Object.keys((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' }).forEach(p => { const k = ((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' })[p]; if (ASSET_KEYS.indexOf(k) < 0) return; IMAGES[p] = { img: `${IMG_BASE}players/${k}-card.jpg`, maskCls: 'pm-' + k, lineCls: 'pl-' + k, dk: DARK_KEYS.indexOf(k) > -1 ? 1 : 0 }; CUT[p] = k; });
+Object.keys((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' }).forEach(p => { const k = ((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' })[p]; if (ASSET_KEYS.indexOf(k) < 0) return; IMAGES[p] = { img: `${IMG_BASE}players/${k}-card.webp`, sm: `${IMG_BASE}players/${k}-card-sm.webp`, maskCls: 'pm-' + k, lineCls: 'pl-' + k, dk: DARK_KEYS.indexOf(k) > -1 ? 1 : 0 }; CUT[p] = k; });
 const SEASON = L.season || 'GGPWDC';
 
 if (L.acc) { document.documentElement.style.setProperty('--acc', L.acc); document.documentElement.style.setProperty('--acc-ink', L.accInk || '#06140E'); }
@@ -1271,11 +1336,24 @@ const collectionOf = p => { let best = 0, cur = 0; L.nights.forEach(n => { const
   return [{ kind: 'flame', label: 'BEST STREAK', n: best >= 2 ? best : 0, plain: true }, { kind: 'shard', label: '50+ AVG', n: L.full ? rs.filter(r => r.avg >= 50).length : 0 }, { kind: 'bull', label: 'BULLSEYE', n: L.full ? rs.filter(r => r.bull).length : 0 }, { kind: 'ton', label: 'TON CLUB', n: L.full ? rs.filter(r => r.ton >= 3).length : 0 }, { kind: 'paper', label: '180', n: rs.reduce((a, r) => a + (r.t180 || 0), 0) }, { kind: 'paper', label: 'FLAIR', n: cfl }, { kind: 'spoon', label: 'SPOON', n: sp }, { kind: 'clutch', label: 'CLUTCH', n: HAS_GAMES ? tbWins(p) : 0 }]
     .concat([{ kind: 'bounty', label: 'BOUNTY', n: BOUNTY.filter(b => b.has(p)).length }]).concat(((L.titles || {})[p] || []).map(t => { const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no; return { kind: 'title', label: (sn ? 'S' + sn : t) + ' CHAMP', n: 1 }; })).filter(x => x.n > 0); };
 const cardOf = p => { const s = ST[p], tally = n => String(n || 0);
-  const stats = L.full ? [['Season average', s.avg], ['180s', tally(s.t180)], ['100+', s.ton], ...(HAS_GAMES ? [] : [['1st places', s.wins]]), ['Total points', s.pts], ['Highest checkout', s.co || '—'], ['Highest score', s.best]].concat(HAS_GAMES ? [['Game wins', gWins(s.name)], ['Tiebreaks won', tbWins(s.name)]] : []).concat([['Rival', s.rival]])
-    : [['Total points', s.pts], ['1st places', s.wins], ['Weeks played', s.played], ['Best week', s.bestNight + ' pts'], ['Points per week', s.ppn], ['180s', tally(s.t180)], ['Rival', s.rival]];
+  const stats = L.full ? [['Season average', s.avg], ['180s', tally(s.t180)], ['100+', s.ton], ...(HAS_GAMES ? [] : [['1st places', s.wins]]), ['Total points', s.pts], ['Highest checkout', s.co || '—'], ['Highest score', s.best]].concat(HAS_GAMES ? [['Game wins', gWins(s.name)], ['Tiebreaks won', tbWins(s.name)]] : []).concat([['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]])
+    : [['Total points', s.pts], ['1st places', s.wins], ['Weeks played', s.played], ['Best week', s.bestNight + ' pts'], ['Points per week', s.ppn], ['180s', tally(s.t180)], ['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]];
   const vals = s.rs.map(r => L.full ? r.avg : r.tot), mx = Math.max(...vals, 1), mn = L.full ? Math.min(...vals) - 2 : 0;
   const spark = vals.map((v, i) => `${(i * 100 / Math.max(1, vals.length - 1)).toFixed(1)},${(24 - (v - mn) / Math.max(1, mx - mn) * 22).toFixed(1)}`).join(' ');
-  return Object.assign({ img: '', maskCls: '' }, IMAGES[p] || {}, { name: p, nick: s.nick, rank: s.rank, pts: s.pts, stats, spark, shiny: p === SHINY, collection: collectionOf(p), stickers: stickersFor(p).map(st => Object.assign({}, st, { rot: (hsh(p + st.label) % 15) - 7 })) }); };
+  return Object.assign({ img: '', maskCls: '' }, IMAGES[p] || {}, { name: p, nick: s.nick, rank: s.rank, pts: s.pts, stats, spark, pwr: PWR[p], shiny: p === SHINY, collection: collectionOf(p), stickers: stickersFor(p).map(st => Object.assign({}, st, { rot: (hsh(p + st.label) % 15) - 7 })) }); };
+/* power rating: Elo across every season. Each week every pair who played is a mini match (higher finish wins, same finish halves);
+   beating someone rated above you earns more. Everyone starts at 1000; one week moves a rating by 48 at most. */
+const PWR = (() => { const R = {}, before = {}, games = {};
+  const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  const weeks = hs.length ? hs.flatMap(h => h.nights.slice().sort((a, b) => a.n - b.n)) : (L.nights || []);
+  weeks.forEach(n => { const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== ''); if (rs.length < 2) return;
+    const k = 48 / (rs.length - 1), d = {};
+    rs.forEach(r => { if (R[r.p] == null) R[r.p] = 1000; before[r.p] = R[r.p]; d[r.p] = 0; });
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j], e = 1 / (1 + Math.pow(10, (R[b.p] - R[a.p]) / 400)), sc = +a.f < +b.f ? 1 : +a.f === +b.f ? .5 : 0; d[a.p] += k * (sc - e); d[b.p] -= k * (sc - e); }
+    rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; }); });
+  const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p] }; });
+  return out; })();
+const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)}${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';
 /* ---------- card markup ---------- */
 const FOIL = { 1: ['#8a6a1f', '#f7e08a', '#b8892c', '#fff6c8'], 2: ['#6d737c', '#e9edf2', '#9aa1ab', '#ffffff'], 3: ['#6b3d1e', '#e0a06a', '#94582d', '#ffd9b5'], 0: ['#cfc8b8', '#ece7db', '#d8d2c4', '#f4f0e6'] };
 const INK = { 1: '#D9B64E', 2: '#C3C8CF', 3: '#B87A4B', 0: '#E6DFCF' };
@@ -1462,7 +1540,7 @@ function cardHTML(c, w = 230, opt = {}) {
   const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0, LK = c.czCap ? { bg: c.czCap.style || '', fin: '', gl: '' } : czLook(c.name, opt);
   const k = w / 230, t = c.rank <= 3 ? c.rank : 0, gid = 'rg' + t + '_' + (cardHTML.n = (cardHTML.n || 0) + 1), lag = -((hsh(c.name) % 70) / 10), r = Math.round(16 * k), compact = !!opt.compact;
   const stickers = c.stickers.slice().sort((a, b) => (PRI[a.label === '180' ? 'n180' : a.label === 'FLAIR' ? 'flair' : a.kind] ?? 9) - (PRI[b.label === '180' ? 'n180' : b.label === 'FLAIR' ? 'flair' : b.kind] ?? 9)).map((s, i) => stickerHTML(s, i, k, c.name)).join('');
-  const img = c.img ? `<div class="pc-depth" style="animation-delay:${lag}s"><img class="pc-img" src="${esc(c.img)}" alt="">${q >= 0 && c.maskCls ? `<div class="pc-spot" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${q >= 0 && c.maskCls ? `<div class="uv" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${czBg(LK, c)}${LK.bg === 'bg:holo' ? `<div class="pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}"><img class="pc-img" src="${esc(c.img)}" alt=""><div class="foil-a" style="animation-delay:${lag}s"></div><div class="foil-b" style="animation-delay:${lag}s"></div></div>` : ''}${c.lineCls ? `<div class="pc-line ${esc(c.lineCls)}" style="--lf:linear-gradient(115deg,${LF[t].join(',')});animation-delay:${lag}s"></div>` : ''}${czGlow(LK, c)}</div>` : '';
+  const img = c.img ? `<div class="pc-depth" style="animation-delay:${lag}s"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async">${q >= 0 && c.maskCls ? `<div class="pc-spot" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${q >= 0 && c.maskCls ? `<div class="uv" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${czBg(LK, c)}${LK.bg === 'bg:holo' ? `<div class="pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async"><div class="foil-a" style="animation-delay:${lag}s"></div><div class="foil-b" style="animation-delay:${lag}s"></div></div>` : ''}${c.lineCls ? `<div class="pc-line ${esc(c.lineCls)}" style="--lf:linear-gradient(115deg,${LF[t].join(',')});animation-delay:${lag}s"></div>` : ''}${czGlow(LK, c)}</div>` : '';
   const sil = c.img ? '' : `<svg viewBox="0 0 100 100" aria-hidden="true" style="width:78%;display:block"><circle cx="50" cy="36" r="19" fill="${INK[t]}33"/><path d="M12 100c0-24 17-38 38-38s38 14 38 38z" fill="${INK[t]}33"/></svg>`;
   const stats = (compact ? c.stats.slice(0, 5) : c.stats).map(s => `<div class="pc-row"><span>${esc(s[0])}</span><span>${esc(s[1])}</span></div>`).join('');
   const extra = compact ? '' : `<div style="margin-top:.5em;display:flex;align-items:center;gap:.5em"><span class="pc-lb">FORM</span><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true" style="flex:1;height:1.6em"><polyline points="${c.spark}" fill="none" stroke="${INK[t]}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div><div class="pc-col"><span class="pc-lb">STICKERS</span>${!c.collection.length ? '<span style="font-size:.62em;color:#5E6470">None yet</span>' : c.collection.length <= 1 ? c.collection.map(x => chipHTML(x, c.name)).join('') : `<span class="pile" role="button" aria-label="Open sticker collection" style="width:${4.8 + (c.collection.length - 1) * Math.min(1.5, 6.2 / c.collection.length)}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * Math.min(1.5, 6.2 / c.collection.length)}em;z-index:${i};top:${((hsh(x.label + c.name) % 3) - 1) * .1}em;rotate:${(hsh(c.name + x.label + i) % 13) - 6}deg">${chipHTML(x, c.name)}</span>`).join('')}</span>`}</div>${c.collection.length > 1 ? `<div class="album"><div class="album-h">Sticker collection · ${c.collection.length}</div><div class="album-g">${c.collection.map((x, i) => `<span class="alb-i" style="--d:${i * 70}ms;--r:${(hsh(x.label + c.name) % 17) - 8}deg">${chipHTML(x, c.name)}</span>`).join('')}</div><div class="album-x">${TOUCH ? 'Tap' : 'Click'} to close</div></div>` : ''}`;
@@ -1475,9 +1553,9 @@ function cardHTML(c, w = 230, opt = {}) {
   return `<button ${compact || opt.pop ? `data-pop="${esc(c.name)}"` : ''} class="pcard ${q >= 0 ? 'base q' + q : ''} ${c.shiny ? 'is-shiny' : ''} ${c.champ || L.champion === c.name ? 'is-champ' : ''} ${t ? 'tg' : ''} ${c.img ? 'has-img' : ''} ${compact ? 'compact' : ''}" data-t="${t}" aria-label="Flip ${esc(c.name)}'s card" style="width:${w}px;height:${Math.round(w * 1.4)}px;font-size:${16 * k}px;${anim}${t ? '--tint:' + TINT[t][0] + ';--tint2:' + TINT[t][1] + ';--gc:' + GC[t] + ';--nf:linear-gradient(110deg,' + FOIL[t][1] + ',' + FOIL[t][3] + ' 25%,' + FOIL[t][2] + ' 45%,' + FOIL[t][1] + ' 62%,' + FOIL[t][3] + ' 80%,' + FOIL[t][1] + ');' : ''}">
 <div class="pc-idle" style="animation-delay:${lag}s"><div class="pc-card">
 <div class="pc-face pc-front" style="${q > 1 ? 'clip-path:' + wearClip(c.name, q) + ';' : ''}border-radius:${r}px;background:${t ? grad(FOIL[t], 50) : '#E4DDCB'};box-shadow:0 ${20 * k}px ${40 * k}px rgba(0,0,0,.45)">${q === 0 ? '<div class="gl"></div>' : ''}${q > 0 ? wearHTML(c.name, q) : ''}<div class="pc-stk">${stickers}</div>${c.shiny ? `<span class="shiny-tag">SHINY · 1 IN 1000</span><span class="sh-glare"></span><span class="sh-glare b"></span>${Array.from({ length: 12 }, (_, i) => { const h = Math.imul(hsh(c.name) + i * 7919, 2654435761) >>> 0, h2 = Math.imul(h ^ 0x5bd1e995, 1597334677) >>> 0; return `<span class="sh-spk" style="left:${(i * 61.8 + h % 37) % 92 + 2}%;top:${(h2 % 92) + 2}%;--z:${(.6 + (h % 7) / 10).toFixed(2)}em;animation-delay:-${((h >> 3) % 40 / 10).toFixed(1)}s;animation-duration:${(3 + (h >> 5) % 20 / 10).toFixed(1)}s"></span>`; }).join('')}${CUT[c.name] ? `<span class="sh-win"><img class="sh-cut" src="${IMG_BASE}players/${CUT[c.name]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt=""></span>` : ''}` : ''}${c.champ || L.champion === c.name ? `<div class="pc-ros"><svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="rg-${esc(c.name)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1f"/><stop offset=".35" stop-color="#f7e08a"/><stop offset=".55" stop-color="#fff4c9"/><stop offset=".8" stop-color="#b8892c"/><stop offset="1" stop-color="#f3d67a"/></linearGradient></defs><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M76 70 L94 146 L80 136 L70 148 L58 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="rgba(255,255,255,.18)"/><polygon points="${Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2, r = i % 2 ? 46 : 54; return (60 + Math.sin(a) * r).toFixed(1) + ',' + (60 - Math.cos(a) * r).toFixed(1); }).join(' ')}" fill="url(#rg-${esc(c.name)})" stroke="#7a5a18" stroke-width="1"/><circle cx="60" cy="60" r="42" fill="#fff8e1" stroke="#b8892c" stroke-width="2"/>${L.logo === false && !c.logo ? `<text x="60" y="70" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#3a2600">${esc((c.season || SEASON).slice(0, 1))}</text>` : `<image href="${esc(c.logo || (typeof L.logo === 'string' ? L.logo : IMG_BASE + 'seasons/ggpwdc-logo.webp'))}" x="16" y="14" width="88" height="88" preserveAspectRatio="xMidYMid meet"/>`}<rect x="18" y="90" width="84" height="17" rx="2" fill="#1a1406"/><text x="60" y="102.5" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="12" letter-spacing="1.5" fill="#f7e08a">CHAMPION</text></svg></div>` : ''}${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${img}<div class="pc-photo">${sil}</div>
-<div class="pc-name"><div class="pc-n1" style="font-size:${Math.min(2.8, 14 / Math.max(1, c.name.length)).toFixed(2)}em">${esc(c.name)}</div><div class="pc-n2">${esc(c.nick)}</div><div class="pc-n3">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${c.pts} pts`}</div>${t ? `<div class="pc-medal"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${FOIL[t][1]}"/><stop offset=".45" stop-color="${FOIL[t][3]}"/><stop offset=".7" stop-color="${FOIL[t][2]}"/><stop offset="1" stop-color="${FOIL[t][1]}"/></linearGradient></defs><path d="${ROSETTE}" fill="url(#${gid})" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle cx="20" cy="20" r="11.5" fill="url(#${gid})" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle cx="20" cy="20" r="9.6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".6"/><text x="18.5" y="20" text-anchor="middle" dominant-baseline="central" font-family="Kanit, sans-serif" font-weight="900" font-style="italic" font-size="35" fill="${DARK[t]}" stroke="url(#${gid})" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${c.rank}</text></svg></div>` : ''}</div>${t ? '<div class="pc-frame"></div>' : ''}</div>
+<div class="pc-name"><div class="pc-n1" style="font-size:${Math.min(2.8, 14 / Math.max(1, c.name.length)).toFixed(2)}em">${esc(c.name)}</div><div class="pc-n2">${esc(c.nick)}</div><div class="pc-n3">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${c.pts} pts`}</div>${!c.sub && c.pwr ? `<div class="pc-pr" title="Power rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${c.pwr.r}</div>` : ''}${t ? `<div class="pc-medal"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${FOIL[t][1]}"/><stop offset=".45" stop-color="${FOIL[t][3]}"/><stop offset=".7" stop-color="${FOIL[t][2]}"/><stop offset="1" stop-color="${FOIL[t][1]}"/></linearGradient></defs><path d="${ROSETTE}" fill="url(#${gid})" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle cx="20" cy="20" r="11.5" fill="url(#${gid})" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle cx="20" cy="20" r="9.6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".6"/><text x="18.5" y="20" text-anchor="middle" dominant-baseline="central" font-family="Kanit, sans-serif" font-weight="900" font-style="italic" font-size="35" fill="${DARK[t]}" stroke="url(#${gid})" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${c.rank}</text></svg></div>` : ''}</div>${t ? '<div class="pc-frame"></div>' : ''}</div>
 ${gloss}${sparkles}${czStars(c, opt)}${t ? `<div class="pc-sheen" style="--sh:${c.img ? .2 : .45};animation-delay:${lag}s"></div><div class="pc-shine"></div>` : ''}</div>
-<div class="pc-face pc-back" style="${q > 1 ? 'clip-path:' + wearClip(c.name, q, 1) + ';' : ''}border-radius:${r}px;background:${t ? grad(FOIL[t], 50) : '#E4DDCB'}">${q > 0 ? wearHTML(c.name, q, 1) : ''}${gloss}${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${c.img ? `<img class="pc-bimg" src="${esc(c.img)}" alt="">` : ''}<div class="pc-bk"><div class="pc-bh">${esc(c.name)} <span>${esc(c.season || SEASON)}</span></div>${stats}${extra}</div></div>${t ? '<div class="pc-shine"></div>' : ''}</div>
+<div class="pc-face pc-back" style="${q > 1 ? 'clip-path:' + wearClip(c.name, q, 1) + ';' : ''}border-radius:${r}px;background:${t ? grad(FOIL[t], 50) : '#E4DDCB'}">${q > 0 ? wearHTML(c.name, q, 1) : ''}${gloss}${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${c.img ? `<img class="pc-bimg" src="${esc(c.img)}" alt="" decoding="async" loading="lazy">` : ''}<div class="pc-bk"><div class="pc-bh">${esc(c.name)} <span>${esc(c.season || SEASON)}</span></div>${stats}${extra}</div></div>${t ? '<div class="pc-shine"></div>' : ''}</div>
 </div></div></button>`;
 }
 /* card interaction (delegated) */
@@ -1598,7 +1676,7 @@ function weekBox(n, isLast, title) {
     const st = isLast ? stickersFor(r.p).filter(x => ['holo', 'champ', 'flame', 'paper'].indexOf(x.kind) < 0 || x.label === 'FLAIR' || /^180/.test(x.label)) : [];
     const tags = (isLast ? st.slice(0, 2).map(x => `<span class="wr-t k-${x.kind}">${esc(x.label)}</span>`) : (r.tv ? ['<span class="wr-t">TOP SCORE</span>'] : []).concat(r.fp ? ['<span class="wr-t">FLAIR</span>'] : [])).join('');
     const rk = ST[r.p] ? ST[r.p].rank : 9, tier = rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : '';
-    const img = `<button class="wr-mini ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="Open ${esc(r.p)}'s card">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].img}" alt="" loading="lazy">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
+    const img = `<button class="wr-mini ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="Open ${esc(r.p)}'s card">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
     const sub = L.full ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${r.v}` : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
     return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small></span><span class="wr-ts">${tags}</span><span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\u2019s week"}</h2><div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div></div><div class="wk">${rows}</div></div>`;
@@ -1725,13 +1803,13 @@ function histHTML(h, fin) {
   const wc = {}; h.weeks.forEach(w => w.w.forEach(p => wc[p] = (wc[p] || 0) + 1));
   const order = Object.keys(wc).sort((a, b) => wc[b] - wc[a] || a.localeCompare(b)), col = {}; order.forEach((p, i) => col[p] = PAL[i % PAL.length]);
   const mx = Math.max(1, ...Object.values(wc));
-  const tally = order.map(p => `<div class="ht-r"><span class="wr-mini" style="width:30px;height:42px">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span>${esc(p[0])}</span>`}</span><b>${esc(p)}</b><span class="ht-b"><i style="width:${(wc[p] / mx * 100).toFixed(1)}%;background:${col[p]}"></i></span><em>${wc[p]}</em></div>`).join('');
+  const tally = order.map(p => `<div class="ht-r"><span class="wr-mini" style="width:30px;height:42px">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}</span><b>${esc(p)}</b><span class="ht-b"><i style="width:${(wc[p] / mx * 100).toFixed(1)}%;background:${col[p]}"></i></span><em>${wc[p]}</em></div>`).join('');
   const weeks = `<div class="ht">${tally}</div>`;
   return `<div class="hist"><div class="hist-grid"><div class="box" style="overflow-x:auto"><div class="lbl" style="padding:14px 16px 4px;letter-spacing:.1em;font-weight:700">FINAL TABLE</div><table class="num"><thead><tr><th style="padding-left:16px">#</th><th>Player</th><th class="r hsm">Played</th><th class="r">Won</th><th class="r hsm">Best</th><th class="r">Per week</th><th class="r" style="padding-right:16px">Pts</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div style="display:flex;flex-direction:column;gap:12px"><div class="lbl" style="letter-spacing:.1em;font-weight:700">WEEKS WON</div>${weeks}</div></div>
 <div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">SEASON RECORDS</div><div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div></div>`;
 }
-function champCard(a) { const cp = a.capsule || null, ck = cp && cp.photo && ASSET_KEYS.indexOf(cp.photo) > -1 ? cp.photo : ''; return Object.assign({ img: '', maskCls: '' }, (ck ? { img: `${IMG_BASE}players/${ck}-card.jpg`, maskCls: 'pm-' + ck, lineCls: 'pl-' + ck, dk: 0 } : IMAGES[a.champion]) || {}, { czCap: cp, name: a.champion, nick: (a.nick || (L.nicks || {})[a.champion] || '[NICKNAME]').toUpperCase(), rank: 1, pts: a.pts, stats: a.stats, spark: '0,20 100,4', collection: [], stickers: [], champ: true, season: a.season, logo: a.logo, acc: a.acc || ((typeof HISTORY === 'object' && HISTORY && HISTORY[a.season]) || {}).acc }); }
+function champCard(a) { const cp = a.capsule || null, ck = cp && cp.photo && ASSET_KEYS.indexOf(cp.photo) > -1 ? cp.photo : ''; return Object.assign({ img: '', maskCls: '' }, (ck ? { img: `${IMG_BASE}players/${ck}-card.webp`, sm: `${IMG_BASE}players/${ck}-card-sm.webp`, maskCls: 'pm-' + ck, lineCls: 'pl-' + ck, dk: 0 } : IMAGES[a.champion]) || {}, { czCap: cp, name: a.champion, nick: (a.nick || (L.nicks || {})[a.champion] || '[NICKNAME]').toUpperCase(), rank: 1, pts: a.pts, stats: a.stats, spark: '0,20 100,4', collection: [], stickers: [], champ: true, season: a.season, logo: a.logo, acc: a.acc || ((typeof HISTORY === 'object' && HISTORY && HISTORY[a.season]) || {}).acc }); }
 function archive() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
   const done = L.champion && ST[L.champion] && N >= (L.total || N), arc0 = (L.archive || []).slice();
@@ -1814,7 +1892,7 @@ function shame() { if (!N) return; colSet('eggs', { shame: 1 }); const all = [];
   const lost = {}; GL.filter(g => g.t === 'Tiebreak').forEach(g => [g.p2, g.p3].concat(g.l || []).filter(Boolean).forEach(p => lost[p] = (lost[p] || 0) + 1)); const lk = Object.keys(lost).sort((a, b) => lost[b] - lost[a])[0];
   const dr = P.map(p => { let c = 0, m = 0; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (!r) return; if (r.f > 3) { c++; m = Math.max(m, c); } else c = 0; }); return [p, m]; }).sort((a, b) => b[1] - a[1])[0];
   const low = L.full ? all.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg)[0] : null;
-  const row = (lab, p, v, line) => p ? `<div class="sh-r">${IMAGES[p] ? `<span class="wr-mini"><img src="${IMAGES[p].img}" alt=""><i>${esc(p)}</i></span>` : ''}<div><small>${lab}</small><span><b style="font-size:16px;color:var(--ink);font-style:normal;font-family:inherit">${esc(p)}</b> · ${line}</span></div><b>${v}</b></div>` : '';
+  const row = (lab, p, v, line) => p ? `<div class="sh-r">${IMAGES[p] ? `<span class="wr-mini"><img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt=""><i>${esc(p)}</i></span>` : ''}<div><small>${lab}</small><span><b style="font-size:16px;color:var(--ink);font-style:normal;font-family:inherit">${esc(p)}</b> · ${line}</span></div><b>${v}</b></div>` : '';
   const html = `<div class="modal" id="shb" style="align-items:center;justify-content:center;padding:20px"><div class="shame" role="dialog" aria-label="Hall of Shame"><div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><h2>Hall of Shame</h2><div style="font-size:13px;color:#a08758;margin-bottom:6px">You found it. Nobody asked for this.</div></div><button class="btn" id="shx" aria-label="Close" style="padding:8px 12px">×</button></div>
 ${spoons ? row('Wooden spoons', spoons[0], spoons[1], 'Collecting cutlery like it’s a pension plan.') : ''}${row('Last places', lasts && lasts[0], lasts && lasts[1], 'Holding the league up from underneath. Someone has to.')}${lk ? row('Tiebreaks lost', lk, lost[lk], 'Brilliant under pressure. For the other bloke.') : ''}${dr && dr[1] > 1 ? row('Podium drought', dr[0], dr[1], 'Weeks in a row off the podium. Thoughts and prayers.') : ''}${low ? row('Lowest average', low.p, low.avg, `Week ${low.n}. The board is still recovering.`) : ''}</div></div>`;
   const m = document.getElementById('modal'); m.innerHTML = html; document.getElementById('shb').onclick = e => { if (e.target.id === 'shb' || e.target.id === 'shx') m.innerHTML = ''; }; }
@@ -1883,7 +1961,7 @@ function lifetimeMedals() {
 function trophyRoom() {
   const M = lifetimeMedals(), ps = Object.keys(M).sort((a, b) => M[b].filter(x => x.got).length - M[a].filter(x => x.got).length || a.localeCompare(b)), cw = innerWidth < 560 ? 92 : 120;
   if (!ps.length) return '';
-  const rows = ps.map(p => { const a = M[p], n = a.filter(x => x.got).length, card = ST[p] ? cardHTML(cardOf(p), cw, { compact: true }) : `<span class="wr-mini" style="width:${cw}px;height:${Math.round(cw * 1.4)}px">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span>${esc(p[0])}</span>`}<i>${esc(p)}</i></span>`;
+  const rows = ps.map(p => { const a = M[p], n = a.filter(x => x.got).length, card = ST[p] ? cardHTML(cardOf(p), cw, { compact: true }) : `<span class="wr-mini" style="width:${cw}px;height:${Math.round(cw * 1.4)}px">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}<i>${esc(p)}</i></span>`;
     return `<div class="al-r" data-trp="${esc(p)}"><div class="al-c">${card}<div class="al-n"><b>${n}</b>/${ACH.length}</div></div><div class="al-g">${a.map(x => `<button class="al-m ${x.got ? 'on' : ''}" data-ach="${esc(x.name)}|${esc(x.desc)}|${x.got ? 1 : 0}|${esc(p)}|${esc(x.got ? x.when : x.prog)}" aria-label="${esc(x.name)}${x.got ? '' : ', locked'}"><span class="al-i">${aIcon(x.icon)}</span><span class="al-l">${esc(x.name)}</span></button>`).join('')}</div></div>`; }).join('');
   return `<section style="display:flex;flex-direction:column;gap:14px"><div class="al">${rows}</div></section>`;
 }
@@ -1897,7 +1975,7 @@ function album() {
     return `<div class="al-r"><div class="al-c">${cardHTML(cardOf(s.name), cw, { compact: true })}<div class="al-n"><b>${n}</b>/${ACH.length}</div></div>
 <div class="al-g">${a.map(x => `<button class="al-m ${x.got ? 'on' : ''}" data-ach="${esc(x.name)}|${esc(x.desc)}|${x.got ? 1 : 0}|${esc(s.name)}|${esc(x.got ? '' : x.prog)}" aria-label="${esc(x.name)}${x.got ? '' : ', locked'}"><span class="al-i">${aIcon(x.icon)}</span><span class="al-l">${esc(x.name)}</span></button>`).join('')}</div></div>`; }).join('');
   const c = colGet(), sh = c.shiny || {}, eg = c.eggs || {};
-  const shinies = Object.keys(IMAGES).map(p => `<div class="cl-s ${sh[p] ? 'on' : ''}" title="${sh[p] ? 'Found ' + esc(sh[p]) : 'Not found yet'}">${sh[p] ? `<img src="${IMAGES[p].img}" alt="">` : '<span>?</span>'}<i>${sh[p] ? esc(p) : '???'}</i></div>`).join('');
+  const shinies = Object.keys(IMAGES).map(p => `<div class="cl-s ${sh[p] ? 'on' : ''}" title="${sh[p] ? 'Found ' + esc(sh[p]) : 'Not found yet'}">${sh[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : '<span>?</span>'}<i>${sh[p] ? esc(p) : '???'}</i></div>`).join('');
   const SECRETS = [['e180', 'One hundred and eighty', 'Found the 180'], ['shame', 'Hall of Shame', 'Opened the Hall of Shame'], ['gold', 'Cheater', 'Summoned a gold card']];
   const secrets = SECRETS.map(x => `<div class="cl-e ${eg[x[0]] ? 'on' : ''}"><b>${eg[x[0]] ? esc(x[1]) : '???'}</b><span>${eg[x[0]] ? esc(x[2]) : 'Secret. Keep looking.'}</span></div>`).join('');
   const nsh = Object.keys(sh).length, nse = SECRETS.filter(x => eg[x[0]]).length;
@@ -1916,7 +1994,7 @@ function lastSeen(p) {
   return `${nm}, week ${ls.n}`;
 }
 function posterHTML(p) {
-  return `<div class="ghc">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span class="ghc-i">${esc(p[0])}</span>`}<span class="gh-stamp">Player missing</span><b class="ghc-n">${esc(p)}</b></div>`;
+  return `<div class="ghc">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span class="ghc-i">${esc(p[0])}</span>`}<span class="gh-stamp">Player missing</span><b class="ghc-n">${esc(p)}</b></div>`;
 }
 function careerPanel(p) {
   const seasons = seasonsForMedals(), H = Object.assign({}, HISTORY || {}, L.history || {});
@@ -1988,7 +2066,7 @@ function wxCard(h, w, size) {
 }
 function openWrap(season, p) {
   const H = Object.assign({}, HISTORY || {}, L.history || {}), h = H[season]; if (!h) return;
-  const w = wrapStats(h, p), acc = h.acc || '#2FBF85', sn = h.seasonNo || 1, img = (IMAGES[p] || {}).img, av = q => IMAGES[q] ? `<span class="wx-av"><img src="${IMAGES[q].img}" alt=""></span>` : `<span class="wx-av"></span>`;
+  const w = wrapStats(h, p), acc = h.acc || '#2FBF85', sn = h.seasonNo || 1, img = (IMAGES[p] || {}).img, av = q => IMAGES[q] ? `<span class="wx-av"><img src="${IMAGES[q].sm}" loading="lazy" decoding="async" alt=""></span>` : `<span class="wx-av"></span>`;
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   const wk = a => a.length > 3 ? `${a.length} different weeks` : 'Week' + (a.length > 1 ? 's ' : ' ') + a.join(a.length === 2 ? ' and ' : ', ');
   const [word, line] = wrapWord(w), WM = { 'Relentless.': 'gold', 'So close.': 'silver', 'Podium furniture.': 'bronze', 'Spoon-fed.': 'wood', 'Participant.': 'ribbon', 'Dangerous.': 'holo', 'Loyal.': 'silver', 'Tourist.': 'bleach' };
@@ -2039,7 +2117,7 @@ function seasonReview(a, order) {
   const paras = String(a.review || '').split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean), V = a.verdicts || {};
   const names = (order && order.length ? order.filter(n => V[n]) : []).concat(Object.keys(V).filter(n => !(order || []).includes(n)));
   if (!paras.length && !names.length) return '';
-  const th = p => `<span class="wr-mini" style="width:34px;height:48px;flex:none">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
+  const th = p => `<span class="wr-mini" style="width:34px;height:48px;flex:none">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
   return `<section class="fn-sec rv"><h2 class="pg-t wk-t">Season review</h2>${paras.length ? `<div class="rv-t">${paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}${names.length ? `<div class="rv-v">${names.map(n => `<div class="rv-c">${th(n)}<div><b>${esc(n)}</b><p>${esc(V[n])}</p></div></div>`).join('')}</div>` : ''}</section>`;
 }
 function finishedHome(F) {
@@ -2054,7 +2132,7 @@ function finishedHome(F) {
   const wins = {}; (F.weeks || []).forEach(w => (w.w || []).forEach(p => wins[p] = (wins[p] || 0) + 1));
   const lead = tb.length ? tb[0].pts : 0, nW = Math.max(1, (F.weeks || []).length), elig = tb.filter(x => x.played >= Math.max(3, nW * .25)), ppw = x => x.ppn != null ? +x.ppn : x.pts / Math.max(1, x.played);
   const spoon = elig.length > 3 ? elig.slice().sort((a, b) => ppw(a) - ppw(b))[0].name : null;
-  const thumb = (p, i) => `<span class="wr-mini ${['mt-g', 'mt-s', 'mt-b'][i] || ''}" style="width:34px;height:48px">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
+  const thumb = (p, i) => `<span class="wr-mini ${['mt-g', 'mt-s', 'mt-b'][i] || ''}" style="width:34px;height:48px">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
   const rows = tb.map((x, i) => `<div class="fn-r ${i === 0 ? 'fn-1' : ''}"><span class="fn-p">${i + 1}</span>${thumb(x.name, i)}<span class="fn-n"><b>${esc(x.name)}</b><small>${x.played} played · ${x.wins} won${x.name === spoon ? ' · <span class="fn-spoon">Wooden spoon</span>' : ''}${i === 0 ? ' · <span class="fn-ch">Champion</span>' : ''}</small></span>${(F.nights || []).length ? `<button class="wbtn" data-wrap="${esc(F.key)}|${esc(x.name)}" aria-label="${esc(x.name)}'s season wrapped"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Wrapped</button>` : ''}<span class="fn-g">${i ? (lead - x.pts ? '−' + (lead - x.pts) : 'Level') : ''}</span><b class="fn-pt num">${x.pts}</b></div>`).join('');
   const recs = (F.records || []).slice(0, 6), plaques = recs.length ? `<section class="fn-sec"><h2 class="pg-t wk-t">Season highlights</h2><div class="plaques">${recs.map(plaqueHTML).join('')}</div></section>` : '';
   const story = (F.weeks || []).length ? `<section class="fn-sec"><h2 class="pg-t wk-t">How it was won</h2><div class="fn-wk">${F.weeks.map(w => `<div class="fn-w ${(w.w || []).includes(F.champion) ? 'on' : ''}" title="${esc(w.head || '')}"><small>W${w.n}</small><span>${esc((w.w || []).join(' & ') || '—')}</span></div>`).join('')}</div><p class="lbl" style="margin:0">Highlighted weeks were won by ${esc(F.champion)}. ${Object.keys(wins).length} different players won a week this season.</p></section>` : '';
@@ -2380,6 +2458,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='aff1c2ec6c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='38b7fab785';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

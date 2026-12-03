@@ -906,5 +906,30 @@ rep("</style>", """@media(max-width:560px){
 }
 </style>""")
 
+
+# ---- power rating (Elo): every week, each pair of players who played counts as a match, higher finish wins ----
+rep("/* ---------- card markup ---------- */", r"""/* power rating: Elo across every season. Each week every pair who played is a mini match (higher finish wins, same finish halves);
+   beating someone rated above you earns more. Everyone starts at 1000; one week moves a rating by 48 at most. */
+const PWR = (() => { const R = {}, before = {}, games = {};
+  const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  const weeks = hs.length ? hs.flatMap(h => h.nights.slice().sort((a, b) => a.n - b.n)) : (L.nights || []);
+  weeks.forEach(n => { const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== ''); if (rs.length < 2) return;
+    const k = 48 / (rs.length - 1), d = {};
+    rs.forEach(r => { if (R[r.p] == null) R[r.p] = 1000; before[r.p] = R[r.p]; d[r.p] = 0; });
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j], e = 1 / (1 + Math.pow(10, (R[b.p] - R[a.p]) / 400)), sc = +a.f < +b.f ? 1 : +a.f === +b.f ? .5 : 0; d[a.p] += k * (sc - e); d[b.p] -= k * (sc - e); }
+    rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; }); });
+  const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p] }; });
+  return out; })();
+const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)}${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';
+/* ---------- card markup ---------- */""")
+rep(".concat([['Rival', s.rival]])", ".concat([['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]])")
+rep("['180s', tally(s.t180)], ['Rival', s.rival]];", "['180s', tally(s.t180)], ['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]];")
+rep("stats, spark, shiny: p === SHINY,", "stats, spark, pwr: PWR[p], shiny: p === SHINY,")
+rep("<div class=\"pc-n3\">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${c.pts} pts`}</div>", "<div class=\"pc-n3\">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${c.pts} pts`}</div>${!c.sub && c.pwr ? `<div class=\"pc-pr\" title=\"Power rating\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>${c.pwr.r}</div>` : ''}")
+rep("</style>", """.pc-pr{display:inline-flex;align-items:center;gap:.25em;margin-top:.35em;padding:.18em .5em .18em .38em;border-radius:99px;background:rgba(10,12,18,.72);color:#fff;font:700 .7em/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.04em;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pc-pr svg{width:1.05em;height:1.05em;fill:var(--acc,#3be08f)}
+.pcard.compact .pc-pr{font-size:.62em}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
