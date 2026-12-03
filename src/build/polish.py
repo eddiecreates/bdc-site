@@ -839,5 +839,19 @@ rep('fill="url(#wsg)"', 'fill="url(#wsg) #8C5A30"')
 rep("map(t => ({ kind: 'title', label: t + ' CHAMP', n: 1 }))", "map(t => { const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no; return { kind: 'title', label: (sn ? 'S' + sn : t) + ' CHAMP', n: 1 }; })")
 rep("</style>", ".stk .face{white-space:nowrap}\n</style>")
 
+# narrower desktop windows: when the header and hero would wrap, centre them instead of hugging the left
+rep("</style>", """@media(min-width:761px) and (max-width:1150px){
+.hd{justify-content:center;row-gap:10px}.hd .brand{flex:1 0 100%;display:flex;justify-content:center}#nav{justify-content:center}
+.hero{flex-direction:column!important;align-items:center!important;gap:36px!important}
+.hero-x{flex:0 1 auto!important;align-items:center;text-align:center;width:100%}
+.hero-x>p{margin-left:auto!important;margin-right:auto!important}
+.hero-w{justify-content:center}.hero-w .hero-t{text-align:left}
+.hero-x .tks{justify-content:center;justify-items:center;margin:0 auto}
+.hero-x .gms{justify-content:center}
+.hero .hero-c{display:flex!important;justify-content:center}
+.lt{display:flex!important;flex-direction:column;align-items:stretch}.lt-fan{min-height:390px;width:100%}
+}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
