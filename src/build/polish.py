@@ -612,7 +612,7 @@ rep("['Total flairs', fmax, fmax ? fwho.joinAnd() : 'Nobody yet'], ", "...(L.ful
 
 # card back: tidier sticker pile (each sticker peeks out, gentler tilt, clear of the form line)
 rep('<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.2 + c.collection.length * 1.15}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * 1.05}em;z-index:${i};top:${((hsh(x.label + c.name) % 5) - 2) * .12}em;rotate:${(hsh(c.name + x.label + i) % 29) - 14}deg">',
-    '<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.4 + (c.collection.length - 1) * Math.min(1.7, 8.5 / c.collection.length)}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * Math.min(1.7, 8.5 / c.collection.length)}em;z-index:${i};top:${((hsh(x.label + c.name) % 3) - 1) * .1}em;rotate:${(hsh(c.name + x.label + i) % 13) - 6}deg">')
+    '<span class="pile" role="button" aria-label="Open sticker collection" style="width:${4.8 + (c.collection.length - 1) * Math.min(1.5, 6.2 / c.collection.length)}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * Math.min(1.5, 6.2 / c.collection.length)}em;z-index:${i};top:${((hsh(x.label + c.name) % 3) - 1) * .1}em;rotate:${(hsh(c.name + x.label + i) % 13) - 6}deg">')
 rep("</style>", ".pc-col{margin-top:.55em}\n</style>")
 
 # Deck tag: position and points only
@@ -831,6 +831,13 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 
 # ---- Hall of champions: each case is a time capsule (photo, nickname, card style and stars as they were at the win) ----
 rep("function champCard(a) { return Object.assign({ img: '', maskCls: '' }, IMAGES[a.champion] || {}, {", "function champCard(a) { const cp = a.capsule || null, ck = cp && cp.photo && ASSET_KEYS.indexOf(cp.photo) > -1 ? cp.photo : ''; return Object.assign({ img: '', maskCls: '' }, (ck ? { img: `${IMG_BASE}players/${ck}-card.jpg`, maskCls: 'pm-' + ck, lineCls: 'pl-' + ck, dk: 0 } : IMAGES[a.champion]) || {}, { czCap: cp,")
+
+# wooden spoon: solid fallback colour, so it never shows as a lone brown dot when the shared gradient isn't available
+rep('fill="url(#wsg)"', 'fill="url(#wsg) #8C5A30"')
+
+# title stickers: short label (S2 CHAMP) so they never overflow the card
+rep("map(t => ({ kind: 'title', label: t + ' CHAMP', n: 1 }))", "map(t => { const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no; return { kind: 'title', label: (sn ? 'S' + sn : t) + ' CHAMP', n: 1 }; })")
+rep("</style>", ".stk .face{white-space:nowrap}\n</style>")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
