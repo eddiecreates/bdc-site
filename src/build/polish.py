@@ -893,5 +893,18 @@ rep("</style>", """@media(max-width:560px){
 }
 </style>""")
 
+# phone: the podium fan sits inside The Table panel, under its heading, on a lit "stage"
+rep("</style>", """@media(max-width:560px){
+.lt{display:flex!important;flex-direction:column;align-items:stretch!important;text-align:left;background:var(--pan,#12151c);border:1px solid var(--pan-b,#232833);border-radius:var(--r1,18px);padding:22px 12px 12px!important;margin-top:-6px}
+.lt>.lt-t{display:contents}
+.lt>.lt-t>.pg-t{order:1;margin-left:6px;align-self:flex-start;text-align:left}.lt>.lt-t>.kick{order:2;margin-left:6px;align-self:flex-start;text-align:left}
+.lt>.lt-fan{order:3;min-height:236px!important;margin:6px -12px 10px;position:relative}
+.lt>.lt-fan::before{content:"";position:absolute;inset:-10px 0 0;background:radial-gradient(60% 70% at 50% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%);pointer-events:none}
+.lt>.lt-fan::after{content:"";position:absolute;left:12%;right:12%;bottom:8px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none;z-index:0}
+.lt>.lt-fan .fc{z-index:1}.lt>.lt-fan .fc.m{z-index:3}
+.lt>.lt-t>.ltr{order:4}
+}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
