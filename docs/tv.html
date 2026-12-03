@@ -322,8 +322,8 @@ async function loadSheet(S) {
   try { const da = !LIVE && localStorage.getItem('bdc_demo_acc'); if (da) { const h = da.replace('#', ''), lin = v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), lum = .2126 * lin(parseInt(h.slice(0, 2), 16) / 255) + .7152 * lin(parseInt(h.slice(2, 4), 16) / 255) + .0722 * lin(parseInt(h.slice(4, 6), 16) / 255); document.documentElement.style.setProperty('--y', da); document.documentElement.style.setProperty('--yi', lum > .3 ? '#06140E' : '#ffffff'); } } catch (e) {}
   const DEFKEYS = { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' };
   const K = raw && raw.imgKeys && Object.keys(raw.imgKeys).length ? raw.imgKeys : DEFKEYS, NONE = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-  const cut = p => K[p] ? `https://eddiecreates.github.io/bdc-assets/players/${K[p]}-cut.webp` : NONE;
-  document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.src !== NONE) t.src = NONE; }, true);
+  const cut = p => K[p] ? `https://eddiecreates.github.io/bdc-assets/players/${K[p]}-cut-hd.webp` : NONE;
+  document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.src === NONE) return; t.src = /-cut-hd\.webp$/.test(t.src) ? t.src.replace('-cut-hd.webp', '-cut.webp') : NONE; }, true);
 
   // ---- controls
   const fsb = $('fs'), fsT = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };

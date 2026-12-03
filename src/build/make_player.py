@@ -1,7 +1,7 @@
 """Make a player's four card files from a photo and a mask.
 usage: make_player.py PHOTO MASK KEY OUTDIR
 mask: white = background (foil), black = player (gloss). Same size as the photo.
-writes KEY-card.jpg, KEY-cut.webp, KEY-outline.png, KEY-foil-mask.png"""
+writes KEY-card.jpg, KEY-cut.webp, KEY-cut-hd.webp (full size, for the TV), KEY-outline.png, KEY-foil-mask.png"""
 import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageChops
@@ -45,5 +45,7 @@ rows = np.where((np.array(player) >= 128).any(1))[0]
 top = int(rows.min()) if len(rows) else 0
 y0 = max(0, min(top - 10, CH - CUT_SRC_H))
 rgba = photo.convert('RGBA'); rgba.putalpha(player)
-rgba.crop((0, y0, CW, y0 + CUT_SRC_H)).resize((CUT_W, CUT_H), Image.LANCZOS).save(f'{out}/{key}-cut.webp', quality=86, method=6)
+cut = rgba.crop((0, y0, CW, y0 + CUT_SRC_H))
+cut.resize((CUT_W, CUT_H), Image.LANCZOS).save(f'{out}/{key}-cut.webp', quality=86, method=6)
+cut.save(f'{out}/{key}-cut-hd.webp', quality=88, method=6)
 print(key, 'done: top of head at', top, 'cut from y', y0)
