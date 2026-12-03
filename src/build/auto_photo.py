@@ -9,7 +9,7 @@ from rembg import remove, new_session
 
 src_p, out_photo, out_mask = sys.argv[1:4]
 CW, CH = 1128, 1632
-TOP, HEAD_W, CX = 100, 500, 590      # where the head sits on the cards (top of head 100px from the top since Dec 2026, width 200px below it, centre)
+TOP, HEAD_W, CX = 100, 535, 590      # where the head sits on the cards (top of head 100px from the top since Dec 2026, width 200px below it, centre)
 
 im = ImageOps.exif_transpose(Image.open(src_p)).convert('RGB')
 player = remove(im, session=new_session('u2net_human_seg'), only_mask=True).convert('L')
