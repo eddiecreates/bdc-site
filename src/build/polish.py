@@ -872,5 +872,26 @@ rep("</style>", """.rs-ttl .hw-n b{font-size:clamp(76px,8vw,112px)}.rs-ttl .hero
 # phone header: shorter subtitle so it stays on one line
 rep("if (sb) sb.textContent = FIN && !FIN.cur ? `${FIN.key} · Final table` : FIN ? `${SEASON} · Final table` : N ? `${SEASON} · Week ${N} of ${L.total || '?'}` : `${SEASON} · starts ${L.start || 'soon'}`;", "if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }")
 
+# ---- phone home hero: no repeats, use the width (title full width; card + stats side by side) ----
+rep("<div class=\"m-only hero-k\">Week ${last.n}${last.date ? ' · ' + esc(last.date) : ''}${L.full && last.game ? ' · ' + last.game : ''}</div>", "<div class=\"m-only hero-k\">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>")
+rep("['Winner’s points', w.tot, w.p, 'gold', -4]", "['Gap at the top', (standings[0] ? standings[0].pts : 0) - (standings[1] ? standings[1].pts : 0), (standings[0] || {}).name + ' leads', 'gold', -4]")
+rep("['Players', last.r.length, 'Week ' + last.n, 'paper', -2]", "['Players', last.r.length, 'this week', 'paper', -2]")
+rep("</style>", """@media(max-width:560px){
+.hero-x{display:grid!important;grid-template-columns:44% 1fr;column-gap:14px;row-gap:16px;align-items:start}
+.hero-x>*{grid-column:1/-1;min-width:0}
+.hero-x>.hero-k{grid-row:1}.hero-x>.hero-k:empty{display:none}
+.hero-x>.hero-w{grid-row:2}
+.hero-x>.hero-fc{grid-row:3;grid-column:1;float:none!important;width:auto!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
+.hero-x>.hero-fc .pcard{width:100%!important;max-width:170px}
+.hero-x>.tks{grid-row:3;grid-column:2;display:flex!important;flex-direction:column;gap:12px;align-self:center;margin:0!important}
+.hero-x>.tks .tk{width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px!important}
+.hero-x>.tks .tk-v{font-size:26px}
+.hl3{position:static!important;flex-direction:row!important;align-items:center;justify-content:center;margin-top:10px}
+.hl3 span{display:none}
+.hero-w .hero-t{font-size:clamp(34px,11vw,48px)}
+.lt-fan{min-height:240px!important}
+}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
