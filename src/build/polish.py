@@ -693,7 +693,7 @@ rep("</body>", r"""<div class="phm" id="nkm" hidden role="dialog" aria-modal="tr
 _D = os.path.dirname(os.path.abspath(__file__))
 rep("function cardHTML(", open(os.path.join(_D, 'customise_card.js'), encoding='utf-8').read() + "\nfunction cardHTML(")
 rep("</style>", open(os.path.join(_D, 'customise_card.css'), encoding='utf-8').read() + "\n</style>")
-rep("const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;", "const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0, LK = czLook(c.name, opt);")
+rep("const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;", "const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0, LK = c.czCap ? { bg: c.czCap.style || '', fin: '', gl: '' } : czLook(c.name, opt);")
 # position = border only; the rainbow holo behind the photo is now an unlock
 rep("${t ? `<div class=\"pc-foil ${esc(c.maskCls)}${t ? (c.dk ? ' hbg dk' : ' hbg') : ''}\">", "${czBg(LK, c)}${LK.bg === 'bg:holo' ? `<div class=\"pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}\">")
 rep("animation-delay:${lag}s\"></div>` : ''}</div>` : '';", "animation-delay:${lag}s\"></div>` : ''}${czGlow(LK, c)}</div>` : '';")
@@ -712,7 +712,7 @@ rep("</body>", r"""<div class="phm czm" id="czm" hidden role="dialog" aria-modal
 <script>(function () {
   var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
   var m = document.getElementById('czm'), go = document.getElementById('czm-go'), msg = document.getElementById('czm-m'), how = document.getElementById('czm-how'), who = '', sel = {}, was = '';
-  var SW = { holo: 'conic-gradient(#ff7ad1,#ffe27a,#7dffc9,#76cfff,#c792ff,#ff7ad1)', board: 'radial-gradient(circle,#c8102e 0 22%,#0a8a3c 23% 34%,#141414 35% 62%,#eadcb8 63%)', flames: 'linear-gradient(0deg,#ffe066,#ff7a1a 45%,#b3160b)', chalk: '#1e2b25', rocky: 'radial-gradient(circle at 35% 30%,#bdb8ae,#5b5954)', diamond: 'linear-gradient(135deg,#ffffff,#9fc9e6 50%,#e8f6ff)', glitter: 'radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#e98bd0,#8f7bf0,#5fd0e8)', wood: 'repeating-linear-gradient(90deg,#7a4a24 0 4px,#5c3518 4px 5px)', ton: 'linear-gradient(110deg,#9aa1ab,#fff 50%,#9aa1ab)', ice: 'linear-gradient(135deg,#ffd6f2,#bff0ff,#e2ffd0)', prism: 'conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d)', sig: '#f8fbff', streak: '#3BE37A', tb: '#8FDFFF', neon: 'conic-gradient(#ff3d7f,#ffd23d,#3dff8b,#3dd2ff,#b13dff,#ff3d7f)', void: 'radial-gradient(circle,#08020f 45%,#6b2cff)', white: '#fff', gold: 'radial-gradient(circle at 35% 30%,#fff3c4,#F5C542 45%,#a87412)' };
+  var SW = { holo: 'conic-gradient(#ff7ad1,#ffe27a,#7dffc9,#76cfff,#c792ff,#ff7ad1)', board: 'radial-gradient(circle,#fff36b,#ffb21a 55%,#ff4b1f)', flames: 'linear-gradient(0deg,#ffe066,#ff7a1a 45%,#b3160b)', chalk: 'linear-gradient(135deg,#20242b,#e9eef5 35%,#7c8593 50%,#fff 65%,#3a414c)', rocky: 'radial-gradient(circle at 35% 30%,#bdb8ae,#5b5954)', diamond: 'linear-gradient(135deg,#ffffff,#9fc9e6 50%,#e8f6ff)', glitter: 'radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#e98bd0,#8f7bf0,#5fd0e8)', wood: 'radial-gradient(circle,#1f5f6b 0 22%,transparent 24%) 0 0/8px 8px,repeating-conic-gradient(#7a1a2c 0 25%,#5a0f1e 0 50%) 0 0/8px 8px', ton: 'linear-gradient(110deg,#9aa1ab,#fff 50%,#9aa1ab)', ice: 'linear-gradient(135deg,#ffd6f2,#bff0ff,#e2ffd0)', prism: 'conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d)', sig: '#f8fbff', streak: '#3BE37A', tb: '#8FDFFF', neon: 'conic-gradient(#ff3d7f,#ffd23d,#3dff8b,#3dd2ff,#b13dff,#ff3d7f)', void: 'radial-gradient(circle,#08020f 45%,#6b2cff)', white: '#fff', gold: 'radial-gradient(circle at 35% 30%,#fff3c4,#F5C542 45%,#a87412)' };
   var SLOTS = [['bg', 'Card style']];
   function key(id) { return (id || '').split(':')[1] || ''; }
   function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -828,6 +828,9 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 @keyframes czSpot{0%{background-position:0% 0%,100% 100%}100%{background-position:100% 100%,0% 0%}}
 @media (prefers-reduced-motion:reduce){.pc-spot{transition:none}.pcard.flipping .pc-spot{animation:none}}
 </style>""")
+
+# ---- Hall of champions: each case is a time capsule (photo, nickname, card style and stars as they were at the win) ----
+rep("function champCard(a) { return Object.assign({ img: '', maskCls: '' }, IMAGES[a.champion] || {}, {", "function champCard(a) { const cp = a.capsule || null, ck = cp && cp.photo && ASSET_KEYS.indexOf(cp.photo) > -1 ? cp.photo : ''; return Object.assign({ img: '', maskCls: '' }, (ck ? { img: `${IMG_BASE}players/${ck}-card.jpg`, maskCls: 'pm-' + ck, lineCls: 'pl-' + ck, dk: 0 } : IMAGES[a.champion]) || {}, { czCap: cp,")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

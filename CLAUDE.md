@@ -34,6 +34,11 @@ Then commit `src/` and `docs/` together and push.
 - Card photo submissions: `inbox.py`, `auto_photo.py` and `make_player.py`; see the bdc-inbox repo notes.
 - `src/sim/*` still hard-codes `/home/claude` paths. Adjust them before use.
 
+## Season end: freeze the champion's card
+The Hall of champions case is a time capsule. When a season's champion is decided, run
+`python3 src/build/freeze_champion.py ../bdc-assets SEASON_NO KEY "Nickname" "bg:style-or-blank"` (current nickname and Players-tab Background),
+push bdc-assets, and paste the printed text into that season's **Champion card** cell (Seasons tab).
+
 ## Rules from the owner
 - **Wording:** say "weeks", never "nights".
 - **Colours:** each season has its own colour. Gold is only for champions and trophies.
