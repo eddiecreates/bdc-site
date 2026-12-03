@@ -865,7 +865,9 @@ header{box-shadow:0 10px 30px rgba(0,0,0,0);transition:box-shadow .3s}
 }
 @keyframes hlin{from{opacity:0;transform:translateX(-14px)}}
 @media(prefers-reduced-motion:reduce){body::after,.bk i,.tkr-run,.tkr-l i{animation:none!important}}
-.rv-t{max-width:760px;display:flex;flex-direction:column;gap:12px}.rv-t p{margin:0;font-size:16px;line-height:1.7;color:var(--soft)}.rv-t p:first-child{font-size:18px;color:var(--ink,#fff)}.rv-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}.rv-c{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.rv-c b{font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}.rv-c p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--soft)}.ps-b .rv{margin-bottom:18px}\n</style>
+.rv-t{max-width:760px;display:flex;flex-direction:column;gap:12px}.rv-t p{margin:0;font-size:16px;line-height:1.7;color:var(--soft)}.rv-t p:first-child{font-size:18px;color:var(--ink,#fff)}.rv-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}.rv-c{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.rv-c b{font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}.rv-c p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--soft)}.ps-b .rv{margin-bottom:18px}button.ph-btn.ph-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:8px auto 0;border-radius:999px;color:var(--muted,#8a919c);border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);transition:color .2s,border-color .2s,background .2s}button.ph-btn.ph-btn svg{width:16px;height:16px}button.ph-btn.ph-btn:hover,button.ph-btn.ph-btn:focus-visible{color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.phm{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.72);backdrop-filter:blur(6px)}.phm[hidden]{display:none}.phm-b{width:min(420px,100%);max-height:calc(100vh - 36px);overflow:auto;background:#12161c;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}.phm-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc)}.phm-t{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;text-transform:uppercase;margin:4px 0 6px}.phm-p{margin:0 0 14px;color:var(--soft);font-size:14px;line-height:1.5}.phm-pv{position:relative;width:62%;margin:0 auto 14px;aspect-ratio:1128/1632;border-radius:12px;overflow:hidden;background:#1b2028;border:1px dashed rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;cursor:pointer}.phm-pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.phm-pv span{font-size:13px;color:var(--muted);text-align:center;padding:0 12px}.phm-g{position:absolute;left:24%;right:24%;top:11%;height:38%;border:2px dashed rgba(255,255,255,.55);border-radius:50% 50% 46% 46%;pointer-events:none}.phm-a{display:flex;gap:10px}.phm-a button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.06)}.phm-a .go{background:var(--acc);color:var(--acc-ink,#0b0d10)}.phm-a .go[disabled]{opacity:.45;cursor:default}.phm-m{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--soft);text-align:center}
+</style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
 <body class="boot">
@@ -1376,8 +1378,8 @@ function deck() {
   const order = standings.map(x => x.name), cw = innerWidth < 560 ? 136 : 210;
   const seg = `<div class="seg2" role="tablist"><button data-dv="cards" class="${S.dv !== 'album' ? 'on' : ''}">Cards</button><button data-dv="album" class="${S.dv === 'album' ? 'on' : ''}">Achievements</button></div>`;
   const ghosts = [...new Set((L.players || []).concat(L.veterans || [], Object.keys(IMAGES)))].filter(p => order.indexOf(p) < 0);
-  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag"><span>#${i + 1} · ${ST[p].played} played · ${ST[p].wins} won</span><b>${ST[p].pts} pts</b></div></div>`)
-    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div></div>`));
+  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag"><span>#${i + 1} · ${ST[p].played} played · ${ST[p].wins} won</span><b>${ST[p].pts} pts</b></div><button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div>`)
+    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div><button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div>`));
   const pad = (3 - sleeves.length % 3) % 3;
   
   return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1><div class="dk-act"><span>Pick a card to pull it out and see that player's whole career.</span></div>
@@ -1955,5 +1957,44 @@ try { if (!LIVE && sessionStorage.getItem('bdc_open_pack')) { sessionStorage.rem
 }
 boot();
 </script>
+<div class="phm" id="phm" hidden role="dialog" aria-modal="true" aria-labelledby="phm-t"><div class="phm-b">
+<div class="phm-k">New card photo</div><div class="phm-t" id="phm-t"></div>
+<p class="phm-p">Face the camera, head and shoulders, plain background if you can. Line your head up with the guide. It goes on your card once it's been approved.</p>
+<label class="phm-pv" id="phm-pv"><span id="phm-hint">Tap to choose or take a photo</span><input type="file" id="phm-f" accept="image/*" hidden></label>
+<div class="phm-a"><button type="button" id="phm-x">Cancel</button><button type="button" class="go" id="phm-go" disabled>Send for approval</button></div>
+<p class="phm-m" id="phm-m" aria-live="polite"></p></div></div>
+<script>(function () {
+  var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+  var m = document.getElementById('phm'), f = document.getElementById('phm-f'), pv = document.getElementById('phm-pv'), go = document.getElementById('phm-go'), msg = document.getElementById('phm-m'), who = '', data = '';
+  function reset() { data = ''; f.value = ''; go.disabled = true; go.textContent = 'Send for approval'; msg.textContent = ''; pv.querySelectorAll('img,.phm-g').forEach(function (x) { x.remove(); }); document.getElementById('phm-hint').hidden = false; }
+  function open(p) { who = p; reset(); document.getElementById('phm-t').textContent = p; m.hidden = false; }
+  function close() { m.hidden = true; }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-photo]'); if (!b) return; e.preventDefault(); e.stopPropagation(); open(b.getAttribute('data-photo')); }, true);
+  document.getElementById('phm-x').onclick = close;
+  m.addEventListener('click', function (e) { if (e.target === m) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+  f.onchange = function () {
+    var file = f.files && f.files[0]; if (!file) return; msg.textContent = 'Preparing…';
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var s = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      data = c.toDataURL('image/jpeg', .88); URL.revokeObjectURL(u);
+      if (Math.min(img.naturalWidth, img.naturalHeight) < 500) { msg.textContent = 'That photo is quite small, so the card may look soft.'; } else msg.textContent = '';
+      pv.querySelectorAll('img,.phm-g').forEach(function (x) { x.remove(); });
+      var el = new Image(); el.src = data; el.alt = ''; pv.appendChild(el); var g = document.createElement('i'); g.className = 'phm-g'; pv.appendChild(g);
+      document.getElementById('phm-hint').hidden = true; go.disabled = false;
+    };
+    img.onerror = function () { msg.textContent = 'Couldn’t read that file. Try a JPEG or PNG photo.'; };
+    img.src = u;
+  };
+  go.onclick = function () {
+    if (!data || go.disabled) return; go.disabled = true; go.textContent = 'Sending…'; msg.textContent = '';
+    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, image: data }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) { go.textContent = 'Sent'; msg.textContent = 'Thanks! Your new photo goes on your card once it’s approved.'; setTimeout(close, 2600); } else { throw new Error(j && j.error || 'failed'); } })
+      .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t send it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
+  };
+})();</script>
 </body>
 </html>

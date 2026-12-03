@@ -31,6 +31,7 @@ Then commit `src/` and `docs/` together and push.
 
 ### Previews
 - Artifact previews can't load outside images. `src/sim/mkprev.py` builds a preview with a scenario picker and local image copies, made from the simulated sheet (`sim/simulate.py` and `sim/scen.js`).
+- Card photo submissions: `inbox.py`, `auto_photo.py` and `make_player.py`; see the bdc-inbox repo notes.
 - `src/sim/*` still hard-codes `/home/claude` paths. Adjust them before use.
 
 ## Rules from the owner

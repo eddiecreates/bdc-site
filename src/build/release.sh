@@ -1,10 +1,28 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # clean, live-data build (player images live on GitHub) published to ../docs
-cd "$ROOT" && bash build/build_b.sh
-rm -rf workclean && cp -r workb workclean && python3 build/clean.py workclean/index.html 29 && python3 build/tv_build.py workclean/index.html workclean --site && python3 build/remote.py --tv workclean/tv.html
-cd workclean/assets && rm -f *-card.jpg *-cut.webp *-outline.png *-foil-mask.png season-logo.webp && cd ../..
+cd "$ROOT"
+bash build/build_b.sh
+rm -rf workclean
+cp -r workb workclean
+python3 build/clean.py workclean/index.html 29
+python3 build/tv_build.py workclean/index.html workclean --site
+python3 build/remote.py --tv workclean/tv.html
+rm -f workclean/assets/*-card.jpg workclean/assets/*-cut.webp workclean/assets/*-outline.png workclean/assets/*-foil-mask.png workclean/assets/season-logo.webp
+# sanity checks before publishing: the design layer and live-data switch must be present
+grep -q "function seasonReview" workclean/index.html
+grep -q "github" workclean/index.html
+for f in index tv week; do python3 - "workclean/$f.html" <<'PY'
+import re, subprocess, sys
+s = open(sys.argv[1]).read(); open('/tmp/_chk.js', 'w').write('\n'.join(re.findall(r'<script>(.*?)</script>', s, re.S)))
+r = subprocess.run(['node', '--check', '/tmp/_chk.js'], capture_output=True, text=True)
+sys.exit(r.returncode and print(sys.argv[1], r.stderr[:300]) or r.returncode)
+PY
+done
 # publish: the live site is the repo's docs/ folder (GitHub Pages serves it)
 CN=""; [ -f ../docs/CNAME ] && CN="$(cat ../docs/CNAME)"
-rm -rf ../docs && cp -r workclean ../docs && touch ../docs/.nojekyll && [ -n "$CN" ] && echo "$CN" > ../docs/CNAME || true
+rm -rf ../docs
+cp -r workclean ../docs
+touch ../docs/.nojekyll
+if [ -n "$CN" ]; then echo "$CN" > ../docs/CNAME; fi
 echo "docs/ updated"
