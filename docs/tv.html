@@ -259,7 +259,7 @@ async function loadSheet(S) {
   /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
   const looks = {}; players.forEach(p => { if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() }; });
   const cz = { looks, seasons: seasons.filter(s => s.nights.length).map(s => ({ no: s.no, name: s.name, acc: s.acc })) };
-  const all = cur.nights.flatMap(n => n.r), full = all.length > 0 && all.every(r => r.avg !== null);
+  const all = cur.nights.flatMap(n => n.r), full = all.some(r => r.avg !== null);   /* a season has stats if any week does: weeks without a board photo keep avg null and are left out of averages */
   if (!full) all.forEach(r => { if (r.avg === null) r.avg = 0; });
   const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');

@@ -51,7 +51,7 @@ details.sec summary span{color:var(--muted);text-transform:none;letter-spacing:0
 .stat b{font-weight:600;overflow-wrap:anywhere}
 .out{white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,monospace;background:#0B0D10;border:1px solid var(--line);border-radius:12px;padding:14px;color:#cfd4dc;max-height:340px;overflow:auto}
 .bar{display:flex;gap:10px;margin-top:4px}
-.bar .btn{flex:1;max-width:200px}.bar #copy{flex:.6}
+.bar .btn{flex:1;max-width:200px}.bar #send{flex:.7}
 .photo{position:relative;display:flex;align-items:center;justify-content:center;min-height:110px;border:1px dashed var(--line);border-radius:12px;background:#0F1216;color:var(--muted);cursor:pointer;overflow:hidden;text-align:center;padding:12px}
 .photo input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .photo img{max-width:100%;max-height:260px;border-radius:8px;display:block}
@@ -104,7 +104,7 @@ input,select,textarea{background:rgba(255,255,255,.04);border-color:var(--line);
 <div class="top"><div class="top-in"><a class="brand" href="./" aria-label="Bad Darts Club home"><span class="bad">BAD</span><span class="dc">Darts Club</span></a><a class="back" href="./">Back to the site</a></div></div>
 <div class="wrap">
 <h1>Week sheet</h1><div class="kick">Scores for this Friday</div>
-<p class="sub">Filling in for the score keeper? Fill this in after the games, add a photo of the chalkboard if you have one, and tap Share. The results go on the site once they’re added to the table.</p>
+<p class="sub">Fill this in after the games, add a photo of the 301/501 scores if you have one, and tap Send. No photo just means no averages that week. The results go on the site once they’ve been checked.</p>
 
 <section class="sec"><h2>Date played</h2>
 <div class="row"><label>Date<input id="dt" type="date"></label><label>&nbsp;<button class="btn" id="today" type="button">Today</button></label></div>
@@ -146,7 +146,7 @@ input,select,textarea{background:rgba(255,255,255,.04);border-color:var(--line);
 <p class="note">Used for averages and checkouts. Shrunk on your phone before sending.</p></section>
 
 <section class="sec"><h2>Message preview</h2><div class="out" id="out"></div><div class="warn" id="warn"></div></section>
-<div class="bar"><button class="btn" id="reset">Clear</button><button class="btn" id="copy">Copy</button><button class="btn copy" id="send">Share</button></div>
+<div class="bar"><button class="btn" id="reset">Clear</button><button class="btn" id="send" title="Backup: share the results by message instead">Share</button><button class="btn copy" id="upload">Send</button></div>
 </div>
 
 <div class="done" id="done" hidden><div class="done-in"><div class="tick">✓</div><h2>Sent</h2><p id="doneTxt">Sent. The results go live once they’re added to the table.</p><button class="btn copy" id="doneOk">Done</button></div></div>
@@ -198,7 +198,7 @@ function build() {
   L.push(`Flair: ${v('fl') ? v('fl') + (v('flWhy') ? ' – ' + v('flWhy') : '') : 'none'}`);
   if (v('notes')) L.push(`Stories: ${v('notes')}`);
   if (!S.played.length) w.push('Pick who played.');
-  if (typeof PHOTO !== 'undefined' && !PHOTO) w.push('No scorer photo yet.');
+  
   const pl3 = [v('p1'), v('p2'), v('p3')].filter(Boolean);
   if (pl3.length < 3) w.push('Pick 1st, 2nd and 3rd.');
   if (new Set(pl3).size < pl3.length) w.push('Same player picked for two places.');
@@ -230,7 +230,7 @@ document.addEventListener('input', e => { const t = e.target;
   if (t.dataset.tb != null) { S.tbs[+t.dataset.tb][t.dataset.k] = t.value; }
   build(); });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset.tb != null) { const tb = S.tbs[+t.dataset.tb]; tb[t.dataset.k] = t.value; if (t.dataset.k === 'w') { tb.l = (tb.l || []).filter(p => p !== t.value); renderTbs(); } } build(); });
-$('copy').onclick = async () => { const txt = $('out').textContent; try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copy').textContent = 'Selected'; } setTimeout(() => $('copy').textContent = 'Copy', 2500); };
+($('copy') || {}).onclick = async () => { const txt = $('out').textContent; try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copy').textContent = 'Selected'; } setTimeout(() => $('copy').textContent = 'Copy', 2500); };
 $('reset').onclick = () => { if ($('reset').dataset.sure !== '1') { $('reset').dataset.sure = '1'; $('reset').textContent = 'Tap again to clear'; setTimeout(() => { $('reset').dataset.sure = ''; $('reset').textContent = 'Clear'; }, 2500); return; }
   const roster = S.roster; S = { roster, played: [], main: '501', side: '', tbs: [], tsBy: [] }; fields.forEach(f => $(f).value = '');
   document.querySelectorAll('#mainType .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '501')); document.querySelectorAll('#sideType .chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
@@ -250,6 +250,15 @@ $('send').onclick = async () => { const b = $('send'); if (b.disabled) return; c
     else { await navigator.clipboard.writeText(txt); $('doneTxt').innerHTML = 'Copied. Paste it to the score keeper' + (PHOTO ? ' and send the board photo too' : '') + '.'; $('done').hidden = false; return; }
     $('doneTxt').innerHTML = 'Sent. The score keeper takes it from here.'; $('done').hidden = false;
   } catch (e) { if (e && e.name === 'AbortError') return; b.textContent = 'Failed – use Copy instead'; setTimeout(() => b.textContent = 'Share', 3000); } };
+$('upload').onclick = async () => { const b = $('upload'); if (b.disabled) return; const w = $('warn').textContent; if (w && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Send anyway?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Send'; }, 3000); return; }
+  b.dataset.sure = ''; b.disabled = true; b.textContent = 'Sending…';
+  try {
+    const image = PHOTO ? await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(PHOTO); }) : '';
+    const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ weekSheet: { date: $('dt').value, text: $('out').textContent, data: S }, image }) });
+    const j = await res.json(); if (!j || !j.ok) throw new Error(j && j.error || 'failed');
+    $('doneTxt').innerHTML = 'Sent' + (PHOTO ? ' with the photo' : '') + '. The results go on the site once they’ve been checked and added.'; $('done').hidden = false;
+  } catch (e) { b.textContent = 'Didn’t send. Try again, or use Share'; setTimeout(() => b.textContent = 'Send', 4000); }
+  finally { b.disabled = false; if (b.textContent === 'Sending…') b.textContent = 'Send'; } };
 $('doneOk').onclick = () => { $('done').hidden = true; const roster = S.roster; S = { roster, played: [], main: '501', side: '', tbs: [], tsBy: [] }; fields.forEach(f => $(f).value = ''); $('dt').value = todayStr(); PHOTO = null; $('thumb').hidden = true; $('photoTxt').hidden = false; $('photo').value = ''; document.querySelectorAll('#mainType .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === '501')); document.querySelectorAll('#sideType .chip').forEach(x => x.setAttribute('aria-pressed', 'false')); renderPlayers(); build(); };
 build();
 }
