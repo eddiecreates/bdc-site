@@ -539,7 +539,7 @@ rep('<div class="ps-b">${histHTML(H[a.season], !a.pending)}</div>', '<div class=
 rep("</style>", ".rv-t{max-width:760px;display:flex;flex-direction:column;gap:12px}.rv-t p{margin:0;font-size:16px;line-height:1.7;color:var(--soft)}.rv-t p:first-child{font-size:18px;color:var(--ink,#fff)}.rv-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}.rv-c{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.rv-c b{font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}.rv-c p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--soft)}.ps-b .rv{margin-bottom:18px}\\n</style>")
 
 # live data on GitHub Pages too
-s = s.replace("/(^|\\.)baddarts\\.club$|\\.netlify\\.app$/", "/(^|\\.)baddarts\\.club$|\\.netlify\\.app$|\\.github\\.io$/")
+s = s.replace("/(^|\\.)baddarts\\.club$|\\.netlify\\.app$/", "/(^|\\.)baddarts\\.club$|\\.github\\.io$/")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
