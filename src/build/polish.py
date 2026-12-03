@@ -933,5 +933,77 @@ rep("</style>", """.pc-pr{display:inline-flex;align-items:center;gap:.25em;margi
 .pcard.compact .pc-pr{font-size:.62em}
 </style>""")
 
+
+# ---- power rating: history for the career panel, career section with ? tip, compare row, rules section ----
+rep("const PWR = (() => { const R = {}, before = {}, games = {};", "const PWR = (() => { const R = {}, before = {}, games = {}, hist = {};")
+rep("rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; }); });", "rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); });")
+rep("out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p] };", "out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p], h: hist[p] || [1000], of: Object.keys(R).length };")
+rep("const pwrTxt = x =>", r"""const PWR_TIP = 'A skill rating across every season. Each week, finishing above someone counts as a win against them, below as a loss. Beating higher-rated players earns more. Everyone starts at 1000 and one week moves it 48 at most.';
+function pwrSec(p) { const x = PWR[p]; if (!x) return '';
+  const h = x.h, mx = Math.max(...h, 1000), mn = Math.min(...h, 1000), sp = Math.max(1, mx - mn), W = 100, Hh = 34;
+  const pt = (v, i) => `${(i * W / Math.max(1, h.length - 1)).toFixed(1)},${(2 + (mx - v) / sp * (Hh - 4)).toFixed(1)}`;
+  const line = h.map(pt).join(' '), base = (2 + (mx - 1000) / sp * (Hh - 4)).toFixed(1), peak = Math.max(...h);
+  return `<div class="pw-sec"><button class="pw-q" type="button" aria-label="What is the power rating?">?<span class="pw-tip" role="tooltip">${PWR_TIP}</span></button>
+<div class="pw-top"><div class="pw-v"><small>Power rating</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${x.r}</b></div>
+<div class="pw-m"><span><i>${ordn(x.rank)}</i> of ${x.of}</span><span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${peak}</i></span></div></div>
+<svg class="pw-g" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3A404C" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div></div>`; }
+const pwrTxt = x =>""")
+rep("<div class=\"cr-tiles cp-tiles\">${tiles.map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${esc(t[2])}</span></div>`).join('')}</div>\n${medalStrip(p)}",
+    "<div class=\"cr-tiles cp-tiles\">${tiles.map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${esc(t[2])}</span></div>`).join('')}</div>\n${pwrSec(p)}\n${medalStrip(p)}")
+# compare: power rating first
+rep("let rows = [['Total points', p => ST[p].pts],", "let rows = [['Power rating', p => PWR[p] ? PWR[p].r : 1000, false, true], ['Total points', p => ST[p].pts],")
+rep("const cmp = rows.map(([k, f, low]) => { const va = f(a), vb = f(b), m = Math.max(va, vb) || 1,", "const cmp = rows.map(([k, f, low, rel]) => { const va = f(a), vb = f(b), m0 = rel ? Math.min(va, vb, 1000) - 40 : 0, m = (Math.max(va, vb) - m0) || 1,")
+rep("<i style=\"width:${va / m * 100}%;", "<i style=\"width:${(va - m0) / m * 100}%;")
+rep("<i style=\"width:${vb / m * 100}%;", "<i style=\"width:${(vb - m0) / m * 100}%;")
+# rules
+rep("<section><h2>Stickers</h2>", r"""<section id="power"><h2>Power rating</h2><p>The <b class="rl-pw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>number</b> on every card. Points show who had the best season. The power rating shows who is actually the best player right now.</p>
+<p>Every week, each player you finish above counts as a win against them, and each one you finish below counts as a loss. A win against someone rated higher than you earns more; a loss to someone rated lower costs more. Beating the top player is worth a lot, beating the bottom player barely moves it.</p>
+<div class="rl-t">${row('Start', '1000', 'Everyone begins here')}${row('One week', '±48', 'The most it can move in a week')}${row('New season', 'Kept', 'It never resets')}${row('Missed week', '±0', 'Not playing never costs you')}</div></section>
+<section><h2>Stickers</h2>""")
+rep("</style>", """.pw-sec{position:relative;background:#12151B;border:1px solid #1f242e;border-radius:14px;padding:16px 16px 12px;margin-top:2px}
+.pw-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-right:28px}
+.pw-v small{display:block;font:700 11px/1.2 Inter,sans-serif;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.pw-v b{display:flex;align-items:center;gap:6px;font:800 44px/1 var(--bc,'Barlow Condensed'),sans-serif;margin-top:6px;color:#fff}
+.pw-v b svg{width:28px;height:28px;fill:var(--acc)}
+.pw-m{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:600 13px/1.2 Inter,sans-serif;color:var(--muted)}
+.pw-m i{font-style:normal;color:#fff;font-weight:700}.pw-m em{font-style:normal;color:#6c7280;font-weight:500}
+.pw-m .up{color:var(--acc)}.pw-m .dn{color:#ff6b6b}
+.pw-g{display:block;width:100%;height:46px;margin-top:12px}
+.pw-ax{display:flex;justify-content:space-between;font:500 10px/1 Inter,sans-serif;color:#6c7280;margin-top:6px}
+.pw-q{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:1px solid #2c323e;background:#1a1f28;color:#aab0bc;font:700 12px/1 Inter,sans-serif;cursor:help;padding:0;display:grid;place-items:center}
+.pw-tip{position:absolute;right:-4px;top:30px;width:min(250px,70vw);padding:10px 12px;border-radius:10px;background:#0b0e14;border:1px solid #2c323e;box-shadow:0 12px 30px rgba(0,0,0,.5);color:#d6dae2;font:500 12px/1.45 Inter,sans-serif;text-align:left;opacity:0;visibility:hidden;transform:translateY(-4px);transition:.15s;z-index:5;pointer-events:none}
+.pw-q:hover .pw-tip,.pw-q:focus .pw-tip,.pw-q:focus-visible .pw-tip{opacity:1;visibility:visible;transform:none}
+.rl-pw{display:inline-flex;align-items:center;gap:2px;padding:1px 8px 1px 5px;border-radius:99px;background:rgba(10,12,18,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-weight:700}
+.rl-pw svg{width:14px;height:14px;fill:var(--acc)}
+</style>""")
+
+
+# ---- race chart: Points | Power tabs ----
+rep("weeks.forEach(n => { const rs = (n.r || [])", "const snaps = []; weeks.forEach(n => { snaps.push(Object.assign({}, R)); const rs = (n.r || [])")
+rep("rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); });",
+    "rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); snaps[snaps.length - 1] = Object.assign({}, R); });\n  const NW = (L.nights || []).length; PWR_WEEKS.push(...snaps.slice(-NW));")
+rep("const PWR = (() => {", "const PWR_WEEKS = [];   /* ratings after each week of this season, for the race chart */\nconst PWR = (() => {")
+rep("  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = tableAt(k); all.forEach(p => { const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }",
+    "  const PW = S.rm === 'pwr' && PWR_WEEKS.length >= N;\n  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = PW ? null : tableAt(k); all.forEach(p => { if (PW) { const o = PWR_WEEKS[k - 1] || {}, v = o[PWR_AKA[p] || p] ?? o[p]; cum[p].push(v == null ? 1000 : Math.round(v)); return; } const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }")
+rep("maxY = Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - v / maxY * 200;",
+    "sv = shown.flatMap(p => cum[p]), minY = PW ? Math.floor((Math.min(1000, ...sv) - 5) / 10) * 10 : 0, maxY = PW ? Math.max(minY + 20, Math.ceil((Math.max(1000, ...sv) + 5) / 10) * 10) : Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - (v - minY) / (maxY - minY) * 200;")
+rep("box.innerHTML = `<div class=\"rc-bar\"><button data-race=\"all\"", "box.innerHTML = `<div class=\"rc-bar\"><span class=\"rc-mode\" role=\"tablist\"><button data-rm=\"pts\" role=\"tab\" aria-selected=\"${!PW}\" class=\"${PW ? '' : 'on'}\">Points</button><button data-rm=\"pwr\" role=\"tab\" aria-selected=\"${PW}\" class=\"${PW ? 'on' : ''}\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>Power</button></span><button data-race=\"all\"")
+rep("role=\"img\" aria-label=\"Points by week\"", "role=\"img\" aria-label=\"${PW ? 'Power rating' : 'Points'} by week\"")
+rep("<text x=\"8\" y=\"264\" fill=\"#7E8593\" font-size=\"11\">0</text><text x=\"8\" y=\"164\" fill=\"#7E8593\" font-size=\"11\">${maxY / 2}</text>",
+    "<text x=\"8\" y=\"264\" fill=\"#7E8593\" font-size=\"11\">${minY}</text><text x=\"8\" y=\"164\" fill=\"#7E8593\" font-size=\"11\">${Math.round((minY + maxY) / 2)}</text>")
+rep("'Tap the chart to see the points each week. Tap a name to show or hide it.' : 'Hover the chart to see the points each week. Click a name to show or hide it.'",
+    "`Tap the chart to see the ${PW ? 'power ratings' : 'points'} each week. Tap a name to show or hide it.` : `Hover the chart to see the ${PW ? 'power ratings' : 'points'} each week. Click a name to show or hide it.`")
+rep("const rb = e.target.closest('[data-race]');", "const rm = e.target.closest('[data-rm]'); if (rm) { S.rm = rm.dataset.rm; drawRace(); return; }\n  const rb = e.target.closest('[data-race]');")
+rep("</style>", """.rc-bar{flex-wrap:wrap;align-items:center}
+.rc-mode{display:inline-flex;padding:3px;border-radius:999px;background:#12151B;border:1px solid #2a303b;margin-right:8px}
+.rc-bar .rc-mode button{border:0;padding:5px 12px;display:inline-flex;align-items:center;gap:4px;color:#9aa1ad}
+.rc-bar .rc-mode button.on{background:#262c37;color:#fff}
+.rc-mode svg{width:12px;height:12px;fill:var(--acc)}
+</style>""")
+
+rep('<div class="kick" style="margin-top:6px">Points by week</div>', '<div class="kick" style="margin-top:6px" id="rck">Points by week</div>')
+rep("  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';", "  { const k = document.getElementById('rck'); if (k) k.textContent = PW ? 'Power rating by week' : 'Points by week'; }\n  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
