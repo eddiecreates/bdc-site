@@ -648,5 +648,43 @@ rep("</style>", """.rc-bar{display:flex;gap:6px;margin-top:10px}.rc-bar button{a
 .legend.rc-lg{flex-wrap:wrap;gap:2px}.legend.rc-lg button.off{opacity:.38}.legend.rc-lg button.off span{background:transparent!important;box-shadow:inset 0 0 0 1.5px #7E8593}
 </style>""")
 
+# Change nickname: instant, saved straight to the Players tab by the sheet script
+NICK = '<button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Change nickname<small>Goes on the card straight away</small></span></button>'
+assert s.count(BIG) == 2; s = s.replace(BIG, BIG + NICK)
+rep("function app(L) {\n", "function app(L) {\nwindow.BDC = { L, st: () => ST, rerender: () => render(), openCard: p => openCard(p) };\n")
+rep("</style>", """button.ph-big.nk-big{margin-top:10px}.phm-in{all:unset;box-sizing:border-box;display:block;width:100%;margin:0 0 6px;padding:13px 14px;border-radius:10px;background:#1b2028;border:1px solid rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600}.phm-in:focus{border-color:var(--acc)}.phm-c{font-size:12px;color:var(--muted);text-align:right;margin:0 0 14px}
+</style>""")
+rep("</body>", r"""<div class="phm" id="nkm" hidden role="dialog" aria-modal="true" aria-labelledby="nkm-t"><div class="phm-b">
+<div class="phm-k">Change nickname</div><div class="phm-t" id="nkm-t"></div>
+<p class="phm-p">This goes on the card and the TV straight away. Keep it friendly, and only change your own.</p>
+<input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
+<div class="phm-a"><button type="button" id="nkm-x">Cancel</button><button type="button" class="go" id="nkm-go" disabled>Save</button></div>
+<div class="phm-m" id="nkm-m" role="status"></div></div></div>
+<script>(function () {
+  var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', m = document.getElementById('nkm'), inp = document.getElementById('nkm-i'), go = document.getElementById('nkm-go'), msg = document.getElementById('nkm-m'), cnt = document.getElementById('nkm-c'), who = '', was = '';
+  function clean(v) { return String(v || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32); }
+  function sync() { var v = clean(inp.value); cnt.textContent = inp.value.length + ' / 32'; go.disabled = !v || v === was; }
+  function close() { m.hidden = true; document.body.style.overflow = ''; }
+  function open(p) { who = p; was = ((window.BDC && BDC.L.nicks) || {})[p] || ''; document.getElementById('nkm-t').textContent = p; inp.value = was; msg.textContent = ''; go.textContent = 'Save'; m.hidden = false; sync(); setTimeout(function () { inp.focus(); inp.select(); }, 50); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); open(b.getAttribute('data-nick')); }, true);
+  document.getElementById('nkm-x').onclick = close;
+  m.addEventListener('click', function (e) { if (e.target === m) close(); });
+  document.addEventListener('keydown', function (e) { if (!m.hidden && e.key === 'Escape') close(); if (!m.hidden && e.key === 'Enter' && !go.disabled) go.onclick(); });
+  inp.addEventListener('input', sync);
+  go.onclick = function () {
+    var v = clean(inp.value); if (!v || go.disabled) return; go.disabled = true; go.textContent = 'Saving…'; msg.textContent = '';
+    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, nickname: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.error || 'failed');
+        try { BDC.L.nicks = BDC.L.nicks || {}; BDC.L.nicks[who] = j.nickname || v; var st = BDC.st(); if (st[who]) st[who].nick = (j.nickname || v).toUpperCase(); } catch (_) {}
+        go.textContent = 'Saved'; msg.textContent = 'Done! ' + who + ' is now ' + (j.nickname || v) + '.';
+        setTimeout(function () { close(); try { var nv = j.nickname || v; document.querySelectorAll('.pull, #mb').forEach(function (root) { var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { if (was && n.nodeValue.indexOf(was) > -1) n.nodeValue = n.nodeValue.split(was).join(nv); if (was && n.nodeValue.indexOf(was.toUpperCase()) > -1) n.nodeValue = n.nodeValue.split(was.toUpperCase()).join(nv.toUpperCase()); } }); was = nv; if (!document.querySelector('.pull, #mb')) BDC.rerender(); } catch (_) {} }, 1200);
+      })
+      .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
+  };
+})();</script>
+</body>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
