@@ -11,7 +11,7 @@ def rep(old, new, count=1):
 # ---------- 1. Data: live sheet, no fake fallback ----------
 rep("const SHEET = null;",
 """const SHEET = { id: '1fhWWX016CjgRKcLO-qekAEg-VQvSdADKI9Tb_yDpvqE', pub: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSa4gFJZ5jcqahogFlLBzFsgNIFO6R-syD-aj4P_zCSWaQ5XjqaxpWLLU74fdFV7qQSH-qmcq7szyf6/pub', tabs: { setup: 191461754, players: 1399795872, nights: 914967033, games: 428013248, results: 1085297294, champions: 2114891820 } };
-const LIVE = /(^|\\.)baddarts\\.club$|\\.netlify\\.app$/.test(location.hostname);""")
+const LIVE = /(^|\\.)baddarts\\.club$|\\.github\\.io$/.test(location.hostname);""")
 rep("""  const get = gid => fetch(`${S.base}?gid=${gid}&single=true&output=csv`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('Sheet ' + gid + ' ' + r.status); return r.text(); }).then(parseCSV);""",
 """  const pub = (S.pub || '').split('?')[0];
   const urls = gid => [pub && `${pub}?gid=${gid}&single=true&output=csv`, `https://docs.google.com/spreadsheets/d/${S.id}/export?format=csv&gid=${gid}`, `https://docs.google.com/spreadsheets/d/${S.id}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`].filter(Boolean);
