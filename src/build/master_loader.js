@@ -36,6 +36,7 @@ async function loadSheet(S) {
   const seasons = seasR.filter(r => sn(r) !== null && (r.Name || '').trim()).map(r => ({ no: sn(r), name: r.Name.trim(), year: num(r.Year), acc: /^#[0-9a-f]{6}$/i.test(r.Colour || '') ? r.Colour : null,
     start: sheetDate(r['First Friday']), finale: sheetDate(r['Finale date']), total: num(r['Total weeks']), logo: r['Logo file'] ? 'assets/' + r['Logo file'] : false,
     side: (r['Side games'] || '').split(',').map(s => s.trim()).filter(Boolean), champion: (r.Champion || '').trim(), line: (r['Champion line'] || '').trim(),
+    capsule: String(r['Champion card'] || '').split('|').map(x => x.match(/^\s*(nick|style|photo)\s*:\s*(.*?)\s*$/i)).filter(Boolean).reduce((o, m) => (o[m[1].toLowerCase()] = m[2], o), {}),
     review: (r['Season review'] || '').trim(), verdicts: String(r['Player verdicts'] || '').split(/\n+/).map(x => x.match(/^\s*([^:]{1,30}):\s*(.+)$/)).filter(Boolean).reduce((o, m) => (o[m[1].trim()] = m[2].trim(), o), {}),
     points: [num(r['Points 1st']), num(r['Points 2nd']), num(r['Points 3rd']), num(r['Points others']), num(r['Bonus top score']), num(r['Bonus flair'])] })).sort((a, b) => a.no - b.no);
   if (!seasons.length) throw new Error('No seasons');
@@ -72,7 +73,7 @@ async function loadSheet(S) {
     history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
     (titles[c] = titles[c] || []).push(s.name);
-    archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: nicks[c], stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
+    archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: (s.capsule || {}).nick || nicks[c], capsule: Object.keys(s.capsule || {}).length ? { style: s.capsule.style || '', photo: s.capsule.photo || '', stars: titles[c].length } : null, stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
   });
   /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
   const looks = {}; players.forEach(p => { if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() }; });
