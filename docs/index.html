@@ -998,6 +998,10 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 .hero .hero-c{display:flex!important;justify-content:center}
 .lt{display:flex!important;flex-direction:column;align-items:stretch}.lt-fan{min-height:390px;width:100%}
 }
+.rs-ttl .hw-n b{font-size:clamp(76px,8vw,112px)}.rs-ttl .hero-t{font-size:clamp(30px,4.2vw,54px)}.rs-ttl .hw-n small{font-size:12px}
+@media(max-width:760px){.rs-ttl .hw-n b{font-size:clamp(60px,17vw,80px)}.rs-ttl .hero-t{font-size:clamp(26px,8vw,34px)}}
+@media(max-width:560px){.bd-rings{display:none!important}}
+@media(max-width:560px){.lt-fan{min-height:270px}.lt-fan .fc.l{transform:translateX(-50%) translateX(-46px) rotate(-12deg)!important}.lt-fan .fc.r{transform:translateX(-50%) translateX(46px) rotate(12deg)!important}.lt-fan .fc.m{transform:translateX(-50%) translateY(-10px)!important}}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -1529,12 +1533,12 @@ function weekBox(n, isLast, title) {
     return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small></span><span class="wr-ts">${tags}</span><span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\u2019s week"}</h2><div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div></div><div class="wk">${rows}</div></div>`;
 }
-function heroTitle(P) {
-  let t = esc(last.head || '').replace(new RegExp('\\s*\\b(?:in\\s+)?week\\s+' + last.n + '\\b', 'i'), '').trim();
+function heroTitle(P, w) { w = w || last;
+  let t = esc(w.head || '').replace(new RegExp('\\s*\\b(?:in\\s+)?week\\s+' + w.n + '\\b', 'i'), '').trim();
   if (/\b(wins|win|share|shares|takes|take)$/i.test(t)) t += '<span class="hw-it"> it</span>';
-  if (!t) t = 'Week ' + last.n;
+  if (!t) t = 'Week ' + w.n;
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
-  return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${last.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${last.n}: </span>${t}</h1></div>`;
+  return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
 function home() {
   const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p, prev = N > 1 ? tableAt(N - 1) : [];
@@ -1611,7 +1615,7 @@ function nights() {
 <aside class="wk-nav" style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">EVERY WEEK</div><div class="wk-strip">${innerWidth <= 760 ? list.map(({ n, i }) => `<button data-night="${i}" class="wk-b ${i === sel ? 'on' : ''}"><small>Week ${n.n}</small><span>${esc(n.head)}</span></button>`).join('') : nav}</div><button id="allw" class="btn" style="border-style:dashed;color:var(--soft);font-size:13px">${S.all ? 'Show fewer' : `Show all ${N} weeks`}</button></aside>
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
-<h1 style="font-size:clamp(30px,4vw,44px);line-height:1.05;text-wrap:balance">${esc(cur.head)}</h1>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px">${esc(cur.report)}</p>` : ''}</div>
+<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px">${esc(cur.report)}</p>` : ''}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 <div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
 <div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div>
@@ -2128,7 +2132,7 @@ function afterRender(key) {
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
 /* the podium trio, fanned out like a hand of cards */
 function podFan() { const sm = innerWidth < 560, top = [standings[1], standings[0], standings[2]];
-  return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .74 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
+  return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .62 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
 function leadTable() {
   const prev = N > 1 ? tableAt(N - 1) : [], lead = standings[0], lp = lead.name;
   const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
@@ -2156,7 +2160,7 @@ function render() {
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { drawRace(); countUp(); } else if (FIN) countUp();
   watchCards(); afterRender(key);
-  const sb = document.getElementById('ssub'); if (sb) sb.textContent = FIN && !FIN.cur ? `${FIN.key} · Final table` : FIN ? `${SEASON} · Final table` : N ? `${SEASON} · Week ${N} of ${L.total || '?'}` : `${SEASON} · starts ${L.start || 'soon'}`;
+  const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
     document.getElementById('pa').onchange = e => { S.a = e.target.value; S.b = S.b || standings[1].name; keep(); render(); }; document.getElementById('pb').onchange = e => { S.b = e.target.value; S.a = S.a || standings[0].name; keep(); render(); }; }
@@ -2306,6 +2310,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='eb0b50e26b';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='6b373c99ca';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
