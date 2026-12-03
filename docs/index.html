@@ -1343,15 +1343,17 @@ const cardOf = p => { const s = ST[p], tally = n => String(n || 0);
   return Object.assign({ img: '', maskCls: '' }, IMAGES[p] || {}, { name: p, nick: s.nick, rank: s.rank, pts: s.pts, stats, spark, pwr: PWR[p], shiny: p === SHINY, collection: collectionOf(p), stickers: stickersFor(p).map(st => Object.assign({}, st, { rot: (hsh(p + st.label) % 15) - 7 })) }); };
 /* power rating: Elo across every season. Each week every pair who played is a mini match (higher finish wins, same finish halves);
    beating someone rated above you earns more. Everyone starts at 1000; one week moves a rating by 48 at most. */
+const PWR_AKA = { Will: 'Willy', Ange: 'Anj' };   /* same person under another name: keep one rating */
 const PWR = (() => { const R = {}, before = {}, games = {};
   const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
   const weeks = hs.length ? hs.flatMap(h => h.nights.slice().sort((a, b) => a.n - b.n)) : (L.nights || []);
-  weeks.forEach(n => { const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== ''); if (rs.length < 2) return;
+  weeks.forEach(n => { const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: r.f })); if (rs.length < 2) return;
     const k = 48 / (rs.length - 1), d = {};
     rs.forEach(r => { if (R[r.p] == null) R[r.p] = 1000; before[r.p] = R[r.p]; d[r.p] = 0; });
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j], e = 1 / (1 + Math.pow(10, (R[b.p] - R[a.p]) / 400)), sc = +a.f < +b.f ? 1 : +a.f === +b.f ? .5 : 0; d[a.p] += k * (sc - e); d[b.p] -= k * (sc - e); }
     rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; }); });
   const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p] }; });
+  Object.keys(PWR_AKA).forEach(a => { if (out[PWR_AKA[a]]) out[a] = out[PWR_AKA[a]]; });
   return out; })();
 const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)}${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';
 /* ---------- card markup ---------- */
@@ -2458,6 +2460,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='38b7fab785';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='1d12f04cfb';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
