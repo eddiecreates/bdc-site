@@ -210,7 +210,11 @@ async function loadSheet(S) {
   const pub = (S.pub || '').split('?')[0];
   const urls = gid => [pub && `${pub}?gid=${gid}&single=true&output=csv`, `https://docs.google.com/spreadsheets/d/${S.id}/export?format=csv&gid=${gid}`, `https://docs.google.com/spreadsheets/d/${S.id}/gviz/tq?tqx=out:csv&gid=${gid}`].filter(Boolean);
   const get = async (gid, optional) => { for (const u of urls(gid)) { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; return parseCSV(tx); } catch (e) {} } if (optional) return []; throw new Error('Sheet ' + gid); };
-  const [seasR, players, weeksR, gamesR, results, rulesR, grid] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null)]);
+  /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
+  const frozenP = (async () => { try { if (typeof IMG_BASE === 'undefined') return null; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal }); clearTimeout(t); return r.ok ? (await r.json()).seasons || null : null; } catch (e) { return null; } })();
+  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP]);
+  if (frozen) Object.keys(frozen).forEach(k => { const no = +k, f = frozen[k], keep = rows => rows.filter(r => num(r.Season) !== no);
+    if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
   const nicks = {}, imgKeys = {};
   players.forEach(p => { if (!p.Player) return; if (p.Nickname) nicks[p.Player] = p.Nickname; if (p['Image key']) imgKeys[p.Player] = p['Image key'].toLowerCase(); });
@@ -234,7 +238,7 @@ async function loadSheet(S) {
   }).filter(n => n.r.length);
   const bare = (w, r) => ({ n: w, date: '', game: '', side: '', head: '', report: '', moment: '', tv: null, by: [], top: null, hiAvg: null, flair: null, flairWhy: '', games: [], r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' })) });
   seasons.forEach(s => { s.nights = nightsOf(s);
-    if (s.no === S1LIVE.no && grid && grid.length) { const have = new Set(s.nights.map(n => n.n)); grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r))); s.nights.sort((a, b) => a.n - b.n); }
+    if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) { const have = new Set(s.nights.map(n => n.n)); grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r))); s.nights.sort((a, b) => a.n - b.n); }
     s.nights.forEach(n => { if (!n.head || n.head === `Week ${n.n}`) { const w = n.r.filter(r => r.f === 1).map(r => r.p); n.head = w.length ? (w.length > 1 ? `${jn(w)} share week ${n.n}` : `${w[0]} wins week ${n.n}`) : `Week ${n.n}`; } });
     s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total); });
   const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
@@ -432,6 +436,6 @@ async function loadSheet(S) {
   const h = +location.hash.replace('#ch', ''); showChannel(h >= 1 && h <= CH.length ? h - 1 : 0);
 })();
 </script>
-<script>(function(){var B='6a8ac81df6';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='51122a244c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
