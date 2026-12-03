@@ -594,5 +594,24 @@ rep("</body>", r"""<div class="phm" id="phm" hidden role="dialog" aria-modal="tr
 })();</script>
 </body>""")
 
+# ---- audit fixes (3 Dec) ----
+# Results: hide Previous/Next when there's nowhere to go
+rep('<button class="btn" id="prevw">Previous week</button><button class="btn" id="nextw">Next week</button>', '<button class="btn" id="prevw"${S.night > 0 ? \'\' : \' style="visibility:hidden"\'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? \'\' : \' style="visibility:hidden"\'}>Next week</button>')
+# Archive case label: the year is already shown underneath, so keep the label to one line
+rep("<span>${esc(a.champion)} · ${esc(a.season)} · ${esc(String(a.year || ''))}</span>", "<span>${esc(a.champion)} · ${esc(a.season)}</span>")
+rep("</style>", """.sl-tag>span[style*="font-weight:600"]{flex:none}@media(min-width:761px){.sl-tag:has(b[style]){padding-bottom:18px}}.sl-tag .sl-pt:has(b[style]){flex:1 1 auto;min-width:0;justify-content:flex-end}.sl-tag .sl-pt b[style]{white-space:normal;flex:0 1 auto;min-width:0;text-align:right}
+.pq .pq-s{white-space:normal!important;max-width:55%;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media(max-width:760px){.sl-tag .sl-pt{flex-direction:column;align-items:center}.sl-tag .sl-pt b[style]{margin-left:0!important;text-align:center}button.ph-btn.ph-btn{position:static;margin:4px auto 0}.cmp{grid-template-columns:44px minmax(0,1fr) 88px minmax(0,1fr) 44px!important}.cmp .num{font-size:18px!important}.cmp>span:nth-child(3){letter-spacing:.08em!important;font-size:11px!important}}
+</style>""")
+
+# points-only seasons (Season 1) have no 180 or flair data: show points-based records instead of "0 · Nobody yet"
+rep("['180 club', t180.length, t180.map(r => `${r.p} · Week ${r.n}`).join(', ') || 'Nobody yet'], ", "...(L.full ? [['180 club', t180.length, t180.map(r => `${r.p} · Week ${r.n}`).join(', ') || 'Nobody yet']] : [['Ever present', ST[ma].played, `${ma} · ${ST[ma].played} of ${N} weeks`]]), ")
+rep("['Total flairs', fmax, fmax ? fwho.joinAnd() : 'Nobody yet'], ", "...(L.full ? [['Total flairs', fmax, fmax ? fwho.joinAnd() : 'Nobody yet']] : [(() => { const pc = {}; L.nights.forEach(n => n.r.forEach(r => { if (r.f <= 3) pc[r.p] = (pc[r.p] || 0) + 1; })); const mx = Math.max(0, ...Object.values(pc)); return ['Most podiums', mx, Object.keys(pc).filter(q => pc[q] === mx).joinAnd()]; })()]), ")
+
+# card back: tidier sticker pile (each sticker peeks out, gentler tilt, clear of the form line)
+rep('<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.2 + c.collection.length * 1.15}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * 1.05}em;z-index:${i};top:${((hsh(x.label + c.name) % 5) - 2) * .12}em;rotate:${(hsh(c.name + x.label + i) % 29) - 14}deg">',
+    '<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.4 + (c.collection.length - 1) * Math.min(1.7, 8.5 / c.collection.length)}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * Math.min(1.7, 8.5 / c.collection.length)}em;z-index:${i};top:${((hsh(x.label + c.name) % 3) - 1) * .1}em;rotate:${(hsh(c.name + x.label + i) % 13) - 6}deg">')
+rep("</style>", ".pc-col{margin-top:.55em}\n</style>")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
