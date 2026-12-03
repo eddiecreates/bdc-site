@@ -24,7 +24,10 @@ h1{font-family:Kanit,sans-serif;font-weight:900;font-style:italic;text-transform
 .sec h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .row.one{grid-template-columns:minmax(0,1fr)}
-label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+#dt{height:44px;line-height:22px}#today{width:100%;height:44px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0F1216;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
@@ -64,7 +67,7 @@ details.sec summary span{color:var(--muted);text-transform:none;letter-spacing:0
 <body>
 <div class="wrap">
 <h1>Week sheet</h1>
-<p class="sub">Filling in for the score keeper? Fill this in after the games, add a photo of the chalkboard and tap Send. The results go on the site once they’re added to the table.</p>
+<p class="sub">Filling in for the score keeper? Fill this in after the games, add a photo of the chalkboard if you have one, and tap Share. The results go on the site once they’re added to the table.</p>
 
 <section class="sec"><h2>Date played</h2>
 <div class="row"><label>Date<input id="dt" type="date"></label><label>&nbsp;<button class="btn" id="today" type="button">Today</button></label></div>
