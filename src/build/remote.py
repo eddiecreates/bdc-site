@@ -12,7 +12,7 @@ if not tv:
     # static CSS masks for the original players
     s = re.sub(r'url\(assets/([a-z0-9_-]+-(?:outline|foil-mask)\.png)\)', r'url(' + BASE + r'players/\1)', s)
     rep("img: `assets/${k}-card.jpg`", "img: `${IMG_BASE}players/${k}-card.jpg`")
-    rep('src="assets/${CUT[', 'src="${IMG_BASE}players/${CUT[', 5)
+    rep('src="assets/${CUT[', 'src="${IMG_BASE}players/${CUT[', 3)
     rep("--m:url(assets/${esc(c.maskCls.slice(3))}-foil-mask.png)", "--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)")
     s = s.replace("'assets/season-logo.webp'", "IMG_BASE + 'seasons/ggpwdc-logo.webp'")
     s = s.replace('"assets/season-logo.webp"', '"' + BASE + 'seasons/ggpwdc-logo.webp"')
