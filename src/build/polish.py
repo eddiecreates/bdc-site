@@ -686,5 +686,84 @@ rep("</body>", r"""<div class="phm" id="nkm" hidden role="dialog" aria-modal="tr
 })();</script>
 </body>""")
 
+# ---- card customisation (backgrounds, finishes, glows) ----
+_D = os.path.dirname(os.path.abspath(__file__))
+rep("function cardHTML(", open(os.path.join(_D, 'customise_card.js'), encoding='utf-8').read() + "\nfunction cardHTML(")
+rep("</style>", open(os.path.join(_D, 'customise_card.css'), encoding='utf-8').read() + "\n</style>")
+rep("const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;", "const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0, LK = czLook(c.name, opt);")
+# position = border only; the rainbow holo behind the photo is now an unlock
+rep("${t ? `<div class=\"pc-foil ${esc(c.maskCls)}${t ? (c.dk ? ' hbg dk' : ' hbg') : ''}\">", "${czBg(LK, c)}${LK.bg === 'bg:holo' ? `<div class=\"pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}\">")
+rep("animation-delay:${lag}s\"></div>` : ''}</div>` : '';", "animation-delay:${lag}s\"></div>` : ''}${czGlow(LK, c)}</div>` : '';")
+rep('${gloss}${sparkles}', '${gloss}${sparkles}${czStars(c, opt)}')
+rep("window.BDC = { L, st: () => ST,", "window.BDC = { L, st: () => ST, card: (p, w, o) => cardHTML(cardOf(p), w, o), czItems: s => czItems(s), czUnlocked: p => czUnlocked(p), czLook: (p, o) => czLook(p, o),")
+rep('<link href="https://fonts.googleapis.com/css2?family=', '<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Caveat:wght@600&family=')
+CZB = '<button class="ph-big cz-big" data-cz="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Card style<small>Backgrounds you\'ve unlocked</small></span></button>'
+assert s.count(NICK) == 2; s = s.replace(NICK, NICK + CZB)
+rep("</body>", r"""<div class="phm czm" id="czm" hidden role="dialog" aria-modal="true" aria-labelledby="czm-t"><div class="phm-b">
+<div class="phm-k">Card style</div><div class="phm-t" id="czm-t"></div>
+<div class="czm-top"><div class="czm-card" id="czm-card"></div><div class="czm-side" id="czm-rows"></div></div>
+<div class="czm-how" id="czm-how"></div>
+<div class="phm-a"><button type="button" id="czm-x">Cancel</button><button type="button" class="go" id="czm-go" disabled>Save</button></div>
+<div class="phm-m" id="czm-m" role="status"></div></div></div>
+<script>(function () {
+  var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+  var m = document.getElementById('czm'), go = document.getElementById('czm-go'), msg = document.getElementById('czm-m'), how = document.getElementById('czm-how'), who = '', sel = {}, was = '';
+  var SW = { holo: 'conic-gradient(#ff7ad1,#ffe27a,#7dffc9,#76cfff,#c792ff,#ff7ad1)', board: 'radial-gradient(circle,#c8102e 0 22%,#0a8a3c 23% 34%,#141414 35% 62%,#eadcb8 63%)', flames: 'linear-gradient(0deg,#ffe066,#ff7a1a 45%,#b3160b)', chalk: '#1e2b25', rocky: 'radial-gradient(circle at 35% 30%,#bdb8ae,#5b5954)', diamond: 'linear-gradient(135deg,#ffffff,#9fc9e6 50%,#e8f6ff)', glitter: 'radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#e98bd0,#8f7bf0,#5fd0e8)', wood: 'repeating-linear-gradient(90deg,#7a4a24 0 4px,#5c3518 4px 5px)', ton: 'linear-gradient(110deg,#9aa1ab,#fff 50%,#9aa1ab)', ice: 'linear-gradient(135deg,#ffd6f2,#bff0ff,#e2ffd0)', prism: 'conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d)', sig: '#f8fbff', streak: '#3BE37A', tb: '#8FDFFF', neon: 'conic-gradient(#ff3d7f,#ffd23d,#3dff8b,#3dd2ff,#b13dff,#ff3d7f)', void: 'radial-gradient(circle,#08020f 45%,#6b2cff)', white: '#fff', gold: 'radial-gradient(circle at 35% 30%,#fff3c4,#F5C542 45%,#a87412)' };
+  var SLOTS = [['bg', 'Card style']];
+  function key(id) { return (id || '').split(':')[1] || ''; }
+  function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw() {
+    var un = BDC.czUnlocked(who);
+    document.getElementById('czm-card').innerHTML = BDC.card(who, 190, { cz: sel, nowear: 1 });
+    document.getElementById('czm-rows').innerHTML = SLOTS.map(function (s) {
+      var items = BDC.czItems(s[0]);
+      return '<div class="czm-row"><div class="czm-chips"><button data-czs="' + s[0] + '" data-czi="" class="' + (!sel[s[0]] ? 'on' : '') + '"><i></i>Plain</button>' + items.map(function (x) {
+        var k = key(x.id).replace(/\d+$/, ''), lock = un.indexOf(x.id) < 0, bg = x.col || SW[k] || '#2a2f38';
+        return '<button data-czs="' + s[0] + '" data-czi="' + x.id + '" data-how="' + esc(x.how) + '" data-lbl="' + esc(x.label) + '" class="' + (sel[s[0]] === x.id ? 'on' : '') + (lock ? ' lock' : '') + '"><i style="background:' + bg + '"></i>' + esc(x.label) + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    go.disabled = JSON.stringify(sel) === was;
+  }
+  function close() { m.hidden = true; document.body.style.overflow = ''; }
+  function open(p) {
+    if (!window.BDC || !BDC.st()[p]) return;
+    who = p; var lk = BDC.czLook(p); sel = { bg: lk.bg }; was = JSON.stringify(sel);
+    document.getElementById('czm-t').textContent = p; msg.textContent = ''; go.textContent = 'Save';
+    var n = BDC.czUnlocked(p).filter(function (i) { return i.indexOf('bg:') === 0; }).length; how.innerHTML = n ? 'You’ve unlocked <b>' + n + '</b> of ' + BDC.czItems('bg').length + '. Tap one to try it on. Locked ones show how to get them.' : 'None unlocked yet. Tap any of them to see how to get it.' + (BDC.czUnlocked(p).indexOf('fin:sig') > -1 ? '' : '');
+    m.hidden = false; draw();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cz]'); if (!b) return; e.preventDefault(); e.stopPropagation(); open(b.getAttribute('data-cz')); }, true);
+  m.addEventListener('click', function (e) {
+    if (e.target === m) return close();
+    var c = e.target.closest('[data-czs]'); if (!c) return;
+    var id = c.getAttribute('data-czi'), slot = c.getAttribute('data-czs');
+    if (c.classList.contains('lock')) { how.innerHTML = '<b>' + c.getAttribute('data-lbl') + '</b> is locked. To unlock it: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '.'; return; }
+    sel[slot] = id; how.innerHTML = id ? '<b>' + c.getAttribute('data-lbl') + '</b>. Unlocked: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '.' : 'Plain background, as it comes.';
+    draw();
+  });
+  document.getElementById('czm-x').onclick = close;
+  document.addEventListener('keydown', function (e) { if (!m.hidden && e.key === 'Escape') close(); });
+  go.onclick = function () {
+    if (go.disabled) return; go.disabled = true; go.textContent = 'Saving…'; msg.textContent = '';
+    var done = function () {
+      try { var cz = BDC.L.cz = BDC.L.cz || {}; cz.looks = cz.looks || {}; cz.looks[who] = { bg: sel.bg || '' }; (globalThis.__CZ_SAVED = globalThis.__CZ_SAVED || {})[who] = 1; } catch (_) {}
+      go.textContent = 'Saved'; msg.textContent = 'Saved. That’s your card now.';
+      setTimeout(function () { close(); try { var pc = document.querySelector('.pull .pcard'); if (pc) { var w = parseInt(pc.style.width, 10) || 300, t = document.createElement('div'); t.innerHTML = BDC.card(who, w); pc.replaceWith(t.firstElementChild); } if (!document.querySelector('.pull, #mb')) BDC.rerender(); } catch (_) {} }, 900);
+    };
+    if (globalThis.__CZ_DEMO) return done();
+    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, look: { bg: sel.bg || '' } }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error(j && j.error || 'failed'); done(); })
+      .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
+  };
+})();</script>
+</body>""")
+
+# new trophy: Ton-up finish (check out over 100), unlocks the Diamond card style
+rep("['bullseye', 'Bullseye', 'Finish on the bull', 'dot'],", "['bullseye', 'Bullseye', 'Finish on the bull', 'dot'], ['bigco', 'Ton-up finish', 'Check out over 100', 'gem'],")
+rep("if (r.bull) un('bullseye');", "if (r.bull) un('bullseye'); s.bc = Math.max(s.bc || 0, r.co || 0); if ((r.co || 0) > 100) un('bigco');")
+rep("fifty: `Best average so far: ${s.ba}` };", "fifty: `Best average so far: ${s.ba}`, bigco: `Best checkout so far: ${s.bc || 0}` };")
+rep("spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z' };", "spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z', gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16' };")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
