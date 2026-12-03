@@ -111,18 +111,20 @@ rep('<img class="pc-bimg" src="${esc(c.img)}" alt="">', '<img class="pc-bimg" sr
 rep('<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://eddiecreates.github.io" crossorigin><link rel="preconnect" href="https://docs.google.com">')
 
 # ---------- 4. phone tabs at the bottom ----------
+rep('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
+rep('</style>', 'header{padding-top:env(safe-area-inset-top)}\n</style>')
 i = s.index('<div class="tabbar" id="tabbar"'); j = s.index('</div>', i) + 6
 bar = s[i:j]; s = s[:i] + s[j:]
 rep('</header>', '</header>' + bar)
 rep('</style>', """/* phone: tabs pinned to the bottom of the screen */
 @media(max-width:760px){
 body .tabbar,body.mini .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;order:0;width:auto;margin:0;flex:none;display:flex;gap:2px;
-  padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(9,12,19,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--pan-b,#232833)}
+  padding:6px 6px max(18px, calc(env(safe-area-inset-bottom) + 10px));background:rgba(9,12,19,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--pan-b,#232833)}
 body .tabbar a,body.mini .tabbar a{min-height:48px!important;padding:6px 0 5px!important;gap:4px!important;font-size:10px!important;letter-spacing:.02em!important}
 body .tabbar a svg,body.mini .tabbar a svg{width:22px!important;height:22px!important}
-body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-.demo-bar{bottom:calc(80px + env(safe-area-inset-bottom))!important}
-#bdcnew{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.demo-bar{bottom:calc(94px + env(safe-area-inset-bottom))!important}
+#bdcnew{top:auto;bottom:calc(98px + env(safe-area-inset-bottom))}
 }
 </style>""")
 
