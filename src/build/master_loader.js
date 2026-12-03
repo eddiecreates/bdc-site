@@ -69,11 +69,14 @@ async function loadSheet(S) {
     let sk = { c: 0 }; t.forEach(x => { let c = 0; ns.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
     const t180 = ns.flatMap(n => n.r.filter(r => r.t180 > 0).map(r => `${r.p} · Week ${n.n}`));
     const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(t.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], t180.length ? [['180 club', t180.length, t180.join(', ')]] : []);
-    history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, r: n.r.map(r => ({ p: r.p, f: r.f, tot: r.tot })) })) };
+    history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
     (titles[c] = titles[c] || []).push(s.name);
     archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: nicks[c], stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
   });
+  /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
+  const looks = {}; players.forEach(p => { if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() }; });
+  const cz = { looks, seasons: seasons.filter(s => s.nights.length).map(s => ({ no: s.no, name: s.name, acc: s.acc })) };
   const all = cur.nights.flatMap(n => n.r), full = all.length > 0 && all.every(r => r.avg !== null);
   if (!full) all.forEach(r => { if (r.avg === null) r.avg = 0; });
   const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
@@ -81,5 +84,5 @@ async function loadSheet(S) {
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
-    points: cur.points, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+    points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
