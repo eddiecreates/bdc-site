@@ -9,6 +9,7 @@ python3 build/clean.py workclean/index.html 29
 python3 build/tv_build.py workclean/index.html workclean --site
 python3 build/remote.py --tv workclean/tv.html
 rm -f workclean/assets/*-card.jpg workclean/assets/*-cut.webp workclean/assets/*-outline.png workclean/assets/*-foil-mask.png workclean/assets/season-logo.webp
+python3 build/version_bust.py workclean
 # sanity checks before publishing: the design layer and live-data switch must be present
 grep -q "function seasonReview" workclean/index.html
 grep -q "github" workclean/index.html
