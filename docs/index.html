@@ -874,6 +874,7 @@ button.ph-big{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-
 .pc-col{margin-top:.55em}
 .rc-bar{display:flex;gap:6px;margin-top:10px}.rc-bar button{all:unset;cursor:pointer;font-family:var(--bc);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid #3A404C;color:#CFD5DF}.rc-bar button.on{background:var(--acc);border-color:var(--acc);color:#0B0D10}
 .legend.rc-lg{flex-wrap:wrap;gap:2px}.legend.rc-lg button.off{opacity:.38}.legend.rc-lg button.off span{background:transparent!important;box-shadow:inset 0 0 0 1.5px #7E8593}
+button.ph-big.nk-big{margin-top:10px}.phm-in{all:unset;box-sizing:border-box;display:block;width:100%;margin:0 0 6px;padding:13px 14px;border-radius:10px;background:#1b2028;border:1px solid rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600}.phm-in:focus{border-color:var(--acc)}.phm-c{font-size:12px;color:var(--muted);text-align:right;margin:0 0 14px}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -1031,6 +1032,7 @@ async function boot() {
 }
 
 function app(L) {
+window.BDC = { L, st: () => ST, rerender: () => render(), openCard: p => openCard(p) };
 document.body.classList.remove('boot');
 const IMAGES = {}, CUT = {};
 Object.keys((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' }).forEach(p => { const k = ((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' })[p]; if (ASSET_KEYS.indexOf(k) < 0) return; IMAGES[p] = { img: `${IMG_BASE}players/${k}-card.jpg`, maskCls: 'pm-' + k, lineCls: 'pl-' + k, dk: DARK_KEYS.indexOf(k) > -1 ? 1 : 0 }; CUT[p] = k; });
@@ -1276,7 +1278,7 @@ ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">Week by week</div><div class="pp-bars">${bars}</div><div class="pp-ax"><span>W${L.nights[0].n}</span><span>W${L.nights[N - 1].n}</span></div></div>
 <div class="pp-sec"><div class="pp-l">Personal bests</div>${best}</div>
 <div class="pp-sec"><div class="pp-l">Head to head <span>weeks finished above · below</span></div>${(() => { const nem = h2h.filter(x => x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w) || b.l - a.l)[0], own = h2h.filter(x => x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w)[0];
-    return nem || own ? `<div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l}</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l}</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div>` : ''; })()}${h2hRows || '<div class="pp-row"><span>No shared weeks yet</span></div>'}</div><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it's approved</small></span></button></div>`;
+    return nem || own ? `<div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l}</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l}</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div>` : ''; })()}${h2hRows || '<div class="pp-row"><span>No shared weeks yet</span></div>'}</div><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it's approved</small></span></button><button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Change nickname<small>Goes on the card straight away</small></span></button></div>`;
 }
 
 function closeCard() { const m = document.getElementById('modal'), mb = document.getElementById('mb'); if (!mb || mb.classList.contains('out')) return; mb.classList.add('out'); setTimeout(() => { m.innerHTML = ''; }, 340); }
@@ -1655,7 +1657,7 @@ function careerPanel(p) {
 <div class="cr-tiles cp-tiles">${tiles.map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${esc(t[2])}</span></div>`).join('')}</div>
 ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">Season by season</div><div class="cp-scroll"><table class="cr-t"><thead><tr><th>Season</th><th class="r">Finish</th><th class="r">Pts</th><th class="r">Won</th><th class="r">Played</th><th class="r cp-hm">Per wk</th></tr></thead><tbody>${rows.map(r => `<tr><td><span class="sw" style="background:${(Object.values(H).find(h => (h.seasonNo || 1) === r.no) || {}).acc || 'var(--acc)'}"></span>${esc(r.name)}${r.live ? ' <span class="mv nw" style="margin-left:6px">LIVE</span>' : ''}</td><td class="r">${ordn(r.pos)}${r.pos === 1 && !r.live ? ' <span style="color:#E8C35A">★</span>' : ''}</td><td class="r">${r.pts}</td><td class="r">${r.wins}</td><td class="r">${r.played}/${r.weeks}</td><td class="r cp-hm">${(r.pts / Math.max(1, r.played)).toFixed(2)}</td></tr>`).join('')}</tbody></table></div></div>
-<div class="pp-sec"><div class="pp-l">All-time rivals <span>weeks finished above · below</span></div><div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l} all time</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l} all time</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div></div><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it's approved</small></span></button></div>`;
+<div class="pp-sec"><div class="pp-l">All-time rivals <span>weeks finished above · below</span></div><div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l} all time</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l} all time</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div></div><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it's approved</small></span></button><button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Change nickname<small>Goes on the card straight away</small></span></button></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) { S.cp = b.dataset.cp; render(); return; } const c = e.target.closest('[data-career]'); if (c) { e.preventDefault(); S.cp = c.dataset.career; closeCard(); document.querySelectorAll('.pull').forEach(x => x.remove()); if (location.hash === '#career') render(); else location.hash = 'career'; } });
 const PAGES = { home, deck, nights, compare, archive, rules };
@@ -2006,6 +2008,36 @@ boot();
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.ok) { go.textContent = 'Sent'; msg.textContent = 'Thanks! Your new photo goes on your card once it’s approved.'; setTimeout(close, 2600); } else { throw new Error(j && j.error || 'failed'); } })
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t send it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
+  };
+})();</script>
+<div class="phm" id="nkm" hidden role="dialog" aria-modal="true" aria-labelledby="nkm-t"><div class="phm-b">
+<div class="phm-k">Change nickname</div><div class="phm-t" id="nkm-t"></div>
+<p class="phm-p">This goes on the card and the TV straight away. Keep it friendly, and only change your own.</p>
+<input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
+<div class="phm-a"><button type="button" id="nkm-x">Cancel</button><button type="button" class="go" id="nkm-go" disabled>Save</button></div>
+<div class="phm-m" id="nkm-m" role="status"></div></div></div>
+<script>(function () {
+  var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', m = document.getElementById('nkm'), inp = document.getElementById('nkm-i'), go = document.getElementById('nkm-go'), msg = document.getElementById('nkm-m'), cnt = document.getElementById('nkm-c'), who = '', was = '';
+  function clean(v) { return String(v || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32); }
+  function sync() { var v = clean(inp.value); cnt.textContent = inp.value.length + ' / 32'; go.disabled = !v || v === was; }
+  function close() { m.hidden = true; document.body.style.overflow = ''; }
+  function open(p) { who = p; was = ((window.BDC && BDC.L.nicks) || {})[p] || ''; document.getElementById('nkm-t').textContent = p; inp.value = was; msg.textContent = ''; go.textContent = 'Save'; m.hidden = false; sync(); setTimeout(function () { inp.focus(); inp.select(); }, 50); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); open(b.getAttribute('data-nick')); }, true);
+  document.getElementById('nkm-x').onclick = close;
+  m.addEventListener('click', function (e) { if (e.target === m) close(); });
+  document.addEventListener('keydown', function (e) { if (!m.hidden && e.key === 'Escape') close(); if (!m.hidden && e.key === 'Enter' && !go.disabled) go.onclick(); });
+  inp.addEventListener('input', sync);
+  go.onclick = function () {
+    var v = clean(inp.value); if (!v || go.disabled) return; go.disabled = true; go.textContent = 'Saving…'; msg.textContent = '';
+    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, nickname: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.error || 'failed');
+        try { BDC.L.nicks = BDC.L.nicks || {}; BDC.L.nicks[who] = j.nickname || v; var st = BDC.st(); if (st[who]) st[who].nick = (j.nickname || v).toUpperCase(); } catch (_) {}
+        go.textContent = 'Saved'; msg.textContent = 'Done! ' + who + ' is now ' + (j.nickname || v) + '.';
+        setTimeout(function () { close(); try { var nv = j.nickname || v; document.querySelectorAll('.pull, #mb').forEach(function (root) { var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { if (was && n.nodeValue.indexOf(was) > -1) n.nodeValue = n.nodeValue.split(was).join(nv); if (was && n.nodeValue.indexOf(was.toUpperCase()) > -1) n.nodeValue = n.nodeValue.split(was.toUpperCase()).join(nv.toUpperCase()); } }); was = nv; if (!document.querySelector('.pull, #mb')) BDC.rerender(); } catch (_) {} }, 1200);
+      })
+      .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
 </body>
