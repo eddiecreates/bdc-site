@@ -58,6 +58,8 @@ def drop(inbox, i):
 def apply(inbox, assets, i):
     key, d = key_of(i), f'{inbox}/pending/{i}'
     for n in FILES: shutil.copy(f'{d}/{key}-{n}', f'{assets}/players/{key}-{n}')
+    if os.path.exists(f'{d}/{key}-cutout.png'):
+        os.makedirs(f'{assets}/cutouts', exist_ok=True); shutil.copy(f'{d}/{key}-cutout.png', f'{assets}/cutouts/{key}-cutout.png')
     pj = f'{assets}/players.json'; data = json.load(open(pj))
     if key not in data['players']:
         data['players'].append(key)
