@@ -14,14 +14,14 @@ This repository is the whole website: its source and the live site.
 Run everything from `src/`:
 ```
 bash build/build.sh     # site/ -> work/   (base patches + image compression)
-bash build/release.sh   # work/ -> workb/ (Version B layer, TV, week sheet) -> workclean/ (live data, no snapshot) -> ../docs/ + a zip
+bash build/release.sh   # work/ -> workb/ (Version B layer, TV, week sheet) -> workclean/ (live data, no snapshot) -> ../docs/
 ```
 Then commit `src/` and `docs/` together and push.
 
 ### Build chain
 - **build.sh:** copies `site/` to `work/`, then runs `patch.py`, `compress.py` and the icons from `og/`.
 - **build_b.sh:** copies `work/` to `workb/`, then runs `polish.py`, `remote.py`, `tv_build.py --site`, `remote.py --tv` and `week_skin.py`.
-- **release.sh:** copies `workb/` to `workclean/`, then runs `clean.py` (SNAPSHOT = null, empty built-in HISTORY), rebuilds TV, strips player images, writes the zip and replaces `../docs` (keeping `docs/CNAME`).
+- **release.sh:** copies `workb/` to `workclean/`, then runs `clean.py` (SNAPSHOT = null, empty built-in HISTORY), rebuilds TV, strips player images and replaces `../docs` (keeping `docs/CNAME`).
 
 ### Key source files
 - **`polish.py`:** the main design layer. Changes go in as `rep(old, new)` string replacements appended before the final write. `rep` asserts that the old text exists.
