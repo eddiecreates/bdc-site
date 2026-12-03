@@ -872,6 +872,8 @@ button.ph-big{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-
 .pq .pq-s{white-space:normal!important;max-width:55%;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @media(max-width:760px){.sl-tag .sl-pt{flex-direction:column;align-items:center}.sl-tag .sl-pt b[style]{margin-left:0!important;text-align:center}button.ph-btn.ph-btn{position:static;margin:4px auto 0}.cmp{grid-template-columns:44px minmax(0,1fr) 88px minmax(0,1fr) 44px!important}.cmp .num{font-size:18px!important}.cmp>span:nth-child(3){letter-spacing:.08em!important;font-size:11px!important}}
 .pc-col{margin-top:.55em}
+.rc-bar{display:flex;gap:6px;margin-top:10px}.rc-bar button{all:unset;cursor:pointer;font-family:var(--bc);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid #3A404C;color:#CFD5DF}.rc-bar button.on{background:var(--acc);border-color:var(--acc);color:#0B0D10}
+.legend.rc-lg{flex-wrap:wrap;gap:2px}.legend.rc-lg button.off{opacity:.38}.legend.rc-lg button.off span{background:transparent!important;box-shadow:inset 0 0 0 1.5px #7E8593}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -1186,7 +1188,7 @@ const TOUCH = matchMedia('(hover: none)').matches;
 Object.defineProperty(Array.prototype, 'joinAnd', { value() { return this.length < 3 ? this.join(' & ') : this.slice(0, -1).join(', ') + ' & ' + this[this.length - 1]; } });
 const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
 function cardHTML(c, w = 230, opt = {}) {
-  const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : c.rank === 4 ? 0 : c.rank <= 6 ? 1 : c.rank <= 8 ? 2 : 3;
+  const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;
   const k = w / 230, t = c.rank <= 3 ? c.rank : 0, gid = 'rg' + t + '_' + (cardHTML.n = (cardHTML.n || 0) + 1), lag = -((hsh(c.name) % 70) / 10), r = Math.round(16 * k), compact = !!opt.compact;
   const stickers = c.stickers.slice().sort((a, b) => (PRI[a.label === '180' ? 'n180' : a.label === 'FLAIR' ? 'flair' : a.kind] ?? 9) - (PRI[b.label === '180' ? 'n180' : b.label === 'FLAIR' ? 'flair' : b.kind] ?? 9)).map((s, i) => stickerHTML(s, i, k, c.name)).join('');
   const img = c.img ? `<div class="pc-depth" style="animation-delay:${lag}s"><img class="pc-img" src="${esc(c.img)}" alt="">${q >= 0 && c.maskCls ? `<div class="uv" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${t ? `<div class="pc-foil ${esc(c.maskCls)}${t ? (c.dk ? ' hbg dk' : ' hbg') : ''}"><img class="pc-img" src="${esc(c.img)}" alt=""><div class="foil-a" style="animation-delay:${lag}s"></div><div class="foil-b" style="animation-delay:${lag}s"></div></div>` : ''}${c.lineCls ? `<div class="pc-line ${esc(c.lineCls)}" style="--lf:linear-gradient(115deg,${LF[t].join(',')});animation-delay:${lag}s"></div>` : ''}</div>` : '';
@@ -1300,7 +1302,7 @@ function seasonRecs() {
       ...(L.full ? [['Total flairs', fmax, fmax ? fwho.joinAnd() : 'Nobody yet']] : [(() => { const pc = {}; L.nights.forEach(n => n.r.forEach(r => { if (r.f <= 3) pc[r.p] = (pc[r.p] || 0) + 1; })); const mx = Math.max(0, ...Object.values(pc)); return ['Most podiums', mx, Object.keys(pc).filter(q => pc[q] === mx).joinAnd()]; })()]), ['Longest win streak', sm, swho.length === 1 ? `${swho[0].p} · weeks ${swho[0].end - sm + 1}–${swho[0].end}` : swho.map(x => x.p).joinAnd()]]; }
   return recs; }
 const SEEN_KEY = 'darts_seen';
-const condOf = r => r <= 3 ? '' : r === 4 ? 'Clean' : r <= 6 ? 'Worn' : r <= 8 ? 'Battered' : 'Wrecked';
+const condOf = r => '';
 function seenSnap() { const ranks = {}, stk = {}; P.forEach(p => { ranks[p] = ST[p].rank; stk[p] = collectionOf(p).reduce((a, x) => a + (x.n || 0), 0); }); return { season: SEASON, n: last.n, idx: N, ranks, stk }; }
 function seenGet() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch (e) { return null; } }
 function seenSave() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenSnap())); } catch (e) {} }
@@ -1352,23 +1354,26 @@ ${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--
 <div class="hero-c d-only" style="flex:1 1 300px;display:flex;justify-content:center">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 300, { delay: 150, pop: true })}</div>
 </section>
 ${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>
-<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px">Points by week · top four</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
+<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>
 </div>`;
 }
 function drawRace() {
   const box = document.getElementById('race'); if (!box) return;
-  const colors = ['var(--acc)', '#E9ECF1', '#C08A5A', '#7E8593'], top4 = standings.slice(0, 4).map(x => x.name);
-  const cum = top4.map(p => { const o = []; for (let k = 1; k <= N; k++) { const t = tableAt(k).find(x => x.name === p); o.push(t ? t.pts : 0); } return o; });
-  const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620, maxY = Math.max(5, Math.ceil(Math.max(...cum.map(c => c[c.length - 1])) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - v / maxY * 200;
-  const lines = top4.map((p, i) => `<polyline class="draw" points="${cum[i].map((v, j) => `${X(j)},${Y(v)}`).join(' ')}" fill="none" stroke="${colors[i]}" stroke-opacity="${!S.focus || S.focus === p ? 1 : .18}" stroke-width="${i ? 2.5 : 3.5}" stroke-linejoin="round"/>`).join('');
+  const RC = ['var(--acc)', '#E9ECF1', '#5B8DEF', '#E0607E', '#9B7BEA', '#3FC1C9', '#F08A4B', '#A3D86B', '#D98CC8', '#8FA3BF', '#C08A5A', '#6FD3A8', '#B0B6C2', '#7E8593'];
+  const all = standings.map(x => x.name), col = p => RC[all.indexOf(p) % RC.length];
+  if (!S.race) S.race = 'all';
+  const shown = S.race === 'all' ? all : S.race === 'top4' ? all.slice(0, 4) : all.filter(p => S.race.includes(p));
+  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = tableAt(k); all.forEach(p => { const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }
+  const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620, maxY = Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - v / maxY * 200;
+  const lines = shown.slice().reverse().map(p => `<polyline class="draw" points="${cum[p].map((v, j) => `${X(j)},${Y(v)}`).join(' ')}" fill="none" stroke="${col(p)}" stroke-opacity="${!S.focus || S.focus === p ? 1 : .15}" stroke-width="${all.indexOf(p) ? 2.3 : 3.4}" stroke-linejoin="round"/>`).join('');
   const labels = L.nights.map((n, i) => (i === 0 || (i + 1) % 4 === 0) ? `<text x="${X(i)}" y="282" fill="#7E8593" font-size="11" text-anchor="middle">W${n.n}</text>` : '').join('');
   const cols = L.nights.map((n, i) => `<rect data-hw="${i}" x="${X(i) - step / 2}" y="30" width="${step}" height="240" fill="transparent"/>`).join('');
-  box.innerHTML = `<svg viewBox="0 0 ${VW} 290" role="img" aria-label="Points by week for the top four" style="width:100%;height:auto;margin-top:12px"><line x1="40" y1="260" x2="${VW - 20}" y2="260" stroke="#262B35"/><line x1="40" y1="160" x2="${VW - 20}" y2="160" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="264" fill="#7E8593" font-size="11">0</text><text x="8" y="164" fill="#7E8593" font-size="11">${maxY / 2}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="260" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
-  document.getElementById('legend').className = 'legend' + (S.focus ? ' f' : '');
-  document.getElementById('legend').innerHTML = top4.map((p, i) => `<button data-focus="${esc(p)}" class="${S.focus === p ? 'on' : ''}"><span style="width:10px;height:10px;border-radius:50%;background:${colors[i]}"></span>${esc(p)}</button>`).join('');
+  box.innerHTML = `<div class="rc-bar"><button data-race="all" class="${S.race === 'all' ? 'on' : ''}">Everyone</button><button data-race="top4" class="${S.race === 'top4' ? 'on' : ''}">Top 4</button></div><svg viewBox="0 0 ${VW} 290" role="img" aria-label="Points by week" style="width:100%;height:auto;margin-top:8px"><line x1="40" y1="260" x2="${VW - 20}" y2="260" stroke="#262B35"/><line x1="40" y1="160" x2="${VW - 20}" y2="160" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="264" fill="#7E8593" font-size="11">0</text><text x="8" y="164" fill="#7E8593" font-size="11">${maxY / 2}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="260" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
+  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';
+  lg.innerHTML = all.map(p => `<button data-rp="${esc(p)}" class="${shown.includes(p) ? 'on' : 'off'}" aria-pressed="${shown.includes(p)}"><span style="width:10px;height:10px;border-radius:50%;background:${col(p)}"></span>${esc(p)}</button>`).join('');
   const ro = document.getElementById('readout'), hl = document.getElementById('hl');
-  const setHw = i => { if (i === null) { ro.textContent = TOUCH ? 'Tap the chart to see the points each week. Tap a name to highlight it.' : 'Hover the chart to see the points each week. Click a name to highlight it.'; hl.style.display = 'none'; return; } ro.textContent = `Week ${L.nights[i].n}  ·  ` + top4.map((p, j) => `${p} ${cum[j][i]}`).join('  ·  '); hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = ''; };
+  const setHw = i => { if (i === null) { ro.textContent = TOUCH ? 'Tap the chart to see the points each week. Tap a name to show or hide it.' : 'Hover the chart to see the points each week. Click a name to show or hide it.'; hl.style.display = 'none'; return; } ro.textContent = `Week ${L.nights[i].n}  ·  ` + shown.map(p => [p, cum[p][i]]).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${p} ${v}`).join('  ·  '); hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = ''; };
   setHw(null);
   box.querySelector('svg').addEventListener('mouseover', e => { const r = e.target.closest('rect[data-hw]'); if (r) setHw(+r.dataset.hw); });
   box.querySelector('svg').addEventListener('mouseleave', () => setHw(null));
@@ -1383,8 +1388,8 @@ function deck() {
   const order = standings.map(x => x.name), cw = innerWidth < 560 ? 136 : 210;
   const seg = `<div class="seg2" role="tablist"><button data-dv="cards" class="${S.dv !== 'album' ? 'on' : ''}">Cards</button><button data-dv="album" class="${S.dv === 'album' ? 'on' : ''}">Achievements</button></div>`;
   const ghosts = [...new Set((L.players || []).concat(L.veterans || [], Object.keys(IMAGES)))].filter(p => order.indexOf(p) < 0);
-  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag"><span>#${i + 1} · ${ST[p].played} played · ${ST[p].wins} won</span><span class="sl-pt"><b>${ST[p].pts} pts</b><button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></span></div></div>`)
-    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><span class="sl-pt"><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b><button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></span></div></div>`));
+  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag"><span>#${i + 1}</span><b>${ST[p].pts} pts</b></div></div>`)
+    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div></div>`));
   const pad = (3 - sleeves.length % 3) % 3;
   
   return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1><div class="dk-act"><span>Pick a card to pull it out and see that player's whole career.</span></div>
@@ -1952,6 +1957,8 @@ document.addEventListener('click', e => { const t = e.target.closest('.nav-tv');
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o) { openCard(o.dataset.open); return; }
   const n = e.target.closest('[data-night]'); if (n) { S.night = +n.dataset.night; render(); return; }
+  const rb = e.target.closest('[data-race]'); if (rb) { S.race = rb.dataset.race; S.focus = null; drawRace(); return; }
+  const rp = e.target.closest('[data-rp]'); if (rp) { const all = standings.map(x => x.name), cur = S.race === 'all' ? all.slice() : S.race === 'top4' ? all.slice(0, 4) : S.race.slice(), p = rp.dataset.rp, i = cur.indexOf(p); if (i > -1) { if (cur.length > 1) cur.splice(i, 1); } else cur.push(p); S.race = cur.length === all.length ? 'all' : cur; drawRace(); return; }
   const f = e.target.closest('[data-focus]'); if (f) { S.focus = S.focus === f.dataset.focus ? null : f.dataset.focus; drawRace(); return; }
 });
 document.getElementById('menu').onclick = () => document.getElementById('nav').classList.toggle('open');
