@@ -38,6 +38,8 @@ Then commit `src/` and `docs/` together and push.
 The Hall of champions case is a time capsule. When a season's champion is decided, run
 `python3 src/build/freeze_champion.py ../bdc-assets SEASON_NO KEY "Nickname" "bg:style-or-blank"` (current nickname and Players-tab Background),
 push bdc-assets, and paste the printed text into that season's **Champion card** cell (Seasons tab).
+Then freeze the season's data once the review and verdicts are in and the nightly backup has run:
+`python3 src/build/freeze_season.py ../bdc-inbox/backups/master.json ../bdc-assets SEASON_NO`, push bdc-assets. The loader then reads that season from `bdc-assets/seasons/frozen.json` instead of the sheet (sheet edits to it no longer show).
 
 ## Rules from the owner
 - **Wording:** say "weeks", never "nights".
