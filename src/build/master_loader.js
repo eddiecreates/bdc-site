@@ -1,0 +1,85 @@
+/* ---------- master sheet loader: every season in one spreadsheet ---------- */
+const S1LIVE = { id: '1KCquKO9-8gVq9okGHgiHhPKBJf-4FdLUpSs3v9nTYPc', gid: 661126630, no: 1, names: { Will: 'Willy', Ange: 'Anj' } };
+function csvRows(text) { const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch; }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); } return rows; }
+/* Season 1's old sheet: used only to top up weeks the master sheet hasn't got yet */
+async function s1Grid() {
+  const base = `https://docs.google.com/spreadsheets/d/${S1LIVE.id}`;
+  for (const u of [`${base}/gviz/tq?tqx=out:csv&gid=${S1LIVE.gid}&range=B6:BB20&headers=1`, `${base}/export?format=csv&gid=${S1LIVE.gid}`]) {
+    try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000); const r = await fetch(u, { cache: 'no-store', signal: ctl.signal }); clearTimeout(t); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue;
+      const rows = csvRows(tx), hi = rows.findIndex(r => r.some(c => c.trim() === 'Player')); if (hi < 0) continue;
+      const head = rows[hi], pc = head.findIndex(c => c.trim() === 'Player'), wk = []; head.forEach((c, i) => { const m = /^W(\d+)$/.exec(c.trim()); if (m) wk.push([i, +m[1]]); });
+      const pl = []; for (let i = hi + 1; i < rows.length; i++) { const n = (rows[i][pc] || '').trim(); if (!n || /^\d+$/.test(n) || /^(week|cumulative|total)/i.test(n)) break; pl.push({ p: S1LIVE.names[n] || n, v: rows[i] }); }
+      const out = []; wk.forEach(([ci, w]) => { const r = pl.map(x => ({ p: x.p, tot: Number(String(x.v[ci] || '').replace(/,/g, '')) || 0 })).filter(x => x.tot > 0).sort((a, b) => b.tot - a.tot);
+        if (!r.length) return; r.forEach((x, i) => x.f = i && x.tot === r[i - 1].tot ? r[i - 1].f : i + 1); out.push({ n: w, r }); });
+      return out; } catch (e) {} }
+  return null; }
+/* a date cell can come through as a raw serial (46395) or ISO; always show it as 'Fri 8 Jan 2027' */
+function sheetDate(v) { v = String(v == null ? '' : v).trim(); if (!v) return ''; let d = null;
+  if (/^\d{5}(\.\d+)?$/.test(v)) d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+v) * 864e5);
+  else if (/^\d{4}-\d{2}-\d{2}/.test(v)) d = new Date(v.slice(0, 10) + 'T00:00:00Z');
+  else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)) { const [a, b, c] = v.split('/').map(Number); d = new Date(Date.UTC(c, b - 1, a)); }
+  if (!d || isNaN(d)) return v;
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+async function loadSheet(S) {
+  const pub = (S.pub || '').split('?')[0];
+  const urls = gid => [pub && `${pub}?gid=${gid}&single=true&output=csv`, `https://docs.google.com/spreadsheets/d/${S.id}/export?format=csv&gid=${gid}`, `https://docs.google.com/spreadsheets/d/${S.id}/gviz/tq?tqx=out:csv&gid=${gid}`].filter(Boolean);
+  const get = async (gid, optional) => { for (const u of urls(gid)) { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; return parseCSV(tx); } catch (e) {} } if (optional) return []; throw new Error('Sheet ' + gid); };
+  const [seasR, players, weeksR, gamesR, results, rulesR, grid] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null)]);
+  const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
+  const nicks = {}, imgKeys = {};
+  players.forEach(p => { if (!p.Player) return; if (p.Nickname) nicks[p.Player] = p.Nickname; if (p['Image key']) imgKeys[p.Player] = p['Image key'].toLowerCase(); });
+  const seasons = seasR.filter(r => sn(r) !== null && (r.Name || '').trim()).map(r => ({ no: sn(r), name: r.Name.trim(), year: num(r.Year), acc: /^#[0-9a-f]{6}$/i.test(r.Colour || '') ? r.Colour : null,
+    start: sheetDate(r['First Friday']), finale: sheetDate(r['Finale date']), total: num(r['Total weeks']), logo: r['Logo file'] ? 'assets/' + r['Logo file'] : false,
+    side: (r['Side games'] || '').split(',').map(s => s.trim()).filter(Boolean), champion: (r.Champion || '').trim(), line: (r['Champion line'] || '').trim(),
+    review: (r['Season review'] || '').trim(), verdicts: String(r['Player verdicts'] || '').split(/\n+/).map(x => x.match(/^\s*([^:]{1,30}):\s*(.+)$/)).filter(Boolean).reduce((o, m) => (o[m[1].trim()] = m[2].trim(), o), {}),
+    points: [num(r['Points 1st']), num(r['Points 2nd']), num(r['Points 3rd']), num(r['Points others']), num(r['Bonus top score']), num(r['Bonus flair'])] })).sort((a, b) => a.no - b.no);
+  if (!seasons.length) throw new Error('No seasons');
+  const nightsOf = s => weeksR.filter(r => sn(r) === s.no && wkn(r) !== null).sort((a, b) => wkn(a) - wkn(b)).map(n => {
+    const w = wkn(n), rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
+    const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
+    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'],
+      tv: num(n['Top score']), by, top: num(n['Top score']) !== null ? { v: num(n['Top score']), p: by.join(' & ') } : null,
+      hiAvg: num(n['Highest average']) !== null ? { v: num(n['Highest average']), p: n['Highest average by'] } : null,
+      flair: n['Flair player'] || null, flairWhy: n['Flair reason'] || '',
+      games: gamesR.filter(g => sn(g) === s.no && wkn(g) === w && g.Type).map(g => ({ t: g.Type, g: g.Game, w: g.Winner, p2: g['2nd'], p3: g['3rd'], tb: g['Tiebreak for'] })),
+      r: rs.map(r => ({ p: r.Player, f: num(r.Finish), tv: num(r['Top score pt']) || 0, fp: num(r['Flair pt']) || 0, tot: num(r['Total pts']) || 0, gw: num(r['Game wins']) || 0,
+        v: num(r['Best visit']) || 0, t180: num(r['180s']) || 0, ton: num(r['100+ visits']) || 0, co: num(r.Checkout) || 0, avg: num(r.Average), bull: /^y/i.test(r['Bullseye finish'] || ''), vd: r.Verdict || '' })).sort((a, b) => a.f - b.f) };
+  }).filter(n => n.r.length);
+  const bare = (w, r) => ({ n: w, date: '', game: '', side: '', head: '', report: '', moment: '', tv: null, by: [], top: null, hiAvg: null, flair: null, flairWhy: '', games: [], r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' })) });
+  seasons.forEach(s => { s.nights = nightsOf(s);
+    if (s.no === S1LIVE.no && grid && grid.length) { const have = new Set(s.nights.map(n => n.n)); grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r))); s.nights.sort((a, b) => a.n - b.n); }
+    s.nights.forEach(n => { if (!n.head || n.head === `Week ${n.n}`) { const w = n.r.filter(r => r.f === 1).map(r => r.p); n.head = w.length ? (w.length > 1 ? `${jn(w)} share week ${n.n}` : `${w[0]} wins week ${n.n}`) : `Week ${n.n}`; } });
+    s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total); });
+  const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
+    const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); t.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100); return t; };
+  /* current season = the first one not finished yet (the next season takes over as soon as the last one ends) */
+  const cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  const champOf = s => { if (s.champion) return s.champion; if (!s.done) return null; const t = tableOf(s.nights); return t[0] ? t[0].name : null; };
+  const lineOf = (s, c) => { if (s.line) return s.line; const t = tableOf(s.nights), a = t.find(x => x.name === c), b = t.find(x => x.name !== c); if (!a || !b) return ''; const m = a.pts - b.pts; return m > 0 ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${b.name}.` : `Level on points with ${b.name}, settled on the tiebreak.`; };
+  const archive = [], titles = {}, history = {};
+  seasons.filter(s => s.no < cur.no || (s !== cur && s.done)).forEach(s => {
+    const ns = s.nights, t = tableOf(ns); if (!ns.length) return;
+    let bw = null; ns.forEach(n => n.r.forEach(r => { if (!bw || r.tot > bw.tot) bw = { tot: r.tot, p: r.p, n: n.n }; }));
+    const reg = t.filter(x => x.played >= 10), bp = reg.slice().sort((a, b) => b.ppn - a.ppn)[0], mw = Math.max(...t.map(x => x.wins));
+    let sk = { c: 0 }; t.forEach(x => { let c = 0; ns.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
+    const t180 = ns.flatMap(n => n.r.filter(r => r.t180 > 0).map(r => `${r.p} · Week ${n.n}`));
+    const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(t.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], t180.length ? [['180 club', t180.length, t180.join(', ')]] : []);
+    history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, r: n.r.map(r => ({ p: r.p, f: r.f, tot: r.tot })) })) };
+    const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
+    (titles[c] = titles[c] || []).push(s.name);
+    archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: nicks[c], stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
+  });
+  const all = cur.nights.flatMap(n => n.r), full = all.length > 0 && all.every(r => r.avg !== null);
+  if (!full) all.forEach(r => { if (r.avg === null) r.avg = 0; });
+  const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
+  const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
+  const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
+  return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
+    sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
+    points: cur.points, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+}

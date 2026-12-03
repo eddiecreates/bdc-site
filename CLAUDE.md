@@ -1,0 +1,41 @@
+# Bad Darts Club website (baddarts.club)
+
+This repository is the whole website: its source and the live site.
+- **The live site** is `docs/`. GitHub Pages serves it at baddarts.club. Pushing to `main` deploys it in a minute or two. Never edit `docs/` by hand: it is build output.
+- **The source** is `src/`.
+- **The owner** can't code. Keep explanations plain, and say whether a change is live yet.
+
+## Where everything else lives
+- **Data:** the master Google Sheet "Bad Darts Club", ID `1fhWWX016CjgRKcLO-qekAEg-VQvSdADKI9Tb_yDpvqE`. The site reads it live, so data changes never need a deploy.
+- **Images:** player and season images live in the separate public repo `eddiecreates/bdc-assets`, served at `https://eddiecreates.github.io/bdc-assets/`. The site loads `players.json` from there at boot.
+- The `bad-darts-club` skill covers routine jobs: weekly results, players and photos, seasons, reviews.
+
+## Building
+Run everything from `src/`:
+```
+bash build/build.sh     # site/ -> work/   (base patches + image compression)
+bash build/release.sh   # work/ -> workb/ (Version B layer, TV, week sheet) -> workclean/ (live data, no snapshot) -> ../docs/ + a zip
+```
+Then commit `src/` and `docs/` together and push.
+
+### Build chain
+- **build.sh:** copies `site/` to `work/`, then runs `patch.py`, `compress.py` and the icons from `og/`.
+- **build_b.sh:** copies `work/` to `workb/`, then runs `polish.py`, `remote.py`, `tv_build.py --site`, `remote.py --tv` and `week_skin.py`.
+- **release.sh:** copies `workb/` to `workclean/`, then runs `clean.py` (SNAPSHOT = null, empty built-in HISTORY), rebuilds TV, strips player images, writes the zip and replaces `../docs` (keeping `docs/CNAME`).
+
+### Key source files
+- **`polish.py`:** the main design layer. Changes go in as `rep(old, new)` string replacements appended before the final write. `rep` asserts that the old text exists.
+- **`master_loader.js`:** the multi-season sheet loader (`loadSheet`). It is injected into the page and must stay inside the slice that `tv_build.py` copies (from `const SNAPSHOT = ` up to `function waiting(d)`).
+- **`remote.py`:** points image paths at the bdc-assets GitHub Pages site.
+- **`tv_template.html` and `tv_build.py`:** the TV mode page.
+
+### Previews
+- Artifact previews can't load outside images. `src/sim/mkprev.py` builds a preview with a scenario picker and local image copies, made from the simulated sheet (`sim/simulate.py` and `sim/scen.js`).
+- `src/sim/*` still hard-codes `/home/claude` paths. Adjust them before use.
+
+## Rules from the owner
+- **Wording:** say "weeks", never "nights".
+- **Colours:** each season has its own colour. Gold is only for champions and trophies.
+- **Season 1:** it is GGPWDC (points only, no stats). Will and Ange appear as Willy and Anj.
+- **Cards:** stickers are never cropped, and card text is never cut off.
+- **Decisions:** ask the owner when something is ambiguous, and give blunt feedback.
