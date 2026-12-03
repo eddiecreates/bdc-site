@@ -143,7 +143,7 @@ input,select,textarea{background:rgba(255,255,255,.04);border-color:var(--line);
 <p class="note">Used for averages and checkouts. Shrunk on your phone before sending.</p></section>
 
 <section class="sec"><h2>Message preview</h2><div class="out" id="out"></div><div class="warn" id="warn"></div></section>
-<div class="bar"><button class="btn" id="reset">Clear</button><button class="btn" id="copy">Copy</button><button class="btn copy" id="send">Send</button></div>
+<div class="bar"><button class="btn" id="reset">Clear</button><button class="btn" id="copy">Copy</button><button class="btn copy" id="send">Share</button></div>
 </div>
 <form name="week" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden><input name="bot-field"><textarea name="message"></textarea><input type="file" name="photo"></form>
 <div class="done" id="done" hidden><div class="done-in"><div class="tick">✓</div><h2>Sent</h2><p id="doneTxt">Sent. The results go live once they’re added to the table.</p><button class="btn copy" id="doneOk">Done</button></div></div>
@@ -238,14 +238,15 @@ function todayStr() { const t = new Date(); return t.getFullYear() + '-' + Strin
 $('dt').value = todayStr();
 $('today').onclick = () => { $('dt').value = todayStr(); build(); };
 $('photo').onchange = () => { const f = $('photo').files[0]; if (!f) return; const img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => { PHOTO = b; $('thumb').src = URL.createObjectURL(b); $('thumb').hidden = false; $('photoTxt').hidden = true; build(); }, 'image/jpeg', .82); }; img.src = URL.createObjectURL(f); };
-var LIVE = /netlify\.app$/.test(location.hostname) || location.search.indexOf('live') > -1;
-$('send').onclick = async () => { const b = $('send'); if (b.disabled) return; const w = $('warn').textContent; if (w && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Send anyway?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Send'; }, 3000); return; }
-  b.disabled = true; b.textContent = 'Sending…';
-  try { if (LIVE) { const fd = new FormData(); fd.append('form-name', 'week'); fd.append('message', $('out').textContent); if (PHOTO) fd.append('photo', PHOTO, 'scorer.jpg'); const r = await fetch('/', { method: 'POST', body: fd }); if (!r.ok) throw new Error(r.status); $('doneTxt').innerHTML = 'Now open Claude and say <b>“update the week”</b>.'; }
-    else { await new Promise(r => setTimeout(r, 900)); $('doneTxt').innerHTML = 'Preview only, nothing was sent. On the live site this goes to Netlify, then you tell Claude <b>“update the week”</b>.'; }
-    $('done').hidden = false; }
-  catch (e) { b.textContent = 'Failed – use Copy instead'; setTimeout(() => b.textContent = 'Send', 3000); }
-  finally { b.disabled = false; b.dataset.sure = ''; if (b.textContent === 'Sending…') b.textContent = 'Send'; } };
+$('send').onclick = async () => { const b = $('send'); if (b.disabled) return; const w = $('warn').textContent; if (w && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Share anyway?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Share'; }, 3000); return; }
+  const txt = $('out').textContent; b.dataset.sure = '';
+  try {
+    const files = PHOTO ? [new File([PHOTO], 'board.jpg', { type: 'image/jpeg' })] : [];
+    if (navigator.share && (!files.length || (navigator.canShare && navigator.canShare({ files })))) { await navigator.share(files.length ? { text: txt, files } : { text: txt }); }
+    else if (navigator.share) { await navigator.share({ text: txt }); }
+    else { await navigator.clipboard.writeText(txt); $('doneTxt').innerHTML = 'Copied. Paste it to the score keeper' + (PHOTO ? ' and send the board photo too' : '') + '.'; $('done').hidden = false; return; }
+    $('doneTxt').innerHTML = 'Sent. The score keeper takes it from here.'; $('done').hidden = false;
+  } catch (e) { if (e && e.name === 'AbortError') return; b.textContent = 'Failed – use Copy instead'; setTimeout(() => b.textContent = 'Share', 3000); } };
 $('doneOk').onclick = () => { $('done').hidden = true; const roster = S.roster; S = { roster, played: [], main: '501', side: '', tbs: [], tsBy: [] }; fields.forEach(f => $(f).value = ''); $('dt').value = todayStr(); PHOTO = null; $('thumb').hidden = true; $('photoTxt').hidden = false; $('photo').value = ''; document.querySelectorAll('#mainType .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === '501')); document.querySelectorAll('#sideType .chip').forEach(x => x.setAttribute('aria-pressed', 'false')); renderPlayers(); build(); };
 build();
 }
