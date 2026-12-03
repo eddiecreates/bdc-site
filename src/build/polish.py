@@ -269,7 +269,7 @@ a = s.index('<section style="display:flex;flex-direction:column;gap:20px"><h2 cl
 b = s.index('<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><h2 style="font-size:22px">The race</h2>')
 s = s[:a] + s[b:]
 rep("${sinceHTML()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>")
-rep('<h2 style="font-size:22px">The race</h2>', '<div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px">Points by week · top four</div></div>')
+rep('<h2 style="font-size:22px">The race</h2>', '<div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px">Points by week</div></div>')
 rep('<h2 class="pg-t wk-t">Season records</h2>', '<div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div>')
 rep('<div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\\u2019s week"}</h2></div>',
     '<div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\\u2019s week"}</h2><div class="kick">Week <b>${n.n}</b> · the verdicts</div></div>')
@@ -543,8 +543,7 @@ s = s.replace("/(^|\\.)baddarts\\.club$|\\.netlify\\.app$/", "/(^|\\.)baddarts\\
 
 # card photo submissions: small camera button under each Deck card -> upload panel -> sheet script -> private GitHub inbox
 PHOTO_BTN = '<button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>'
-rep('<b>${ST[p].pts} pts</b></div></div>', '<span class="sl-pt"><b>${ST[p].pts} pts</b>' + PHOTO_BTN + '</span></div></div>')
-rep('<b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div></div>', '<span class="sl-pt"><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b>' + PHOTO_BTN + '</span></div></div>')
+# (small Deck camera icons removed: the photo option lives in the opened card only)
 # bigger, labelled option in the opened card's stats panels
 BIG = '<button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it\'s approved</small></span></button>'
 rep("</div></div></div>`;\n}\ndocument.addEventListener('click', e => { const b = e.target.closest('[data-cp]')", "</div></div>" + BIG + "</div>`;\n}\ndocument.addEventListener('click', e => { const b = e.target.closest('[data-cp]')")
@@ -612,6 +611,42 @@ rep("['Total flairs', fmax, fmax ? fwho.joinAnd() : 'Nobody yet'], ", "...(L.ful
 rep('<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.2 + c.collection.length * 1.15}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * 1.05}em;z-index:${i};top:${((hsh(x.label + c.name) % 5) - 2) * .12}em;rotate:${(hsh(c.name + x.label + i) % 29) - 14}deg">',
     '<span class="pile" role="button" aria-label="Open sticker collection" style="width:${3.4 + (c.collection.length - 1) * Math.min(1.7, 8.5 / c.collection.length)}em">${c.collection.map((x, i) => `<span class="pile-i" style="left:${i * Math.min(1.7, 8.5 / c.collection.length)}em;z-index:${i};top:${((hsh(x.label + c.name) % 3) - 1) * .1}em;rotate:${(hsh(c.name + x.label + i) % 13) - 6}deg">')
 rep("</style>", ".pc-col{margin-top:.55em}\n</style>")
+
+# Deck tag: position and points only
+rep('<span>#${i + 1} · ${ST[p].played} played · ${ST[p].wins} won</span>', '<span>#${i + 1}</span>')
+# No card wear: every card below the podium gets the same clean finish
+rep("const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : c.rank === 4 ? 0 : c.rank <= 6 ? 1 : c.rank <= 8 ? 2 : 3;", "const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;")
+rep("const condOf = r => r <= 3 ? '' : r === 4 ? 'Clean' : r <= 6 ? 'Worn' : r <= 8 ? 'Battered' : 'Wrecked';", "const condOf = r => '';")
+# The race: everyone by default, Top 4 button, tap names to show or hide
+import re as _re
+_m = _re.search(r"function drawRace\(\) \{.*?\n\}\n(?=function countUp)", s, _re.S); assert _m
+s = s[:_m.start()] + r"""function drawRace() {
+  const box = document.getElementById('race'); if (!box) return;
+  const RC = ['var(--acc)', '#E9ECF1', '#5B8DEF', '#E0607E', '#9B7BEA', '#3FC1C9', '#F08A4B', '#A3D86B', '#D98CC8', '#8FA3BF', '#C08A5A', '#6FD3A8', '#B0B6C2', '#7E8593'];
+  const all = standings.map(x => x.name), col = p => RC[all.indexOf(p) % RC.length];
+  if (!S.race) S.race = 'all';
+  const shown = S.race === 'all' ? all : S.race === 'top4' ? all.slice(0, 4) : all.filter(p => S.race.includes(p));
+  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = tableAt(k); all.forEach(p => { const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }
+  const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620, maxY = Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - v / maxY * 200;
+  const lines = shown.slice().reverse().map(p => `<polyline class="draw" points="${cum[p].map((v, j) => `${X(j)},${Y(v)}`).join(' ')}" fill="none" stroke="${col(p)}" stroke-opacity="${!S.focus || S.focus === p ? 1 : .15}" stroke-width="${all.indexOf(p) ? 2.3 : 3.4}" stroke-linejoin="round"/>`).join('');
+  const labels = L.nights.map((n, i) => (i === 0 || (i + 1) % 4 === 0) ? `<text x="${X(i)}" y="282" fill="#7E8593" font-size="11" text-anchor="middle">W${n.n}</text>` : '').join('');
+  const cols = L.nights.map((n, i) => `<rect data-hw="${i}" x="${X(i) - step / 2}" y="30" width="${step}" height="240" fill="transparent"/>`).join('');
+  box.innerHTML = `<div class="rc-bar"><button data-race="all" class="${S.race === 'all' ? 'on' : ''}">Everyone</button><button data-race="top4" class="${S.race === 'top4' ? 'on' : ''}">Top 4</button></div><svg viewBox="0 0 ${VW} 290" role="img" aria-label="Points by week" style="width:100%;height:auto;margin-top:8px"><line x1="40" y1="260" x2="${VW - 20}" y2="260" stroke="#262B35"/><line x1="40" y1="160" x2="${VW - 20}" y2="160" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="264" fill="#7E8593" font-size="11">0</text><text x="8" y="164" fill="#7E8593" font-size="11">${maxY / 2}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="260" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
+  const lg = document.getElementById('legend'); lg.className = 'legend rc-lg';
+  lg.innerHTML = all.map(p => `<button data-rp="${esc(p)}" class="${shown.includes(p) ? 'on' : 'off'}" aria-pressed="${shown.includes(p)}"><span style="width:10px;height:10px;border-radius:50%;background:${col(p)}"></span>${esc(p)}</button>`).join('');
+  const ro = document.getElementById('readout'), hl = document.getElementById('hl');
+  const setHw = i => { if (i === null) { ro.textContent = TOUCH ? 'Tap the chart to see the points each week. Tap a name to show or hide it.' : 'Hover the chart to see the points each week. Click a name to show or hide it.'; hl.style.display = 'none'; return; } ro.textContent = `Week ${L.nights[i].n}  ·  ` + shown.map(p => [p, cum[p][i]]).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${p} ${v}`).join('  ·  '); hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = ''; };
+  setHw(null);
+  box.querySelector('svg').addEventListener('mouseover', e => { const r = e.target.closest('rect[data-hw]'); if (r) setHw(+r.dataset.hw); });
+  box.querySelector('svg').addEventListener('mouseleave', () => setHw(null));
+}
+""" + s[_m.end():]
+rep("const f = e.target.closest('[data-focus]');", """const rb = e.target.closest('[data-race]'); if (rb) { S.race = rb.dataset.race; S.focus = null; drawRace(); return; }
+  const rp = e.target.closest('[data-rp]'); if (rp) { const all = standings.map(x => x.name), cur = S.race === 'all' ? all.slice() : S.race === 'top4' ? all.slice(0, 4) : S.race.slice(), p = rp.dataset.rp, i = cur.indexOf(p); if (i > -1) { if (cur.length > 1) cur.splice(i, 1); } else cur.push(p); S.race = cur.length === all.length ? 'all' : cur; drawRace(); return; }
+  const f = e.target.closest('[data-focus]');""")
+rep("</style>", """.rc-bar{display:flex;gap:6px;margin-top:10px}.rc-bar button{all:unset;cursor:pointer;font-family:var(--bc);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid #3A404C;color:#CFD5DF}.rc-bar button.on{background:var(--acc);border-color:var(--acc);color:#0B0D10}
+.legend.rc-lg{flex-wrap:wrap;gap:2px}.legend.rc-lg button.off{opacity:.38}.legend.rc-lg button.off span{background:transparent!important;box-shadow:inset 0 0 0 1.5px #7E8593}
+</style>""")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
