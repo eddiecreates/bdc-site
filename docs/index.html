@@ -1024,6 +1024,21 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 @media(max-width:760px){.rs-ttl .hw-n b{font-size:clamp(60px,17vw,80px)}.rs-ttl .hero-t{font-size:clamp(26px,8vw,34px)}}
 @media(max-width:560px){.bd-rings{display:none!important}}
 @media(max-width:560px){.lt-fan{min-height:270px}.lt-fan .fc.l{transform:translateX(-50%) translateX(-46px) rotate(-12deg)!important}.lt-fan .fc.r{transform:translateX(-50%) translateX(46px) rotate(12deg)!important}.lt-fan .fc.m{transform:translateX(-50%) translateY(-10px)!important}}
+@media(max-width:560px){
+.hero-x{display:grid!important;grid-template-columns:44% 1fr;column-gap:14px;row-gap:16px;align-items:start}
+.hero-x>*{grid-column:1/-1;min-width:0}
+.hero-x>.hero-k{grid-row:1}.hero-x>.hero-k:empty{display:none}
+.hero-x>.hero-w{grid-row:2}
+.hero-x>.hero-fc{grid-row:3;grid-column:1;float:none!important;width:auto!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
+.hero-x>.hero-fc .pcard{width:100%!important;max-width:170px}
+.hero-x>.tks{grid-row:3;grid-column:2;display:flex!important;flex-direction:column;gap:12px;align-self:center;margin:0!important}
+.hero-x>.tks .tk{width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px!important}
+.hero-x>.tks .tk-v{font-size:26px}
+.hl3{position:static!important;flex-direction:row!important;align-items:center;justify-content:center;margin-top:10px}
+.hl3 span{display:none}
+.hero-w .hero-t{font-size:clamp(34px,11vw,48px)}
+.lt-fan{min-height:240px!important}
+}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -1595,11 +1610,11 @@ function home() {
   return `<div class="stack">
 <section class="hero" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
 <div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
-<div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 148, { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div><div class="m-only hero-k">Week ${last.n}${last.date ? ' · ' + esc(last.date) : ''}${L.full && last.game ? ' · ' + last.game : ''}</div>
+<div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 148, { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
 ${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px">${esc(last.report)}</p>` : ''}
 <div class="tks">${[...(() => { const tv = last.top ? [last.top.v, last.top.p] : L.full && last.tv ? [last.tv, (last.by || []).joinAnd()] : null, ba = byAvg[byAvg.length - 1], ha = last.hiAvg ? [last.hiAvg.v, last.hiAvg.p] : L.full && ba && ba.avg ? [ba.avg, ba.p] : null, w = last.r.find(r => r.f === 1) || last.r[0] || { tot: 0, p: '' }, ld = standings[0] || { pts: 0, name: '' };
-  return [tv ? ['Top score', tv[0], tv[1], 'gold', -4] : ['Winner’s points', w.tot, w.p, 'gold', -4], ha ? ['Highest average', ha[0], ha[1], 'holo', 3] : ['Top of the table', ld.pts, ld.name, 'holo', 3]]; })(), (() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'Week ' + last.n, 'paper', -2]; })()].map((x, k) => `<div class="tk tk-${x[3]} c-${['br', 'bl', 'tr'][k]}" style="--r:${x[4]}deg;animation-delay:${200 + k * 120}ms"><div class="tk-b"></div><div class="tk-l">${esc(x[0])}</div><div class="tk-v" data-count="${x[1]}">${x[1]}</div><div class="tk-n">${esc(x[2])}</div><i class="tk-fold ${['br', 'bl', 'tr'][k]}"></i></div>`).join('')}</div>
+  return [tv ? ['Top score', tv[0], tv[1], 'gold', -4] : ['Gap at the top', (standings[0] ? standings[0].pts : 0) - (standings[1] ? standings[1].pts : 0), (standings[0] || {}).name + ' leads', 'gold', -4], ha ? ['Highest average', ha[0], ha[1], 'holo', 3] : ['Top of the table', ld.pts, ld.name, 'holo', 3]]; })(), (() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'this week', 'paper', -2]; })()].map((x, k) => `<div class="tk tk-${x[3]} c-${['br', 'bl', 'tr'][k]}" style="--r:${x[4]}deg;animation-delay:${200 + k * 120}ms"><div class="tk-b"></div><div class="tk-l">${esc(x[0])}</div><div class="tk-v" data-count="${x[1]}">${x[1]}</div><div class="tk-n">${esc(x[2])}</div><i class="tk-fold ${['br', 'bl', 'tr'][k]}"></i></div>`).join('')}</div>
 </div>
 <div class="hero-c d-only" style="flex:1 1 300px;display:flex;justify-content:center">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 300, { delay: 150, pop: true })}</div>
 </section>
@@ -2351,6 +2366,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='b20274a30e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='6a8ac81df6';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
