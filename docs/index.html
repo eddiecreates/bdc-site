@@ -952,6 +952,16 @@ button.ph-big.ph-big svg{width:15px;height:15px}button.ph-big.ph-big span{font-s
 .pp-l a[data-trophy]{color:var(--acc);text-decoration:none;font-weight:700;margin-left:6px;white-space:nowrap}.pp-l a[data-trophy]:hover{text-decoration:underline}
 .czm-how a[data-trophy]{color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap}
 .al-r.al-hl{outline:2px solid var(--acc);outline-offset:6px;border-radius:14px;transition:outline-color .6s}
+.lt-fan{position:relative;align-self:stretch;min-height:410px}
+.lt-fan .fc{position:absolute;left:50%;bottom:calc(50% - 150px);transform-origin:50% 135%;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.lt-fan .fc.l{transform:translateX(-50%) translateX(-78px) rotate(-14deg);z-index:1}
+.lt-fan .fc.r{transform:translateX(-50%) translateX(78px) rotate(14deg);z-index:2}
+.lt-fan .fc.m{transform:translateX(-50%) translateY(-18px);z-index:3}
+.lt-fan:hover .fc.l{transform:translateX(-50%) translateX(-96px) rotate(-18deg)}
+.lt-fan:hover .fc.r{transform:translateX(-50%) translateX(96px) rotate(18deg)}
+.lt-fan .fc:hover{z-index:4}
+@media(max-width:760px){.tabbar a{letter-spacing:0!important;font-size:8.6px!important;padding-left:1px!important;padding-right:1px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:560px){.lt-fan{min-height:300px}.lt-fan .fc{bottom:18px}.lt-fan .fc.l{transform:translateX(-50%) translateX(-58px) rotate(-14deg)}.lt-fan .fc.r{transform:translateX(-50%) translateX(58px) rotate(14deg)}.lt-fan:hover .fc.l{transform:translateX(-50%) translateX(-62px) rotate(-15deg)}.lt-fan:hover .fc.r{transform:translateX(-50%) translateX(62px) rotate(15deg)}}
 </style>
 <script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
@@ -2069,13 +2079,16 @@ function afterRender(key) {
   PK = key;
 }
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
+/* the podium trio, fanned out like a hand of cards */
+function podFan() { const sm = innerWidth < 560, top = [standings[1], standings[0], standings[2]];
+  return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .74 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
 function leadTable() {
   const prev = N > 1 ? tableAt(N - 1) : [], lead = standings[0], lp = lead.name;
   const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
     const mv = d === null ? (N > 1 ? '<em class="nw">NEW</em>' : '') : d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="dn">▼${-d}</em>` : '';
     const form = L.nights.slice(-5).map(n => { const r = n.r.find(x => x.p === s.name); return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`; }).join('');
     return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n">${esc(s.name)}${mv}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`; }).join('');
-  return `<section class="lt"><div class="lt-hero" data-open="${esc(lp)}" role="button" aria-label="Open ${esc(lp)}'s card">${CUT[lp] ? `<img src="${IMG_BASE}players/${CUT[lp]}-cut.webp" alt="">` : ''}<div class="lt-lab"><span>Top of the table</span><b>${esc(lp)}<small>${lead.pts} pts · ${lead.wins} win${lead.wins === 1 ? '' : 's'}</small></b></div></div>
+  return `<section class="lt">${podFan()}
 <div class="lt-t"><h2 class="pg-t wk-t">The table</h2><div class="kick">After week <b>${N}</b> of ${L.total || N}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>`;
 }
 
