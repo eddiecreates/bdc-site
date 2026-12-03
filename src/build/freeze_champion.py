@@ -7,7 +7,7 @@ import sys, json, shutil, os
 assets, no, key, nick = sys.argv[1:5]
 style = sys.argv[5] if len(sys.argv) > 5 else ''
 ck = f'champ-s{no}-{key}'
-for n in ['card.jpg', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png']:
+for n in ['card.jpg', 'card.webp', 'card-sm.webp', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png']:
     src = f'{assets}/players/{key}-{n}'
     if os.path.exists(src): shutil.copy(src, f'{assets}/players/{ck}-{n}')
 p = f'{assets}/players.json'; j = json.load(open(p))

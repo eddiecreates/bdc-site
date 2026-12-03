@@ -9,7 +9,7 @@ import sys, os, json, glob, shutil, subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ['card.jpg', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png']
+FILES = ['card.jpg', 'card.webp', 'card-sm.webp', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png']
 
 def key_of(i): return i.split('-', 2)[2]
 
