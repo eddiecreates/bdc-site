@@ -1,0 +1,8 @@
+src/work/
+src/workb/
+src/workclean/
+src/worktv/
+src/sim/p_*/
+src/sim/sheet/
+src/baddarts-club-site.zip
+__pycache__/

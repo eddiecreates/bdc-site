@@ -1,0 +1,542 @@
+import os
+"""Version B: the original design, pulled together, with the best of the TV concept.
+Run on a copy of work/: python3 polish.py workb/index.html"""
+import sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+
+def rep(old, new, count=1):
+    global s
+    n = s.count(old)
+    assert n >= 1, ('missing', old[:90])
+    if count == 1:
+        assert n == 1, ('not unique', n, old[:90])
+    s = s.replace(old, new)
+
+# ---------- type: three families only ----------
+rep("family=Space+Grotesk:wght@500;600;700&family=Orbitron:wght@700;900&display=swap", "family=Barlow+Condensed:wght@600;700;800&display=swap")
+s = s.replace("'Space Grotesk',sans-serif", "'Barlow Condensed',sans-serif").replace("'Space Grotesk', sans-serif", "'Barlow Condensed', sans-serif").replace('"Space Grotesk",sans-serif', '"Barlow Condensed",sans-serif').replace('Space Grotesk, sans-serif', 'Barlow Condensed, sans-serif')
+
+CSS = r"""
+/* ================= VERSION B =================
+   Original layout and card world, pulled into one system:
+   Kanit italic for names and headlines, Barlow Condensed for labels and numbers, Inter for reading.
+   One radius scale, one panel, one label, one section marker. Moving studio background tinted by the season. */
+:root{--bc:'Barlow Condensed','Arial Narrow',sans-serif;--r1:16px;--r2:10px;--r3:6px;--bg:#090c13;
+  --pan:linear-gradient(180deg,rgba(24,30,46,.78),rgba(12,15,24,.86));--pan-b:rgba(255,255,255,.07);--row:rgba(255,255,255,.035);--row2:rgba(255,255,255,.07)}
+body{background:#090c13}
+body::before{content:"";position:fixed;inset:0;z-index:-3;background:radial-gradient(80% 60% at 75% -5%,#18213a 0,#0d1220 45%,#090c13 80%)}
+body::after{content:"";position:fixed;inset:-12%;z-index:-2;pointer-events:none;background:
+  radial-gradient(26% 22% at 18% 22%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 70%),
+  radial-gradient(30% 26% at 86% 70%,color-mix(in srgb,var(--acc) 7%,transparent),transparent 70%),
+  radial-gradient(24% 20% at 60% 100%,rgba(200,16,46,.07),transparent 70%);animation:bhaze 22s ease-in-out infinite alternate}
+@keyframes bhaze{to{transform:translate(3%,-2%) scale(1.06)}}
+.bk{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bk i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(190,210,255,.08),rgba(190,210,255,0) 70%);animation:bfloat 26s ease-in-out infinite alternate}
+@keyframes bfloat{to{transform:translate(24px,-60px)}}
+/* header */
+header{background:rgba(9,12,19,.86);border-bottom:1px solid var(--pan-b)}
+nav a{border-radius:var(--r2);font:700 16px/1 var(--bc);letter-spacing:.06em;text-transform:uppercase;padding:11px 14px}
+nav a.on{background:rgba(255,255,255,.07);box-shadow:inset 0 -2px 0 var(--acc)}
+.bdc-sub{font-family:var(--bc);font-size:13px;letter-spacing:.2em}
+.och{font-family:var(--bc);font-size:12px;letter-spacing:.16em;border-radius:var(--r3)}
+.tabbar a{font:700 11px/1 var(--bc);letter-spacing:.03em;text-transform:uppercase;border-radius:var(--r2)}
+.tabbar a.on{background:rgba(255,255,255,.06)}
+/* ticker: pinned to the bottom on desktop, not shown on phones */
+.tkr{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;height:38px;overflow:hidden;background:rgba(9,12,19,.94);backdrop-filter:blur(8px);border-top:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.tkr-l{flex:none;margin-left:max(16px,calc((100vw - 1240px)/2 + 32px));display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 11px;border-radius:var(--r3);background:var(--acc);color:var(--acc-ink);font:italic 900 13px/1 Kanit,sans-serif;letter-spacing:.06em;position:relative;z-index:1}
+.tkr-l i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:tkp 1.6s ease-in-out infinite}
+@keyframes tkp{50%{opacity:.25}}
+.tkr-v{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 60px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 60px),transparent)}
+.tkr-run{display:flex;gap:40px;white-space:nowrap;width:max-content;padding-left:30px;font:600 15px/38px var(--bc);letter-spacing:.04em;color:#cfd5df;animation:tkrun var(--dur,90s) linear infinite}
+.tkr-run>span{flex:none}.tkr-run b{color:var(--acc);font-weight:800;margin-right:8px;text-transform:uppercase;letter-spacing:.08em}
+.tkr-run .sep{color:#3d4452;margin:0 4px}
+.tkr:hover .tkr-run{animation-play-state:paused}
+@keyframes tkrun{to{transform:translateX(-50%)}}
+main{padding-bottom:110px}
+.demo-bar{bottom:54px}
+@media(max-width:760px){.tkr{display:none}main{padding-bottom:64px}.demo-bar{bottom:12px}}
+/* type */
+h1,h2{font-family:Kanit,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:0}
+#app h1:not(.pg-t):not(.hero-t){line-height:.95!important}
+.lbl,th,.gm-t,.sl-tag,.dk-act,.hero-k,.legend button{font-family:var(--bc)!important;letter-spacing:.14em!important;text-transform:uppercase}
+.lbl{font-size:13px;font-weight:700}
+th{font-size:12px!important;font-weight:700!important}
+.num,td.r,.wr-p{font-variant-numeric:tabular-nums}
+/* section marker + kicker */
+.pg-t,#app h2{position:relative}
+#app h2.pg-t,#app section>h2,#app .box>div>h2,h1.pg-t{padding-top:16px}
+#app h2.pg-t::before,#app section>h2::before,#app .box>div>h2::before,h1.pg-t::before{content:"";position:absolute;left:1px;top:0;width:42px;height:5px;border-radius:3px;background:var(--acc)}
+h1.pg-deck::before{left:50%;margin-left:-21px}
+.kick{font:700 14px/1.1 var(--bc);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:-8px}
+.kick b{color:var(--acc);font-weight:800}
+/* one panel, one radius scale */
+.box{background:var(--pan);border:1px solid var(--pan-b);border-radius:var(--r1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 44px rgba(0,0,0,.32)}
+.binder{background:var(--pan);border-color:var(--pan-b);border-radius:var(--r1)}
+.ppanel,.spec{background:var(--pan)!important;border-color:var(--pan-b)!important;border-radius:var(--r1)!important}
+.chip{border-radius:var(--r2);background:rgba(255,255,255,.05);border-color:var(--pan-b);font:700 14px/1 var(--bc);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px 7px}
+.btn{border-radius:var(--r2);border-color:var(--pan-b);background:rgba(255,255,255,.04);font:700 15px/1 var(--bc);letter-spacing:.1em;text-transform:uppercase;padding:12px 18px}
+.btn:hover{background:rgba(255,255,255,.08)}
+.tile{border-radius:var(--r2);background:var(--row);border-color:var(--pan-b)}
+.gm{border-radius:var(--r2);background:rgba(255,255,255,.04);border-color:var(--pan-b);font-family:var(--bc);font-size:15px;letter-spacing:.03em}
+.pill,.seg2{border-radius:var(--r2)!important}.pill button,.seg2 button{border-radius:var(--r3)!important;font-family:var(--bc);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.pos{border-radius:var(--r3);font-family:var(--bc);font-size:16px;font-weight:800}
+.form span,.mv{border-radius:4px;font-family:var(--bc)}
+.form span{font-size:12px}
+select{border-radius:var(--r2)!important;font-family:var(--bc)!important;font-size:17px!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase}
+.wk-b{border-radius:var(--r2);background:rgba(255,255,255,.035);border-color:var(--pan-b)}
+.wk-b small{font-family:var(--bc);letter-spacing:.12em;text-transform:uppercase}
+.wk-nav button[data-night]{border-radius:var(--r2)!important}
+.wk-nav button[data-night]:not([style*="var(--acc)"]){background:rgba(255,255,255,.03)!important;border-color:var(--pan-b)!important}
+.wk-nav button[data-night]>span:first-child{font-family:var(--bc);letter-spacing:.1em;text-transform:uppercase}
+.demo-bar{border-radius:var(--r2)}
+/* tables as stacked rows */
+table{border-collapse:separate;border-spacing:0 4px}
+td{border-top:0!important;background:var(--row)}
+td:first-child{border-radius:var(--r2) 0 0 var(--r2)}td:last-child{border-radius:0 var(--r2) var(--r2) 0}
+tbody tr:hover td{background:var(--row2)}
+.box table{padding:0 10px 8px}
+/* everyone's week: stacked rows */
+.wkbox{padding:4px 14px 14px!important}
+.wk-hd{padding:18px 4px 4px!important;flex-direction:column;align-items:flex-start!important;gap:12px}
+.wr{border-top:0;background:var(--row);border-radius:var(--r2);margin-top:6px;padding:2px 12px 4px;transition:background .2s}
+.wr:hover{background:var(--row2)}
+.wr-n b{font:italic 900 18px/1.1 Kanit,sans-serif;text-transform:uppercase}
+.wr-n small{font-family:var(--bc);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.wr-p{font:800 24px/1 var(--bc)!important}
+.wr-t{font-family:var(--bc)!important;letter-spacing:.1em!important;border-radius:4px!important}
+/* numbers */
+.tile b,.rec b,.sl-tag b,.cr-tiles b{font-family:var(--bc)!important;font-weight:800!important}
+.tile b{font-size:24px}.rec b{font-size:40px}.sl-tag b{font-size:19px}
+.sl-tag{font-size:13px}
+.cmp>span:nth-child(3){font:700 13px/1.1 var(--bc)!important;letter-spacing:.16em;text-transform:uppercase}
+.cmp .num{font-size:22px!important}
+.bar{height:12px}
+/* game chips */
+.gms{gap:6px}
+.gm{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--pan-b);font:600 13px/1 var(--bc);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gm-i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.06);color:var(--soft)}.gm-i svg{width:11px;height:11px}
+.gm-g{color:var(--muted);display:inline-flex;gap:5px;align-items:center}.gm-g em{font-style:normal;font-weight:800;color:#b9a8ff}
+.gm-w{font:italic 800 14px/1 Kanit,sans-serif;text-transform:uppercase;letter-spacing:0;color:var(--ink)}
+.gm-main{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}.gm-main .gm-i{background:var(--acc);color:var(--acc-ink)}.gm-main .gm-w{color:var(--acc)}
+.gm-tiebreak{background:rgba(109,91,208,.12);border-color:rgba(109,91,208,.45)}.gm-tiebreak .gm-i{background:#6d5bd0;color:#fff}
+.hstrip{display:none!important}
+.hgms{clear:both}
+/* plaques: one frame, in step */
+.pq{animation:pqgold 7s ease-in-out infinite!important;padding:3px;display:flex;flex-direction:column}
+.pq-in{flex:1}
+.pq-in{min-height:156px}
+/* home: the table */
+.lt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:28px;align-items:end}
+.lt-hero{position:relative;align-self:stretch;min-height:420px;cursor:pointer;overflow:hidden;border-radius:var(--r1);background:radial-gradient(70% 60% at 50% 100%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%)}
+.lt-hero img{position:absolute;left:50%;bottom:0;height:100%;max-height:560px;transform:translateX(-50%);filter:drop-shadow(0 18px 36px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.2,.9,.2,1);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.lt-hero:hover img{transform:translateX(-50%) scale(1.03)}
+.lt-lab{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.lt-lab span{background:var(--acc);color:var(--acc-ink);font:italic 900 15px/1 Kanit,sans-serif;text-transform:uppercase;padding:7px 11px 6px;border-radius:var(--r3)}
+.lt-lab b{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:rgba(9,12,19,.88);backdrop-filter:blur(6px);padding:8px 14px 10px;border-radius:var(--r2);font:italic 900 clamp(36px,4.4vw,56px)/.95 Kanit,sans-serif;text-transform:uppercase;font-weight:900}
+.lt-lab small{font:700 16px/1 var(--bc);letter-spacing:.18em;color:#cfd5df;font-style:normal}
+.lt-t{display:flex;flex-direction:column;gap:4px}
+.lt-t h2{margin-bottom:6px}.lt-t .kick{margin:0 0 12px}
+.ltr{display:grid;grid-template-columns:48px minmax(0,1fr) 42px 42px 124px 52px 58px;align-items:center;min-height:48px;border-radius:var(--r2);background:var(--row);cursor:pointer;transition:background .2s;animation:ltin .45s var(--d,0ms) cubic-bezier(.2,.9,.2,1) both}
+.ltr:hover{background:var(--row2)}.ltr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@keyframes ltin{from{opacity:0;transform:translateX(-24px)}}
+.ltr>span{font:700 20px/1 var(--bc);text-align:center;color:#b9c0cc}
+.ltr .p{margin:6px;align-self:stretch;display:grid;place-items:center;border-radius:var(--r3);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:22px}
+.ltr.t1 .p{background:var(--acc);color:var(--acc-ink)}.ltr.t2 .p,.ltr.t3 .p{background:#2A303B;color:var(--ink)}
+.ltr .n{text-align:left;padding-left:12px;font:italic 900 21px/1 Kanit,sans-serif;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
+.ltr .n em{font:800 12px/1 var(--bc);font-style:normal;letter-spacing:.04em;padding:3px 6px 2px;border-radius:4px}
+.ltr .n em.up{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.ltr .n em.dn{background:#3A1F22;color:#F08C8C}.ltr .n em.nw{background:#1F2630;color:#CFD5DF}
+.ltr .pt{color:#fff;font-weight:800;font-size:26px}
+.ltr .f{display:flex;gap:4px;justify-content:center}
+.ltr .f i{width:20px;height:20px;display:grid;place-items:center;border-radius:4px;font:800 12px/1 var(--bc);font-style:normal;background:#1A1E26;color:var(--muted)}
+.ltr .f i.w{background:var(--acc);color:var(--acc-ink)}.ltr .f i.p2{background:#2A303B;color:var(--ink)}.ltr .f i.x{background:transparent;border:1px solid #262B35}
+.ltr-h{min-height:0;background:none;cursor:default;animation:none}.ltr-h:hover{background:none}
+.ltr-h>span{font:700 12px/1 var(--bc);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding-bottom:4px}
+.ltr-h>span:nth-child(2){text-align:left;padding-left:12px}
+@media(max-width:900px){.lt{grid-template-columns:1fr}.lt-hero{min-height:320px}}
+@media(max-width:640px){.ltr{grid-template-columns:40px minmax(0,1fr) 30px 112px 46px;min-height:44px}.ltr .hsm{display:none}.ltr .n{font-size:18px;padding-left:10px}.ltr>span{font-size:18px}.ltr .pt{font-size:22px}.ltr .p{font-size:19px;margin:5px}.ltr .f i{width:18px;height:18px}.ltr-h>span{font-size:10px;letter-spacing:.06em}.ltr-h>span:nth-child(2){padding-left:10px}}
+/* compare: tale of the tape */
+.tp-h{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.tp-vs{display:flex;align-items:baseline;justify-content:center;gap:20px;flex-wrap:wrap;font:italic 900 clamp(36px,6vw,72px)/.95 Kanit,sans-serif;text-transform:uppercase}
+.tp-vs em{color:var(--acc);font-size:.55em}
+.tp{position:relative;overflow:hidden}.tp>*:not(.tp-g){position:relative;z-index:1}
+.tp-g{position:absolute;top:30px;height:min(560px,70%);opacity:.14;pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.tp-g.l{left:-5%}.tp-g.r{right:-5%;transform:scaleX(-1)}
+.tp .sc>div:first-child{display:none}
+.tp .sc>div{border-radius:var(--r2)!important;font:700 15px/1.2 var(--bc)!important;letter-spacing:.12em;text-transform:uppercase;padding:10px 14px!important}
+/* entrances play once per page per visit; after that everything is instant */
+.calm #app [style*="cardIn"],.calm #app .rise,.calm #app .tk,.calm #app .ltr,.calm #app .pg-t::before,.calm #app .hl3 span,.calm #app .hl3 b{animation:none!important}
+.calm #app .draw{animation:none!important;stroke-dashoffset:0!important}
+/* header: fixed, folds down to the BDC sticker once you scroll */
+header{position:fixed;top:0;left:0;right:0}
+body{padding-top:var(--hdh,96px)}
+html{scroll-padding-top:110px}
+.hd,.bdc-r,.bdc-bad{transition:all .65s cubic-bezier(.25,.8,.25,1)}
+.bdc-bad{display:inline-grid!important;overflow:hidden}
+.bdc-bad .b1,.bdc-bad .b2{grid-area:1/1;transition:transform .6s cubic-bezier(.25,.8,.25,1),opacity .45s}
+.bdc-bad .b2{transform:translateY(110%);opacity:0}
+.bdc-r{max-width:520px;max-height:70px;overflow:hidden;white-space:nowrap}
+.mini .hd{padding-block:8px}
+.mini .bdc-bad{transform:rotate(-5deg) scale(.82)}
+.mini .bdc-bad .b1{transform:translateY(-110%);opacity:0}
+.mini .bdc-bad .b2{transform:none;opacity:1}
+.mini .bdc-r{max-width:0;max-height:0;opacity:0;margin-left:-12px}
+.mini #och{display:none}
+header{box-shadow:0 10px 30px rgba(0,0,0,0);transition:box-shadow .3s}
+.mini header{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* phones */
+.hl3,.rmore{display:none}
+@media(max-width:760px){
+  .bdc-bad{font-size:24px}.bdc-dc{font-size:20px}.bdc-sub{font-size:10px;letter-spacing:.14em;max-width:62vw}
+  .hd{padding-block:9px 6px;row-gap:6px}
+  .mini .hd{padding-block:6px;flex-wrap:nowrap}.mini .brand{flex:none}.mini .bdc{gap:0}.mini .tabbar{order:2;flex:1;width:auto;margin:0 0 0 4px}.mini .tabbar a{min-height:36px}.mini .tabbar a svg{width:16px;height:16px}
+  .tabbar a{min-height:40px;padding:5px 0 6px;gap:2px}.tabbar a svg{width:18px;height:18px}
+  main{padding-top:22px}
+  .hero-fc{width:148px!important;position:relative;margin-bottom:20px!important}
+  .hl3{display:flex;flex-direction:column;align-items:flex-start;gap:3px;position:absolute;left:-10px;bottom:-14px;z-index:30;pointer-events:none}
+  .hl3 span{background:var(--acc);color:var(--acc-ink);font:italic 900 12px/1 Kanit,sans-serif;text-transform:uppercase;padding:5px 8px 4px;border-radius:5px;animation:hlin .45s .5s cubic-bezier(.2,.9,.2,1) both}
+  .hl3 b{background:rgba(9,12,19,.94);color:#fff;font:800 15px/1 var(--bc);letter-spacing:.12em;padding:5px 8px 4px;border-radius:5px;animation:hlin .45s .6s cubic-bezier(.2,.9,.2,1) both}
+  .hero-x>p.rc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px!important}
+  .rmore{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px!important;padding:6px 0;border:0;background:none;color:var(--acc);font:800 13px/1 var(--bc);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+  .rmore::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+  .rmore.open::after{transform:rotate(-135deg) translateY(-2px)}
+  .lt{gap:14px}.lt-hero{min-height:290px}
+  .lt-lab span{font-size:13px}.lt-lab b{font-size:36px}.lt-lab small{font-size:13px}
+}
+@keyframes hlin{from{opacity:0;transform:translateX(-14px)}}
+@media(prefers-reduced-motion:reduce){body::after,.bk i,.tkr-run,.tkr-l i{animation:none!important}}
+"""
+rep("</style>\n</head>", CSS + "</style>\n</head>")
+
+# preview bar: ticker position switch
+
+JS = r"""
+/* ---------- version B ---------- */
+let BK = null, TKH = '';
+(() => { const b = document.createElement('div'); b.className = 'bk'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 61) % 100}%;top:${(i * 37) % 90}%;width:${30 + (i * 13) % 70}px;height:${30 + (i * 13) % 70}px;animation-delay:-${i * 1.7}s"></i>`).join('');
+  document.body.prepend(b);
+})();
+function ticker() {
+  if (!N) { const t = document.getElementById('tkr'); if (t) t.remove(); return; }
+  const top = standings.slice(0, 5), wk = last.r.slice().sort((a, b) => a.f - b.f);
+  const items = [`<span><b>Week ${last.n}</b>${esc(last.head)}</span>`,
+    `<span><b>Table</b>${top.map((s, i) => `${i + 1}. ${esc(s.name)} ${s.pts}`).join('<span class="sep">/</span>')}</span>`,
+    ...wk.filter(r => r.vd).map(r => `<span><b>${esc(r.p)}</b>${esc(r.vd.split(/(?<=[.!?])\s/)[0])}</span>`),
+    last.tv ? `<span><b>Top score</b>${last.tv} · ${esc((last.by || []).joinAnd())}</span>` : '',
+    standings[1] ? `<span><b>Gap at the top</b>${esc(standings[0].name)} leads ${esc(standings[1].name)} by ${standings[0].pts - standings[1].pts}</span>` : ''];
+  const html = items.filter(Boolean).join('');
+  let t = document.getElementById('tkr');
+  if (!t) { t = document.createElement('div'); t.className = 'tkr'; t.id = 'tkr'; t.setAttribute('role', 'marquee'); t.setAttribute('aria-label', 'Latest');
+    t.innerHTML = '<span class="tkr-l"><i></i>LATEST</span><div class="tkr-v"><div class="tkr-run"></div></div>'; document.body.appendChild(t); }
+  if (TKH !== html) { TKH = html; const r = t.querySelector('.tkr-run'); r.innerHTML = html + html; r.style.setProperty('--dur', Math.max(50, Math.round(html.replace(/<[^>]+>/g, '').length / 8)) + 's'); }
+}
+function hdMeasure() { const h = document.querySelector('header'); if (!h || document.body.classList.contains('mini')) return; document.documentElement.style.setProperty('--hdh', h.offsetHeight + 'px'); }
+addEventListener('resize', () => { const m = document.body.classList.contains('mini'); document.body.classList.remove('mini'); hdMeasure(); document.body.classList.toggle('mini', m); });
+(() => { const t = document.getElementById('stitle'); if (t) { const b = t.querySelector('.bdc-bad'); if (b && !b.querySelector('.b1')) b.innerHTML = '<span class="b1">BAD</span><span class="b2" aria-hidden="true">BDC</span>'; }
+  let on = false; const set = () => { const y = scrollY, want = on ? y > 40 : y > 90; if (want !== on) { on = want; document.body.classList.toggle('mini', on); } };
+  addEventListener('scroll', set, { passive: true }); })();
+function fold() { const p = document.querySelector('#app .hero-x>p'); if (!p || (p.nextElementSibling && p.nextElementSibling.classList.contains('rmore'))) return;
+  p.classList.add('rc'); const b = document.createElement('button'); b.className = 'rmore'; b.type = 'button'; b.textContent = 'Full report'; b.setAttribute('aria-expanded', 'false');
+  b.onclick = () => { const c = p.classList.toggle('rc'); b.classList.toggle('open', !c); b.textContent = c ? 'Full report' : 'Less'; b.setAttribute('aria-expanded', String(!c)); }; p.after(b); }
+let PK = null;
+function afterRender(key) {
+  ticker(); if (key === 'home') fold(); document.body.classList.remove('mini'); hdMeasure(); requestAnimationFrame(hdMeasure);
+  let seen = []; try { seen = JSON.parse(sessionStorage.getItem('bdc_seen_pages') || '[]'); } catch (e) {}
+  const fresh = PK !== key && seen.indexOf(key) < 0; document.body.classList.toggle('calm', !fresh);
+  if (fresh) { seen.push(key); try { sessionStorage.setItem('bdc_seen_pages', JSON.stringify(seen)); } catch (e) {} }
+  PK = key;
+}
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
+function leadTable() {
+  const prev = N > 1 ? tableAt(N - 1) : [], lead = standings[0], lp = lead.name;
+  const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
+    const mv = d === null ? (N > 1 ? '<em class="nw">NEW</em>' : '') : d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="dn">▼${-d}</em>` : '';
+    const form = L.nights.slice(-5).map(n => { const r = n.r.find(x => x.p === s.name); return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`; }).join('');
+    return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n">${esc(s.name)}${mv}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`; }).join('');
+  return `<section class="lt"><div class="lt-hero" data-open="${esc(lp)}" role="button" aria-label="Open ${esc(lp)}'s card">${CUT[lp] ? `<img src="assets/${CUT[lp]}-cut.webp" alt="">` : ''}<div class="lt-lab"><span>Top of the table</span><b>${esc(lp)}<small>${lead.pts} pts · ${lead.wins} win${lead.wins === 1 ? '' : 's'}</small></b></div></div>
+<div class="lt-t"><h2 class="pg-t wk-t">The table</h2><div class="kick">After week <b>${N}</b> of ${L.total || N}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>`;
+}
+"""
+rep("let CARD_IO = null;", JS + "\nlet CARD_IO = null;")
+rep("  watchCards();\n  const sb = document.getElementById('ssub');", "  watchCards(); afterRender(key);\n  const sb = document.getElementById('ssub');")
+# count-ups jump to the end on revisits
+rep("const t0 = performance.now(); const step = now => { const t = Math.min(1, (now - t0) / 1000)",
+    "const t0 = performance.now(); const step = now => { const t = document.body.classList.contains('calm') ? 1 : Math.min(1, (now - t0) / 1000)")
+
+# home: table graphic replaces the old leaderboard band, kickers on each section
+a = s.index('<section style="display:flex;flex-direction:column;gap:20px"><h2 class="pg-t wk-t">Leaderboard</h2>')
+b = s.index('<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><h2 style="font-size:22px">The race</h2>')
+s = s[:a] + s[b:]
+rep("${sinceHTML()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>")
+rep('<h2 style="font-size:22px">The race</h2>', '<div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px">Points by week · top four</div></div>')
+rep('<h2 class="pg-t wk-t">Season records</h2>', '<div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div>')
+rep('<div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\\u2019s week"}</h2></div>',
+    '<div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\\u2019s week"}</h2><div class="kick">Week <b>${n.n}</b> · the verdicts</div></div>')
+rep("<div class=\"m-only hero-k\">Week ${last.n}${last.date ? ' · ' + esc(last.date) : ''}</div>",
+    "<div class=\"m-only hero-k\">Week ${last.n}${last.date ? ' · ' + esc(last.date) : ''}${L.full && last.game ? ' · ' + last.game : ''}</div>")
+rep('<div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 132, { delay: 150, pop: true })}</div>',
+    '<div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 148, { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div>')
+
+# game chips: smaller, icon-led
+rep("const gameRow = g => `<div class=\"gm gm-${g.t.toLowerCase()}\"><span class=\"gm-t\">${g.t === 'Tiebreak' ? BOLT + 'Tiebreak' + (g.tb ? ' · ' + esc(g.tb) : '') : g.t === 'Main' ? 'Main game' : 'Side game'}</span><span class=\"gm-g\">${esc(g.g)}</span><span class=\"gm-w\">${esc(g.w)}</span></div>`;",
+    "const GI = { Main: '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\"/></svg>', Side: '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20 14 10M14 10l2-6 4 4-6 2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>', Tiebreak: '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\" fill=\"currentColor\"/></svg>' };\n"
+    "const gameRow = g => { const k = g.t === 'Tiebreak' ? 'Tiebreak' : g.t === 'Main' ? 'Main' : 'Side', lab = k === 'Tiebreak' ? `Tiebreak${g.tb ? ' for ' + g.tb : ''}` : k === 'Main' ? 'Main game' : 'Side game';\n"
+    "  return `<div class=\"gm gm-${k.toLowerCase()}\" title=\"${esc(lab)}: ${esc(g.g)}, won by ${esc(g.w)}\" aria-label=\"${esc(lab)}: ${esc(g.g)}, won by ${esc(g.w)}\"><i class=\"gm-i\">${GI[k]}</i><span class=\"gm-g\">${k === 'Tiebreak' && g.tb ? `<em>${esc(g.tb)}</em>` : ''}${esc(g.g)}</span><b class=\"gm-w\">${esc(g.w)}</b></div>`; };")
+rep('<div class="gms d-only">', '<div class="gms hgms">')
+
+# compare: tale of the tape
+rep('return `<div class="stack" style="gap:32px">\n<section class="box" style="padding:28px;display:flex;flex-direction:column;gap:28px;border-radius:18px">',
+    'return `<div class="stack" style="gap:32px">\n<div class="tp-h"><div class="kick" style="margin:0">Tale of the tape</div><div class="tp-vs"><span>${esc(a)}</span><em>VS</em><span>${esc(b)}</span></div></div>\n<section class="box tp" style="padding:28px;display:flex;flex-direction:column;gap:28px">${CUT[a] ? `<img class="tp-g l" src="assets/${CUT[a]}-cut.webp" alt="">` : \'\'}${CUT[b] ? `<img class="tp-g r" src="assets/${CUT[b]}-cut.webp" alt="">` : \'\'}')
+
+# remove side game specialists from home
+a = s.index('${HAS_GAMES ? `<section style="display:flex;flex-direction:column;gap:20px"><h2>Side game specialists</h2>')
+b = s.index("</section>` : ''}", a) + len("</section>` : ''}")
+s = s[:a] + s[b:]
+# retire the old TV mode: no link, no route
+rep('<a class="chip tvb" href="#tv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>TV mode</a>', '')
+rep("const PAGES = { home, deck, nights, compare, archive, rules, tv };", "const PAGES = { home, deck, nights, compare, archive, rules };")
+
+open(p, 'w', encoding='utf-8').write(s)
+
+# TV mode: 7th tab (desktop), opens tv.html in the same tab and remembers where you came from
+rep('<a href="#archive">Archive</a><a href="#rules">Rules</a>\n</nav>',
+    '<a href="#archive">Archive</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>\n</nav>')
+rep("document.addEventListener('click', e => {\n  const o = e.target.closest('[data-open]');",
+    "document.addEventListener('click', e => { const t = e.target.closest('.nav-tv'); if (!t) return; try { sessionStorage.setItem('bdc_tv_from', location.hash || '#home'); sessionStorage.setItem('bdc_tv_back', '1'); } catch (x) {} t.setAttribute('href', 'tv.html' + location.search); });\ndocument.addEventListener('click', e => {\n  const o = e.target.closest('[data-open]');")
+rep("/* game chips */", """/* TV tab */
+nav a.nav-tv{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;margin-left:4px;border:1px solid var(--pan-b);color:var(--ink)}
+nav a.nav-tv:hover{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc);color:var(--acc)}
+nav a.nav-tv svg{transition:transform .25s}nav a.nav-tv:hover svg{transform:scale(1.12) rotate(-4deg)}
+@media(max-width:760px){nav a.nav-tv{display:none!important}}
+/* game chips */""")
+
+# ---------- dead code ----------
+import re as _re
+# old TV mode (replaced by tv.html)
+a = s.index('let TVT = null;\nfunction tv() {'); b = s.index('function lastSeen(p) {')
+s = s[:a] + s[b:]
+rep("  document.body.classList.toggle('tvmode', key === 'tv'); if (key === 'tv') tvStart(); else clearInterval(TVT);\n", "")
+# phone game strip (the icon chips are used on phones now)
+rep("""${last.games && last.games.length ? `<div class="m-only hstrip">${last.games.map(g => { const ab = { 'Follow the leader': 'FTL' }[g.g] || g.g; return `<div class="hs hs-${g.t.toLowerCase()}"><span>${g.t === 'Tiebreak' ? BOLT + esc(g.tb || 'TB') : esc(ab)}</span><b>${esc(g.w)}</b></div>`; }).join('')}</div>` : ''}""", "")
+# unused helper
+s = _re.sub(r"\nconst onFire = \(\) => \{[^\n]*\n", "\n", s, count=1)
+# CSS rules for things that no longer exist
+DEAD = _re.compile(r'\.(tv(?:-[\w-]+)?|tvmode|tvb|specs?|spec-[gnw]|fan(?:-c)?|cr-(?:l|n|pick|k)|dk-cr|sl-cr|hstrip|hs(?:-[\w-]+)?)(?![\w-])')
+st0 = s.index('<style>'); st1 = s.index('</style>')
+css = s[st0:st1]
+def prune(m):
+    sels = [x for x in m.group(1).split(',') if not DEAD.search(x)]
+    return (','.join(sels) + '{' + m.group(2) + '}') if sels else ''
+before = len(css)
+for _ in range(2):
+    css = _re.sub(r'([^{}]+)\{([^{}]*)\}', prune, css)
+    css = _re.sub(r'@media[^{}]*\{\s*\}', '', css)
+css = css.replace('@keyframes tick{to{transform:translateX(-100%)}}', '')
+s = s[:st0] + css + s[st1:]
+print('css trimmed', before - len(css), 'chars')
+
+# hero stickers: swap "Fridays to go" for the week's best checkout (or most 100+ visits)
+rep("['Fridays to go', Math.max(0, (L.total || N) - N), (L.total || N) - N > 0 ? (L.finaleLabel || 'Last week 18 Dec') : 'Season over', 'paper', -2]",
+    "(() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'Week ' + last.n, 'paper', -2]; })()")
+
+# ---------- preview tools ----------
+# TV icon also shows between seasons (TV mode shows its "Season starts" screen then)
+rep("a.style.display = ['#home', '#archive', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none';", "a.style.display = (a.classList.contains('nav-tv') || ['#home', '#archive', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none';")
+# Friday pack from any preview state: switch to mid-season data and open the pack after reload
+rep("bar.onclick = e => { if (e.target.closest('[data-pack]')) { if (window.__fp) window.__fp(); return; }",
+    "bar.onclick = e => { const sw = e.target.closest('[data-acc]'); if (sw) { bdcAcc(sw.dataset.acc, true); return; } if (e.target.closest('[data-pack]')) { if (m === 'fin') { try { localStorage.setItem('darts_demo', 'mid'); sessionStorage.setItem('bdc_open_pack', '1'); } catch (x) {} location.hash = 'home'; location.reload(); return; } if (window.__fp) window.__fp(); return; }")
+rep("if (LIVE && packDue()) setTimeout(fridayPack, 900);", "if (LIVE && packDue()) setTimeout(fridayPack, 900);\ntry { if (!LIVE && sessionStorage.getItem('bdc_open_pack')) { sessionStorage.removeItem('bdc_open_pack'); setTimeout(fridayPack, 700); } } catch (e) {}")
+# colour swatches to try season colours
+rep('<button data-pack>Friday pack</button>`;', '<button data-pack>Friday pack</button><span class="sws">${[["#2FBF85", "Green"], ["#4C7DFF", "Blue"], ["#9B6BFF", "Purple"], ["#FF6B3D", "Orange"], ["#E8457A", "Pink"]].map(([c, n]) => `<button class="sw" data-acc="${c}" style="--c:${c}" title="${n}" aria-label="Try ${n}"></button>`).join("")}</span>`;')
+rep("if (L.acc) { document.documentElement.style.setProperty('--acc', L.acc); document.documentElement.style.setProperty('--acc-ink', L.accInk || '#06140E'); }",
+    "if (L.acc) { document.documentElement.style.setProperty('--acc', L.acc); document.documentElement.style.setProperty('--acc-ink', L.accInk || '#06140E'); }\ntry { const da = !LIVE && localStorage.getItem('bdc_demo_acc'); if (da) bdcAcc(da); } catch (e) {}")
+rep("function demoData() {", """function bdcAcc(c, save) { const h = c.replace('#', ''), r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255, lin = v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), lum = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b);
+  document.documentElement.style.setProperty('--acc', c); document.documentElement.style.setProperty('--acc-ink', lum > .3 ? '#06140E' : '#ffffff');
+  document.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x.dataset.acc.toLowerCase() === c.toLowerCase()));
+  if (save) try { localStorage.setItem('bdc_demo_acc', c); } catch (e) {} }
+function demoData() {""")
+rep("/* game chips */", """/* preview colour swatches */
+.sws{display:inline-flex;gap:6px;align-items:center;margin-left:6px;padding-left:10px;border-left:1px solid var(--pan-b)}
+.sw{width:20px;height:20px;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.2)!important;background:var(--c)!important;cursor:pointer}
+.sw.on{border-color:#fff!important;box-shadow:0 0 0 2px var(--c)}
+@media(max-width:760px){.sws{display:none}}
+/* game chips */""")
+
+# ---------- coming back from TV: hold black, then a soft warm-up reveal ----------
+rep("</head>", "<script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>\n</head>")
+rep("/* game chips */", """/* back from TV */
+html.from-tv::after{content:"";position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
+.tvback{position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
+.tvback i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 24px 6px rgba(255,255,255,.55);opacity:0}
+/* game chips */""")
+rep("let PK = null;", """function fromTv() { let f = null; try { f = sessionStorage.getItem('bdc_from_tv'); sessionStorage.removeItem('bdc_from_tv'); } catch (e) {}
+  if (!f) { document.documentElement.classList.remove('from-tv'); return; }
+  const o = document.createElement('div'); o.className = 'tvback'; o.innerHTML = '<i></i>'; document.body.appendChild(o); document.documentElement.classList.remove('from-tv');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => o.remove(); return; }
+  o.firstChild.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: .9, offset: .45 }, { transform: 'scaleX(1) scaleY(40)', opacity: 0 }], { duration: 350, delay: 175, easing: 'ease-out', fill: 'both' });
+  o.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();
+  const m = document.querySelector('main'); if (m) m.animate([{ filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)' }, { filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)', offset: .45 }, { filter: 'none', transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+addEventListener('pageshow', fromTv);
+let PK = null;""")
+
+# ---------- missing players: back to the greyed-out card (still opens their career) ----------
+a = s.index('function posterHTML(p) {'); b = s.index('function careerPanel(p) {')
+s = s[:a] + """function posterHTML(p) {
+  return `<div class="ghc">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span class="ghc-i">${esc(p[0])}</span>`}<span class="gh-stamp">Player missing</span><b class="ghc-n">${esc(p)}</b></div>`;
+}
+""" + s[b:]
+rep('for (let k = 0; k < pad; k++) sleeves.push(\'<div class="sl sl-empty"><div class="sl-ph">Empty sleeve<br>for a new signing</div></div>\');', '')
+rep("/* game chips */", """/* missing player: greyed-out card */
+.ghc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#101318;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.45);font-size:16px}
+.gh-card .ghc,.gh-card{border-radius:14px}
+.ghc img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.42) contrast(1.05);transition:filter .3s}
+.gh-ph:hover .ghc img,.gh-card:hover .ghc img{filter:grayscale(1) brightness(.55)}
+.ghc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(9,12,19,.85));pointer-events:none}
+.ghc-i{position:absolute;inset:0;display:grid;place-items:center;font:italic 900 4em Kanit,sans-serif;color:#3a404c}
+.ghc .gh-stamp{z-index:2;font-size:1em}
+.ghc-n{position:absolute;left:.7em;bottom:.7em;z-index:2;font:italic 900 1.9em/1 Kanit,sans-serif;text-transform:uppercase;color:#9aa0ad}
+.ghc-s{position:absolute;left:1em;bottom:.7em;z-index:2;font:700 .75em/1 var(--bc);letter-spacing:.14em;text-transform:uppercase;color:#6c7380}
+.gh-card{position:relative}
+/* game chips */""")
+
+# ---------- Season 1 read live from its own sheet; champion announced automatically after the last week ----------
+rep("async function boot() {", r"""/* Season 1 (GGPWDC) lives in its own sheet: read its Weekly scores grid live, rebuild the season, and crown the champion once the last week is in */
+const S1 = { id: '1KCquKO9-8gVq9okGHgiHhPKBJf-4FdLUpSs3v9nTYPc', gid: 661126630, season: 'GGPWDC', year: 2026, total: 32, logo: 'assets/season-logo.webp', names: { Will: 'Willy', Ange: 'Anj' } };
+function csvRows(text) { const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch; }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); } return rows; }
+async function liveSeason1(d) {
+  const base = `https://docs.google.com/spreadsheets/d/${S1.id}`, urls = [`${base}/gviz/tq?tqx=out:csv&gid=${S1.gid}&range=B6:BB20&headers=1`, `${base}/export?format=csv&gid=${S1.gid}`];
+  let rows = null;
+  for (const u of urls) { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000); const r = await fetch(u, { cache: 'no-store', signal: ctl.signal }); clearTimeout(t); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; rows = csvRows(tx); break; } catch (e) {} }
+  if (!rows) { try { const c = JSON.parse(localStorage.getItem('bdc_s1') || 'null'); if (c && c.nights) { HISTORY[S1.season] = c.h; if (c.a) { d.archive = (d.archive || []).filter(a => a.season !== S1.season).concat(c.a); d.titles = d.titles || {}; (d.titles[c.a.champion] = d.titles[c.a.champion] || []).indexOf(S1.season) < 0 && d.titles[c.a.champion].push(S1.season); } } } catch (e) {} return; }
+  const hi = rows.findIndex(r => r.some(c => c.trim() === 'Player')); if (hi < 0) return;
+  const head = rows[hi], pc = head.findIndex(c => c.trim() === 'Player'), wk = []; head.forEach((c, i) => { const m = /^W(\d+)$/.exec(c.trim()); if (m) wk.push([i, +m[1]]); });
+  const pl = []; for (let i = hi + 1; i < rows.length; i++) { const n = (rows[i][pc] || '').trim(); if (!n || /^\d+$/.test(n) || /^(week|cumulative|total)/i.test(n)) break; pl.push({ p: S1.names[n] || n, v: rows[i] }); }
+  if (!pl.length || !wk.length) return;
+  const nights = [];
+  wk.forEach(([ci, w]) => { const r = pl.map(x => ({ p: x.p, tot: Number(String(x.v[ci] || '').replace(/,/g, '')) || 0 })).filter(x => x.tot > 0).sort((a, b) => b.tot - a.tot);
+    if (!r.length) return; r.forEach((x, i) => x.f = i && x.tot === r[i - 1].tot ? r[i - 1].f : i + 1); nights.push({ n: w, r }); });
+  if (!nights.length) return;
+  const old = HISTORY[S1.season] || {}, T = {};
+  nights.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
+  const table = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); table.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100);
+  const jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
+  const weeks = nights.map(n => { const w = n.r.filter(r => r.f === 1).map(r => r.p); return { n: n.n, head: `${jn(w)} win${w.length > 1 ? '' : 's'} week ${n.n}`, w }; });
+  let bw = null; nights.forEach(n => n.r.forEach(r => { if (!bw || r.tot > bw.tot) bw = { tot: r.tot, p: r.p, n: n.n }; }));
+  const reg = table.filter(x => x.played >= 10), bp = reg.slice().sort((a, b) => b.ppn - a.ppn)[0], mw = Math.max(...table.map(x => x.wins));
+  let sk = { c: 0 }; table.forEach(x => { let c = 0; nights.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
+  const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(table.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], (old.records || []).filter(r => r[0] === '180 club' || r[0] === 'Total flairs'));
+  const done = nights.some(n => n.n >= S1.total);
+  const h = { season: S1.season, seasonNo: 1, year: S1.year, status: done ? '' : 'in progress', acc: old.acc || '#D9B64E', collection: {}, weeks, table, records, nights };
+  HISTORY[S1.season] = h;
+  let a = null;
+  if (done && !(d.archive || []).some(x => x.season === S1.season && x.champion)) { const c = table[0], s2 = table[1], m = s2 ? c.pts - s2.pts : 0;
+    a = { season: S1.season, year: S1.year, champion: c.name, pts: c.pts, logo: S1.logo, nick: (d.nicks || {})[c.name], stats: [['Total points', c.pts], ['Weeks won', c.wins], ['Weeks played', c.played], ['Best week', c.best + ' pts'], ['Points per week', c.ppn]],
+      line: s2 ? (m ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${s2.name}.` : `Level on points with ${s2.name}, ahead on weeks won.`) : '' };
+    d.archive = (d.archive || []).filter(x => x.season !== S1.season).concat(a); d.titles = d.titles || {}; (d.titles[c.name] = d.titles[c.name] || []).indexOf(S1.season) < 0 && d.titles[c.name].push(S1.season); }
+  try { localStorage.setItem('bdc_s1', JSON.stringify({ nights: nights.length, h, a })); } catch (e) {}
+}
+async function boot() {""")
+rep("  if (!d || !d.nights) { waiting(d); return; }\n  app(d);", "  if (!d || !d.nights) { waiting(d); return; }\n  if (LIVE) { try { await liveSeason1(d); } catch (e) { console.warn('Season 1 sheet', e); } }\n  app(d);")
+
+# ---------- Home between seasons: live Season 1 table while GGPWDC is still running ----------
+rep("FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : PAGES[key]()", "FIN ? finishedHome(FIN) : !N && key === 'home' ? (s1Live() || preseason()) : PAGES[key]()")
+rep("function preseason() {", r"""function s1Live() {
+  const h = (typeof HISTORY === 'object' && HISTORY) ? HISTORY.GGPWDC : null; if (!h || h.status !== 'in progress' || !(h.nights || []).length || !(h.table || []).length) return '';
+  const ns = h.nights, last = ns[ns.length - 1], total = (typeof S1 === 'object' && S1.total) || 32, left = Math.max(0, total - last.n), t = h.table, lead = t[0];
+  const prev = {}; ns.slice(0, -1).forEach(n => n.r.forEach(r => { const x = prev[r.p] || (prev[r.p] = { p: r.p, pts: 0, w: 0, pl: 0 }); x.pts += r.tot; x.pl++; if (r.f === 1) x.w++; }));
+  const pr = Object.values(prev).sort((a, b) => b.pts - a.pts || b.w - a.w || a.pl - b.pl).map(x => x.p);
+  const wk = (h.weeks || []).find(w => w.n === last.n), winners = wk ? wk.w : last.r.filter(r => r.f === 1).map(r => r.p), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
+  const gap = t[1] ? lead.pts - t[1].pts : 0;
+  const rows = t.map((s, i) => { const pi = pr.indexOf(s.name), d = pi < 0 ? null : pi - i;
+    const mv = d === null ? '<em class="nw">NEW</em>' : d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="dn">▼${-d}</em>` : '';
+    const form = ns.slice(-5).map(n => { const r = n.r.find(x => x.p === s.name); return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`; }).join('');
+    return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" style="--d:${120 + i * 45}ms;cursor:default"><span class="p">${i + 1}</span><span class="n">${esc(s.name)}${mv}</span><span class="hsm">${s.played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`; }).join('');
+  const headline = left ? `<span class="hl">${esc(lead.name)}</span> leads with ${left} week${left === 1 ? '' : 's'} to go` : `<span class="hl">${esc(lead.name)}</span> leads going into the final`;
+  return `<div class="stack">
+<section class="hero" style="display:flex;flex-direction:column;gap:20px">
+<div class="hero-k m-only" style="display:block">GGPWDC · Season 1 · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' to go · final Fri 18 Dec' : 'Final week'}</div>
+<h1 class="hero-t">${headline}</h1>
+<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:640px">Week ${last.n}: ${winners.length ? esc(jn(winners)) + ' won it' : 'in the books'}. ${t[1] ? (gap ? `${esc(lead.name)} is ${gap} point${gap === 1 ? '' : 's'} clear of ${esc(t[1].name)}` : `${esc(lead.name)} and ${esc(t[1].name)} are level on points`) : ''}. The champion is crowned here automatically once the last week is in.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${last.n} of ${total}</span><span class="chip">${t.length} players</span><span class="chip">Season 2 starts ${esc(L.start || 'soon')}</span></div>
+</section>
+<section class="lt"><div class="lt-hero">${CUT[lead.name] ? `<img src="assets/${CUT[lead.name]}-cut.webp" alt="">` : ''}<div class="lt-lab"><span>Top of the table</span><b>${esc(lead.name)}<small>${lead.pts} pts · ${lead.wins} win${lead.wins === 1 ? '' : 's'}</small></b></div></div>
+<div class="lt-t"><h2 class="pg-t wk-t">GGPWDC table</h2><div class="kick">After week <b>${last.n}</b> of ${total}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>
+${(h.records || []).length ? `<section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">GGPWDC so far</div></div><div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>` : ''}
+</div>`;
+}
+function preseason() {""")
+
+# image keys: fall back to the built-in list when the sheet gives none
+s = s.replace("L.imgKeys || {", "(L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || {")
+
+# ---------- one master sheet for every season ----------
+rep("tabs: { setup: 191461754, players: 1399795872, nights: 914967033, games: 428013248, results: 1085297294, champions: 2114891820 }",
+    "tabs: { seasons: 191461754, players: 1399795872, weeks: 914967033, games: 428013248, results: 1085297294, rules: 2114891820 }")
+a = s.index('async function loadSheet(S) {'); b = s.index('function waiting(d) {')
+s = s[:a] + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'master_loader.js'), encoding='utf-8').read() + '\n' + s[b:]
+# the old Season 1 helper is replaced by the loader
+a = s.index('/* Season 1 (GGPWDC) lives in its own sheet'); b = s.index('async function boot() {')
+s = s[:a] + s[b:]
+rep("  if (LIVE) { try { await liveSeason1(d); } catch (e) { console.warn('Season 1 sheet', e); } }\n", "  if (d.history) Object.assign(HISTORY, d.history);\n")
+# rules page: text from the Rules tab, points from the current season's row
+rep("""<section><h2>How a week works</h2><p>We warm up with a side game (Follow the leader, Halve it or Killer), then play the main game: 301 or 501, double out. Your place for the week comes from how many games you win.</p></section>
+<section><h2>Points</h2><div class="rl-t">${row('1st', '5', 'Plus the weekly trophy')}${row('2nd', '3', 'So close')}${row('3rd', '2', 'On the podium')}${row('Everyone else', '1', 'Turn up, throw one dart, get a point.')}</div>
+<div class="rl-t" style="margin-top:10px">${row('Top score', '+1', 'Highest 3-dart visit of the week. Ties all get it.')}${row('Flair', '+1', 'Majority vote. Rare. Earn it.')}</div></section>
+<section><h2>Ties</h2><p>You have to win at least one game to finish 1st. Ties for 1st, 2nd or 3rd are settled on the spot with a bull-off or a play-off. No draws, no excuses.</p></section>
+<section><h2>The season</h2><p>17 Fridays, January to April, three seasons a year, and everyone starts on zero. Play any week you can and join any time. Whoever is top of the table after the last week wins. There’s no final, so nobody loses out for missing one week. The champion gets the trophy and the season logo on their card for good.</p></section>""",
+"""${(() => { const R = (L.rules && L.rules.length) ? L.rules : [['How a week works', 'We warm up with a side game (Follow the leader, Halve it or Killer), then play the main game: 301 or 501, double out. Your place for the week comes from how many games you win.'], ['Ties', 'You have to win at least one game to finish 1st. Ties for 1st, 2nd or 3rd are settled on the spot with a bull-off or a play-off. No draws, no excuses.'], ['The season', 'Three seasons a year, and everyone starts on zero. Play any week you can and join any time. Whoever is top of the table after the last week wins. There’s no final, so nobody loses out for missing one week. The champion gets the trophy and the season logo on their card for good.']];
+  const pt = (L.points || []).map((v, i) => v == null ? [5, 3, 2, 1, 1, 1][i] : v);
+  const pts = `<section><h2>Points</h2><div class="rl-t">${row('1st', pt[0] ?? 5, 'Plus the weekly trophy')}${row('2nd', pt[1] ?? 3, 'So close')}${row('3rd', pt[2] ?? 2, 'On the podium')}${row('Everyone else', pt[3] ?? 1, 'Turn up, throw one dart, get a point.')}</div>
+<div class="rl-t" style="margin-top:10px">${row('Top score', '+' + (pt[4] ?? 1), 'Highest 3-dart visit of the week. Ties all get it.')}${row('Flair', '+' + (pt[5] ?? 1), 'Majority vote. Rare. Earn it.')}</div></section>`;
+  return R.map(([h, t], i) => `<section><h2>${esc(h)}</h2>${String(t).split(/\\n+/).map(x => `<p>${esc(x)}</p>`).join('')}</section>${i === 0 ? pts : ''}`).join(''); })()}""")
+
+a = s.index('function s1Live() {'); b = s.index('\n}\n', a) + 3
+s = s[:a] + s[b:]
+rep("(s1Live() || preseason())", "preseason()")
+
+# no fake fallbacks: weeks without stats show real numbers instead
+rep("""${[['Top score', last.top ? last.top.v : L.full ? last.tv : TOPSCORE.v, last.top ? last.top.p : L.full ? (last.by || []).joinAnd() : TOPSCORE.p, 'gold', -4], ['Highest average', last.hiAvg ? last.hiAvg.v : L.full ? byAvg[byAvg.length - 1].avg : HIAVG.v, last.hiAvg ? last.hiAvg.p : L.full ? byAvg[byAvg.length - 1].p : HIAVG.p, 'holo', 3], (""",
+"""${[...(() => { const tv = last.top ? [last.top.v, last.top.p] : L.full && last.tv ? [last.tv, (last.by || []).joinAnd()] : null, ba = byAvg[byAvg.length - 1], ha = last.hiAvg ? [last.hiAvg.v, last.hiAvg.p] : L.full && ba && ba.avg ? [ba.avg, ba.p] : null, w = last.r.find(r => r.f === 1) || last.r[0] || { tot: 0, p: '' }, ld = standings[0] || { pts: 0, name: '' };
+  return [tv ? ['Top score', tv[0], tv[1], 'gold', -4] : ['Winner’s points', w.tot, w.p, 'gold', -4], ha ? ['Highest average', ha[0], ha[1], 'holo', 3] : ['Top of the table', ld.pts, ld.name, 'holo', 3]]; })(), (""")
+rep("['Top score', `${(last.top || TOPSCORE).p} · ${(last.top || TOPSCORE).v}`]", "(last.top ? ['Top score', `${last.top.p} · ${last.top.v}`] : ['Top of the table', `${(standings[0] || {}).name || ''} · ${(standings[0] || {}).pts || 0}`])")
+rep("const TOPSCORE = { p: 'Mike', v: 120 }, HIAVG = { p: 'Jai', v: 50 };\n", "")
+rep("""<div class="wr-b">${r.vd ? `<p>${esc(r.vd)}</p>` : '<p style="color:var(--muted)">No write-up this week.</p>'}</div>""", """${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}""")
+rep("""<div class="kick">Week <b>${n.n}</b> · the verdicts</div>""", """<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>""")
+
+# rosette gradient ids must be unique per card (hidden mobile copy on Home was stealing them)
+rep("const k = w / 230, t = c.rank <= 3 ? c.rank : 0,", "const k = w / 230, t = c.rank <= 3 ? c.rank : 0, gid = 'rg' + t + '_' + (cardHTML.n = (cardHTML.n || 0) + 1),")
+assert s.count('rg${t}') == 4, s.count('rg${t}')
+s = s.replace('id="rg${t}"', 'id="${gid}"').replace('url(#rg${t})', 'url(#${gid})')
+
+rep('<b style="color:var(--muted);font-size:12px">Not played this season</b>', '<b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b>')
+
+rep("${done ? 'Finished' : 'Live'}</span>", "${done ? 'Finished' : N ? 'Live' : 'Up next'}</span>")
+
+# level on points (play-off champion): no "0 pts" margin or "−0" gap
+rep("['Winning margin', second ? (margin === 1 ? '1 pt' : margin + ' pts') : '—']", "margin > 0 || !second ? ['Winning margin', second ? (margin === 1 ? '1 pt' : margin + ' pts') : '—'] : ['Decided by', 'Play-off']")
+rep("<span class=\"fn-g\">${i ? '−' + (lead - x.pts) : ''}</span>", "<span class=\"fn-g\">${i ? (lead - x.pts ? '−' + (lead - x.pts) : 'Level') : ''}</span>")
+
+rep("const why = F.line || (second ? `${champA.pts} points", "const why = F.line || (second && !margin ? `Level on ${champA.pts} points with ${second.name}, and took the title in the play-off. Nobody can say it wasn't earned.` : second ? `${champA.pts} points")
+
+# end-of-season review: paragraphs + a verdict per player (Seasons tab: Season review, Player verdicts)
+rep("function finishedHome(F) {", """function seasonReview(a, order) {
+  const paras = String(a.review || '').split(/\\n\\s*\\n|\\n/).map(x => x.trim()).filter(Boolean), V = a.verdicts || {};
+  const names = (order && order.length ? order.filter(n => V[n]) : []).concat(Object.keys(V).filter(n => !(order || []).includes(n)));
+  if (!paras.length && !names.length) return '';
+  const th = p => `<span class="wr-mini" style="width:34px;height:48px;flex:none">${IMAGES[p] ? `<img src="${IMAGES[p].img}" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
+  return `<section class="fn-sec rv"><h2 class="pg-t wk-t">Season review</h2>${paras.length ? `<div class="rv-t">${paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}${names.length ? `<div class="rv-v">${names.map(n => `<div class="rv-c">${th(n)}<div><b>${esc(n)}</b><p>${esc(V[n])}</p></div></div>`).join('')}</div>` : ''}</section>`;
+}
+function finishedHome(F) {""")
+rep("${plaques}${story}${next}</div>`;", "${seasonReview(F, tb.map(x => x.name))}${plaques}${story}${next}</div>`;")
+rep("return { key: a.season, cur: false, champion: a.champion,", "return { review: a.review, verdicts: a.verdicts, key: a.season, cur: false, champion: a.champion,")
+rep('<div class="ps-b">${histHTML(H[a.season], !a.pending)}</div>', '<div class="ps-b">${a.pending ? \'\' : seasonReview(a, ((H[a.season] || {}).table || []).map(x => x.name))}${histHTML(H[a.season], !a.pending)}</div>')
+rep("</style>", ".rv-t{max-width:760px;display:flex;flex-direction:column;gap:12px}.rv-t p{margin:0;font-size:16px;line-height:1.7;color:var(--soft)}.rv-t p:first-child{font-size:18px;color:var(--ink,#fff)}.rv-v{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}.rv-c{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}.rv-c b{font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:.02em;text-transform:uppercase}.rv-c p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--soft)}.ps-b .rv{margin-bottom:18px}\\n</style>")
+
+open(p, 'w', encoding='utf-8').write(s)
+print('version B applied')
