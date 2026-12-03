@@ -250,7 +250,7 @@ function afterRender(key) {
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
 /* the podium trio, fanned out like a hand of cards */
 function podFan() { const sm = innerWidth < 560, top = [standings[1], standings[0], standings[2]];
-  return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .74 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
+  return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .62 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
 function leadTable() {
   const prev = N > 1 ? tableAt(N - 1) : [], lead = standings[0], lp = lead.name;
   const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
@@ -800,12 +800,12 @@ rep("</style>", """.lt-fan{position:relative;align-self:stretch;min-height:410px
 # ---- hero title: the week number as a big element, headline beside it (no widowed number) ----
 _a = s.index('<h1 class="hero-t">${P.reduce('); _b = s.index('</h1>', _a) + 5
 s = s[:_a] + '${heroTitle(P)}' + s[_b:]
-rep("function home() {", r"""function heroTitle(P) {
-  let t = esc(last.head || '').replace(new RegExp('\\s*\\b(?:in\\s+)?week\\s+' + last.n + '\\b', 'i'), '').trim();
+rep("function home() {", r"""function heroTitle(P, w) { w = w || last;
+  let t = esc(w.head || '').replace(new RegExp('\\s*\\b(?:in\\s+)?week\\s+' + w.n + '\\b', 'i'), '').trim();
   if (/\b(wins|win|share|shares|takes|take)$/i.test(t)) t += '<span class="hw-it"> it</span>';
-  if (!t) t = 'Week ' + last.n;
+  if (!t) t = 'Week ' + w.n;
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
-  return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${last.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${last.n}: </span>${t}</h1></div>`;
+  return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
 function home() {""")
 rep("</style>", """.hero-w{display:flex;align-items:center;gap:clamp(16px,2.2vw,30px)}
@@ -861,6 +861,16 @@ rep("avg: (sum('avg') / rs.length).toFixed(1)", "avg: (() => { const a = rs.filt
 rep("t1 = L.full ? ['Highest average',", "t1 = L.full && byAvg.length ? ['Highest average',")
 rep("t2 = L.full ? ['Wooden spoon',", "t2 = L.full && byAvg.length ? ['Wooden spoon',")
 rep("· avg ${r.avg} ·", "· ${r.avg == null ? 'no stats' : 'avg ' + r.avg} ·")
+
+# Results page: same big-number week title as home
+rep('<h1 style="font-size:clamp(30px,4vw,44px);line-height:1.05;text-wrap:balance">${esc(cur.head)}</h1>', '<div class="rs-ttl">${heroTitle(P, cur)}</div>')
+rep("</style>", """.rs-ttl .hw-n b{font-size:clamp(76px,8vw,112px)}.rs-ttl .hero-t{font-size:clamp(30px,4.2vw,54px)}.rs-ttl .hw-n small{font-size:12px}
+@media(max-width:760px){.rs-ttl .hw-n b{font-size:clamp(60px,17vw,80px)}.rs-ttl .hero-t{font-size:clamp(26px,8vw,34px)}}
+@media(max-width:560px){.bd-rings{display:none!important}}
+@media(max-width:560px){.lt-fan{min-height:270px}.lt-fan .fc.l{transform:translateX(-50%) translateX(-46px) rotate(-12deg)!important}.lt-fan .fc.r{transform:translateX(-50%) translateX(46px) rotate(12deg)!important}.lt-fan .fc.m{transform:translateX(-50%) translateY(-10px)!important}}
+</style>""")
+# phone header: shorter subtitle so it stays on one line
+rep("if (sb) sb.textContent = FIN && !FIN.cur ? `${FIN.key} · Final table` : FIN ? `${SEASON} · Final table` : N ? `${SEASON} · Week ${N} of ${L.total || '?'}` : `${SEASON} · starts ${L.start || 'soon'}`;", "if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
