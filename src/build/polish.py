@@ -545,7 +545,7 @@ s = s.replace("/(^|\\.)baddarts\\.club$|\\.netlify\\.app$/", "/(^|\\.)baddarts\\
 PHOTO_BTN = '<button class="ph-btn" data-photo="${esc(p)}" aria-label="Send a new card photo for ${esc(p)}" title="New card photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>'
 # (small Deck camera icons removed: the photo option lives in the opened card only)
 # bigger, labelled option in the opened card's stats panels
-BIG = '<button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>Send a new card photo<small>Goes on the card once it\'s approved</small></span></button>'
+BIG = '<button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>New photo<small>Goes on the card once it\'s approved</small></span></button>'
 rep("</div></div></div>`;\n}\ndocument.addEventListener('click', e => { const b = e.target.closest('[data-cp]')", "</div></div>" + BIG + "</div>`;\n}\ndocument.addEventListener('click', e => { const b = e.target.closest('[data-cp]')")
 rep("${h2hRows || '<div class=\"pp-row\"><span>No shared weeks yet</span></div>'}</div></div>`;", "${h2hRows || '<div class=\"pp-row\"><span>No shared weeks yet</span></div>'}</div>" + BIG + "</div>`;")
 rep("</style>", """button.ph-btn.ph-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:absolute;right:12px;bottom:10px;border-radius:6px;color:var(--muted,#8a919c);opacity:.7;transition:color .2s,opacity .2s}button.ph-btn.ph-btn svg{width:15px;height:15px}button.ph-btn.ph-btn:hover,button.ph-btn.ph-btn:focus-visible{color:var(--acc);opacity:1}.sl-tag .sl-pt{display:inline-flex;align-items:center;gap:2px;font-size:inherit;text-align:inherit;flex:none}.sl-tag .sl-pt b{flex:none}.sl:has(.ph-btn){position:relative}
@@ -649,7 +649,7 @@ rep("</style>", """.rc-bar{display:flex;gap:6px;margin-top:10px}.rc-bar button{a
 </style>""")
 
 # Change nickname: instant, saved straight to the Players tab by the sheet script
-NICK = '<button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Change nickname<small>Goes on the card straight away</small></span></button>'
+NICK = '<button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Nickname<small>Goes on the card straight away</small></span></button>'
 assert s.count(BIG) == 2; s = s.replace(BIG, BIG + NICK)
 rep("function app(L) {\n", "function app(L) {\nwindow.BDC = { L, st: () => ST, rerender: () => render(), openCard: p => openCard(p) };\n")
 rep("</style>", """button.ph-big.nk-big{margin-top:10px}.phm-in{all:unset;box-sizing:border-box;display:block;width:100%;margin:0 0 6px;padding:13px 14px;border-radius:10px;background:#1b2028;border:1px solid rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600}.phm-in:focus{border-color:var(--acc)}.phm-c{font-size:12px;color:var(--muted);text-align:right;margin:0 0 14px}
@@ -699,6 +699,7 @@ rep("window.BDC = { L, st: () => ST,", "window.BDC = { L, st: () => ST, card: (p
 rep('<link href="https://fonts.googleapis.com/css2?family=', '<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Caveat:wght@600&family=')
 CZB = '<button class="ph-big cz-big" data-cz="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Card style<small>Backgrounds you\'ve unlocked</small></span></button>'
 assert s.count(NICK) == 2; s = s.replace(NICK, NICK + CZB)
+assert s.count(BIG + NICK + CZB) == 2; s = s.replace(BIG + NICK + CZB, '<div class="ph-row">' + BIG + NICK + CZB + '</div>')
 rep("</body>", r"""<div class="phm czm" id="czm" hidden role="dialog" aria-modal="true" aria-labelledby="czm-t"><div class="phm-b">
 <div class="phm-k">Card style</div><div class="phm-t" id="czm-t"></div>
 <div class="czm-top"><div class="czm-card" id="czm-card"></div><div class="czm-side" id="czm-rows"></div></div>
@@ -764,6 +765,23 @@ rep("['bullseye', 'Bullseye', 'Finish on the bull', 'dot'],", "['bullseye', 'Bul
 rep("if (r.bull) un('bullseye');", "if (r.bull) un('bullseye'); s.bc = Math.max(s.bc || 0, r.co || 0); if ((r.co || 0) > 100) un('bigco');")
 rep("fifty: `Best average so far: ${s.ba}` };", "fifty: `Best average so far: ${s.ba}`, bigco: `Best checkout so far: ${s.bc || 0}` };")
 rep("spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z' };", "spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z', gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16' };")
+
+# compact card buttons (photo, nickname, style) in one small row
+rep("</style>", """button.ph-big.ph-big{display:inline-flex;width:auto;margin:0;padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);gap:7px;vertical-align:middle}
+button.ph-big.ph-big:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+button.ph-big.ph-big svg{width:15px;height:15px}button.ph-big.ph-big span{font-size:13px;font-weight:700}button.ph-big.ph-big small{display:none}
+.ph-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pp-l a[data-trophy]{color:var(--acc);text-decoration:none;font-weight:700;margin-left:6px;white-space:nowrap}.pp-l a[data-trophy]:hover{text-decoration:underline}
+.czm-how a[data-trophy]{color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap}
+.al-r.al-hl{outline:2px solid var(--acc);outline-offset:6px;border-radius:14px;transition:outline-color .6s}
+</style>""")
+# Medals strip: link to the Trophy room
+rep("<div class=\"pp-l\">Medals <span>${got.length} of ${ACH.length} · all seasons</span></div>", "<div class=\"pp-l\">Medals <span>${got.length} of ${ACH.length} · all seasons<a href=\"#archive\" data-trophy=\"${esc(p)}\">Trophy room →</a></span></div>")
+rep('<div class="al-r"><div class="al-c">${card}', '<div class="al-r" data-trp="${esc(p)}"><div class="al-c">${card}')
+rep("const v = e.target.closest('[data-av]'); if (v) { S.av = v.dataset.av; render(); } });", "const v = e.target.closest('[data-av]'); if (v) { S.av = v.dataset.av; render(); } const tr = e.target.closest('[data-trophy]'); if (tr) { e.preventDefault(); goTrophy(tr.dataset.trophy); } });\nfunction goTrophy(p) { S.av = 'trophy'; document.querySelectorAll('.phm').forEach(m => m.hidden = true); try { closeCard(); } catch (e) {} document.querySelectorAll('.pull').forEach(x => x.remove()); document.body.style.overflow = ''; if (location.hash === '#archive') render(); else location.hash = 'archive';\n  setTimeout(() => { const r = p && [...document.querySelectorAll('.al-r[data-trp]')].find(x => x.dataset.trp === p); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('al-hl'); setTimeout(() => r.classList.remove('al-hl'), 2400); } else scrollTo(0, 0); }, 500); }")
+# Card style window: link to the trophy needed
+s = s.replace("""how.innerHTML = '<b>' + c.getAttribute('data-lbl') + '</b> is locked. To unlock it: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '.'; return;""", """how.innerHTML = '<b>' + c.getAttribute('data-lbl') + '</b> is locked. To unlock it: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '. <a href="#archive" data-trophy="' + esc(who) + '">See your trophies →</a>'; return;""")
+s = s.replace("""sel[slot] = id; how.innerHTML = id ? '<b>' + c.getAttribute('data-lbl') + '</b>. Unlocked: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '.'""", """sel[slot] = id; how.innerHTML = id ? '<b>' + c.getAttribute('data-lbl') + '</b>. Unlocked: ' + esc(c.getAttribute('data-how')).replace(/^./, function (x) { return x.toLowerCase(); }) + '. <a href="#archive" data-trophy="' + esc(who) + '">See your trophies →</a>'""")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
