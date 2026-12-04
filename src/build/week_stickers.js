@@ -83,9 +83,10 @@ function wsFit(root) {
     const rest = el => [...st.children].filter(c => c !== el && !c.classList.contains('tk-b') && getComputedStyle(c).position !== 'absolute').reduce((a, c) => a + c.offsetHeight, 0);
     if (big) { big.style.setProperty('font-size', '100px', 'important'); const w = big.scrollWidth || 1, h = big.offsetHeight || 1, room = Math.max(20, H - rest(big) - 4);
       big.style.setProperty('font-size', Math.max(14, Math.min(100 * W / w, 100 * room / h, 140)) + 'px', 'important'); }
+    st.querySelectorAll('.ws-pd b').forEach(b => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (f > 7 && b.scrollWidth > b.clientWidth) { f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); } });
     if (q) { let f = 26; q.style.setProperty('font-size', f + 'px', 'important'); const room = H - rest(q); while (f > 10 && (q.scrollHeight > room || q.scrollWidth > W)) { f -= 1; q.style.setProperty('font-size', f + 'px', 'important'); } }
   });
 }
-(() => { let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => wsFit()); };
+(() => { let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => wsFit()); setTimeout(() => wsFit(), 900); };
   new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.ws') || n.querySelector && n.querySelector('.ws'))))) go(); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
