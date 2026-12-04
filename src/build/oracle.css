@@ -131,9 +131,28 @@
 .bet-pop .bet>.bet-hd{display:none}
 @media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
 
-/* slip v3: bottom-right edge tab, name only, lime on white */
-.bet-fab{top:auto!important;bottom:72px;transform:translateX(6px) rotate(180deg)!important;background:#fff!important;padding:12px 8px 12px 12px!important}
-.bet-fab:hover,.bet-fab:focus-visible{transform:translateX(0) rotate(180deg)!important}
-.bet-fab .bf-n{color:#5DBB13;font-size:16px;letter-spacing:.02em}
-@keyframes bfIn{from{opacity:0;transform:translateX(60px) rotate(180deg)}}
-@media(max-width:760px){.bet-fab{bottom:calc(env(safe-area-inset-bottom) + 96px);padding:10px 7px 10px 10px!important}.bet-fab .bf-n{font-size:14px}}
+
+/* slip v4: a nod to a high-street betting slip. Lime header band + white paper body, rotated to sit on the right edge.
+   Only the band shows; hover slides the paper out with next week's message. */
+.bet-fab{--L:264px;--T:132px;--B:58px;all:unset;box-sizing:border-box;position:fixed;right:0;bottom:calc(64px + var(--L));z-index:55;width:var(--L);height:var(--T);display:flex;flex-direction:column;cursor:pointer;
+  transform-origin:100% 100%;transform:translateX(calc(var(--T) - var(--B))) rotate(-90deg);transition:transform .3s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));animation:bfIn .6s .3s cubic-bezier(.2,1.2,.3,1) both;
+  -webkit-mask:none;mask:none;background:none;padding:0;writing-mode:horizontal-tb;border-radius:0}
+.bet-fab:hover,.bet-fab:focus-visible{transform:translateX(0) rotate(-90deg)}
+.bet-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes bfIn{from{opacity:0;transform:translateX(var(--T)) rotate(-90deg)}}
+.bf-band{flex:none;height:var(--B);display:flex;align-items:center;justify-content:center;background:#4E9F0E;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0}
+.bf-band b{font:800 28px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.bf-body{flex:1;display:flex;flex-direction:column;gap:5px;padding:7px 14px 10px;background:#fff;color:#15161a}
+.bf-cols{display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:1.5px solid #15161a}
+.bf-cols i{font:800 9px/1 Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.bf-msg{font:800 16px/1.05 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.bf-fav{font:700 12px/1 'Courier New',monospace;color:#4E9F0E}
+.bf-bar{margin-top:auto;height:12px;width:60%;background:repeating-linear-gradient(90deg,#15161a 0 2px,transparent 2px 3px,#15161a 3px 4px,transparent 4px 7px,#15161a 7px 10px,transparent 10px 11px)}
+@media(max-width:760px){.bet-fab{--L:138px;--T:34px;--B:34px;bottom:calc(env(safe-area-inset-bottom) + 92px + var(--L))}.bf-band{border-width:3px;border-bottom:0}.bf-band b{font-size:15px}.bf-body{display:none}}
+/* pop-up header: same band */
+.bet-top{background:#fff;padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
+.bet-logo{transform:none;background:#4E9F0E;padding:14px 18px;border:6px solid #fff;border-bottom:0;border-radius:14px 14px 0 0}
+.bet-logo b{font:800 34px/1 var(--bc,'Barlow Condensed'),sans-serif!important;color:#fff!important;letter-spacing:.02em}
+.bet-top p{padding:10px 18px 12px;border-top:1.5px solid #15161a;margin:0 6px;max-width:none}
+.bet-x{top:18px;right:18px;background:#fff;color:#15161a}
+@media(max-width:640px){.bet-logo b{font-size:26px!important}.bet-top{padding:0}.bet-top p{font-size:12px}}
