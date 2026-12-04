@@ -1251,5 +1251,18 @@ rep("\nfunction histHTML(h, fin) {", "\n" + open('build/oracle.js', encoding='ut
 rep("</style>", open('build/oracle.css', encoding='utf-8').read() + "\n</style>")
 rep("${cmp}</div></section></div>", "${cmp}</div>${rivalsHTML()}</section></div>")
 
+
+# ---- phones: every pop-up clears the status bar (clock/battery) and the home bar ----
+rep("</style>", """@media(max-width:760px){
+.modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
+.modal::before,.pull::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#05070a;z-index:5;pointer-events:none}
+.pull-x{top:calc(env(safe-area-inset-top) + 10px)!important}
+.phm{padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)!important}
+.phm-b{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px)!important}
+.fp-hint,.fp-go{bottom:calc(env(safe-area-inset-bottom) + 22px)!important}
+.toast{top:calc(env(safe-area-inset-top) + 72px)!important}
+}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
