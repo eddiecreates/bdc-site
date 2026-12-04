@@ -1093,5 +1093,13 @@ rep("</style>", """.wus{display:flex;flex-direction:column;gap:8px}
 rep("</style>", """@media(max-width:560px){.hero-x>p{grid-row:4}.hero-x>.rmore{grid-row:5;justify-self:start}}
 </style>""")
 
+
+# ---- week stickers: about the week just played, random weekly mix (build/week_stickers.js/.css) ----
+_a = s.index('<div class="tks">${[...(() => { const tv = last.top')
+_b = s.index("</div>`).join('')}</div>", _a) + len("</div>`).join('')}</div>")
+s = s[:_a] + '<div class="tks wst">${weekStickers(last)}</div>' + s[_b:]
+rep("function histHTML(h, fin) {", open('build/week_stickers.js', encoding='utf-8').read() + "\nfunction histHTML(h, fin) {")
+rep("</style>", open('build/week_stickers.css', encoding='utf-8').read() + "\n</style>")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
