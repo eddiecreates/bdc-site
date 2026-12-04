@@ -130,3 +130,10 @@
 .bet-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:99px;border:0;background:#15161a;color:#F4EFE4;font:700 16px/1 Inter,sans-serif;cursor:pointer}
 .bet-pop .bet>.bet-hd{display:none}
 @media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
+
+/* slip v3: bottom-right edge tab, name only, lime on white */
+.bet-fab{top:auto!important;bottom:72px;transform:translateX(6px) rotate(180deg)!important;background:#fff!important;padding:12px 8px 12px 12px!important}
+.bet-fab:hover,.bet-fab:focus-visible{transform:translateX(0) rotate(180deg)!important}
+.bet-fab .bf-n{color:#5DBB13;font-size:16px;letter-spacing:.02em}
+@keyframes bfIn{from{opacity:0;transform:translateX(60px) rotate(180deg)}}
+@media(max-width:760px){.bet-fab{bottom:calc(env(safe-area-inset-bottom) + 96px);padding:10px 7px 10px 10px!important}.bet-fab .bf-n{font-size:14px}}
