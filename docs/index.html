@@ -2503,18 +2503,22 @@ function bookieHTML() {
   const win = ord.map((i, j) => `<div class="bet-r${j === 0 ? ' fav' : ''}"><span class="bet-n">${esc(M.ps[i])}${j === 0 ? '<small>Favourite</small>' : ''}${mv(i)}</span><b class="bet-o">${orcOf(orcOdds(R.win1[i]))}</b></div>`).join('');
   /* specials, worked out from the data */
   const sp = [], pick = a => a[Math.floor(rnd() * a.length)];
-  const used = new Set(), lw = N && last.r.length > 2 ? last.r.slice().sort((a, b) => b.f - a.f)[0].p : null; if (lw) used.add(lw);
-  const spoon = M.ps.map((p, i) => i).sort((a, b) => R.last[b] - R.last[a]).find(i => !used.has(M.ps[i])); if (spoon != null && R.last[spoon] > .02) { sp.push([`${M.ps[spoon]} to finish last`, R.last[spoon], 'Wooden spoon']); used.add(M.ps[spoon]); }
+  /* only outcomes that really exist in this league: a week has a 1st, 2nd and 3rd, everyone else just gets a point */
+  const used = new Set(), pod = p => { for (let k = N - 1; k >= 0; k--) { const r = L.nights[k].r.find(x => x.p === p); if (r && r.f <= 3) return N - 1 - k; } return null; };
+  const fav = ord[0];
+  if (fav != null && 1 - R.top3[fav] > .03) { sp.push([`${M.ps[fav]} to miss the top 3`, 1 - R.top3[fav], 'Shock']); used.add(M.ps[fav]); }
+  const dry = M.ps.map((p, i) => ({ i, d: pod(p) })).filter(x => !used.has(M.ps[x.i]) && M.att[x.i] > .35 && (x.d === null ? N >= 4 : x.d >= 4) && R.top3[x.i] > .02).sort((a, b) => (b.d === null ? 999 : b.d) - (a.d === null ? 999 : a.d))[0];
+  if (dry) { sp.push([`${M.ps[dry.i]} to finish top 3 ${dry.d === null ? 'for the first time this season' : `for the first time in ${dry.d} weeks`}`, R.top3[dry.i], 'Drought']); used.add(M.ps[dry.i]); }
   const streak = p => { let c = 0; for (let i = ORC_TL.length - 1; i >= 0; i--) { if (ORC_TL[i].r.some(r => r.p === orcKey(p))) c++; else break; } return c; };
-  const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man']);
-  if (lw) { const i = M.ps.indexOf(lw); if (i > -1 && R.top3[i] > .02) sp.push([`${lw} to bounce back onto the podium`, R.top3[i], 'Redemption']); }
+  const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) { sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man']); used.add(M.ps[iron]); }
+  const ghost = M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] < .45).sort((a, b) => M.att[a] - M.att[b])[0]; if (ghost != null) sp.push([`${M.ps[ghost]} to actually turn up`, R.show[ghost], 'Rare sighting']);
   const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`Forecast: ${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
   if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
   if (ORC_BASE && N && M.left) { const t = ORC_BASE.title.map((v, i) => i).sort((a, b) => ORC_BASE.title[b] - ORC_BASE.title[a]), j = t.find(i => ORC_BASE.title[i] > .01 && ORC_BASE.title[i] < .5); if (j != null) sp.push([`${M.ps[j]} to win the title`, ORC_BASE.title[j], 'Outright']); }
   const rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
   const nov = [[`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['The side game to take longer than the main game', [4, 6]], [`${rp()} to say "one more game"`, [1, 12]], [`${rp()} to check out on double 1`, [14, 1]], ['A dart to hit the floor', [1, 4]], ['Someone to ask how Killer works. Again.', [1, 33]], [`${rp()} to claim the board is wonky`, [2, 5]], ['Everyone to miss the bull in the bull-off', [5, 2]]];
   const nv = []; while (nv.length < 2) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
-  const spec = sp.slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
+  const PRI = ['Outright', 'Shock', 'Drought', 'Exacta', 'Iron man', 'Rare sighting'], spec = sp.sort((a, b) => PRI.indexOf(a[2]) - PRI.indexOf(b[2])).slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div><p class="bet-f">Prices include the chance they don't turn up.</p></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
@@ -3250,6 +3254,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='4a5a42db41';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='184ca26886';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
