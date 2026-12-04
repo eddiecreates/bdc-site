@@ -1114,5 +1114,99 @@ rep("swho.map(x => x.p).joinAnd()]]; }", r"""swho.map(x => x.p).joinAnd()], (() 
       const top = Object.keys(best).sort((a, b) => best[b].c - best[a].c)[0]; if (!top) return ['Iron man', '—', 'Nobody yet']; const c = best[top].c, who = Object.keys(best).filter(q => best[q].c === c);
       return ['Iron man', c, who.length === 1 ? `${top} · weeks ${best[top].end - c + 1}–${best[top].end}${run[top] === c ? ', still going' : ''}` : `${who.joinAnd()} · ${c} weeks in a row`]; })()]; }""")
 
+
+# ---- power rating, round 2: peak power, power table on Home, peak records in the Hall of fame, win odds in Compare, clearer chart switch ----
+rep("const PWR = (() => { const R = {}, before = {}, games = {}, hist = {};", "const PWR = (() => { const R = {}, before = {}, games = {}, hist = {}, pk = {}, SN = new Map();")
+rep("const weeks = hs.length ? hs.flatMap(", "hs.forEach(h => h.nights.forEach(n => SN.set(n, h.seasonNo)));\n  const weeks = hs.length ? hs.flatMap(")
+rep("(hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); });",
+    "(hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); const v = Math.round(R[r.p]); if (!pk[r.p] || v > pk[r.p].v) pk[r.p] = { v, s: SN.get(n) || L.seasonNo || 1, w: n.n }; });")
+rep("h: hist[p] || [1000], of: Object.keys(R).length };", "h: hist[p] || [1000], of: Object.keys(R).length, pk: pk[p] || { v: Math.round(R[p]), s: L.seasonNo || 1, w: 0 } };")
+# career section: peak says when
+rep("<span>Peak <i>${peak}</i></span>", "<span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span>")
+rep("const pwrTxt = x =>", r"""/* power table on Home: everyone in this season's table, ranked by power rating */
+function pwrTable() { if (!N || typeof PWR_WEEKS === 'undefined') return '';
+  const key = p => PWR_AKA[p] || p, at = (k, p) => { const o = PWR_WEEKS[k] || {}; return o[key(p)] == null ? 1000 : Math.round(o[key(p)]); };
+  const ps = standings.map(s => s.name), now = p => PWR[p] ? PWR[p].r : 1000, was = p => N > 1 ? at(N - 2, p) : 1000;
+  const rk = ps.slice().sort((a, b) => now(b) - now(a)), rkPrev = ps.slice().sort((a, b) => was(b) - was(a));
+  const rows = rk.map((p, i) => { const d = now(p) - was(p), mv = N > 1 ? rkPrev.indexOf(p) - i : 0, x = PWR[p];
+    const ser = PWR_WEEKS.slice(0, N).map((_, k) => at(k, p)), mx = Math.max(...ser), mn = Math.min(...ser), sp = Math.max(8, mx - mn);
+    const line = ser.map((v, k) => `${(k * 60 / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + (mx - v) / sp * 18 + (sp - (mx - mn)) / sp * 9).toFixed(1)}`).join(' ');
+    return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
+<span class="p">${i + 1}</span><span class="n">${esc(p)}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
+<svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
+  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
+<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}</div></section>`; }
+const pwrTxt = x =>""")
+rep('<div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>\n',
+    '<div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>\n${pwrTable()}\n')
+rep("const r = e.target.closest && e.target.closest('.ltr[data-open]');", "const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]');")
+# Hall of fame: highest power ever reached
+rep("${champs}</section>` : ''}", r"""${champs}</section>` : ''}${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
+  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
+<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
+<div class="pkp-l">${pk.slice(1).map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`).join('')}</div></div></section>`; })()}""")
+# Compare: win odds from the two ratings
+rep('<div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>',
+    r"""${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))), pb = 100 - pa;
+  return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
+<div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
+<div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`; })()}
+<div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>""")
+rep("</style>", """.pwt{display:flex;flex-direction:column;gap:18px}
+.pwt-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pwt-q{font:600 13px/1 Inter,sans-serif;color:var(--muted);text-decoration:none;padding:8px 12px;border:1px solid #2a303b;border-radius:99px}
+.pwt-q:hover{color:#fff;border-color:#3a414e}
+.pwt-l{display:flex;flex-direction:column;gap:6px}
+.pwr{display:grid;grid-template-columns:48px minmax(0,1fr) 90px 62px 62px 96px;align-items:center;min-height:48px;border-radius:var(--r2,10px);background:var(--row,#161a21);cursor:pointer;transition:background .2s;animation:ltin .45s var(--d,0ms) cubic-bezier(.2,.9,.2,1) both}
+.pwr:hover{background:#1d222b}
+.pwr>span{font:700 18px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#cfd4dd}
+.pwr .p{text-align:center;color:#8d94a1}
+.pwr.pt1 .p{color:var(--acc)}
+.pwr .n{font-size:20px;color:#fff;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwr .n em{font-style:normal;font-size:12px;margin-left:8px;vertical-align:2px}
+.pwr em.up,.pwr .d.up{color:var(--acc)}.pwr em.dn,.pwr .d.dn{color:#ff6b6b}
+.pwr .sp{width:72px;height:22px;justify-self:center}
+.pwr .d,.pwr .pk{text-align:right;font-size:16px}
+.pwr .pk{color:#8d94a1}
+.pwr .r{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-right:16px;font-size:24px;color:#fff}
+.pwr .r svg{width:16px;height:16px;fill:var(--acc)}
+.pwr-h{min-height:28px;background:none;cursor:default;animation:none}
+.pwr-h:hover{background:none}
+.pwr-h>span{font:700 11px/1 Inter,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;color:#6c7280!important;width:auto;height:auto}
+.pwr-h .n{padding-left:6px}
+.pwr-h .sp{height:auto!important;align-self:center;text-align:center;line-height:1!important}
+@media(max-width:640px){.pwr{grid-template-columns:34px minmax(0,1fr) 44px 50px 82px;min-height:44px}.pwr .hsm{display:none}.pwr .sp{width:40px}.pwr .n{font-size:18px}.pwr .r{font-size:21px;padding-right:12px;gap:3px}.pwr .r svg{width:13px;height:13px}.pwr .d{font-size:15px}}
+.pkp{display:flex;flex-direction:column;gap:18px}
+.pkp-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.pkp-top{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;border-radius:16px;background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--acc) 22%,#12151b),#12151b 60%);border:1px solid #232833;cursor:pointer}
+.pkp-top small{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pkp-top b{display:flex;align-items:center;gap:8px;font:800 64px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+.pkp-top b svg{width:40px;height:40px;fill:var(--acc)}
+.pkp-top span{font:600 15px/1.3 Inter,sans-serif;color:#cfd4dd}
+.pkp-l{display:flex;flex-direction:column;gap:6px}
+.pkp-l>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 6px;border-radius:10px;background:var(--row,#161a21);cursor:pointer}
+.pkp-l i{font:700 16px/1 var(--bc,'Barlow Condensed'),sans-serif;font-style:normal;color:#8d94a1;text-align:center}
+.pkp-l span{font:700 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+.pkp-l em{font:500 12px/1 Inter,sans-serif;font-style:normal;color:#6c7280;margin-left:8px}
+.pkp-l b{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+@media(max-width:760px){.pkp-g{grid-template-columns:1fr}.pkp-top b{font-size:54px}}
+.odds{display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto;padding:16px 18px;border-radius:14px;background:#12151B;border:1px solid #1f242e}
+.odds-k{font:700 11px/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+.odds-k small{display:block;font-weight:500;letter-spacing:0;text-transform:none;color:#6c7280;font-size:12px;margin-top:3px}
+.odds-row{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:12px}
+.odds-row b{font:800 30px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#8d94a1;text-align:center}
+.odds-row b.on{color:#fff}
+.odds-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:#12151B}
+.odds-bar i:first-child{background:var(--acc)}.odds-bar i:last-child{background:#C9CED8}
+.odds-n{display:flex;justify-content:space-between;font:600 13px/1.2 Inter,sans-serif;color:#aab0bc}
+.odds-n span:nth-child(2){color:#6c7280;font-weight:500}
+.rc-mode{padding:4px;background:#0f1217;border-color:#343b48}
+.rc-bar .rc-mode button{padding:8px 18px;font:700 14px/1 Inter,sans-serif;color:#aab0bc;border-radius:99px}
+.rc-bar .rc-mode button.on{background:var(--acc);color:#0b0e14}
+.rc-bar .rc-mode button.on svg{fill:#0b0e14}
+.rc-mode svg{width:14px;height:14px}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

@@ -46,8 +46,9 @@ function weekStickers(w) {
   if (typeof PWR_WEEKS !== 'undefined' && PWR_WEEKS[ix]) { const pre = PWR_WEEKS[ix - 1] || {}, now = PWR_WEEKS[ix], key = p => (typeof PWR_AKA !== 'undefined' && PWR_AKA[p]) || p, rt = (o, p) => o[key(p)] == null ? 1000 : o[key(p)];
     const mv = r.map(x => ({ p: x.p, d: Math.round(rt(now, x.p) - rt(pre, x.p)) })).sort((a, b) => b.d - a.d)[0];
     if (mv && mv.d > 0) add(0, 'elec', { l: 'Power mover', v: '+' + mv.d, n: `${mv.p} · now ${Math.round(rt(now, mv.p))}` });
-    if (r.length > 2) { const s = r.slice().sort((a, b) => rt(pre, a.p) - rt(pre, b.p)), lo = s[0], hi = s[s.length - 1];
-      if (rt(pre, hi.p) - rt(pre, lo.p) >= 30 && lo.f < hi.f) add(0, 'sling', { l: 'Giant killer', t: lo.p, n: `finished above ${hi.p}` }); } }
+    /* upset of the week: the biggest rating gap where the lower-rated player finished above the higher-rated one */
+    let up = null; r.forEach(a => r.forEach(b => { const g = rt(pre, b.p) - rt(pre, a.p); if (+a.f < +b.f && g >= 40 && (!up || g > up.g)) up = { a: a.p, b: b.p, g }; }));
+    if (up) { const pc = Math.round(100 / (1 + Math.pow(10, up.g / 400))); add(0, 'sling', { l: 'Upset of the week', t: up.a, n: `beat ${up.b} · a ${pc}% shot` }); } }
   const ones = by(x => x.tot === 1);
   if (ones.length) add(0, 'trophy', { l: 'Participation trophy', v: ones.length, u: ones.length > 1 ? 'players' : 'player', n: ones.length <= 2 ? names(ones) : 'took the 1 pt' });
   /* --- records (this season) --- */
