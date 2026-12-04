@@ -104,7 +104,7 @@
 .orc-m p{margin:0;font:500 12px/1.45 Inter,sans-serif;color:#6c7280}
 
 /* ===== Baddy Power slip + pop-up ===== */
-.bet-fab{position:fixed;right:0;top:50%;z-index:60;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;
+.bet-fab{position:fixed;right:0;top:50%;z-index:55;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;
   writing-mode:vertical-rl;transform:translate(6px,-50%) rotate(180deg);background:#F4EFE4;
   -webkit-mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
   mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
