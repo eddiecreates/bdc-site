@@ -1575,6 +1575,10 @@ body .tabbar a.on{transform:scale(1.2)}
   .bet-pop .bet-f{display:none}.bet-pop .bet-s span{font-size:14.5px}.bet-pop .bet-s{padding:5px 0}
   .bet-foot{grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'fine fine';padding:8px 14px 12px}.bet-code{display:none}.bet-stake{justify-self:end}}
 
+/* tab 30% smaller on desktop */
+@media(min-width:761px){.bet-fab{--L:185px;--T:92px;--B:41px}
+.bf-band b{font-size:30px}.bf-body{gap:3px;padding:5px 10px 7px}.bf-cols{padding-bottom:3px}.bf-cols i{font-size:7px}.bf-msg{font-size:12px}.bf-fav{font-size:9px}.bf-bar{height:8px}}
+
 @media(max-width:760px){
 .modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
 .modal::before,.pull::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#05070a;z-index:5;pointer-events:none}
@@ -2600,7 +2604,7 @@ function bookieHTML() {
   const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
   /* last week's prices, to show who's shortened and who's drifted */
   const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 12000, 104729 * N + 3) : null;
-  const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 6);
+  const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 7);
   const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
     return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
   const win = ord.map((i, j) => `<div class="bet-r${j === 0 ? ' fav' : ''}"><span class="bet-n">${esc(M.ps[i])}${j === 0 ? '<small>Favourite</small>' : ''}${mv(i)}</span><b class="bet-o">${orcOf(orcOdds(R.win1[i]))}</b></div>`).join('');
@@ -3361,6 +3365,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='33b9c28ca2';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='96d0a43a00';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

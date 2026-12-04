@@ -240,3 +240,7 @@
   .bet-pop .bet-m{padding:8px 0}.bet-pop .bet-r{min-height:32px}.bet-pop .bet-n{font-size:17px}.bet-pop .bet-o{min-width:48px;padding:4px 6px;font-size:14px}
   .bet-pop .bet-f{display:none}.bet-pop .bet-s span{font-size:14.5px}.bet-pop .bet-s{padding:5px 0}
   .bet-foot{grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'fine fine';padding:8px 14px 12px}.bet-code{display:none}.bet-stake{justify-self:end}}
+
+/* tab 30% smaller on desktop */
+@media(min-width:761px){.bet-fab{--L:185px;--T:92px;--B:41px}
+.bf-band b{font-size:30px}.bf-body{gap:3px;padding:5px 10px 7px}.bf-cols{padding-bottom:3px}.bf-cols i{font-size:7px}.bf-msg{font-size:12px}.bf-fav{font-size:9px}.bf-bar{height:8px}}
