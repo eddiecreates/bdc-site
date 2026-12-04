@@ -882,7 +882,7 @@ rep("</style>", """@media(max-width:560px){
 .hero-x>.hero-k{grid-row:1}.hero-x>.hero-k:empty{display:none}
 .hero-x>.hero-w{grid-row:2}
 .hero-x>.hero-fc{grid-row:3;grid-column:1;float:none!important;width:auto!important;margin:0!important;display:flex;flex-direction:column;align-items:center}
-.hero-x>.hero-fc .pcard{width:100%!important;max-width:170px}
+.hero-x>.hero-fc .pcard{max-width:100%}
 .hero-x>.tks{grid-row:3;grid-column:2;display:flex!important;flex-direction:column;gap:12px;align-self:center;margin:0!important}
 .hero-x>.tks .tk{width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px!important}
 .hero-x>.tks .tk-v{font-size:26px}
@@ -1047,6 +1047,20 @@ rep("</style>", """.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:drop-shadow(0 0 3
 #app h2{text-shadow:0 0 2px rgba(255,255,255,.3),0 0 12px color-mix(in srgb,var(--acc) 34%,transparent)}
 @media(max-width:760px){.bdc-dc{filter:none;text-shadow:0 0 3px rgba(255,255,255,.45),0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}}
 @media(prefers-contrast:more){.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:none}#app h2{text-shadow:none}}
+</style>""")
+
+
+# ---- phone hero: bigger card, slimmer stat stickers ----
+rep("<div class=\"m-only hero-fc\">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 148, { delay: 150, pop: true })}", "<div class=\"m-only hero-fc\">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}")
+rep("</style>", """@media(max-width:560px){
+.hero-x{grid-template-columns:59% 1fr!important;column-gap:10px!important}
+.hero-x>.hero-fc .pcard{max-width:none!important}
+.hero-x>.tks{gap:9px!important}
+.hero-x>.tks .tk{padding:7px 6px!important}
+.hero-x>.tks .tk-v{font-size:21px!important}
+.hero-x>.tks .tk-l{font-size:8.5px!important;letter-spacing:.06em!important}
+.hero-x>.tks .tk-n{font-size:10.5px!important}
+}
 </style>""")
 
 open(p, 'w', encoding='utf-8').write(s)
