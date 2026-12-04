@@ -100,3 +100,12 @@ button.ph-big.cz-big{margin-top:10px}
 @keyframes czStorm{0%,80%,100%{opacity:0}81%{opacity:.9}83%{opacity:.1}85%{opacity:1}90%{opacity:0}}
 .czb-neon .ne.fk{animation:czFlick 4s linear infinite}.czb-neon .ne.fk2{animation:czFlick 6.5s linear infinite -2s}
 @keyframes czFlick{0%,18%,22%,60%,64%,100%{opacity:1}20%,62%{opacity:.15}}
+
+/* Forged iron (Iron man II) and Molten iron (Iron man III) */
+.czb-forge .fg-h{animation:czForge 5s ease-in-out infinite}
+@keyframes czForge{0%,100%{opacity:.55}50%{opacity:1}}
+.czb-molten .mo-g{animation:czMolt 3.2s ease-in-out infinite}
+.czb-molten .mo-h{animation:czMolt 4.4s ease-in-out infinite -1s}
+@keyframes czMolt{0%,100%{opacity:.75}50%{opacity:1}}
+.czb-molten .mo-e{animation:czEmber 5s linear infinite;transform-box:fill-box}
+@keyframes czEmber{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-70px);opacity:0}}
