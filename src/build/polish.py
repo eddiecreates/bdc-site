@@ -1264,5 +1264,13 @@ rep("</style>", """@media(max-width:760px){
 }
 </style>""")
 
+
+# ---- phones: crisp header (iOS draws text inside a backdrop-blurred bar soft, and the wordmark glow read as fuzz) ----
+rep("</style>", """@media(max-width:760px){header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0e1014!important}
+.bdc-dc{text-shadow:none!important;filter:none!important}
+.och{text-shadow:none!important;filter:none!important;-webkit-font-smoothing:antialiased}
+.bet-ov,.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
