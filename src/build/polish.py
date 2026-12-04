@@ -1041,5 +1041,13 @@ body .tabbar a.on{transform:scale(1.2)}
 }
 </style>""")
 
+
+# ---- soft glow on the wordmark, page titles and section headings ----
+rep("</style>", """.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:drop-shadow(0 0 3px rgba(255,255,255,.28)) drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 38%,transparent))}
+#app h2{text-shadow:0 0 2px rgba(255,255,255,.3),0 0 12px color-mix(in srgb,var(--acc) 34%,transparent)}
+@media(max-width:760px){.bdc-dc{filter:none;text-shadow:0 0 3px rgba(255,255,255,.45),0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}}
+@media(prefers-contrast:more){.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:none}#app h2{text-shadow:none}}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
