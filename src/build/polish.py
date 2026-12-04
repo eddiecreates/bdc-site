@@ -1101,5 +1101,18 @@ s = s[:_a] + '<div class="tks wst">${weekStickers(last)}</div>' + s[_b:]
 rep("function histHTML(h, fin) {", open('build/week_stickers.js', encoding='utf-8').read() + "\nfunction histHTML(h, fin) {")
 rep("</style>", open('build/week_stickers.css', encoding='utf-8').read() + "\n</style>")
 
+
+# ---- Iron man: trophies for weeks in a row on the board (any points), plus a season record ----
+rep("['spoon', 'Spoon survivor', 'Get the wooden spoon, then a podium next time out', 'spoon']];",
+    "['spoon', 'Spoon survivor', 'Get the wooden spoon, then a podium next time out', 'spoon'], ['iron5', 'Iron man', 'Play 5 weeks in a row', 'iron'], ['iron10', 'Iron man II', 'Play 10 weeks in a row', 'iron'], ['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron']];")
+rep("const AICON = { dart:", "const AICON = { iron: 'M7 3v3M17 3v3M4 7h16M5 5h14v15H5zM9 13.5l2 2 4-4', dart:")
+rep("const pts = {}, run = {}, prev = {};", "const pts = {}, run = {}, prev = {}, att = {};")
+rep("pts[p] = (pts[p] || 0) + (r.tot || 0); });",
+    "pts[p] = (pts[p] || 0) + (r.tot || 0); att[p] = (att[p] || 0) + 1; s.iron = Math.max(s.iron || 0, att[p]); if (att[p] >= 5) un('iron5'); if (att[p] >= 10) un('iron10'); if (att[p] >= 15) un('iron15'); });\n      Object.keys(att).forEach(q => { if (!n.r.some(x => x.p === q)) att[q] = 0; });")
+rep("bigco: `Best checkout so far: ${s.bc || 0}` };", "bigco: `Best checkout so far: ${s.bc || 0}`, iron5: `Best run so far: ${s.iron || 0} weeks`, iron10: `Best run so far: ${s.iron || 0} weeks`, iron15: `Best run so far: ${s.iron || 0} weeks` };")
+rep("swho.map(x => x.p).joinAnd()]]; }", r"""swho.map(x => x.p).joinAnd()], (() => { const run = {}, best = {}; L.nights.forEach(n => { Object.keys(run).forEach(q => { if (!n.r.some(r => r.p === q)) run[q] = 0; }); n.r.forEach(r => { run[r.p] = (run[r.p] || 0) + 1; if (!best[r.p] || run[r.p] > best[r.p].c) best[r.p] = { c: run[r.p], end: n.n }; }); });
+      const top = Object.keys(best).sort((a, b) => best[b].c - best[a].c)[0]; if (!top) return ['Iron man', '—', 'Nobody yet']; const c = best[top].c, who = Object.keys(best).filter(q => best[q].c === c);
+      return ['Iron man', c, who.length === 1 ? `${top} · weeks ${best[top].end - c + 1}–${best[top].end}${run[top] === c ? ', still going' : ''}` : `${who.joinAnd()} · ${c} weeks in a row`]; })()]; }""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
