@@ -1063,5 +1063,30 @@ rep("</style>", """@media(max-width:560px){
 }
 </style>""")
 
+
+# ---- weekly write-ups: paragraphs keep their breaks; past seasons keep every week's write-up in the Hall of fame ----
+rep('max-width:600px">${esc(last.report)}</p>', 'max-width:600px;white-space:pre-line">${esc(last.report)}</p>')
+rep('max-width:760px">${esc(cur.report)}</p>', 'max-width:760px;white-space:pre-line">${esc(cur.report)}</p>')
+rep("<div class=\"lbl\" style=\"letter-spacing:.1em;font-weight:700;margin-top:8px\">SEASON RECORDS</div><div class=\"plaques\">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div></div>`;",
+    "<div class=\"lbl\" style=\"letter-spacing:.1em;font-weight:700;margin-top:8px\">SEASON RECORDS</div><div class=\"plaques\">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div>${writeUps(h)}</div>`;")
+rep("function histHTML(h, fin) {", r"""function writeUps(h) {
+  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
+  if (!ws.length) return '';
+  const one = n => `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`;
+  return `<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">THE WRITE-UPS</div><div class="wus">${ws.map(one).join('')}</div>`; }
+function histHTML(h, fin) {""")
+rep("</style>", """.wus{display:flex;flex-direction:column;gap:8px}
+.wu{background:#12151B;border:1px solid #1f242e;border-radius:12px;overflow:hidden}
+.ps .wu summary,.wu summary{list-style:none;cursor:pointer;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;text-align:left;gap:12px;padding:12px 14px}
+.ps .wu summary::after{content:none}.wu summary::-webkit-details-marker{display:none}
+.wu-n{flex:none;font:800 12px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sc,var(--acc))}
+.wu-h{flex:1;min-width:0;font-weight:600}
+.wu-x{flex:none;font:600 18px/1 Inter,sans-serif;color:var(--muted);transition:transform .2s}.wu[open] .wu-x{transform:rotate(45deg)}
+.wu-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.wu-r{margin:0;white-space:pre-line;color:var(--soft);line-height:1.65}
+.wu-v{border-top:1px solid #1f242e;padding-top:10px}.wu-v b{display:flex;gap:8px;align-items:baseline;font-weight:700}.wu-v em{font-style:normal;font-size:12px;color:var(--sc,var(--acc))}
+.wu-v p{margin:4px 0 0;color:var(--soft);line-height:1.55;font-size:14px}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
