@@ -639,8 +639,8 @@ s = s[:_m.start()] + r"""function drawRace() {
   const ro = document.getElementById('readout'), hl = document.getElementById('hl');
   const setHw = i => { if (i === null) { ro.textContent = TOUCH ? 'Tap the chart to see the points each week. Tap a name to show or hide it.' : 'Hover the chart to see the points each week. Click a name to show or hide it.'; hl.style.display = 'none'; return; } ro.textContent = `Week ${L.nights[i].n}  ·  ` + shown.map(p => [p, cum[p][i]]).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${p} ${v}`).join('  ·  '); hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = ''; };
   setHw(null);
-  box.querySelector('svg').addEventListener('mouseover', e => { const r = e.target.closest('rect[data-hw]'); if (r) setHw(+r.dataset.hw); });
-  box.querySelector('svg').addEventListener('mouseleave', () => setHw(null));
+  box.querySelector('svg[role=img]').addEventListener('mouseover', e => { const r = e.target.closest('rect[data-hw]'); if (r) setHw(+r.dataset.hw); });
+  box.querySelector('svg[role=img]').addEventListener('mouseleave', () => setHw(null));
 }
 """ + s[_m.end():]
 rep("const f = e.target.closest('[data-focus]');", """const rb = e.target.closest('[data-race]'); if (rb) { S.race = rb.dataset.race; S.focus = null; drawRace(); return; }
@@ -982,7 +982,7 @@ rep("</style>", """.pw-sec{position:relative;background:#12151B;border:1px solid
 # ---- race chart: Points | Power tabs ----
 rep("weeks.forEach(n => { const rs = (n.r || [])", "const snaps = []; weeks.forEach(n => { snaps.push(Object.assign({}, R)); const rs = (n.r || [])")
 rep("rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); });",
-    "rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); snaps[snaps.length - 1] = Object.assign({}, R); });\n  const NW = (L.nights || []).length; PWR_WEEKS.push(...snaps.slice(-NW));")
+    "rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); snaps[snaps.length - 1] = Object.assign({}, R); });\n  const NW = (L.nights || []).length; PWR_WEEKS.push(...snaps.slice(-NW)); PWR_WEEKS.pre = Object.assign({}, snaps[snaps.length - NW - 1] || {});")
 rep("const PWR = (() => {", "const PWR_WEEKS = [];   /* ratings after each week of this season, for the race chart */\nconst PWR = (() => {")
 rep("  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = tableAt(k); all.forEach(p => { const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }",
     "  const PW = S.rm === 'pwr' && PWR_WEEKS.length >= N;\n  const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = PW ? null : tableAt(k); all.forEach(p => { if (PW) { const o = PWR_WEEKS[k - 1] || {}, v = o[PWR_AKA[p] || p] ?? o[p]; cum[p].push(v == null ? 1000 : Math.round(v)); return; } const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }")
@@ -1123,20 +1123,28 @@ rep("(hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); });",
 rep("h: hist[p] || [1000], of: Object.keys(R).length };", "h: hist[p] || [1000], of: Object.keys(R).length, pk: pk[p] || { v: Math.round(R[p]), s: L.seasonNo || 1, w: 0 } };")
 # career section: peak says when
 rep("<span>Peak <i>${peak}</i></span>", "<span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span>")
-rep("const pwrTxt = x =>", r"""/* power table on Home: everyone in this season's table, ranked by power rating */
+rep("const pwrTxt = x =>", r"""/* how much a player's power moved in a week of this season (index into L.nights): +⚡12 */
+function pwrChg(p, ix) { if (typeof PWR_WEEKS === 'undefined' || ix < 0 || !PWR_WEEKS[ix] || !L.nights[ix] || !L.nights[ix].r.some(r => r.p === p)) return '';
+  const key = PWR_AKA[p] || p, a = (ix ? PWR_WEEKS[ix - 1] : PWR_WEEKS.pre || {})[key], b = PWR_WEEKS[ix][key], d = Math.round((b == null ? 1000 : b) - (a == null ? 1000 : a));
+  if (!d) return ''; return `<span class="pdl ${d > 0 ? 'up' : 'dn'}" title="Power rating ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} this week">${d > 0 ? '+' : '−'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${Math.abs(d)}</span>`; }
+/* power table on Home: everyone in this season's table, ranked by power rating */
 function pwrTable() { if (!N || typeof PWR_WEEKS === 'undefined') return '';
   const key = p => PWR_AKA[p] || p, at = (k, p) => { const o = PWR_WEEKS[k] || {}; return o[key(p)] == null ? 1000 : Math.round(o[key(p)]); };
-  const ps = standings.map(s => s.name), now = p => PWR[p] ? PWR[p].r : 1000, was = p => N > 1 ? at(N - 2, p) : 1000;
-  const rk = ps.slice().sort((a, b) => now(b) - now(a)), rkPrev = ps.slice().sort((a, b) => was(b) - was(a));
-  const rows = rk.map((p, i) => { const d = now(p) - was(p), mv = N > 1 ? rkPrev.indexOf(p) - i : 0, x = PWR[p];
+  const win = Math.min(8, N), need = Math.ceil(win * 5 / 8), recent = L.nights.slice(-win), got = p => recent.filter(n => n.r.some(r => r.p === p)).length;
+  const winP = Math.min(8, N - 1), needP = Math.ceil(winP * 5 / 8), gotP = p => L.nights.slice(Math.max(0, N - 1 - winP), N - 1).filter(n => n.r.some(r => r.p === p)).length;
+  const all = standings.map(s => s.name), now = p => PWR[p] ? PWR[p].r : 1000, was = p => N > 1 ? at(N - 2, p) : 1000;
+  const ps = all.filter(p => got(p) >= need), out = all.filter(p => got(p) < need).sort((a, b) => now(b) - now(a));
+  const rk = ps.slice().sort((a, b) => now(b) - now(a)), rkPrev = all.filter(p => N > 1 && gotP(p) >= needP).sort((a, b) => was(b) - was(a));
+  const rows = rk.map((p, i) => { const d = now(p) - was(p), pi = rkPrev.indexOf(p), mv = N > 1 && pi > -1 ? pi - i : 0, x = PWR[p];
     const ser = PWR_WEEKS.slice(0, N).map((_, k) => at(k, p)), mx = Math.max(...ser), mn = Math.min(...ser), sp = Math.max(8, mx - mn);
     const line = ser.map((v, k) => `${(k * 60 / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + (mx - v) / sp * 18 + (sp - (mx - mn)) / sp * 9).toFixed(1)}`).join(' ');
     return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
 <span class="p">${i + 1}</span><span class="n">${esc(p)}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
 <svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
 <span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
-  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
-<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}</div></section>`; }
+  const outRows = out.map((p, i) => { const k = need - got(p); return `<div class="pwr pwr-out" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, not ranked, needs ${k} more week${k > 1 ? 's' : ''}" style="--d:${120 + (rk.length + i) * 45}ms"><span class="p">–</span><span class="n">${esc(p)}</span><span class="pwo">Needs ${k} more week${k > 1 ? 's' : ''}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
+  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now · ${need} of the last ${win} weeks to qualify</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
+<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`; }
 const pwrTxt = x =>""")
 rep('<div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>\n',
     '<div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>\n${pwrTable()}\n')
@@ -1206,6 +1214,25 @@ rep("</style>", """.pwt{display:flex;flex-direction:column;gap:18px}
 .rc-bar .rc-mode button.on{background:var(--acc);color:#0b0e14}
 .rc-bar .rc-mode button.on svg{fill:#0b0e14}
 .rc-mode svg{width:14px;height:14px}
+</style>""")
+
+
+# ---- race chart: tap a name to isolate it (tap more to compare, tap the only one to go back to everyone); power change chips on results ----
+rep("if (rp) { const all = standings.map(x => x.name), cur = S.race === 'all' ? all.slice() : S.race === 'top4' ? all.slice(0, 4) : S.race.slice(), p = rp.dataset.rp, i = cur.indexOf(p); if (i > -1) { if (cur.length > 1) cur.splice(i, 1); } else cur.push(p); S.race = cur.length === all.length ? 'all' : cur; drawRace(); return; }",
+    "if (rp) { const all = standings.map(x => x.name), p = rp.dataset.rp; let cur = Array.isArray(S.race) ? S.race.slice() : null; if (!cur) cur = [p]; else if (cur.length === 1 && cur[0] === p) cur = null; else { const i = cur.indexOf(p); if (i > -1) cur.splice(i, 1); else cur.push(p); if (!cur.length) cur = null; } S.race = !cur || cur.length === all.length ? 'all' : cur; drawRace(); return; }")
+rep("Tap a name to show or hide it.`", "Tap a name to see just them, tap more to compare.`")
+rep("Click a name to show or hide it.`", "Click a name to see just them, click more to compare.`")
+rep('<span class="wr-p num">+${r.tot}</span>', '${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span>')
+rep('<span class="n">${esc(s.name)}${mv}</span>', '<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
+rep("</style>", """.pdl{display:inline-flex;align-items:center;gap:1px;margin-left:8px;padding:2px 7px 2px 6px;border-radius:99px;font:700 12px/1 Inter,sans-serif;vertical-align:middle;white-space:nowrap;background:rgba(255,255,255,.06)}
+.pdl svg{width:11px;height:11px;fill:currentColor}
+.pdl.up{color:var(--acc)}.pdl.dn{color:#ff6b6b}
+.wr-sm .pdl{margin:0 8px 0 0;flex:none}
+.ltr .n .pdl{font-size:11px}
+.pwo-h{margin:14px 0 4px;font:700 11px/1.3 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6c7280}
+.pwr-out{opacity:.55}
+.pwr-out .pwo{grid-column:3/6;font:500 13px/1 Inter,sans-serif!important;color:#8d94a1!important;text-align:right}
+@media(max-width:640px){.pwr-out .pwo{grid-column:3/5;font-size:12px!important}.wr-sm .pdl{font-size:11px;padding:2px 5px}}
 </style>""")
 
 open(p, 'w', encoding='utf-8').write(s)
