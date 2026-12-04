@@ -2545,8 +2545,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.querySelector('.bet-x').focus(); }
 (() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return; const t = betTeaser();
-    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', 'Open Baddy Power, the club bookmaker');
-    b.innerHTML = `<span class="bf-k">Bet slip</span><span class="bf-n">BADDY<br>POWER</span>${t ? `<span class="bf-t">${esc(t)}</span>` : ''}`;
+    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);
+    b.innerHTML = `<span class="bf-k">Week ${N + 1} predictions</span><span class="bf-n">BADDY<br>POWER</span>${t ? `<span class="bf-t">Fav: ${esc(t)}</span>` : ''}`;
     b.addEventListener('click', betOpen); document.body.appendChild(b); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();
 
@@ -3229,6 +3229,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='3b1fddf1f9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='6e7475c344';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

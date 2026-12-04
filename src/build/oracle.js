@@ -176,7 +176,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.querySelector('.bet-x').focus(); }
 (() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return; const t = betTeaser();
-    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', 'Open Baddy Power, the club bookmaker');
-    b.innerHTML = `<span class="bf-k">Bet slip</span><span class="bf-n">BADDY<br>POWER</span>${t ? `<span class="bf-t">${esc(t)}</span>` : ''}`;
+    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);
+    b.innerHTML = `<span class="bf-k">Week ${N + 1} predictions</span><span class="bf-n">BADDY<br>POWER</span>${t ? `<span class="bf-t">Fav: ${esc(t)}</span>` : ''}`;
     b.addEventListener('click', betOpen); document.body.appendChild(b); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();
