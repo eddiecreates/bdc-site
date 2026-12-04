@@ -28,6 +28,7 @@ Then commit `src/` and `docs/` together and push.
 - **`master_loader.js`:** the multi-season sheet loader (`loadSheet`). It is injected into the page and must stay inside the slice that `tv_build.py` copies (from `const SNAPSHOT = ` up to `function waiting(d)`).
 - **`remote.py`:** points image paths at the bdc-assets GitHub Pages site.
 - **Card photos:** the site loads `KEY-card.webp` (cards) and `KEY-card-sm.webp` (avatars), made from the master `KEY-card.jpg` by `card_webp.py` (make_player does it automatically).
+- **Oracle, Bookie, Rivalries:** `build/oracle.js` + `oracle.css` (injected by polish.py). One seeded simulation model (attendance over the last 8 weeks + power ratings, Plackett-Luce finishing order) gives the Home title odds, what-if machine and final-table forecast, and the Bookie's weekly prices. Rivalries (Compare page) use all-time head-to-heads. Class prefixes `orc-`, `bet-`, `rvl-` (`.bk` and `.rv` were already taken).
 - **Power rating:** Elo across all seasons (`PWR` in polish.py), each week's finishing order as pairwise matches, K = 48.
 - **`tv_template.html` and `tv_build.py`:** the TV mode page.
 
