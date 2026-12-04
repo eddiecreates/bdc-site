@@ -176,8 +176,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
 <div class="bet-foot"><div class="bet-bp"><b>BP.</b><span>It's on like<br>a bull-off</span></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
-  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); requestAnimationFrame(() => o.classList.add('in'));
-  const close = () => { o.classList.remove('in'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 250); };
+  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); void o.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('in')));
+  const close = () => { if (o.classList.contains('out')) return; o.classList.remove('in'); o.classList.add('out'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 420); };
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.querySelector('.bet-x').focus(); }
 (() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return;

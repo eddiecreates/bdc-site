@@ -1534,6 +1534,15 @@ body .tabbar a.on{transform:scale(1.2)}
 .bet-foot p{grid-area:fine;margin:0;font:600 11px/1.4 Inter,sans-serif;color:#6b7078}
 @media(max-width:640px){.bet-top{padding:16px 54px 12px 16px}.bet-x{top:12px;right:12px;width:34px;height:34px}.bet-pop .bet{padding:0 16px}.bet-foot{padding:16px;grid-template-columns:1fr;grid-template-areas:'bp' 'stake' 'code' 'fine'}.bet-stake{justify-self:stretch}.bet-pop .bet-n{font-size:20px}}
 
+/* open: the slip flies out of the tab (bottom right) and settles with a little wobble; close: it tucks back in */
+.bet-ov{transition:opacity .3s ease}
+.bet-pop{transform-origin:100% 100%;transform:translate(34vw,60vh) rotate(24deg) scale(.35);opacity:0;transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .25s ease}
+.bet-ov.in .bet-pop{transform:none;opacity:1}
+.bet-ov.out{opacity:0;transition:opacity .35s ease .05s}
+.bet-ov.out .bet-pop{transform:translate(34vw,60vh) rotate(20deg) scale(.35);opacity:0;transition:transform .4s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s}
+.bet-lock .bet-fab{transform:translateX(var(--T)) rotate(-90deg)!important}
+@media(prefers-reduced-motion:reduce){.bet-pop,.bet-ov.out .bet-pop{transform:none!important;transition:opacity .2s!important}}
+
 @media(max-width:760px){
 .modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
 .modal::before,.pull::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#05070a;z-index:5;pointer-events:none}
@@ -2628,8 +2637,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
 <div class="bet-foot"><div class="bet-bp"><b>BP.</b><span>It's on like<br>a bull-off</span></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
-  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); requestAnimationFrame(() => o.classList.add('in'));
-  const close = () => { o.classList.remove('in'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 250); };
+  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); void o.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('in')));
+  const close = () => { if (o.classList.contains('out')) return; o.classList.remove('in'); o.classList.add('out'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 420); };
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.querySelector('.bet-x').focus(); }
 (() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return;
@@ -3320,6 +3329,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='e69f6714ca';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='210b9960c2';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
