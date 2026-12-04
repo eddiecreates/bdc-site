@@ -1491,6 +1491,49 @@ body .tabbar a.on{transform:scale(1.2)}
 .bet-x{top:18px;right:18px;background:#fff;color:#15161a}
 @media(max-width:640px){.bet-logo b{font-size:26px!important}.bet-top{padding:0}.bet-top p{font-size:12px}}
 
+/* slip v5: white header strip with green lettering; the pop-up is a white betting slip, unlike the rest of the site */
+.bf-band{background:#fff;border:0;border-radius:6px 6px 0 0;border-bottom:2px solid #15161a}
+.bf-band b{color:#4E9F0E;font-size:42px;letter-spacing:.01em}
+.bf-body{padding-top:8px}
+@media(max-width:760px){.bf-band{border-bottom:0;border-radius:6px 6px 0 0}.bf-band b{font-size:19px}}
+.bet-ov{background:rgba(5,7,10,.78)}
+.bet-pop{max-width:680px;gap:0;padding:0;border-radius:6px;background:#fff;color:#15161a;border:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bet-top{position:relative;display:block;padding:22px 64px 14px 26px;border-radius:0;background:#fff;border-bottom:2.5px solid #15161a;overflow:visible}
+.bet-logo{padding:0;border:0;border-radius:0;background:none}
+.bet-logo b{display:block;font:800 clamp(46px,11vw,78px)/.9 var(--bc,'Barlow Condensed'),sans-serif!important;color:#4E9F0E!important;letter-spacing:0}
+.bet-top p{margin:8px 0 0;padding:0;border:0;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#15161a}
+.bet-x{top:16px;right:16px;width:38px;height:38px;background:#15161a;color:#fff}
+.bet-pop .bet{gap:0;padding:0 26px}
+.bet-pop .bet-g{grid-template-columns:1fr;gap:0}
+.bet-pop .bet-m{padding:18px 0;border:0;border-radius:0;background:none;gap:0;border-bottom:2.5px solid #15161a}
+.bet-pop .bet-m h3{display:grid;grid-template-columns:1fr auto;padding:0 0 8px;margin:0 0 4px;border-bottom:1.5px solid #15161a;font:800 13px/1 Inter,sans-serif;letter-spacing:.1em;color:#15161a}
+.bet-pop .bet-m h3::after{content:'Odds'}
+.bet-pop .bet-l,.bet-pop .bet-sl{display:flex;flex-direction:column;gap:0}
+.bet-pop .bet-r{min-height:48px;padding:0 0 0 2px;border-radius:0;background:none;border-bottom:1px dashed #c9ccd2;box-shadow:none}
+.bet-pop .bet-r.fav{background:none;box-shadow:none}
+.bet-pop .bet-n{color:#15161a;font-size:22px}
+.bet-pop .bet-n small{color:#4E9F0E}
+.bet-pop .bet-in{color:#3c7d08;background:#eaf5df}.bet-pop .bet-out{color:#c2333a;background:#fbe9ea}
+.bet-pop .bet-o{min-width:66px;background:#fff;border:2px solid #15161a;border-radius:4px;color:#15161a;font-size:20px}
+.bet-pop .bet-r.fav .bet-o{background:#4E9F0E;border-color:#4E9F0E;color:#fff}
+.bet-pop .bet-f{margin-top:10px;color:#6b7078}
+.bet-pop .bet-s{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-items:center;padding:12px 0 12px 2px;border:0;border-bottom:1px dashed #c9ccd2;border-radius:0;background:none}
+.bet-pop .bet-s small{grid-column:1;color:#4E9F0E}
+.bet-pop .bet-s.nov small{color:#c2333a}
+.bet-pop .bet-s span{grid-column:1;color:#15161a;font-size:19px}
+.bet-pop .bet-s .bet-o{grid-column:2;grid-row:1/3;justify-self:end}
+.bet-pop .bet-small{display:none}
+.bet-foot{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'code code' 'fine fine';gap:14px 18px;align-items:center;padding:18px 26px 22px}
+.bet-bp{grid-area:bp;display:flex;align-items:center;gap:10px}
+.bet-bp b{font:800 44px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#4E9F0E}
+.bet-bp span{font:800 12px/1.1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#15161a}
+.bet-stake{grid-area:stake;justify-self:end;min-width:170px;padding:8px 12px;border:2px solid #15161a;border-radius:4px}
+.bet-stake small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.bet-stake b{display:block;margin-top:6px;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;color:#4E9F0E}
+.bet-code{grid-area:code;height:34px;width:min(320px,70%);background:repeating-linear-gradient(90deg,#15161a 0 2px,transparent 2px 3px,#15161a 3px 4px,transparent 4px 7px,#15161a 7px 10px,transparent 10px 11px,#15161a 11px 12px,transparent 12px 15px)}
+.bet-foot p{grid-area:fine;margin:0;font:600 11px/1.4 Inter,sans-serif;color:#6b7078}
+@media(max-width:640px){.bet-top{padding:16px 54px 12px 16px}.bet-x{top:12px;right:12px;width:34px;height:34px}.bet-pop .bet{padding:0 16px}.bet-foot{padding:16px;grid-template-columns:1fr;grid-template-areas:'bp' 'stake' 'code' 'fine'}.bet-stake{justify-self:stretch}.bet-pop .bet-n{font-size:20px}}
+
 @media(max-width:760px){
 .modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
 .modal::before,.pull::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#05070a;z-index:5;pointer-events:none}
@@ -2583,7 +2626,8 @@ const betOn = () => !(N && N >= (L.total || 99));
 function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
-  o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker.</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}</div>`;
+  o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
+<div class="bet-foot"><div class="bet-bp"><b>BP.</b><span>It's on like<br>a bull-off</span></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
   document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); requestAnimationFrame(() => o.classList.add('in'));
   const close = () => { o.classList.remove('in'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 250); };
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
@@ -2592,7 +2636,9 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);
     const t = betTeaser();
     b.innerHTML = `<span class="bf-band"><b>BADDY POWER.</b></span><span class="bf-body"><span class="bf-cols"><i>Selection</i><i>Week</i><i>Odds</i></span><span class="bf-msg">Week ${N + 1} predictions</span>${t ? `<span class="bf-fav">Fav: ${esc(t)}</span>` : ''}<span class="bf-bar" aria-hidden="true"></span></span>`;
-    b.addEventListener('click', betOpen); document.body.appendChild(b); };
+    b.addEventListener('click', betOpen); document.body.appendChild(b);
+    const fit = () => { const band = b.querySelector('.bf-band'), w = b.querySelector('.bf-band b'); if (!band || !w) return; w.style.fontSize = ''; let f = parseFloat(getComputedStyle(w).fontSize); while (f > 12 && w.scrollWidth > band.clientWidth - 18) { f -= 1; w.style.fontSize = f + 'px'; } };
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();
 
 function histHTML(h, fin) {
@@ -3274,6 +3320,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='6a190ae420';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='e69f6714ca';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
