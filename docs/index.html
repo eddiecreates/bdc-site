@@ -1079,6 +1079,10 @@ background-image:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 47
 body .tabbar a{transition:transform .22s cubic-bezier(.2,.9,.3,1.3);transform-origin:50% 70%}
 body .tabbar a.on{transform:scale(1.2)}
 }
+.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:drop-shadow(0 0 3px rgba(255,255,255,.28)) drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 38%,transparent))}
+#app h2{text-shadow:0 0 2px rgba(255,255,255,.3),0 0 12px color-mix(in srgb,var(--acc) 34%,transparent)}
+@media(max-width:760px){.bdc-dc{filter:none;text-shadow:0 0 3px rgba(255,255,255,.45),0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}}
+@media(prefers-contrast:more){.bdc-dc,.hw-n b,.hero-t,.pg-t,.hoc-t{filter:none}#app h2{text-shadow:none}}
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -2517,6 +2521,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='fab6a9169f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='7912dd9dd9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
