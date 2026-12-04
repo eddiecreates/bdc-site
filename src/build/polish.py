@@ -1030,25 +1030,14 @@ rep("</style>", """.rv-w{display:flex;justify-content:center;margin:4px 0 26px}
 rep('<a class="btn" href="#archive">Archive</a>', '<a class="btn" href="#archive">Hall of fame</a>', 2)
 
 
-# ---- menu order: Home, Results, Deck, Compare, Rules; Deck is the raised centre button on phones ----
+# ---- menu order: Home, Results, Deck, Compare, Rules; the tab you're on grows 20% on phones ----
 rep('<a href="#deck">The Deck</a><a href="#nights">Results</a><a href="#compare">Compare</a>', '<a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#compare">Compare</a>')
 _m = _re.search(r'(<a href="#deck"><svg.*?</svg>Deck</a>)(<a href="#nights"><svg.*?</svg>Results</a>)', s, _re.S)
 assert _m, 'tabbar deck/results'
-DECK_TAB = ('<a href="#deck" class="tb-mid"><span class="tb-orb"><svg viewBox="3.5 3 25 25" aria-hidden="true">'
-  '<rect x="5" y="8" width="13" height="18" rx="2.2" transform="rotate(-16 11.5 17)" fill="currentColor" opacity=".45"/>'
-  '<rect x="14" y="8" width="13" height="18" rx="2.2" transform="rotate(16 20.5 17)" fill="currentColor" opacity=".7"/>'
-  '<rect x="9.5" y="5" width="13" height="19" rx="2.2" fill="currentColor"/>'
-  '<path d="M16 10.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="var(--acc-ink,#06140E)"/></svg></span>Deck</a>')
-s = s[:_m.start()] + _m.group(2) + DECK_TAB + s[_m.end():]
+s = s[:_m.start()] + _m.group(2) + _m.group(1) + s[_m.end():]
 rep("</style>", """@media(max-width:760px){
-body .tabbar a.tb-mid{position:relative;overflow:visible!important;justify-content:flex-end}
-.tb-orb{position:absolute;left:50%;top:-32px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--acc) 60%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#000));color:#fff;
-  box-shadow:0 0 0 5px rgba(9,12,19,.95),0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
-html body .tabbar a.tb-mid svg,html body.mini .tabbar a.tb-mid svg{width:34px!important;height:34px!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important}
-body .tabbar a.tb-mid{background:none!important}
-.tabbar a.tb-mid.on .tb-orb{transform:translateX(-50%) scale(1.08) rotate(-4deg)}
-.tabbar a.tb-mid:active .tb-orb{transform:translateX(-50%) scale(.94)}
+body .tabbar a{transition:transform .22s cubic-bezier(.2,.9,.3,1.3);transform-origin:50% 70%}
+body .tabbar a.on{transform:scale(1.2)}
 }
 </style>""")
 
