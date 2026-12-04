@@ -103,7 +103,9 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <span class="lbl">Side game</span>
 <div class="seg" id="sideType"><button class="c" type="button" data-v="Follow the leader">Follow the leader</button><button class="c" type="button" data-v="Halve it">Halve it</button><button class="c" type="button" data-v="Killer">Killer</button><button class="c add" type="button" data-v="__other">Other…</button></div>
 <input class="t" id="sideOther" placeholder="Name of the side game" hidden style="margin-top:8px">
-<span class="lbl">Won by</span><div class="chips" id="sideW"></div></section>
+<span class="lbl">Won by</span><div class="chips" id="sideW"></div>
+<div id="extras"></div>
+<button class="more" type="button" id="addgame">+ We played another game</button></section>
 
 <section class="step" id="s3"><div class="sh"><i>3</i><h2>Places</h2></div>
 <div class="pl"><div id="pl1"><span>1st</span><b></b></div><div id="pl2"><span>2nd</span><b></b></div><div id="pl3"><span>3rd</span><b></b></div></div>
@@ -136,7 +138,8 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 {
 const DEFAULT = ['Eddie', 'Mike', 'Willy', 'Darren', 'Barry', 'Jai', 'Ed', 'Dunky', 'Anj', 'Alan'];
 const KEY = 'darts_week_sheet';
-const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '' });
+const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '', extra: [] });
+const GAMES = ['501', '301', 'Follow the leader', 'Halve it', 'Killer'];
 let S = fresh(DEFAULT.slice());
 const $ = id => document.getElementById(id);
 const fields = ['sideOther', 'ts', 'flWhy', 'notes'];
@@ -161,8 +164,14 @@ function render() {
   const other = S.side && !['Follow the leader', 'Halve it', 'Killer'].includes(S.side) || S.side === '__other';
   document.querySelectorAll('#sideType .c').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '__other' ? other : b.dataset.v === S.side));
   $('sideOther').hidden = !other;
-  renderTbs(); build();
+  renderExtras(); renderTbs(); build();
 }
+function renderExtras() { const L = pl(); S.extra = S.extra || [];
+  S.extra.forEach(g => { if (g.w && !L.includes(g.w)) g.w = ''; });
+  $('extras').innerHTML = S.extra.map((g, i) => `<div class="tb"><button class="x" type="button" data-gdel="${i}" aria-label="Remove this game">×</button>
+<span class="lbl">Game ${i + 3}</span><div class="seg">${GAMES.map(x => `<button class="c" type="button" data-gk="${i}" data-k="type" data-v="${esc(x)}" aria-pressed="${g.type === x}">${esc(x)}</button>`).join('')}</div>
+<span class="lbl">Won by</span><div class="chips">${L.map(p => `<button class="c" type="button" data-gk="${i}" data-k="w" data-v="${esc(p)}" aria-pressed="${g.w === p}">${esc(p)}</button>`).join('')}</div></div>`).join('');
+  $('addgame').textContent = S.extra.length ? '+ And another game' : '+ We played another game'; }
 function renderTbs() { const L = pl();
   $('tbs').innerHTML = S.tbs.map((t, i) => `<div class="tb"><button class="x" type="button" data-del="${i}" aria-label="Remove this tiebreak">×</button>
 <span class="lbl">For</span><div class="seg">${['1st', '2nd', '3rd'].map(x => `<button class="c" type="button" data-tbk="${i}" data-k="place" data-v="${x}" aria-pressed="${t.place === x}">${x}</button>`).join('')}</div>
@@ -181,6 +190,7 @@ function build() {
   L.push(`Played: ${S.played.join(', ') || '?'}`);
   L.push(`Main: ${S.main} – ${S.mainW || '?'}`);
   L.push(`Side: ${side || '?'} – ${S.sideW || '?'}`);
+  (S.extra || []).forEach((g, i) => L.push(`Game ${i + 3}: ${g.type || '?'} – ${g.w || '?'}`));
   L.push(`Places: 1st ${S.places[0] || '?'}, 2nd ${S.places[1] || '?'}, 3rd ${S.places[2] || '?'}`);
   S.tbs.forEach(t => { if (t.w) L.push(`Tiebreak for ${t.place}: ${t.type} – ${t.w} beat ${(t.l || []).filter(p => p !== t.w).join(' & ') || '?'}`); });
   if (!S.tbs.length) L.push('Tiebreaks: none');
@@ -191,16 +201,18 @@ function build() {
   if (!dd) w.push('the date');
   if (!S.played.length) w.push('who played');
   if (!S.mainW || !S.sideW || !side) w.push('both games and winners');
+  if ((S.extra || []).some(g => !g.type || !g.w)) w.push('the extra game' + (S.extra.length > 1 ? 's' : ''));
   if (S.places.length < 3) w.push('1st, 2nd and 3rd');
   if (!v('ts') || !S.tsBy.length) w.push('the top score');
   S.tbs.forEach(t => { if (!t.w || !(t.l || []).length) w.push(`the tiebreak for ${t.place}`); });
   const soft = [];
-  if (S.places[0] && S.mainW && S.sideW && S.places[0] !== S.mainW && S.places[0] !== S.sideW) soft.push('1st didn’t win a game');
-  if (S.mainW && S.sideW && S.mainW !== S.sideW && !S.tbs.some(t => t.place === '1st')) soft.push('two different winners usually means a tiebreak for 1st');
+  const winners = [S.mainW, S.sideW, ...(S.extra || []).map(g => g.w)].filter(Boolean);
+  if (S.places[0] && S.mainW && S.sideW && !winners.includes(S.places[0])) soft.push('1st didn’t win a game');
+  if (S.mainW && S.sideW && !S.tbs.some(t => t.place === '1st')) { const c = {}; winners.forEach(p => c[p] = (c[p] || 0) + 1); const top = Math.max(...Object.values(c)); if (Object.values(c).filter(v => v === top).length > 1) soft.push('two players won the same number of games, which usually means a tiebreak for 1st'); }
   $('out').textContent = L.join('\n');
   $('warn').textContent = w.length ? 'Still to add: ' + w.join(', ') + '.' : soft.length ? 'Check: ' + soft.join('; ') + '.' : 'All there. Tap Send.';
   $('warn').className = 'todo' + (w.length || soft.length ? '' : ' ok'); $('warn').dataset.miss = w.length || soft.length ? '1' : '';
-  $('s1').classList.toggle('ok', S.played.length > 1); $('s2').classList.toggle('ok', !!(S.mainW && S.sideW && side)); $('s3').classList.toggle('ok', S.places.length === 3 && S.tbs.every(t => t.w && (t.l || []).length));
+  $('s1').classList.toggle('ok', S.played.length > 1); $('s2').classList.toggle('ok', !!(S.mainW && S.sideW && side) && (S.extra || []).every(g => g.type && g.w)); $('s3').classList.toggle('ok', S.places.length === 3 && S.tbs.every(t => t.w && (t.l || []).length));
   $('s4').classList.toggle('ok', !!(v('ts') && S.tsBy.length)); $('s5').classList.toggle('ok', !!(S.fl || v('notes') || PHOTO));
   save();
 }
@@ -222,7 +234,10 @@ document.addEventListener('click', e => { const t = e.target.closest('button'); 
   if (d.tbk != null) { const tb = S.tbs[+d.tbk]; tb[d.k] = d.k === 'w' && tb.w === d.v ? '' : d.v; if (d.k === 'w') tb.l = (tb.l || []).filter(p => p !== tb.w); renderTbs(); build(); return; }
   if (d.tbl != null) { const tb = S.tbs[+d.tbl]; tb.l = tb.l || []; const i = tb.l.indexOf(d.n); i > -1 ? tb.l.splice(i, 1) : tb.l.push(d.n); renderTbs(); build(); return; }
   if (d.del != null) { S.tbs.splice(+d.del, 1); renderTbs(); build(); return; }
+  if (d.gk != null) { const g = S.extra[+d.gk]; g[d.k] = d.k === 'w' && g.w === d.v ? '' : d.v; renderExtras(); build(); return; }
+  if (d.gdel != null) { S.extra.splice(+d.gdel, 1); renderExtras(); build(); return; }
 });
+$('addgame').onclick = () => { S.extra = S.extra || []; S.extra.push({ type: S.main || '501', w: '' }); renderExtras(); build(); };
 $('addtb').onclick = () => { S.tbs.push({ place: S.tbs.some(t => t.place === '1st') ? '3rd' : '1st', type: 'Bull-off', w: '', l: [] }); renderTbs(); build(); };
 const addNew = () => { const n = $('newp').value.trim(); if (!n) { $('newp').focus(); return; } if (!S.roster.includes(n)) S.roster.push(n); if (!S.played.includes(n)) S.played.push(n); $('newp').value = ''; $('newpRow').hidden = true; render(); };
 $('addp').onclick = addNew; $('newp').addEventListener('keydown', e => { if (e.key === 'Enter') addNew(); });
@@ -252,7 +267,7 @@ $('upload').onclick = async () => { const b = $('upload'); if (b.disabled) retur
   if ($('warn').dataset.miss && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Send anyway?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Send'; }, 3000); return; }
   b.dataset.sure = ''; b.disabled = true; b.textContent = 'Sending…';
   try { const image = PHOTO ? await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(PHOTO); }) : '';
-    const data = Object.assign({}, S, { v: { p1: S.places[0] || '', p2: S.places[1] || '', p3: S.places[2] || '', mainW: S.mainW, sideW: S.sideW, fl: S.fl, ts: $('ts').value, flWhy: $('flWhy').value, notes: $('notes').value, sideOther: $('sideOther').value } });
+    const data = Object.assign({}, S, { games: [{ kind: 'Main', type: S.main, w: S.mainW }, { kind: 'Side', type: S.side === '__other' ? $('sideOther').value : S.side, w: S.sideW }, ...(S.extra || []).map(g => ({ kind: 'Extra', type: g.type, w: g.w }))], v: { p1: S.places[0] || '', p2: S.places[1] || '', p3: S.places[2] || '', mainW: S.mainW, sideW: S.sideW, fl: S.fl, ts: $('ts').value, flWhy: $('flWhy').value, notes: $('notes').value, sideOther: $('sideOther').value } });
     const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ weekSheet: { date: $('dt').value, text: $('out').textContent, data }, image }) });
     const j = await res.json(); if (!j || !j.ok) throw new Error(j && j.error || 'failed');
     $('doneTxt').textContent = 'Sent' + (PHOTO ? ' with the ' + (PHOTO_KIND.startsWith('rec') ? 'recording' : 'photo') : '') + '. The results go on the site once they’ve been checked and added.'; $('done').hidden = false;
