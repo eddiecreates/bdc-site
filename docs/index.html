@@ -1092,6 +1092,17 @@ body .tabbar a.on{transform:scale(1.2)}
 .hero-x>.tks .tk-l{font-size:8.5px!important;letter-spacing:.06em!important}
 .hero-x>.tks .tk-n{font-size:10.5px!important}
 }
+.wus{display:flex;flex-direction:column;gap:8px}
+.wu{background:#12151B;border:1px solid #1f242e;border-radius:12px;overflow:hidden}
+.ps .wu summary,.wu summary{list-style:none;cursor:pointer;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;text-align:left;gap:12px;padding:12px 14px}
+.ps .wu summary::after{content:none}.wu summary::-webkit-details-marker{display:none}
+.wu-n{flex:none;font:800 12px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sc,var(--acc))}
+.wu-h{flex:1;min-width:0;font-weight:600}
+.wu-x{flex:none;font:600 18px/1 Inter,sans-serif;color:var(--muted);transition:transform .2s}.wu[open] .wu-x{transform:rotate(45deg)}
+.wu-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.wu-r{margin:0;white-space:pre-line;color:var(--soft);line-height:1.65}
+.wu-v{border-top:1px solid #1f242e;padding-top:10px}.wu-v b{display:flex;gap:8px;align-items:baseline;font-weight:700}.wu-v em{font-style:normal;font-size:12px;color:var(--sc,var(--acc))}
+.wu-v p{margin:4px 0 0;color:var(--soft);line-height:1.55;font-size:14px}
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -1239,7 +1250,7 @@ async function loadSheet(S) {
     let sk = { c: 0 }; t.forEach(x => { let c = 0; ns.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
     const t180 = ns.flatMap(n => n.r.filter(r => r.t180 > 0).map(r => `${r.p} · Week ${n.n}`));
     const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(t.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], t180.length ? [['180 club', t180.length, t180.join(', ')]] : []);
-    history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, flair: n.flair, games: n.games, r: n.r })) };
+    history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, head: n.head, report: n.report, date: n.date, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
     (titles[c] = titles[c] || []).push(s.name);
     archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: (s.capsule || {}).nick || nicks[c], capsule: Object.keys(s.capsule || {}).length ? { style: s.capsule.style || '', photo: s.capsule.photo || '', stars: titles[c].length } : null, stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
@@ -1761,7 +1772,7 @@ function home() {
 <div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
-${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px">${esc(last.report)}</p>` : ''}
+${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px;white-space:pre-line">${esc(last.report)}</p>` : ''}
 <div class="tks">${[...(() => { const tv = last.top ? [last.top.v, last.top.p] : L.full && last.tv ? [last.tv, (last.by || []).joinAnd()] : null, ba = byAvg[byAvg.length - 1], ha = last.hiAvg ? [last.hiAvg.v, last.hiAvg.p] : L.full && ba && ba.avg ? [ba.avg, ba.p] : null, w = last.r.find(r => r.f === 1) || last.r[0] || { tot: 0, p: '' }, ld = standings[0] || { pts: 0, name: '' };
   return [tv ? ['Top score', tv[0], tv[1], 'gold', -4] : ['Gap at the top', (standings[0] ? standings[0].pts : 0) - (standings[1] ? standings[1].pts : 0), (standings[0] || {}).name + ' leads', 'gold', -4], ha ? ['Highest average', ha[0], ha[1], 'holo', 3] : ['Top of the table', ld.pts, ld.name, 'holo', 3]]; })(), (() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'this week', 'paper', -2]; })()].map((x, k) => `<div class="tk tk-${x[3]} c-${['br', 'bl', 'tr'][k]}" style="--r:${x[4]}deg;animation-delay:${200 + k * 120}ms"><div class="tk-b"></div><div class="tk-l">${esc(x[0])}</div><div class="tk-v" data-count="${x[1]}">${x[1]}</div><div class="tk-n">${esc(x[2])}</div><i class="tk-fold ${['br', 'bl', 'tr'][k]}"></i></div>`).join('')}</div>
 </div>
@@ -1822,7 +1833,7 @@ function nights() {
 <aside class="wk-nav" style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">EVERY WEEK</div><div class="wk-strip">${innerWidth <= 760 ? list.map(({ n, i }) => `<button data-night="${i}" class="wk-b ${i === sel ? 'on' : ''}"><small>Week ${n.n}</small><span>${esc(n.head)}</span></button>`).join('') : nav}</div><button id="allw" class="btn" style="border-style:dashed;color:var(--soft);font-size:13px">${S.all ? 'Show fewer' : `Show all ${N} weeks`}</button></aside>
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">
 <div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
-<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px">${esc(cur.report)}</p>` : ''}</div>
+<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 <div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
 <div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div>
@@ -1855,6 +1866,11 @@ function compare() {
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div></section></div>`;
 }
 
+function writeUps(h) {
+  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
+  if (!ws.length) return '';
+  const one = n => `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`;
+  return `<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">THE WRITE-UPS</div><div class="wus">${ws.map(one).join('')}</div>`; }
 function histHTML(h, fin) {
   const medal = i => i < 3 ? `<span class="hm hm${i + 1}">${i + 1}</span>` : `<span class="hm">${i + 1}</span>`;
   const rows = h.table.map((x, i) => `<tr><td>${medal(i)}</td><td style="font-weight:600;white-space:nowrap">${esc(x.name)}${fin && (h.nights || []).length ? `<button class="wbtn" data-wrap="${esc(h.season)}|${esc(x.name)}" aria-label="${esc(x.name)}'s season wrapped"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Wrapped</button>` : ''}</td><td class="r hsm">${x.played}</td><td class="r">${x.wins}</td><td class="r hsm">${x.best}</td><td class="r">${(x.pts / Math.max(1, h.weeks.length)).toFixed(2)}</td><td class="r" style="font-weight:700">${x.pts}</td></tr>`).join('');
@@ -1866,7 +1882,7 @@ function histHTML(h, fin) {
   const weeks = `<div class="ht">${tally}</div>`;
   return `<div class="hist"><div class="hist-grid"><div class="box" style="overflow-x:auto"><div class="lbl" style="padding:14px 16px 4px;letter-spacing:.1em;font-weight:700">FINAL TABLE</div><table class="num"><thead><tr><th style="padding-left:16px">#</th><th>Player</th><th class="r hsm">Played</th><th class="r">Won</th><th class="r hsm">Best</th><th class="r">Per week</th><th class="r" style="padding-right:16px">Pts</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div style="display:flex;flex-direction:column;gap:12px"><div class="lbl" style="letter-spacing:.1em;font-weight:700">WEEKS WON</div>${weeks}</div></div>
-<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">SEASON RECORDS</div><div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div></div>`;
+<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">SEASON RECORDS</div><div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div>${writeUps(h)}</div>`;
 }
 function champCard(a) { const cp = a.capsule || null, ck = cp && cp.photo && ASSET_KEYS.indexOf(cp.photo) > -1 ? cp.photo : ''; return Object.assign({ img: '', maskCls: '' }, (ck ? { img: `${IMG_BASE}players/${ck}-card.webp`, sm: `${IMG_BASE}players/${ck}-card-sm.webp`, maskCls: 'pm-' + ck, lineCls: 'pl-' + ck, dk: 0 } : IMAGES[a.champion]) || {}, { czCap: cp, name: a.champion, nick: (a.nick || (L.nicks || {})[a.champion] || '[NICKNAME]').toUpperCase(), rank: 1, pts: a.pts, stats: a.stats, spark: '0,20 100,4', collection: [], stickers: [], champ: true, season: a.season, logo: a.logo, acc: a.acc || ((typeof HISTORY === 'object' && HISTORY && HISTORY[a.season]) || {}).acc }); }
 function archive() {
@@ -2530,6 +2546,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='dbad679f5f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='2d055111a7';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
