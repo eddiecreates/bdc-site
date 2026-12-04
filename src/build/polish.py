@@ -1272,5 +1272,34 @@ rep("</style>", """@media(max-width:760px){header{backdrop-filter:none!important
 .bet-ov,.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
 </style>""")
 
+
+# ---- Compare: toggle between all weeks and only the weeks both players played ----
+_i = s.find('function compare() {'); _j = s.find('  const opts = (sel, ex) =>', _i); assert _i > 0 and _j > _i
+_c = s[_i:_j]
+_c = _c.replace("const a = S.a || names[0], b = S.b || names[1];", """const a = S.a || names[0], b = S.b || names[1];
+  const MET = !!S.met, NN = MET ? L.nights.filter(n => n.r.some(r => r.p === a) && n.r.some(r => r.p === b)) : L.nights, NM = L.nights.filter(n => n.r.some(r => r.p === a) && n.r.some(r => r.p === b)).length;
+  const XS = {}; [a, b].forEach(p => { if (!MET) { XS[p] = ST[p]; return; } const rs = []; NN.forEach(n => { const r = n.r.find(x => x.p === p); if (r) rs.push(Object.assign({ n: n.n }, r)); }); const sum = k => rs.reduce((q, r) => q + (r[k] || 0), 0), av = rs.filter(r => r.avg != null), mx = k => rs.length ? Math.max(...rs.map(r => r[k] || 0)) : 0;
+    XS[p] = Object.assign({}, ST[p], { rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (av.length ? av.reduce((x, r) => x + r.avg, 0) / av.length : 0).toFixed(1), t180: sum('t180'), ton: sum('ton'), best: mx('v'), co: mx('co'), ppn: rs.length ? (sum('tot') / rs.length).toFixed(2) : '0.00', bestNight: mx('tot') }); });""", 1)
+assert 'const XS' in _c
+_k = _c.find('const XS'); _head, _tail = _c[:_c.find('\n', _k + 600) if False else _k], _c[_k:]
+_tail = _tail.replace('ST[p]', 'XS[p]').replace('L.nights.forEach', 'NN.forEach').replace('L.nights.filter', 'NN.filter').replace('L.flairCounts ? (L.flairCounts[p] || 0) :', '!MET && L.flairCounts ? (L.flairCounts[p] || 0) :')
+_tail = _tail.replace("if (!MET) { XS[p] = XS[p]; return; }", "if (!MET) { XS[p] = ST[p]; return; }").replace("XS[p] = Object.assign({}, XS[p],", "XS[p] = Object.assign({}, ST[p],")
+s = s[:_i] + _head + _tail + s[_j:]
+rep('<div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}',
+    r"""<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Only weeks they both played <i>${NM}</i></button></div>
+${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r => r.p === a), rb = n.r.find(r => r.p === b); if (+ra.f < +rb.f) wa2++; else if (+rb.f < +ra.f) wb2++; }); return `<p class="cmpm-s">${NM ? `In their ${NM} shared week${NM > 1 ? 's' : ''}, ${esc(a)} finished higher ${wa2} time${wa2 === 1 ? '' : 's'} and ${esc(b)} ${wb2}${NM - wa2 - wb2 ? `, with ${NM - wa2 - wb2} level` : ''}.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`; })() : ''}
+<div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}""")
+rep("  let wa = 0, wb = 0;\n  const cmp = rows.map", "  if (MET) rows = rows.filter(r => r[0] !== 'Weeks played');\n  let wa = 0, wb = 0;\n  const cmp = rows.map")
+rep("</style>", """.cmpm{display:flex;gap:4px;align-self:center;padding:4px;border-radius:99px;background:#0f1217;border:1px solid #2a303b;max-width:100%}
+.cmpm button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:99px;font:700 13px/1.1 Inter,sans-serif;color:#aab0bc;text-align:center}
+.cmpm button i{font-style:normal;display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#1f242e;color:#cfd4dd;font-size:11px}
+.cmpm button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink,#0b0e14)}
+.cmpm button[aria-pressed=true] i{background:rgba(0,0,0,.18);color:inherit}
+.cmpm-s{margin:-14px auto 0;max-width:620px;text-align:center;font:500 14px/1.5 Inter,sans-serif;color:#cfd4dd}
+@media(max-width:640px){.cmpm button{padding:8px 11px;font-size:12px}}
+</style>""")
+rep("document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]'))",
+    "document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });\ndocument.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]'))")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

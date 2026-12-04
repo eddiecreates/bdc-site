@@ -1592,6 +1592,13 @@ body .tabbar a.on{transform:scale(1.2)}
 .bdc-dc{text-shadow:none!important;filter:none!important}
 .och{text-shadow:none!important;filter:none!important;-webkit-font-smoothing:antialiased}
 .bet-ov,.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
+.cmpm{display:flex;gap:4px;align-self:center;padding:4px;border-radius:99px;background:#0f1217;border:1px solid #2a303b;max-width:100%}
+.cmpm button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:99px;font:700 13px/1.1 Inter,sans-serif;color:#aab0bc;text-align:center}
+.cmpm button i{font-style:normal;display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#1f242e;color:#cfd4dd;font-size:11px}
+.cmpm button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink,#0b0e14)}
+.cmpm button[aria-pressed=true] i{background:rgba(0,0,0,.18);color:inherit}
+.cmpm-s{margin:-14px auto 0;max-width:620px;text-align:center;font:500 14px/1.5 Inter,sans-serif;color:#cfd4dd}
+@media(max-width:640px){.cmpm button{padding:8px 11px;font-size:12px}}
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -2370,13 +2377,17 @@ function compare() {
   const names = standings.map(x => x.name);
   if (!S.a && !S.b) { try { const c = JSON.parse(localStorage.getItem('bdc_compare') || 'null'); if (c && names.includes(c[0]) && names.includes(c[1])) { S.a = c[0]; S.b = c[1]; } } catch (e) {} }
   const a = S.a || names[0], b = S.b || names[1];
-  const best = p => { let bs = 0, c = 0; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (!r) return; if (r.f === 1) { c++; bs = Math.max(bs, c); } else c = 0; }); return bs; };
-  const pod = p => ST[p].rs.filter(r => r.f <= 3).length;
-  const fl = p => L.flairCounts ? (L.flairCounts[p] || 0) : L.nights.filter(n => n.flair === p).length;
-  const cnt = (p, f) => ST[p].rs.filter(f).length;
-  const spoons = p => L.nights.filter(n => { const s = n.r.filter(r => r.avg != null).sort((x, y) => x.avg - y.avg)[0]; return s && s.p === p; }).length;
-  let rows = [['Power rating', p => PWR[p] ? PWR[p].r : 1000, false, true], ['Total points', p => ST[p].pts], ['1st places', p => ST[p].wins], ['Podiums', pod], ['Weeks played', p => ST[p].played], ['Points per week', p => +ST[p].ppn], ['Best week', p => ST[p].bestNight], ['Best win streak', best], ['180s', p => ST[p].t180], ['Flair points', fl]];
-  if (L.full) rows = rows.concat([['Season average', p => +ST[p].avg], ['Best visit', p => ST[p].best], ['100+ visits', p => ST[p].ton], ['Highest checkout', p => ST[p].co], ['50+ average weeks', p => cnt(p, r => r.avg >= 50)], ['Bullseye finishes', p => cnt(p, r => r.bull)], ['Ton Club weeks', p => cnt(p, r => r.ton >= 3)], ['Wooden spoons', spoons, true]]);
+  const MET = !!S.met, NN = MET ? L.nights.filter(n => n.r.some(r => r.p === a) && n.r.some(r => r.p === b)) : L.nights, NM = L.nights.filter(n => n.r.some(r => r.p === a) && n.r.some(r => r.p === b)).length;
+  const XS = {}; [a, b].forEach(p => { if (!MET) { XS[p] = ST[p]; return; } const rs = []; NN.forEach(n => { const r = n.r.find(x => x.p === p); if (r) rs.push(Object.assign({ n: n.n }, r)); }); const sum = k => rs.reduce((q, r) => q + (r[k] || 0), 0), av = rs.filter(r => r.avg != null), mx = k => rs.length ? Math.max(...rs.map(r => r[k] || 0)) : 0;
+    XS[p] = Object.assign({}, ST[p], { rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (av.length ? av.reduce((x, r) => x + r.avg, 0) / av.length : 0).toFixed(1), t180: sum('t180'), ton: sum('ton'), best: mx('v'), co: mx('co'), ppn: rs.length ? (sum('tot') / rs.length).toFixed(2) : '0.00', bestNight: mx('tot') }); });
+  const best = p => { let bs = 0, c = 0; NN.forEach(n => { const r = n.r.find(x => x.p === p); if (!r) return; if (r.f === 1) { c++; bs = Math.max(bs, c); } else c = 0; }); return bs; };
+  const pod = p => XS[p].rs.filter(r => r.f <= 3).length;
+  const fl = p => !MET && L.flairCounts ? (L.flairCounts[p] || 0) : NN.filter(n => n.flair === p).length;
+  const cnt = (p, f) => XS[p].rs.filter(f).length;
+  const spoons = p => NN.filter(n => { const s = n.r.filter(r => r.avg != null).sort((x, y) => x.avg - y.avg)[0]; return s && s.p === p; }).length;
+  let rows = [['Power rating', p => PWR[p] ? PWR[p].r : 1000, false, true], ['Total points', p => XS[p].pts], ['1st places', p => XS[p].wins], ['Podiums', pod], ['Weeks played', p => XS[p].played], ['Points per week', p => +XS[p].ppn], ['Best week', p => XS[p].bestNight], ['Best win streak', best], ['180s', p => XS[p].t180], ['Flair points', fl]];
+  if (L.full) rows = rows.concat([['Season average', p => +XS[p].avg], ['Best visit', p => XS[p].best], ['100+ visits', p => XS[p].ton], ['Highest checkout', p => XS[p].co], ['50+ average weeks', p => cnt(p, r => r.avg >= 50)], ['Bullseye finishes', p => cnt(p, r => r.bull)], ['Ton Club weeks', p => cnt(p, r => r.ton >= 3)], ['Wooden spoons', spoons, true]]);
+  if (MET) rows = rows.filter(r => r[0] !== 'Weeks played');
   let wa = 0, wb = 0;
   const cmp = rows.map(([k, f, low, rel]) => { const va = f(a), vb = f(b), m0 = rel ? Math.min(va, vb, 1000) - 40 : 0, m = (Math.max(va, vb) - m0) || 1, aw = low ? va < vb : va > vb, bw = low ? vb < va : vb > va; if (aw) wa++; if (bw) wb++;
     const fv = v => k === 'Points per week' ? (+v).toFixed(2) : v;
@@ -2394,6 +2405,8 @@ ${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, p
   return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
 <div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
 <div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`; })()}
+<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Only weeks they both played <i>${NM}</i></button></div>
+${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r => r.p === a), rb = n.r.find(r => r.p === b); if (+ra.f < +rb.f) wa2++; else if (+rb.f < +ra.f) wb2++; }); return `<p class="cmpm-s">${NM ? `In their ${NM} shared week${NM > 1 ? 's' : ''}, ${esc(a)} finished higher ${wa2} time${wa2 === 1 ? '' : 's'} and ${esc(b)} ${wb2}${NM - wa2 - wb2 ? `, with ${NM - wa2 - wb2} level` : ''}.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`; })() : ''}
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}</section></div>`;
 }
 
@@ -2664,6 +2677,7 @@ document.addEventListener('click', e => {
   const r = e.target.closest('[data-orc-reset]'); if (r) { const sec = r.closest('.orc'); sec.querySelectorAll('.orc-ch').forEach(g => g.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', !i))); orcWhatIf(sec); return; }
   const v = e.target.closest('[data-rv-a]'); if (v) { S.a = v.dataset.rvA; S.b = v.dataset.rvB; try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} if (location.hash === '#compare') render(); else location.hash = 'compare'; scrollTo({ top: 0, behavior: 'smooth' }); }
 });
+document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });
 
 /* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
@@ -3365,6 +3379,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='96d0a43a00';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='5e0fcdbdbe';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
