@@ -1266,6 +1266,59 @@ body .tabbar a.on{transform:scale(1.2)}
 }
 @media(min-width:561px) and (max-width:900px){.tks.wst{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}}
 
+.pwt{display:flex;flex-direction:column;gap:18px}
+.pwt-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pwt-q{font:600 13px/1 Inter,sans-serif;color:var(--muted);text-decoration:none;padding:8px 12px;border:1px solid #2a303b;border-radius:99px}
+.pwt-q:hover{color:#fff;border-color:#3a414e}
+.pwt-l{display:flex;flex-direction:column;gap:6px}
+.pwr{display:grid;grid-template-columns:48px minmax(0,1fr) 90px 62px 62px 96px;align-items:center;min-height:48px;border-radius:var(--r2,10px);background:var(--row,#161a21);cursor:pointer;transition:background .2s;animation:ltin .45s var(--d,0ms) cubic-bezier(.2,.9,.2,1) both}
+.pwr:hover{background:#1d222b}
+.pwr>span{font:700 18px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#cfd4dd}
+.pwr .p{text-align:center;color:#8d94a1}
+.pwr.pt1 .p{color:var(--acc)}
+.pwr .n{font-size:20px;color:#fff;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwr .n em{font-style:normal;font-size:12px;margin-left:8px;vertical-align:2px}
+.pwr em.up,.pwr .d.up{color:var(--acc)}.pwr em.dn,.pwr .d.dn{color:#ff6b6b}
+.pwr .sp{width:72px;height:22px;justify-self:center}
+.pwr .d,.pwr .pk{text-align:right;font-size:16px}
+.pwr .pk{color:#8d94a1}
+.pwr .r{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-right:16px;font-size:24px;color:#fff}
+.pwr .r svg{width:16px;height:16px;fill:var(--acc)}
+.pwr-h{min-height:28px;background:none;cursor:default;animation:none}
+.pwr-h:hover{background:none}
+.pwr-h>span{font:700 11px/1 Inter,sans-serif!important;letter-spacing:.1em;text-transform:uppercase;color:#6c7280!important;width:auto;height:auto}
+.pwr-h .n{padding-left:6px}
+.pwr-h .sp{height:auto!important;align-self:center;text-align:center;line-height:1!important}
+@media(max-width:640px){.pwr{grid-template-columns:34px minmax(0,1fr) 44px 50px 82px;min-height:44px}.pwr .hsm{display:none}.pwr .sp{width:40px}.pwr .n{font-size:18px}.pwr .r{font-size:21px;padding-right:12px;gap:3px}.pwr .r svg{width:13px;height:13px}.pwr .d{font-size:15px}}
+.pkp{display:flex;flex-direction:column;gap:18px}
+.pkp-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.pkp-top{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px;border-radius:16px;background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--acc) 22%,#12151b),#12151b 60%);border:1px solid #232833;cursor:pointer}
+.pkp-top small{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pkp-top b{display:flex;align-items:center;gap:8px;font:800 64px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+.pkp-top b svg{width:40px;height:40px;fill:var(--acc)}
+.pkp-top span{font:600 15px/1.3 Inter,sans-serif;color:#cfd4dd}
+.pkp-l{display:flex;flex-direction:column;gap:6px}
+.pkp-l>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 6px;border-radius:10px;background:var(--row,#161a21);cursor:pointer}
+.pkp-l i{font:700 16px/1 var(--bc,'Barlow Condensed'),sans-serif;font-style:normal;color:#8d94a1;text-align:center}
+.pkp-l span{font:700 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+.pkp-l em{font:500 12px/1 Inter,sans-serif;font-style:normal;color:#6c7280;margin-left:8px}
+.pkp-l b{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
+@media(max-width:760px){.pkp-g{grid-template-columns:1fr}.pkp-top b{font-size:54px}}
+.odds{display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto;padding:16px 18px;border-radius:14px;background:#12151B;border:1px solid #1f242e}
+.odds-k{font:700 11px/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+.odds-k small{display:block;font-weight:500;letter-spacing:0;text-transform:none;color:#6c7280;font-size:12px;margin-top:3px}
+.odds-row{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:12px}
+.odds-row b{font:800 30px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#8d94a1;text-align:center}
+.odds-row b.on{color:#fff}
+.odds-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:#12151B}
+.odds-bar i:first-child{background:var(--acc)}.odds-bar i:last-child{background:#C9CED8}
+.odds-n{display:flex;justify-content:space-between;font:600 13px/1.2 Inter,sans-serif;color:#aab0bc}
+.odds-n span:nth-child(2){color:#6c7280;font-weight:500}
+.rc-mode{padding:4px;background:#0f1217;border-color:#343b48}
+.rc-bar .rc-mode button{padding:8px 18px;font:700 14px/1 Inter,sans-serif;color:#aab0bc;border-radius:99px}
+.rc-bar .rc-mode button.on{background:var(--acc);color:#0b0e14}
+.rc-bar .rc-mode button.on svg{fill:#0b0e14}
+.rc-mode svg{width:14px;height:14px}
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -1562,16 +1615,17 @@ const cardOf = p => { const s = ST[p], tally = n => String(n || 0);
    beating someone rated above you earns more. Everyone starts at 1000; one week moves a rating by 48 at most. */
 const PWR_AKA = { Will: 'Willy', Ange: 'Anj' };   /* same person under another name: keep one rating */
 const PWR_WEEKS = [];   /* ratings after each week of this season, for the race chart */
-const PWR = (() => { const R = {}, before = {}, games = {}, hist = {};
+const PWR = (() => { const R = {}, before = {}, games = {}, hist = {}, pk = {}, SN = new Map();
   const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  hs.forEach(h => h.nights.forEach(n => SN.set(n, h.seasonNo)));
   const weeks = hs.length ? hs.flatMap(h => h.nights.slice().sort((a, b) => a.n - b.n)) : (L.nights || []);
   const snaps = []; weeks.forEach(n => { snaps.push(Object.assign({}, R)); const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: r.f })); if (rs.length < 2) return;
     const k = 48 / (rs.length - 1), d = {};
     rs.forEach(r => { if (R[r.p] == null) R[r.p] = 1000; before[r.p] = R[r.p]; d[r.p] = 0; });
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j], e = 1 / (1 + Math.pow(10, (R[b.p] - R[a.p]) / 400)), sc = +a.f < +b.f ? 1 : +a.f === +b.f ? .5 : 0; d[a.p] += k * (sc - e); d[b.p] -= k * (sc - e); }
-    rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); }); snaps[snaps.length - 1] = Object.assign({}, R); });
+    rs.forEach(r => { R[r.p] += d[r.p]; games[r.p] = (games[r.p] || 0) + 1; (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p])); const v = Math.round(R[r.p]); if (!pk[r.p] || v > pk[r.p].v) pk[r.p] = { v, s: SN.get(n) || L.seasonNo || 1, w: n.n }; }); snaps[snaps.length - 1] = Object.assign({}, R); });
   const NW = (L.nights || []).length; PWR_WEEKS.push(...snaps.slice(-NW));
-  const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p], h: hist[p] || [1000], of: Object.keys(R).length }; });
+  const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p], h: hist[p] || [1000], of: Object.keys(R).length, pk: pk[p] || { v: Math.round(R[p]), s: L.seasonNo || 1, w: 0 } }; });
   Object.keys(PWR_AKA).forEach(a => { if (out[PWR_AKA[a]]) out[a] = out[PWR_AKA[a]]; });
   return out; })();
 const PWR_TIP = 'A skill rating across every season. Each week, finishing above someone counts as a win against them, below as a loss. Beating higher-rated players earns more. Everyone starts at 1000 and one week moves it 48 at most.';
@@ -1581,9 +1635,23 @@ function pwrSec(p) { const x = PWR[p]; if (!x) return '';
   const line = h.map(pt).join(' '), base = (2 + (mx - 1000) / sp * (Hh - 4)).toFixed(1), peak = Math.max(...h);
   return `<div class="pw-sec"><button class="pw-q" type="button" aria-label="What is the power rating?">?<span class="pw-tip" role="tooltip">${PWR_TIP}</span></button>
 <div class="pw-top"><div class="pw-v"><small>Power rating</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${x.r}</b></div>
-<div class="pw-m"><span><i>${ordn(x.rank)}</i> of ${x.of}</span><span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${peak}</i></span></div></div>
+<div class="pw-m"><span><i>${ordn(x.rank)}</i> of ${x.of}</span><span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span></div></div>
 <svg class="pw-g" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3A404C" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
 <div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div></div>`; }
+/* power table on Home: everyone in this season's table, ranked by power rating */
+function pwrTable() { if (!N || typeof PWR_WEEKS === 'undefined') return '';
+  const key = p => PWR_AKA[p] || p, at = (k, p) => { const o = PWR_WEEKS[k] || {}; return o[key(p)] == null ? 1000 : Math.round(o[key(p)]); };
+  const ps = standings.map(s => s.name), now = p => PWR[p] ? PWR[p].r : 1000, was = p => N > 1 ? at(N - 2, p) : 1000;
+  const rk = ps.slice().sort((a, b) => now(b) - now(a)), rkPrev = ps.slice().sort((a, b) => was(b) - was(a));
+  const rows = rk.map((p, i) => { const d = now(p) - was(p), mv = N > 1 ? rkPrev.indexOf(p) - i : 0, x = PWR[p];
+    const ser = PWR_WEEKS.slice(0, N).map((_, k) => at(k, p)), mx = Math.max(...ser), mn = Math.min(...ser), sp = Math.max(8, mx - mn);
+    const line = ser.map((v, k) => `${(k * 60 / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + (mx - v) / sp * 18 + (sp - (mx - mn)) / sp * 9).toFixed(1)}`).join(' ');
+    return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
+<span class="p">${i + 1}</span><span class="n">${esc(p)}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
+<svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
+  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
+<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}</div></section>`; }
 const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)}${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';
 /* ---------- card markup ---------- */
 const FOIL = { 1: ['#8a6a1f', '#f7e08a', '#b8892c', '#fff6c8'], 2: ['#6d737c', '#e9edf2', '#9aa1ab', '#ffffff'], 3: ['#6b3d1e', '#e0a06a', '#94582d', '#ffd9b5'], 0: ['#cfc8b8', '#ece7db', '#d8d2c4', '#f4f0e6'] };
@@ -1957,6 +2025,7 @@ ${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--
 </section>
 ${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>
 <section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
+${pwrTable()}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>
 </div>`;
 }
@@ -2040,6 +2109,10 @@ function compare() {
 <div class="riv"><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pa" aria-label="First player">${opts(a, b)}</select>${cardHTML(cardOf(a), cw, { compact: true })}</div>
 <div class="sc" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:44px;line-height:1;color:#3A404C">VS</div><div style="padding:6px 12px;border-radius:999px;background:#1A1E26;font-size:13px;color:#CFD5DF;text-align:center">${verdict}</div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pb" aria-label="Second player">${opts(b, a)}</select>${cardHTML(cardOf(b), cw, { compact: true })}</div></div>
+${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))), pb = 100 - pa;
+  return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
+<div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
+<div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`; })()}
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div></section></div>`;
 }
 
@@ -2096,8 +2169,9 @@ function weekStickers(w) {
   if (typeof PWR_WEEKS !== 'undefined' && PWR_WEEKS[ix]) { const pre = PWR_WEEKS[ix - 1] || {}, now = PWR_WEEKS[ix], key = p => (typeof PWR_AKA !== 'undefined' && PWR_AKA[p]) || p, rt = (o, p) => o[key(p)] == null ? 1000 : o[key(p)];
     const mv = r.map(x => ({ p: x.p, d: Math.round(rt(now, x.p) - rt(pre, x.p)) })).sort((a, b) => b.d - a.d)[0];
     if (mv && mv.d > 0) add(0, 'elec', { l: 'Power mover', v: '+' + mv.d, n: `${mv.p} · now ${Math.round(rt(now, mv.p))}` });
-    if (r.length > 2) { const s = r.slice().sort((a, b) => rt(pre, a.p) - rt(pre, b.p)), lo = s[0], hi = s[s.length - 1];
-      if (rt(pre, hi.p) - rt(pre, lo.p) >= 30 && lo.f < hi.f) add(0, 'sling', { l: 'Giant killer', t: lo.p, n: `finished above ${hi.p}` }); } }
+    /* upset of the week: the biggest rating gap where the lower-rated player finished above the higher-rated one */
+    let up = null; r.forEach(a => r.forEach(b => { const g = rt(pre, b.p) - rt(pre, a.p); if (+a.f < +b.f && g >= 40 && (!up || g > up.g)) up = { a: a.p, b: b.p, g }; }));
+    if (up) { const pc = Math.round(100 / (1 + Math.pow(10, up.g / 400))); add(0, 'sling', { l: 'Upset of the week', t: up.a, n: `beat ${up.b} · a ${pc}% shot` }); } }
   const ones = by(x => x.tot === 1);
   if (ones.length) add(0, 'trophy', { l: 'Participation trophy', v: ones.length, u: ones.length > 1 ? 'players' : 'player', n: ones.length <= 2 ? names(ones) : 'took the 1 pt' });
   /* --- records (this season) --- */
@@ -2170,7 +2244,10 @@ function archive() {
   const past = arch.filter(a => H[a.season]).concat(pend).map((a, i) => `<details class="ps" style="--sc:${esc((H[a.season] || {}).acc || 'var(--acc)')}"><summary><span class="ps-bar"></span><span class="ps-top"><span class="lbl">Season ${sno(a)} · ${esc(String(a.year || ''))}</span><span class="ps-tag">${a.pending ? 'In progress' : 'Finished'}</span></span><span class="ps-title">${esc(a.season)}</span><span class="ps-c">${a.pending ? esc(a.line || 'Champion to be decided') : `Champion: <b>${esc(a.champion)}</b>${a.line ? ` · ${esc(a.line.replace(/\s*\(Simulated\)/, ''))}` : ''}`}</span><span class="ps-x">${TOUCH ? 'Tap' : 'Click'} for the final table, every week and records</span></summary><div class="ps-b">${a.pending ? '' : seasonReview(a, ((H[a.season] || {}).table || []).map(x => x.name))}${histHTML(H[a.season], !a.pending)}</div></details>`).join('');
   const asw = `<div class="seg2" role="tablist"><button data-av="champs" class="${S.av !== 'trophy' ? 'on' : ''}">Champions</button><button data-av="trophy" class="${S.av === 'trophy' ? 'on' : ''}">Trophy room</button></div>`;
   if (S.av === 'trophy') return `<div class="stack" style="gap:28px">${asw}${trophyRoom()}</div>`;
-  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${(k * .37 % 2.6).toFixed(2)}s;--z:${6 + (k * 7) % 10}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ST[L.champion].pts} pts` : N ? `Week ${N} of ${L.total || '?'}${standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
+  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${(k * .37 % 2.6).toFixed(2)}s;--z:${6 + (k * 7) % 10}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
+  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
+<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
+<div class="pkp-l">${pk.slice(1).map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`).join('')}</div></div></section>`; })()}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ST[L.champion].pts} pts` : N ? `Week ${N} of ${L.total || '?'}${standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
 ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);border-radius:18px;padding:56px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><div style="font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--acc)">GGPWDC</div><h2 style="font-size:34px">Still being written</h2><p style="margin:0;color:var(--soft);max-width:520px">The champion's card, the final table and the season story land here the moment the finale on 18 December is over.</p><a href="#home" style="margin-top:8px;padding:12px 18px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:600">Go to the live table</a></section>`}</div>`;
 }
 function rules() {
@@ -2625,7 +2702,7 @@ function afterRender(key) {
   if (fresh) { seen.push(key); try { sessionStorage.setItem('bdc_seen_pages', JSON.stringify(seen)); } catch (e) {} }
   PK = key;
 }
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
 /* the podium trio, fanned out like a hand of cards */
 function podFan() { const sm = innerWidth < 560, top = [standings[1], standings[0], standings[2]];
   return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .62 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
@@ -2815,6 +2892,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='2925c380e3';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='fa5b869126';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
