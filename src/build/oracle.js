@@ -130,7 +130,7 @@ function bookieHTML() {
   const nv = []; while (nv.length < 2) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Shock', 'Drought', 'Exacta', 'Iron man', 'Rare sighting'], spec = sp.sort((a, b) => PRI.indexOf(a[2]) - PRI.indexOf(b[2])).slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
-<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div><p class="bet-f">Prices include the chance they don't turn up.</p></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
+<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
 
 /* ---------- Rivalries (Compare) ---------- */
@@ -175,7 +175,7 @@ function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = 
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
-<div class="bet-foot"><div class="bet-bp"><b>BP.</b><span>It's on like<br>a bull-off</span></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
+<div class="bet-foot"><div class="bet-bp"><b>BP.</b></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
   document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); void o.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('in')));
   const close = () => { if (o.classList.contains('out')) return; o.classList.remove('in'); o.classList.add('out'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 420); };
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
