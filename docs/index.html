@@ -1328,6 +1328,10 @@ body .tabbar a.on{transform:scale(1.2)}
 .pwr-out{opacity:.55}
 .pwr-out .pwo{grid-column:3/6;font:500 13px/1 Inter,sans-serif!important;color:#8d94a1!important;text-align:right}
 @media(max-width:640px){.pwr-out .pwo{grid-column:3/5;font-size:12px!important}.wr-sm .pdl{font-size:11px;padding:2px 5px}}
+.hero-big{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;align-self:flex-start;margin-top:8px}
+.hero-big::before{content:'';position:absolute;left:50%;top:44%;width:120%;height:90%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 30%,transparent),transparent);filter:blur(30px);z-index:-1;pointer-events:none}
+.hb-tag{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;background:#12151B;border:1px solid #262c37;font:700 13px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfd4dd}
+.hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -2038,7 +2042,7 @@ ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last
 ${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px;white-space:pre-line">${esc(last.report)}</p>` : ''}
 <div class="tks wst">${weekStickers(last)}</div>
 </div>
-<div class="hero-c d-only" style="flex:1 1 300px;display:flex;justify-content:center">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 300, { delay: 150, pop: true })}</div>
+<div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(480, Math.max(330, innerWidth * .31))), { delay: 150, pop: true })}<div class="hb-tag"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div>
 </section>
 ${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>
 <section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
@@ -2223,10 +2227,11 @@ function wsFit(root) {
     const rest = el => [...st.children].filter(c => c !== el && !c.classList.contains('tk-b') && getComputedStyle(c).position !== 'absolute').reduce((a, c) => a + c.offsetHeight, 0);
     if (big) { big.style.setProperty('font-size', '100px', 'important'); const w = big.scrollWidth || 1, h = big.offsetHeight || 1, room = Math.max(20, H - rest(big) - 4);
       big.style.setProperty('font-size', Math.max(14, Math.min(100 * W / w, 100 * room / h, 140)) + 'px', 'important'); }
+    st.querySelectorAll('.ws-pd b').forEach(b => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (f > 7 && b.scrollWidth > b.clientWidth) { f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); } });
     if (q) { let f = 26; q.style.setProperty('font-size', f + 'px', 'important'); const room = H - rest(q); while (f > 10 && (q.scrollHeight > room || q.scrollWidth > W)) { f -= 1; q.style.setProperty('font-size', f + 'px', 'important'); } }
   });
 }
-(() => { let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => wsFit()); };
+(() => { let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => wsFit()); setTimeout(() => wsFit(), 900); };
   new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.ws') || n.querySelector && n.querySelector('.ws'))))) go(); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
 
@@ -2909,6 +2914,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='80dcc6433b';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='073b68483e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

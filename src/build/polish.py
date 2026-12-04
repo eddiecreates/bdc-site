@@ -1235,5 +1235,15 @@ rep("</style>", """.pdl{display:inline-flex;align-items:center;gap:1px;margin-le
 @media(max-width:640px){.pwr-out .pwo{grid-column:3/5;font-size:12px!important}.wr-sm .pdl{font-size:11px;padding:2px 5px}}
 </style>""")
 
+
+# ---- desktop hero: the week winner's card is the headline, not a sidebar ----
+rep("""<div class="hero-c d-only" style="flex:1 1 300px;display:flex;justify-content:center">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 300, { delay: 150, pop: true })}</div>""",
+    """<div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(480, Math.max(330, innerWidth * .31))), { delay: 150, pop: true })}<div class="hb-tag"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div>""")
+rep("</style>", """.hero-big{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;align-self:flex-start;margin-top:8px}
+.hero-big::before{content:'';position:absolute;left:50%;top:44%;width:120%;height:90%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 30%,transparent),transparent);filter:blur(30px);z-index:-1;pointer-events:none}
+.hb-tag{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;background:#12151B;border:1px solid #262c37;font:700 13px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfd4dd}
+.hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
