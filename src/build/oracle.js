@@ -1,0 +1,165 @@
+/* ===== The Oracle, the Bookie and Rivalries (build/oracle.js, injected by polish.py) =====
+   One model drives the Oracle and the Bookie:
+   - who turns up in a simulated week: each player's attendance over their last 8 weeks (smoothed)
+   - finishing order among those who turn up: drawn from power ratings (Plackett-Luce, weight 10^(rating/400))
+   - points: the season's own points table, plus the top score bonus to one player who turned up
+   The random numbers are seeded, so the same data always gives the same odds (no flicker on reload). */
+const ORC_PTS = () => { const d = [5, 3, 2, 1, 1, 1]; return d.map((v, i) => { const x = (L.points || [])[i]; return x == null || x === '' || isNaN(+x) ? v : +x; }); };
+function orcRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* every week ever played, oldest first, names merged (Will = Willy) */
+const ORC_TL = (() => { const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  const has = hs.some(h => h.seasonNo === L.seasonNo || h.name === SEASON); const out = [];
+  hs.forEach(h => h.nights.slice().sort((a, b) => a.n - b.n).forEach(n => out.push({ s: h.seasonNo, n: n.n, r: (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: +r.f })) })));
+  if (!has) L.nights.forEach(n => out.push({ s: L.seasonNo, n: n.n, r: n.r.map(r => ({ p: PWR_AKA[r.p] || r.p, f: +r.f })) }));
+  return out; })();
+const orcKey = p => PWR_AKA[p] || p;
+/* the model at the end of week k of this season (k = N is now) */
+function orcModel(k) { k = k == null ? N : k;
+  let ps = k ? tableAt(k).map(s => s.name) : [];
+  if (!ps.length) { const seen = {}; ORC_TL.slice(-8).forEach(w => w.r.forEach(r => seen[r.p] = 1)); ps = Object.keys(seen); }
+  if (ps.length < 2) return null;
+  const upto = k >= N ? ORC_TL.length : ORC_TL.length - (N - k), past = ORC_TL.slice(0, upto), win = past.slice(-8);
+  const rate = k >= N || typeof PWR_WEEKS === 'undefined' || !PWR_WEEKS[k - 1] ? (p => PWR[p] ? PWR[p].r : 1000) : (p => { const v = PWR_WEEKS[k - 1][orcKey(p)]; return v == null ? 1000 : v; });
+  const cur = {}; if (k) tableAt(k).forEach(s => cur[s.name] = s.pts);
+  const M = { ps, k, left: Math.max(0, (L.total || k) - k), pts: ORC_PTS() };
+  M.att = ps.map(p => { const c = win.filter(w => w.r.some(r => r.p === orcKey(p))).length; return Math.min(.97, Math.max(.06, (c + .6) / (win.length + 1.2))); });
+  M.w = ps.map(p => Math.pow(10, rate(p) / 400)); M.r = ps.map(p => Math.round(rate(p))); M.cur = ps.map(p => cur[p] || 0);
+  return M; }
+/* run the simulation: weeks to play, forced week winners { weekIndex: playerIndex } */
+function orcRun(M, weeks, forced, sims, seed) {
+  const n = M.ps.length, rng = orcRng(seed), pt = M.pts, title = new Float64Array(n), pos = M.ps.map(() => new Float64Array(n)), last = new Float64Array(n), top3 = new Float64Array(n), win1 = new Float64Array(n), show = new Float64Array(n), exa = {};
+  let leadOut = 0, leadOutSkip = 0; const lead = M.cur.indexOf(Math.max(...M.cur)), tot = new Float64Array(n), key = new Float64Array(n), idx = []; for (let i = 0; i < n; i++) idx.push(i);
+  for (let s = 0; s < sims; s++) { for (let i = 0; i < n; i++) tot[i] = M.cur[i]; let leadSkip = false;
+    for (let k = 0; k < weeks; k++) { const f = forced && forced[k] != null ? forced[k] : -1, here = [];
+      for (let i = 0; i < n; i++) if (i === f || rng() < M.att[i]) { here.push(i); key[i] = i === f ? -1 : -Math.log(rng() || 1e-12) / M.w[i]; }
+      if (k === 0) here.forEach(i => show[i]++);
+      if (!here.includes(lead)) leadSkip = true;
+      if (!here.length) continue;
+      here.sort((a, b) => key[a] - key[b]);
+      here.forEach((i, j) => tot[i] += j < 3 ? pt[j] : pt[3]);
+      if (here.length > 1) { let tb = -1, tk = 1e18; for (const i of here) { const v = -Math.log(rng() || 1e-12) / M.w[i]; if (v < tk) { tk = v; tb = i; } } tot[tb] += pt[4]; }
+      if (k === 0 && weeks >= 1) { win1[here[0]]++; here.slice(0, 3).forEach(i => top3[i]++); if (here.length > 2) last[here[here.length - 1]]++; if (here.length > 1) { const e = here[0] + '>' + here[1]; exa[e] = (exa[e] || 0) + 1; } } }
+    /* final order; a tie at the top is a play-off, decided by strength */
+    for (let i = 0; i < n; i++) key[i] = Math.log(rng() || 1e-12) / M.w[i];
+    idx.sort((a, b) => tot[b] - tot[a] || key[b] - key[a]);
+    title[idx[0]]++; idx.forEach((i, j) => pos[i][j]++);
+    if (idx[0] !== lead) { leadOut++; if (leadSkip) leadOutSkip++; } }
+  const d = v => Array.from(v, x => x / sims);
+  return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0 }; }
+const orcSims = (M, w) => Math.max(3000, Math.min(20000, Math.round(900000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
+const orcPct = v => v >= .995 && v < 1 ? '>99%' : v < .001 ? '<0.1%' : v < .1 && v > 0 ? (v * 100).toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v * 100) + '%';
+/* mathematically out: can't reach the leader even winning every remaining week with every bonus */
+function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max(...M.cur); return M.cur.map(c => c + M.left * best < top); }
+
+/* ---------- The Oracle (Home) ---------- */
+let ORC_BASE = null;
+function oracleHTML() {
+  if (!N || N >= (L.total || N)) return '';
+  const M = orcModel(); if (!M || !M.left) return '';
+  const sims = orcSims(M, M.left), R = ORC_BASE = orcRun(M, M.left, null, sims, 7919 * N + 17), out = orcOut(M);
+  const order = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a] || M.cur[b] - M.cur[a]);
+  const live = order.filter(i => !out[i]), fav = order[0], favP = R.title[fav];
+  const rows = order.filter(i => !out[i]).map(i => `<div class="orc-r ${out[i] ? 'out' : ''}" data-oi="${i}"><span class="orc-n">${esc(M.ps[i])}</span><span class="orc-b"><i style="width:${(R.title[i] * 100).toFixed(2)}%"></i></span><b>${out[i] ? 'Out' : orcPct(R.title[i])}</b><em></em></div>`).join('');
+  /* the story in two lines */
+  const leadN = M.ps[R.lead], gap = M.cur[R.lead] - Math.max(...M.cur.filter((c, i) => i !== R.lead));
+  let l1 = `<b>${esc(M.ps[fav])}</b> wins it in <b>${orcPct(favP)}</b> of ${(sims).toLocaleString('en-GB')} simulated endings.`;
+  if (live.length === 1) l1 = `<b>${esc(leadN)}</b> has it wrapped up. Nobody can catch ${gap > 0 ? 'them' : 'up'} now; the rest are playing for pride (and the podium).`;
+  let l2 = '';
+  if (live.length > 1 && fav === R.lead && R.leadOut > .005 && R.leadOutSkip > .5) l2 = `When ${esc(leadN)} does blow it, it's mostly by not turning up: that's how ${Math.round(R.leadOutSkip * 100)}% of those endings go.`;
+  else if (live.length > 1 && fav !== R.lead) l2 = `${esc(leadN)} is top of the table, but the model rates ${esc(M.ps[fav])} as the better player. Points aren't everything.`;
+  /* what-if machine: pick who wins each of the next weeks */
+  const wk = Math.min(3, M.left), cands = live.slice(0, 6);
+  const whatIf = live.length > 1 ? `<div class="orc-w"><div class="orc-wh"><h3>What if…</h3><button type="button" class="orc-reset" data-orc-reset hidden>Reset</button></div><p class="orc-ws">Pick who wins ${wk > 1 ? 'the next few weeks' : 'next week'} and watch the odds react.</p>
+${Array.from({ length: wk }, (_, k) => `<div class="orc-wk"><span>Week ${N + k + 1}</span><div class="orc-ch" role="group" aria-label="Winner of week ${N + k + 1}"><button type="button" class="on" data-orc-w="${k}" data-orc-p="-1">Let it play out</button>${cands.map(i => `<button type="button" data-orc-w="${k}" data-orc-p="${i}">${esc(M.ps[i])}</button>`).join('')}</div></div>`).join('')}
+<p class="orc-say" aria-live="polite"></p>${(() => { const ch = live.filter(i => i !== R.lead).slice(0, 3); if (!ch.length || M.left > 6) return ''; const sw = M.pts[0] + M.pts[4] + M.pts[5];
+  return `<div class="orc-m"><h3>The maths</h3>${ch.map(i => { const g = M.cur[R.lead] - M.cur[i]; return `<div><b>${esc(M.ps[i])}</b><span>${g > 0 ? `needs to outscore ${esc(leadN)} by <i>${g + 1}</i> over the last ${M.left === 1 ? 'week' : M.left + ' weeks'} (${g} forces a play-off)` : g === 0 ? `level with ${esc(leadN)}: just finish above them` : `leads by ${-g}`}</span></div>`; }).join('')}<p>Most anyone can gain on someone else in a week: ${sw} points (a win, top score and flair, while the other stays home).</p></div>`; })()}</div>` : '';
+  /* final table forecast heatmap */
+  const exp = i => R.pos[i].reduce((a, v, j) => a + v * (j + 1), 0), byExp = M.ps.map((p, i) => i).sort((a, b) => exp(a) - exp(b)), cols = Math.min(M.ps.length, 10);
+  const heat = `<div class="orc-hm" role="table" aria-label="Final table forecast: chance of each finishing position" style="--c:${cols}"><div class="orc-hr hd" role="row"><span role="columnheader">Finish</span>${Array.from({ length: cols }, (_, j) => `<i role="columnheader">${j + 1}${j === cols - 1 && cols < M.ps.length ? '+' : ''}</i>`).join('')}</div>
+${byExp.map(i => `<div class="orc-hr" role="row"><span role="rowheader">${esc(M.ps[i])}</span>${Array.from({ length: cols }, (_, j) => { const v = j === cols - 1 ? R.pos[i].slice(j).reduce((a, b) => a + b, 0) : R.pos[i][j]; return `<i role="cell" title="${esc(M.ps[i])}: ${orcPct(v)} to finish ${ordn(j + 1)}${j === cols - 1 && cols < M.ps.length ? ' or lower' : ''}" style="--v:${Math.min(1, v * 1.6).toFixed(3)}">${v >= .095 ? Math.round(v * 100) : ''}</i>`; }).join('')}</div>`).join('')}</div>`;
+  return `<section class="orc" id="orc"><div class="orc-hd"><div><h2 class="pg-t wk-t">The Oracle</h2><div class="kick" style="margin-top:10px">${M.left} week${M.left > 1 ? 's' : ''} left · every ending simulated</div></div></div>
+<div class="orc-g"><div class="orc-t"><h3>Title odds</h3><div class="orc-l">${rows}</div>${out.some(Boolean) && live.length > 1 ? `<p class="orc-outl"><span>Mathematically out</span>${order.filter(i => out[i]).map(i => esc(M.ps[i])).join(', ')}</p>` : ''}<p class="orc-st">${l1}</p>${l2 ? `<p class="orc-st dim">${l2}</p>` : ''}</div>${whatIf}</div>
+<div class="orc-f"><h3>Final table forecast</h3><p class="orc-ws">The chance of each player finishing in each position.</p>${heat}</div>
+<p class="orc-how">How it works: in every simulated week, who turns up comes from each player's attendance over their last 8 weeks, and the finishing order from their power ratings. Then it plays out the rest of the season, thousands of times.</p></section>`; }
+/* what-if: rerun with forced winners and animate the bars */
+function orcWhatIf(sec) {
+  const M = orcModel(); if (!M || !ORC_BASE) return; const forced = {}; let any = false;
+  sec.querySelectorAll('.orc-ch').forEach(g => { const b = g.querySelector('button.on'); const p = b ? +b.dataset.orcP : -1; if (p > -1) { forced[+b.dataset.orcW] = p; any = true; } });
+  const R = any ? orcRun(M, M.left, forced, orcSims(M, M.left), 7919 * N + 17) : ORC_BASE, out = orcOut(M);
+  sec.querySelectorAll('.orc-r').forEach(r => { const i = +r.dataset.oi, v = R.title[i], d = Math.round((v - ORC_BASE.title[i]) * 100);
+    r.querySelector('.orc-b i').style.width = (v * 100).toFixed(2) + '%'; r.querySelector('b').textContent = out[i] ? 'Out' : orcPct(v);
+    const em = r.querySelector('em'); em.textContent = any && d ? (d > 0 ? '▲' + d : '▼' + -d) : ''; em.className = d > 0 ? 'up' : d < 0 ? 'dn' : ''; });
+  const say = sec.querySelector('.orc-say'), rs = sec.querySelector('[data-orc-reset]'); rs.hidden = !any;
+  if (!any) { say.textContent = ''; return; }
+  const ord = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a]), top = ord[0], mv = M.ps.map((p, i) => i).sort((a, b) => Math.abs(R.title[b] - ORC_BASE.title[b]) - Math.abs(R.title[a] - ORC_BASE.title[a]))[0];
+  const picks = Object.keys(forced).sort().map(k => `${M.ps[forced[k]]} wins week ${N + +k + 1}`), dm = Math.round((R.title[mv] - ORC_BASE.title[mv]) * 100);
+  say.innerHTML = R.title[top] >= .995 ? `If ${esc(picks.join(' and '))}, it's all over: <b>${esc(M.ps[top])}</b> is champion in practically every ending.`
+    : `If ${esc(picks.join(' and '))}: <b>${esc(M.ps[top])}</b> ${orcPct(R.title[top])}${R.title[ord[1]] > .2 ? `, <b>${esc(M.ps[ord[1]])}</b> ${orcPct(R.title[ord[1]])}${Math.abs(R.title[top] - R.title[ord[1]]) < .12 ? '. Basically a coin flip' : ''}` : ''}. Biggest mover: ${esc(M.ps[mv])}, ${dm > 0 ? 'up' : 'down'} ${Math.abs(dm)}%.`; }
+
+/* ---------- The Bookie (Home) ---------- */
+const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3], [2, 5], [4, 9], [1, 2], [4, 7], [8, 13], [4, 6], [8, 11], [4, 5], [5, 6], [10, 11], [1, 1], [11, 10], [6, 5], [5, 4], [11, 8], [6, 4], [13, 8], [7, 4], [15, 8], [2, 1], [9, 4], [5, 2], [11, 4], [3, 1], [10, 3], [7, 2], [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2], [8, 1], [9, 1], [10, 1], [12, 1], [14, 1], [16, 1], [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [80, 1], [100, 1], [150, 1], [250, 1], [500, 1]];
+/* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
+function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let best = ORC_LAD[0]; for (const f of ORC_LAD) { if (f[0] / f[1] + 1 <= dec) best = f; else break; } return best; }
+const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
+function bookieHTML() {
+  if (N >= (L.total || 99) && N) return '';
+  const M = orcModel(); if (!M) return '';
+  const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
+  /* last week's prices, to show who's shortened and who's drifted */
+  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 12000, 104729 * N + 3) : null;
+  const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 8);
+  const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
+    return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
+  const win = ord.map((i, j) => `<div class="bet-r${j === 0 ? ' fav' : ''}"><span class="bet-n">${esc(M.ps[i])}${j === 0 ? '<small>Favourite</small>' : ''}${mv(i)}</span><b class="bet-o">${orcOf(orcOdds(R.win1[i]))}</b></div>`).join('');
+  /* specials, worked out from the data */
+  const sp = [], pick = a => a[Math.floor(rnd() * a.length)];
+  const used = new Set(), lw = N && last.r.length > 2 ? last.r.slice().sort((a, b) => b.f - a.f)[0].p : null; if (lw) used.add(lw);
+  const spoon = M.ps.map((p, i) => i).sort((a, b) => R.last[b] - R.last[a]).find(i => !used.has(M.ps[i])); if (spoon != null && R.last[spoon] > .02) { sp.push([`${M.ps[spoon]} to finish last`, R.last[spoon], 'Wooden spoon']); used.add(M.ps[spoon]); }
+  const streak = p => { let c = 0; for (let i = ORC_TL.length - 1; i >= 0; i--) { if (ORC_TL[i].r.some(r => r.p === orcKey(p))) c++; else break; } return c; };
+  const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man']);
+  if (lw) { const i = M.ps.indexOf(lw); if (i > -1 && R.top3[i] > .02) sp.push([`${lw} to bounce back onto the podium`, R.top3[i], 'Redemption']); }
+  const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`Forecast: ${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
+  if (ORC_BASE && N && M.left) { const t = ORC_BASE.title.map((v, i) => i).sort((a, b) => ORC_BASE.title[b] - ORC_BASE.title[a]), j = t.find(i => ORC_BASE.title[i] > .01 && ORC_BASE.title[i] < .5); if (j != null) sp.push([`${M.ps[j]} to win the title`, ORC_BASE.title[j], 'Outright']); }
+  const rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
+  const nov = [[`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['The side game to take longer than the main game', [4, 6]], [`${rp()} to say "one more game"`, [1, 12]], [`${rp()} to check out on double 1`, [14, 1]], ['A dart to hit the floor', [1, 4]], ['Someone to ask how Killer works. Again.', [1, 33]], [`${rp()} to claim the board is wonky`, [2, 5]], ['Everyone to miss the bull in the bull-off', [5, 2]]];
+  const nv = []; while (nv.length < 2) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
+  const spec = sp.slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
+  return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">The Bookie</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">BAD<br>DARTS<br>BETS</div></div>
+<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div><p class="bet-f">Prices include the chance they don't turn up.</p></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
+<p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
+
+/* ---------- Rivalries (Compare) ---------- */
+function rivalsHTML() {
+  const ps = standings.map(s => s.name); if (ps.length < 3) return '';
+  const meet = (a, b, tl) => { let w = 0, l = 0; const seq = []; tl.forEach(x => { const ra = x.r.find(r => r.p === orcKey(a)), rb = x.r.find(r => r.p === orcKey(b)); if (!ra || !rb || ra.f === rb.f) return; if (ra.f < rb.f) { w++; seq.push(1); } else { l++; seq.push(-1); } }); return { w, l, m: w + l, seq }; };
+  /* who owns who: all-time grid */
+  const cell = (a, b) => { if (a === b) return '<i class="me"></i>'; const x = meet(a, b, ORC_TL); if (!x.m) return '<i class="nm">–</i>';
+    const v = (x.w - x.l) / x.m * Math.min(1, x.m / 8); return `<i data-rv-a="${esc(a)}" data-rv-b="${esc(b)}" role="button" tabindex="0" title="${esc(a)} v ${esc(b)}: ${x.w}–${x.l} all-time" class="${v > .05 ? 'up' : v < -.05 ? 'dn' : 'ev'}" style="--v:${Math.min(1, Math.abs(v) * 1.4).toFixed(2)}">${x.w}–${x.l}</i>`; };
+  const grid = `<div class="rvl-sc"><div class="rvl-g" style="--n:${ps.length}" role="table" aria-label="All-time head-to-heads: row player's record against column player"><div class="rvl-r hd" role="row"><span></span>${ps.map(p => `<b role="columnheader" title="${esc(p)}">${esc(p.slice(0, 3))}</b>`).join('')}</div>
+${ps.map(a => `<div class="rvl-r" role="row"><span role="rowheader">${esc(a)}</span>${ps.map(b => cell(a, b)).join('')}</div>`).join('')}</div></div>`;
+  /* rivalry of the season: lots of meetings, close record, lead changing hands */
+  const cur = ORC_TL.filter(x => x.s === L.seasonNo); let best = null, one = null;
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const x = meet(ps[i], ps[j], cur); if (x.m < 4) continue;
+    let run = 0, ch = 0, sg = 0; x.seq.forEach(v => { run += v; const s2 = Math.sign(run); if (s2 && sg && s2 !== sg) ch++; if (s2) sg = s2; });
+    const sc = x.m * (1 - Math.abs(x.w - x.l) / x.m) + ch * 1.5; if (!best || sc > best.sc) best = { a: ps[i], b: ps[j], ...x, ch, sc };
+    const al = meet(ps[i], ps[j], ORC_TL); if (al.m >= 8) { const d = Math.abs(al.w - al.l) / al.m; if (!one || d > one.d || (d === one.d && al.m > one.m)) one = { a: al.w >= al.l ? ps[i] : ps[j], b: al.w >= al.l ? ps[j] : ps[i], w: Math.max(al.w, al.l), l: Math.min(al.w, al.l), m: al.m, d }; } }
+  let feat = '';
+  if (best) { const { a, b, w, l, m, seq, ch } = best, ld = w === l ? null : w > l ? a : b, lw = Math.max(w, l), ll = Math.min(w, l);
+    let k = 0; const lastV = seq[seq.length - 1]; for (let i = seq.length - 1; i >= 0 && seq[i] === lastV; i--) k++;
+    const hot = lastV === 1 ? a : b, pts = []; let run = 0; seq.forEach(v => { run += v; pts.push(run); }); const mx = Math.max(1, ...pts.map(Math.abs));
+    const line = [0, ...pts].map((v, i) => `${(i * 300 / pts.length).toFixed(1)},${(40 - v / mx * 34).toFixed(1)}`).join(' ');
+    const say = `They've met ${m} times this season. ${ld ? `${esc(ld)} leads ${lw}–${ll}` : `It's dead level at ${w}–${l}`}${k >= 2 ? `, and ${esc(hot)} has won the last ${k}` : ''}.${ch ? ` The lead has changed hands ${ch} time${ch > 1 ? 's' : ''}.` : ''}`;
+    feat = `<div class="rvl-f"><small>Rivalry of the season</small><div class="rvl-vs"><b>${esc(a)}</b><span>${w}<i>–</i>${l}</span><b>${esc(b)}</b></div>
+<svg class="rvl-sp" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Running head-to-head: above the line, ${esc(a)} is ahead"><line x1="0" y1="40" x2="300" y2="40" stroke="#3a414e" stroke-dasharray="4 4"/><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<div class="rvl-ax"><span>${esc(a)} ahead ↑</span><span>↓ ${esc(b)} ahead</span></div><p>${say}</p><button type="button" class="rvl-go" data-rv-a="${esc(a)}" data-rv-b="${esc(b)}">Compare them</button></div>`; }
+  const os = one && one.d >= .3 ? `<div class="rvl-f rvl-o"><small>Most one-sided, all-time</small><div class="rvl-vs"><b>${esc(one.a)}</b><span>${one.w}<i>–</i>${one.l}</span><b>${esc(one.b)}</b></div><p>${esc(one.a)} has finished above ${esc(one.b)} in ${Math.round(one.w / one.m * 100)}% of their ${one.m} meetings. ${esc(one.b)} might want to look away now.</p><button type="button" class="rvl-go" data-rv-a="${esc(one.a)}" data-rv-b="${esc(one.b)}">Compare them</button></div>` : '';
+  return `<section class="rvl"><div><h2 class="pg-t wk-t">Rivalries</h2><div class="kick" style="margin-top:10px">Who owns who, every season counted</div></div>
+<div class="rvl-fs">${feat}${os}</div><div class="rvl-gw"><h3>Who owns who</h3><p class="orc-ws">Read across: each row is that player's all-time record against the player above the column (who finished higher in weeks they both played). Tap any square to compare them.</p>${grid}</div></section>`; }
+
+/* clicks: what-if picks, reset, and rivalry squares */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-orc-w]'); if (b) { const g = b.parentElement; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); orcWhatIf(b.closest('.orc')); return; }
+  const r = e.target.closest('[data-orc-reset]'); if (r) { const sec = r.closest('.orc'); sec.querySelectorAll('.orc-ch').forEach(g => g.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', !i))); orcWhatIf(sec); return; }
+  const v = e.target.closest('[data-rv-a]'); if (v) { S.a = v.dataset.rvA; S.b = v.dataset.rvB; try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} if (location.hash === '#compare') render(); else location.hash = 'compare'; scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });
