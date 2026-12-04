@@ -1463,7 +1463,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .bet-top p{margin:0;font:600 14px/1.4 Inter,sans-serif;color:#4a463e;max-width:420px}
 .bet-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:99px;border:0;background:#15161a;color:#F4EFE4;font:700 16px/1 Inter,sans-serif;cursor:pointer}
 .bet-pop .bet>.bet-hd{display:none}
-@media(max-width:640px){.bet-ov{padding:10px 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
+@media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
 
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
@@ -3230,6 +3230,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='5ea9e76ee5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='1dbba07ecd';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
