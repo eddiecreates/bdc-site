@@ -1249,10 +1249,7 @@ rep("</style>", """.hero-big{flex:0 1 auto;display:flex;flex-direction:column;al
 # ---- The Oracle (title odds + what-if + final table forecast), The Bookie (next week's prices), Rivalries (build/oracle.js/.css) ----
 rep("\nfunction histHTML(h, fin) {", "\n" + open('build/oracle.js', encoding='utf-8').read() + "\nfunction histHTML(h, fin) {")
 rep("</style>", open('build/oracle.css', encoding='utf-8').read() + "\n</style>")
-rep("${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}${oracleHTML()}<section>${weekBox(last, true)}</section>")
-rep("${pwrTable()}", "${pwrTable()}\n${bookieHTML()}")
 rep("${cmp}</div></section></div>", "${cmp}</div>${rivalsHTML()}</section></div>")
-rep("""past seasons')}</a>` : ''}</section>`;""", """past seasons')}</a>` : ''}</section>${(() => { const b = bookieHTML(); return b ? `<div style="max-width:1100px;margin:48px auto 0;width:100%;padding:0 4px">${b}</div>` : ''; })()}`;""")
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

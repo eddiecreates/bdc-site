@@ -119,12 +119,13 @@ function bookieHTML() {
   const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man']);
   if (lw) { const i = M.ps.indexOf(lw); if (i > -1 && R.top3[i] > .02) sp.push([`${lw} to bounce back onto the podium`, R.top3[i], 'Redemption']); }
   const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`Forecast: ${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
+  if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
   if (ORC_BASE && N && M.left) { const t = ORC_BASE.title.map((v, i) => i).sort((a, b) => ORC_BASE.title[b] - ORC_BASE.title[a]), j = t.find(i => ORC_BASE.title[i] > .01 && ORC_BASE.title[i] < .5); if (j != null) sp.push([`${M.ps[j]} to win the title`, ORC_BASE.title[j], 'Outright']); }
   const rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
   const nov = [[`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['The side game to take longer than the main game', [4, 6]], [`${rp()} to say "one more game"`, [1, 12]], [`${rp()} to check out on double 1`, [14, 1]], ['A dart to hit the floor', [1, 4]], ['Someone to ask how Killer works. Again.', [1, 33]], [`${rp()} to claim the board is wonky`, [2, 5]], ['Everyone to miss the bull in the bull-off', [5, 2]]];
   const nv = []; while (nv.length < 2) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
   const spec = sp.slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
-  return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">The Bookie</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">BAD<br>DARTS<br>BETS</div></div>
+  return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div><p class="bet-f">Prices include the chance they don't turn up.</p></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
 
@@ -163,3 +164,19 @@ document.addEventListener('click', e => {
   const v = e.target.closest('[data-rv-a]'); if (v) { S.a = v.dataset.rvA; S.b = v.dataset.rvB; try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} if (location.hash === '#compare') render(); else location.hash = 'compare'; scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
+const betOn = () => !(N && N >= (L.total || 99));
+function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
+function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
+  const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
+  o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY</b><b>POWER</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker.</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}</div>`;
+  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); requestAnimationFrame(() => o.classList.add('in'));
+  const close = () => { o.classList.remove('in'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 250); };
+  const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.querySelector('.bet-x').focus(); }
+(() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return; const t = betTeaser();
+    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', 'Open Baddy Power, the club bookmaker');
+    b.innerHTML = `<span class="bf-k">Bet slip</span><span class="bf-n">BADDY<br>POWER</span>${t ? `<span class="bf-t">${esc(t)}</span>` : ''}`;
+    b.addEventListener('click', betOpen); document.body.appendChild(b); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();
