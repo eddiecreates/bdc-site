@@ -1104,6 +1104,159 @@ body .tabbar a.on{transform:scale(1.2)}
 .wu-v{border-top:1px solid #1f242e;padding-top:10px}.wu-v b{display:flex;gap:8px;align-items:baseline;font-weight:700}.wu-v em{font-style:normal;font-size:12px;color:var(--sc,var(--acc))}
 .wu-v p{margin:4px 0 0;color:var(--soft);line-height:1.55;font-size:14px}
 @media(max-width:560px){.hero-x>p{grid-row:4}.hero-x>.rmore{grid-row:5;justify-self:start}}
+/* week stickers */
+.tks.wst{grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;align-items:center}
+.ws{min-height:92px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
+.ws .tk-b{border-radius:11px}
+.ws-t{font:italic 900 19px/1.05 Kanit,sans-serif;text-transform:uppercase;padding-right:.06em;overflow-wrap:anywhere}
+.ws .tk-n{opacity:.85}
+.ws-q{font:italic 700 13px/1.25 Kanit,sans-serif;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding:0 2px}
+/* ticket stub */
+.ws-ticket{color:#2b2418}
+.ws-ticket .tk-b{background:#F2EAD6;border-radius:6px;-webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.ws-ticket .tk-b::before{content:"";position:absolute;inset:6px 14px;border:1.5px dashed rgba(43,36,24,.35);border-radius:3px}
+.ws-ticket .tk-b::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--acc)}
+/* silver foil */
+.ws-silver{color:#1b1e24}
+.ws-silver .tk-b{background:linear-gradient(115deg,#7d838d,#eef1f5 25%,#b6bcc6 45%,#f7f8fa 60%,#8f959f 85%,#d9dde3);background-size:220% 100%;animation:hlmove 6s ease-in-out infinite}
+/* mini podium */
+.ws-pod .tk-b{background:#141821;box-shadow:inset 0 0 0 1px #2a303b}
+.ws-pd{display:flex;align-items:flex-end;gap:4px;width:100%;height:76px;padding:0 4px}
+.ws-pd span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.ws-pd b{font:italic 800 11px/1.1 Kanit,sans-serif;text-transform:uppercase;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px}
+.ws-pd i{display:grid;place-items:center;width:100%;border-radius:4px 4px 0 0;font:italic 900 16px/1 Kanit,sans-serif}
+.ws-pd .pd1 i{height:40px;background:var(--acc);color:var(--acc-ink)}.ws-pd .pd2 i{height:28px;background:#C9CED8;color:#1b1e24}.ws-pd .pd3 i{height:20px;background:#C08453;color:#2a1a0e}
+/* split two-tone */
+.ws-split{color:#fff}
+.ws-split .tk-b{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 85%,#000) 0 50%,#232937 50% 100%)}
+.ws-rows{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:3px}
+.ws-rows span{display:flex;justify-content:space-between;gap:6px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.28);font-size:11px}
+.ws-rows i{font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-rows b{font:italic 800 12px/1.2 Kanit,sans-serif;text-transform:uppercase}
+/* comic burst (180) and lightning (tiebreak) */
+.ws-burst,.ws-zap{--zz:polygon(0% 8%,6% 0%,12% 7%,19% 0%,25% 6%,32% 0%,38% 7%,45% 0%,51% 6%,58% 0%,64% 7%,71% 0%,77% 6%,84% 0%,90% 7%,96% 0%,100% 9%,95% 18%,100% 30%,94% 42%,100% 54%,95% 66%,100% 78%,95% 90%,100% 100%,92% 94%,85% 100%,78% 93%,71% 100%,64% 94%,57% 100%,50% 93%,43% 100%,36% 94%,29% 100%,22% 93%,15% 100%,8% 94%,0% 100%,5% 89%,0% 77%,6% 65%,0% 53%,5% 41%,0% 29%,6% 18%)}
+.ws-burst{color:#C1121F}
+.ws-burst .tk-b{border-radius:0;clip-path:var(--zz);background:radial-gradient(circle,rgba(193,18,31,.18) 1.2px,transparent 1.6px) 0 0/7px 7px,radial-gradient(circle at 50% 45%,#FFF3A6,#FFD23F 60%,#FFB000)}
+.ws-burst .tk-v{font-size:40px;letter-spacing:-.02em;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(0,0,0,.25);animation:wspop 1.6s ease-in-out infinite}
+@keyframes wspop{50%{transform:scale(1.08) rotate(-3deg)}}
+.ws-zap{color:#fff}
+.ws-zap .tk-b{border-radius:0;clip-path:var(--zz);background:linear-gradient(135deg,#5B3CF5,#9B6BFF 55%,#4A2BD8)}
+/* neon scoreboard */
+.ws-neon{color:#fff}
+.ws-neon .tk-b{background:#0b0d13;box-shadow:inset 0 0 0 2px #ff3cac,inset 0 0 18px rgba(255,60,172,.45),0 0 14px rgba(255,60,172,.35)}
+.ws-neon .tk-v{color:#ffd1ec;text-shadow:0 0 4px #ff3cac,0 0 12px #ff3cac,0 0 22px rgba(255,60,172,.7);animation:wsflk 5s steps(1) infinite}
+.ws-neon .tk-l{color:#ff8fd0;opacity:1}
+@keyframes wsflk{0%,100%{opacity:1}92%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
+/* LCD */
+.ws-lcd{color:#7CFF8A}
+.ws-lcd .tk-b{background:#0c1610;box-shadow:inset 0 0 0 2px #1f3a26,inset 0 2px 10px rgba(0,0,0,.8)}
+.ws-lcd .tk-v{font:700 34px/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.04em;text-shadow:0 0 8px rgba(124,255,138,.6)}
+.ws-lcd .tk-n{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-style:normal}
+/* checkout badge */
+.ws-check{color:#fff}
+.ws-check .tk-b{background:linear-gradient(160deg,#25b874,#13834f);border-radius:18px}
+.ws-check .tk-l::before{content:"✓ ";font-weight:900}
+/* round badge */
+.ws-round{color:#fff}
+.ws-round .tk-b{border-radius:999px;background:#1d3a6b;box-shadow:inset 0 0 0 3px #1d3a6b,inset 0 0 0 5px rgba(255,255,255,.6)}
+/* dartboard */
+.ws-board{color:#fff}
+.ws-board .tk-b{background:radial-gradient(circle at 50% 50%,#e3262f 0 9%,#1f8a4c 9% 14%,rgba(10,12,18,.88) 14% 100%),repeating-conic-gradient(#111 0 9deg,#efe6d0 9deg 18deg)}
+.ws-board .tk-b::after{content:"";position:absolute;inset:0;background:rgba(10,12,18,.55)}
+/* hot streak flame */
+.ws-flame{color:#fff}
+.ws-flame .tk-b{border-radius:4px 4px 12px 12px;background:linear-gradient(0deg,#d62828,#ff7a00 70%,#ffc300);clip-path:polygon(0 18%,8% 4%,15% 14%,24% 0,32% 12%,42% 2%,50% 13%,58% 0,67% 12%,76% 3%,84% 14%,92% 2%,100% 16%,100% 100%,0 100%)}
+.ws-flame .tk-l{margin-top:8px}
+/* confetti */
+.ws-confetti{color:#1c1a2e}
+.ws-confetti .tk-b{background:radial-gradient(ellipse 62% 58% at 50% 50%,#fffdf6 55%,rgba(255,253,246,0) 100%),radial-gradient(circle,#ff5d8f 2px,transparent 2.5px) 4px 6px/23px 19px,radial-gradient(circle,#ffbe0b 2px,transparent 2.5px) 13px 2px/29px 23px,radial-gradient(circle,#3a86ff 1.8px,transparent 2.3px) 1px 12px/19px 27px,radial-gradient(circle,#06d6a0 1.8px,transparent 2.3px) 9px 15px/31px 17px,#fffdf6}
+/* climber arrow */
+.ws-arrow{color:#06281a}
+.ws-arrow .tk-b{border-radius:4px;background:linear-gradient(180deg,#5af0a2,#22c47a);clip-path:polygon(0 22%,50% 0,100% 22%,100% 100%,0 100%)}
+.ws-arrow .tk-l{margin-top:12px}
+/* postcard */
+.ws-post{color:#2b2418}
+.ws-post .tk-b{border-radius:4px;background:repeating-linear-gradient(-45deg,#d63b3b 0 6px,#f4efe4 6px 12px,#2f5fd0 12px 18px,#f4efe4 18px 24px) border-box;padding:4px}
+.ws-post .tk-b::before{content:"";position:absolute;inset:4px;background:#f4efe4;border-radius:2px}
+.ws-post .tk-b::after{content:"";position:absolute;right:8px;top:8px;width:16px;height:19px;background:var(--acc);outline:2px dotted #f4efe4;outline-offset:-2px;border-radius:1px}
+/* power mover */
+.ws-elec{color:#fff}
+.ws-elec .tk-b{background:linear-gradient(120deg,#00c6ff,#7b2ff7,#00c6ff);background-size:240% 100%;animation:hlmove 4s ease-in-out infinite}
+.ws-elec .tk-v::before{content:"⚡";font-size:.7em;margin-right:2px}
+/* giant killer */
+.ws-sling{color:#fff}
+.ws-sling .tk-b{background:linear-gradient(160deg,#3a1418,#20090b);box-shadow:inset 0 0 0 2px #ff5a5f}
+.ws-sling .tk-l{color:#ff8a8d;opacity:1}
+/* flair glitter */
+.ws-glitter{color:#fff;text-shadow:0 1px 3px rgba(60,0,60,.55)}
+.ws-glitter .tk-b{background:radial-gradient(circle,rgba(255,255,255,.75) .9px,transparent 1.5px) 0 0/14px 17px,radial-gradient(circle,rgba(255,255,255,.45) .7px,transparent 1.3px) 6px 8px/19px 11px,linear-gradient(130deg,#e636c4,#7c4ddb,#e636c4);background-size:14px 17px,19px 11px,240% 100%;animation:wsgl 3s linear infinite}
+@keyframes wsgl{to{background-position:14px 17px,-19px 11px,240% 0}}
+/* speech bubble */
+.ws-bubble{color:#14161c;overflow:visible}
+.ws-bubble .tk-b{background:#fff;border-radius:16px;overflow:visible}
+.ws-bubble .tk-b::after{content:"";position:absolute;left:18px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;border-left-width:4px}
+/* cheap plastic trophy */
+.ws-trophy{color:#5a1240}
+.ws-trophy .tk-b{background:linear-gradient(180deg,#ffd9ee,#ff9fd0);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(0,0,0,.08);border-radius:14px}
+.ws-trophy .tk-l::before{content:"🏆 "}
+/* new-record stamp */
+.ws-stamp{color:#c1121f}
+.ws-stamp .tk-b{background:#f6f0e2;border-radius:4px}
+.ws-stamp .tk-b::before{content:"";position:absolute;inset:5px;border:2.5px double #c1121f;border-radius:3px;opacity:.85}
+.ws-stamp .tk-l{font-weight:900;opacity:1;letter-spacing:.2em}
+/* ---- bolder: big numbers, full text, strong edges ---- */
+.ws{min-height:128px;padding:12px 10px 11px!important;gap:3px}
+.ws .tk-l{font:800 11px/1.15 Inter,sans-serif;letter-spacing:.1em;opacity:1}
+.ws .tk-v{font:italic 900 58px/.88 Kanit,sans-serif;letter-spacing:-.03em;padding-right:.08em;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ws .tk-v small{font:italic 800 .3em/1 Kanit,sans-serif;letter-spacing:.02em;margin-left:.15em;text-transform:uppercase;vertical-align:.25em;opacity:.85}
+.ws-t{font-size:27px;line-height:.95;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.ws .tk-n{font:italic 800 13px/1.1 Kanit,sans-serif;text-transform:uppercase;opacity:.9}
+.ws-k{font:italic 800 12px/1.05 Kanit,sans-serif;text-transform:uppercase;max-width:100%}
+.ws .tk-b{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),inset 0 -6px 14px rgba(0,0,0,.12)}
+.ws{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.ws-burst .tk-v{font-size:62px!important}.ws-lcd .tk-v{font-size:46px!important}
+.ws-neon .tk-b{box-shadow:inset 0 0 0 3px #ff3cac,inset 0 0 22px rgba(255,60,172,.5),0 0 18px rgba(255,60,172,.4)}
+.ws-sling .tk-b{box-shadow:inset 0 0 0 3px #ff5a5f,inset 0 -8px 18px rgba(0,0,0,.4)}
+.ws-stamp .tk-b::before{border-width:4px}
+.ws-q{font-size:15px;line-height:1.2;-webkit-line-clamp:5}
+.ws-pd{height:100px}.ws-pd b{font-size:13px}.ws-pd i{font-size:22px}.ws-pd .pd1 i{height:54px}.ws-pd .pd2 i{height:38px}.ws-pd .pd3 i{height:26px}
+.ws-rows b{font-size:15px}.ws-rows span{font-size:12px;padding:4px 7px}
+.tks.wst{gap:16px}
+/* ---- fill: fixed heights, tight padding, text sized to the sticker ---- */
+.ws{height:132px;min-height:0!important;padding:9px 9px 8px!important;gap:1px;justify-content:space-between}
+.ws .tk-v,.ws-t{white-space:nowrap;line-height:.86!important;flex:none}
+.ws .tk-l,.ws .tk-n,.ws-k{flex:none;max-width:100%}
+.ws .tk-n{line-height:1.05}
+.ws-q{flex:1;display:flex;align-items:center;justify-content:center;-webkit-line-clamp:unset;line-height:1.12!important}
+.ws-flame,.ws-arrow{padding-top:16px!important}
+/* podium + split fill their sticker */
+.ws-pod{padding:8px 7px 0!important}
+.ws-pd{flex:1;height:auto!important;padding:0;gap:5px}
+.ws-pd span{height:100%}
+.ws-pd b{font-size:clamp(11px,1.2vw,16px)!important}
+.ws-pd i{font-size:26px!important}.ws-pd .pd1 i{height:62%!important}.ws-pd .pd2 i{height:44%!important}.ws-pd .pd3 i{height:30%!important}
+.ws-split .ws-rows{flex:1;justify-content:space-evenly;gap:5px}
+.ws-split .ws-rows span{flex:1;align-items:center;font-size:13px;padding:0 8px}
+.ws-split .ws-rows b{font-size:clamp(14px,1.5vw,20px)}
+.ws-stamp .ws-k{font-size:13px}
+/* phone: 3 stacked beside the card */
+@media(max-width:560px){
+.hero-x>.tks .ws:nth-child(n+4){display:none}
+.hero-x>.tks{align-self:stretch!important;justify-content:space-between}
+.hero-x>.tks .ws{height:auto;flex:1 1 0;min-height:84px!important;padding:6px 6px 5px!important;gap:0}
+.hero-x>.tks .ws .tk-l{font-size:9px!important;letter-spacing:.07em!important}
+.hero-x>.tks .ws .tk-v{font-size:40px!important}
+.hero-x>.tks .ws-t{font-size:20px}
+.hero-x>.tks .ws .tk-n{font-size:11px!important}
+.hero-x>.tks .ws-k{font-size:10px}
+.hero-x>.tks .ws-q{font-size:12px;-webkit-line-clamp:4}
+.hero-x>.tks .ws-burst .tk-v{font-size:42px!important}
+.hero-x>.tks .ws-lcd .tk-v{font-size:32px!important}
+.hero-x>.tks .ws-pd b{font-size:11px!important}.hero-x>.tks .ws-pd i{font-size:18px!important}.hero-x>.tks .ws-split .ws-rows b{font-size:13px}.hero-x>.tks .ws-split .ws-rows span{font-size:10px}
+.hero-x>.tks .ws-rows span{font-size:10px}
+.hero-x>.tks .ws-flame .tk-l,.hero-x>.tks .ws-arrow .tk-l{margin-top:7px}
+}
+@media(min-width:561px) and (max-width:900px){.tks.wst{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px}}
+
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
 .sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
@@ -1774,8 +1927,7 @@ function home() {
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
 ${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px;white-space:pre-line">${esc(last.report)}</p>` : ''}
-<div class="tks">${[...(() => { const tv = last.top ? [last.top.v, last.top.p] : L.full && last.tv ? [last.tv, (last.by || []).joinAnd()] : null, ba = byAvg[byAvg.length - 1], ha = last.hiAvg ? [last.hiAvg.v, last.hiAvg.p] : L.full && ba && ba.avg ? [ba.avg, ba.p] : null, w = last.r.find(r => r.f === 1) || last.r[0] || { tot: 0, p: '' }, ld = standings[0] || { pts: 0, name: '' };
-  return [tv ? ['Top score', tv[0], tv[1], 'gold', -4] : ['Gap at the top', (standings[0] ? standings[0].pts : 0) - (standings[1] ? standings[1].pts : 0), (standings[0] || {}).name + ' leads', 'gold', -4], ha ? ['Highest average', ha[0], ha[1], 'holo', 3] : ['Top of the table', ld.pts, ld.name, 'holo', 3]]; })(), (() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'this week', 'paper', -2]; })()].map((x, k) => `<div class="tk tk-${x[3]} c-${['br', 'bl', 'tr'][k]}" style="--r:${x[4]}deg;animation-delay:${200 + k * 120}ms"><div class="tk-b"></div><div class="tk-l">${esc(x[0])}</div><div class="tk-v" data-count="${x[1]}">${x[1]}</div><div class="tk-n">${esc(x[2])}</div><i class="tk-fold ${['br', 'bl', 'tr'][k]}"></i></div>`).join('')}</div>
+<div class="tks wst">${weekStickers(last)}</div>
 </div>
 <div class="hero-c d-only" style="flex:1 1 300px;display:flex;justify-content:center">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 300, { delay: 150, pop: true })}</div>
 </section>
@@ -1872,6 +2024,97 @@ function writeUps(h) {
   if (!ws.length) return '';
   const one = n => `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`;
   return `<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">THE WRITE-UPS</div><div class="wus">${ws.map(one).join('')}</div>`; }
+/* ---------- week stickers: about the week just played, a fresh random mix each week ----------
+   Priority (always first when they happen): 180, bullseye finish, flair, best moment. Then a seeded shuffle of the rest.
+   Same mix for everyone that week. Phone shows 3, desktop 4. */
+function weekStickers(w) {
+  const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
+  const by = f => r.filter(f), names = a => a.map(x => x.p).joinAnd(), top = (k) => r.reduce((b, x) => (x[k] || 0) > ((b && b[k]) || 0) ? x : b, null);
+  const win = by(x => x.f === 1), w1 = win[0] || r[0] || { p: '', tot: 0 }, P = [], N = [];
+  const add = (pri, sh, o) => (pri ? P : N).push(Object.assign({ sh }, o));
+  /* --- priority --- */
+  const t180 = by(x => x.t180 > 0);
+  if (t180.length) { const c = t180.reduce((a, x) => a + x.t180, 0); add(1, 'burst', { l: c > 1 ? `${c} maximums` : 'Maximum', v: '180!', n: names(t180) }); }
+  const bull = by(x => x.bull);
+  if (bull.length) add(1, 'board', { l: 'Bullseye finish', t: names(bull), n: 'out on the bull' });
+  const fl = w.flair || (by(x => x.fp > 0)[0] || {}).p;
+  if (fl) add(1, 'glitter', { l: 'Flair point', t: fl, n: w.flairWhy || 'bonus point' });
+  if (w.moment) add(1, 'bubble', { l: 'Best moment', q: w.moment });
+  /* --- the result --- */
+  const second = by(x => x.f === 2), third = by(x => x.f === 3);
+  if (win.length > 1) add(0, 'ticket', { l: 'Shared win', t: names(win), n: `level on ${w1.tot} pts` });
+  else if (second.length) { const d = w1.tot - second[0].tot; add(0, 'ticket', d <= 1 ? { l: 'Winning margin', t: 'By a whisker', n: `${w1.p} by ${d} pt` } : { l: 'Winning margin', v: d, u: 'pts', n: `${w1.p} over ${second[0].p}` }); }
+  if (second.length) add(0, 'silver', { l: 'Runner-up', t: names(second), n: `${second[0].tot} pts this week` });
+  if (win.length && second.length && third.length) add(0, 'pod', { pod: [second[0].p, win[0].p, third[0].p] });
+  const gs = (w.games || []).filter(g => g.w && !/tie/i.test(g.t || ''));
+  if (gs.length > 1) { const one = gs.every(g => g.w === gs[0].w);
+    add(0, 'split', one ? { l: 'Clean sweep', t: gs[0].w, n: gs.length === 2 ? 'won both games' : `won all ${gs.length}` } : { l: 'Split week', rows: gs.slice(0, 3).map(g => [g.g || g.t, g.w]) }); }
+  const tb = (w.games || []).filter(g => g.w && (/tie/i.test(g.t || '') || g.tb));
+  if (tb.length) add(0, 'zap', { l: 'Tiebreak', t: tb[0].w, n: tb[0].tb ? `took ${String(tb[0].tb).toLowerCase()}` : 'held their nerve' });
+  /* --- the throwing --- */
+  const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
+  if (tv && tv.v) add(0, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
+  const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
+  if (ha && ha.v) add(0, 'lcd', { l: 'Highest average', v: ha.v, n: ha.p });
+  const co = top('co');
+  if (co && co.co) add(0, 'check', { l: 'Best checkout', v: co.co, u: 'out', n: co.p });
+  const tons = r.reduce((a, x) => a + (x.ton || 0), 0), tt = top('ton');
+  if (tons) add(0, 'round', { l: 'Tons this week', v: tons, u: '×100+', n: tt && tt.ton > 1 ? `${tt.p} hit ${tt.ton}` : 'shared around' });
+  /* --- form & stories --- */
+  win.forEach(x => { let k = 1; for (let i = ix - 1; i >= 0; i--) { if (L.nights[i].r.some(y => y.p === x.p && y.f === 1)) k++; else break; } if (k > 1) add(0, 'flame', { l: 'Hot streak', v: k, u: 'in a row', n: x.p }); });
+  const ever = Object.values(L.history || {}).filter(h => h && h.season !== SEASON).flatMap(h => h.nights || []).concat(prev);
+  win.forEach(x => { if (!ever.some(n => (n.r || []).some(y => y.p === x.p && y.f === 1))) add(0, 'confetti', { l: 'First win ever', t: x.p, n: 'pop the bubbly' }); });
+  if (ix > 0) { const a = tableAt(ix), b = tableAt(ix + 1), rk = (t, p) => t.findIndex(x => x.name === p);
+    const cl = r.map(x => ({ p: x.p, d: rk(a, x.p) < 0 ? 0 : rk(a, x.p) - rk(b, x.p) })).sort((m, n) => n.d - m.d)[0];
+    if (cl && cl.d > 0) add(0, 'arrow', { l: 'Climber', t: cl.p, n: `up ${cl.d} place${cl.d > 1 ? 's' : ''} · now ${ordn(rk(b, cl.p) + 1)}` }); }
+  const back = r.map(x => { let g = 0; for (let i = ix - 1; i >= 0; i--) { if (L.nights[i].r.some(y => y.p === x.p)) return { p: x.p, g }; g++; } return { p: x.p, g: -1 }; }).filter(x => x.g >= 2).sort((a, b) => b.g - a.g)[0];
+  if (back) add(0, 'post', { l: 'The return', t: back.p, n: `back after ${back.g} weeks` });
+  if (typeof PWR_WEEKS !== 'undefined' && PWR_WEEKS[ix]) { const pre = PWR_WEEKS[ix - 1] || {}, now = PWR_WEEKS[ix], key = p => (typeof PWR_AKA !== 'undefined' && PWR_AKA[p]) || p, rt = (o, p) => o[key(p)] == null ? 1000 : o[key(p)];
+    const mv = r.map(x => ({ p: x.p, d: Math.round(rt(now, x.p) - rt(pre, x.p)) })).sort((a, b) => b.d - a.d)[0];
+    if (mv && mv.d > 0) add(0, 'elec', { l: 'Power mover', v: '+' + mv.d, n: `${mv.p} · now ${Math.round(rt(now, mv.p))}` });
+    if (r.length > 2) { const s = r.slice().sort((a, b) => rt(pre, a.p) - rt(pre, b.p)), lo = s[0], hi = s[s.length - 1];
+      if (rt(pre, hi.p) - rt(pre, lo.p) >= 30 && lo.f < hi.f) add(0, 'sling', { l: 'Giant killer', t: lo.p, n: `finished above ${hi.p}` }); } }
+  const ones = by(x => x.tot === 1);
+  if (ones.length) add(0, 'trophy', { l: 'Participation trophy', v: ones.length, u: ones.length > 1 ? 'players' : 'player', n: ones.length <= 2 ? names(ones) : 'took the 1 pt' });
+  /* --- records (this season) --- */
+  const rec = (() => { if (!prev.length) return null;
+    const mx = k => Math.max(0, ...prev.flatMap(n => n.r.map(x => x[k] || 0)));
+    if (w1.tot > mx('tot')) return ['Most points in a week', w1.tot, w1.p];
+    if (tv && tv.v > mx('v')) return ['Highest visit', tv.v, tv.p];
+    if (co && co.co > mx('co')) return ['Biggest checkout', co.co, co.p];
+    const ma = Math.max(0, ...prev.flatMap(n => n.r.map(x => x.avg || 0))); if (ha && ha.v > ma && ma > 0) return ['Best average', ha.v, ha.p];
+    if (r.length > Math.max(...prev.map(n => n.r.length))) return ['Biggest turnout', r.length, 'players'];
+    return null; })();
+  if (rec) add(0, 'stamp', { l: 'New record', v: rec[1], k: rec[0], n: rec[2] });
+  /* --- seeded shuffle, priority first --- */
+  let sd = ((L.seasonNo || 1) * 1009 + (w.n || 0) * 7919) % 2147483647 || 1; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = N.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [N[i], N[j]] = [N[j], N[i]]; }
+  const pick = P.concat(N).slice(0, 4);
+  return pick.map((x, k) => wsHTML(x, k, Math.round((rnd() * 2 - 1) * 4))).join('');
+}
+function wsHTML(x, k, rot) {
+  const inner = x.pod ? `<div class="ws-pd">${x.pod.map((p, i) => `<span class="pd${[2, 1, 3][i]}"><b>${esc(p)}</b><i>${[2, 1, 3][i]}</i></span>`).join('')}</div>`
+    : x.rows ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-rows">${x.rows.map(([g, p]) => `<span><i>${esc(g)}</i><b>${esc(p)}</b></span>`).join('')}</div>`
+    : x.q ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-q">“${esc(x.q)}”</div>`
+    : `<div class="tk-l">${esc(x.l)}</div>${x.k ? `<div class="ws-k">${esc(x.k)}</div>` : ''}${x.v != null ? `<div class="tk-v">${esc(String(x.v))}${x.u ? `<small>${esc(x.u)}</small>` : ''}</div>` : `<div class="ws-t">${esc(x.t || '')}</div>`}${x.n ? `<div class="tk-n">${esc(x.n)}</div>` : ''}`;
+  return `<div class="tk ws ws-${x.sh}" style="--r:${rot}deg;animation-delay:${200 + k * 110}ms"><div class="tk-b"></div>${inner}</div>`;
+}
+/* fill every sticker: the big number or name grows until it touches the edges (or the room left under the label) */
+function wsFit(root) {
+  (root || document).querySelectorAll('.ws').forEach(st => {
+    if (!st.offsetWidth) return;
+    const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const big = st.querySelector('.tk-v,.ws-t'), q = st.querySelector('.ws-q');
+    const rest = el => [...st.children].filter(c => c !== el && !c.classList.contains('tk-b') && getComputedStyle(c).position !== 'absolute').reduce((a, c) => a + c.offsetHeight, 0);
+    if (big) { big.style.setProperty('font-size', '100px', 'important'); const w = big.scrollWidth || 1, h = big.offsetHeight || 1, room = Math.max(20, H - rest(big) - 4);
+      big.style.setProperty('font-size', Math.max(14, Math.min(100 * W / w, 100 * room / h, 140)) + 'px', 'important'); }
+    if (q) { let f = 26; q.style.setProperty('font-size', f + 'px', 'important'); const room = H - rest(q); while (f > 10 && (q.scrollHeight > room || q.scrollWidth > W)) { f -= 1; q.style.setProperty('font-size', f + 'px', 'important'); } }
+  });
+}
+(() => { let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => wsFit()); };
+  new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.ws') || n.querySelector && n.querySelector('.ws'))))) go(); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
+
 function histHTML(h, fin) {
   const medal = i => i < 3 ? `<span class="hm hm${i + 1}">${i + 1}</span>` : `<span class="hm">${i + 1}</span>`;
   const rows = h.table.map((x, i) => `<tr><td>${medal(i)}</td><td style="font-weight:600;white-space:nowrap">${esc(x.name)}${fin && (h.nights || []).length ? `<button class="wbtn" data-wrap="${esc(h.season)}|${esc(x.name)}" aria-label="${esc(x.name)}'s season wrapped"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Wrapped</button>` : ''}</td><td class="r hsm">${x.played}</td><td class="r">${x.wins}</td><td class="r hsm">${x.best}</td><td class="r">${(x.pts / Math.max(1, h.weeks.length)).toFixed(2)}</td><td class="r" style="font-weight:700">${x.pts}</td></tr>`).join('');
@@ -2547,6 +2790,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='052321832a';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='6852e6edb9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
