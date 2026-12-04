@@ -1088,5 +1088,10 @@ rep("</style>", """.wus{display:flex;flex-direction:column;gap:8px}
 .wu-v p{margin:4px 0 0;color:var(--soft);line-height:1.55;font-size:14px}
 </style>""")
 
+
+# ---- phone hero: the week's report sits under the card and stickers, right above its Full report / Less button ----
+rep("</style>", """@media(max-width:560px){.hero-x>p{grid-row:4}.hero-x>.rmore{grid-row:5;justify-self:start}}
+</style>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
