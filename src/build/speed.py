@@ -112,7 +112,7 @@ rep('<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="p
 
 # ---------- 4. phone tabs at the bottom ----------
 rep('<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
-rep('</style>', 'header{padding-top:env(safe-area-inset-top)}\n</style>')
+rep('</style>', 'header{padding-top:env(safe-area-inset-top)}\n/* iPhone renders gradient-clipped text blurry inside the frosted header: plain sharp white on phones */\n@media(max-width:760px){.bdc-dc{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;animation:none!important}}\n</style>')
 i = s.index('<div class="tabbar" id="tabbar"'); j = s.index('</div>', i) + 6
 bar = s[i:j]; s = s[:i] + s[j:]
 rep('</header>', '</header>' + bar)

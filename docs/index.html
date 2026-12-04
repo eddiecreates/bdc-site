@@ -1102,6 +1102,8 @@ body .tabbar a.on{transform:scale(1.2)}
 .sk-pan{padding:16px 12px}
 }
 header{padding-top:env(safe-area-inset-top)}
+/* iPhone renders gradient-clipped text blurry inside the frosted header: plain sharp white on phones */
+@media(max-width:760px){.bdc-dc{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;animation:none!important}}
 /* phone: tabs pinned to the bottom of the screen */
 @media(max-width:760px){
 body .tabbar,body.mini .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;order:0;width:auto;margin:0;flex:none;display:flex;gap:2px;
@@ -2515,6 +2517,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='43547924e7';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='fab6a9169f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
