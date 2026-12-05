@@ -42,6 +42,6 @@
   addEventListener('scroll', go, { passive: true });
   addEventListener('resize', go);
   addEventListener('hashchange', () => setTimeout(go, 60));
-  new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(go);
   window.fanScrollUpdate = update;
 })();

@@ -1,3 +1,11 @@
+/* ---------- shared page hook: one watcher for the whole site, run once per frame after anything renders ---------- */
+const BDC_HOOK = (() => { const fns = []; let t = 0;
+  const run = () => { t = 0; fns.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+  const go = () => { if (!t) t = requestAnimationFrame(run); };
+  new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('hashchange', go); addEventListener('resize', go);
+  return { on: f => { fns.push(f); go(); }, go }; })();
+
 /* ---------- Results: week picker, bookie lines; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
@@ -7,13 +15,13 @@ function weekPicker(sel) {
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
 }
 const BKFAV = {};
-const BK_LS = () => `bdc_bk:${String(L.season || SEASON)}:${N}`;
+const BK_LS = () => `bdc_bk2:${String(L.season || SEASON)}:${N}`;
 try { Object.assign(BKFAV, JSON.parse(localStorage.getItem(BK_LS()) || '{}')); } catch (e) {}
 function bookieFav(wi) {
   if (wi in BKFAV) return BKFAV[wi];
   setTimeout(() => { try { localStorage.setItem(BK_LS(), JSON.stringify(BKFAV)); } catch (e) {} }, 0);
   let out = null;
-  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 20000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
+  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 4000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
     const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
   return (BKFAV[wi] = out);
 }
@@ -105,8 +113,8 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
 })();
 /* week number picker: when it scrolls sideways (phone), start on the selected week */
-new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
-  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
+BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
+  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; });
 /* week number picker on wider screens: rows split evenly (32 weeks that need 2 rows = 16 + 16; 16 or fewer that fit = one row) */
 (function () {
   const bal = () => document.querySelectorAll('.wkp').forEach(w => {
@@ -119,5 +127,5 @@ new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc
   });
   let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(bal); };
   addEventListener('resize', go);
-  new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } }).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } });
 })();

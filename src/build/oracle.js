@@ -47,7 +47,7 @@ function orcRun(M, weeks, forced, sims, seed) {
     if (idx[0] !== lead) { leadOut++; if (leadSkip) leadOutSkip++; } }
   const d = v => Array.from(v, x => x / sims);
   return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0, poff: poff / sims }; }
-const orcSims = (M, w) => Math.max(3000, Math.min(20000, Math.round(900000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
+const orcSims = (M, w) => Math.max(2000, Math.min(4000, Math.round(400000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
 const orcPct = v => v >= .995 && v < 1 ? '>99%' : v < .001 ? '<0.1%' : v < .1 && v > 0 ? (v * 100).toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v * 100) + '%';
 /* mathematically out: can't reach the leader even winning every remaining week with every bonus */
 function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max(...M.cur); return M.cur.map(c => c + M.left * best < top); }
@@ -102,12 +102,20 @@ const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3
 /* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
 function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let best = ORC_LAD[0]; for (const f of ORC_LAD) { if (f[0] / f[1] + 1 <= dec) best = f; else break; } return best; }
 const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
+/* the slip is the same all week (same data, same seed), so it's worked out once and kept */
 function bookieHTML() {
+  const key = 'bp2:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
+  if (bookieHTML.memo && bookieHTML.memo[0] === key) return bookieHTML.memo[1];
+  try { const c = JSON.parse(localStorage.getItem('bdc_slip') || 'null'); if (c && c.k === key) { bookieHTML.memo = [key, c.h]; return c.h; } } catch (_) {}
+  const h = bookieHTML0(); bookieHTML.memo = [key, h]; try { localStorage.setItem('bdc_slip', JSON.stringify({ k: key, h })); } catch (_) {}
+  return h;
+}
+function bookieHTML0() {
   if (N >= (L.total || 99) && N) return '';
   const M = orcModel(); if (!M) return '';
-  const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
+  const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
   /* last week's prices, to show who's shortened and who's drifted */
-  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 12000, 104729 * N + 3) : null;
+  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 4000, 104729 * N + 3) : null;
   const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 7);
   const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
     return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
@@ -222,7 +230,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 
 /* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
 const betOn = () => !(N && N >= (L.total || 99));
-function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
+function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
@@ -271,7 +279,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
     pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.final ? 'Final standings. Everyone starts the new season on 100.' : bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
-<div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
+<div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}${typeof bpBadgeHTML === 'function' ? bpBadgeHTML(p) : ''}</span><b>${bb(v)}</b></div>`).join('')}</div>
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
   const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; ac.dataset.err = 'Betting isn\'t switched on yet: the bookie is still setting up.'; drawAcct(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; ac.dataset.err = "Couldn't reach the bookie. Try again in a minute."; drawAcct(); });
   drawAcct(); load();
@@ -296,7 +304,7 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
     go.disabled = true; go.textContent = 'Placing…';
     fetch(BURL, { method: 'POST', body: JSON.stringify({ bet: d }) }).then(r => r.json()).then(j => {
       if (!j.ok) { msg.textContent = j.error || 'The bookie said no.'; if (/PIN/.test(j.error || '')) { acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); } gate(); go.disabled = false; return; }
-      bk = j; drawAcct(); msg.textContent = `Bet placed. ${bb(d.stake)} on, good luck (you'll need it).`; go.textContent = 'Placed ✓'; setTimeout(gate, 2500); })
+      bk = j; drawAcct(); if (typeof bdcTick === 'function') bdcTick(go); msg.textContent = `Bet placed. ${bb(d.stake)} on, good luck (you'll need it).`; go.textContent = 'Placed ✓'; setTimeout(gate, 2500); })
       .catch(() => { msg.textContent = "Couldn't reach the bookie."; go.disabled = false; go.textContent = 'Place bet'; }); });
   o.querySelectorAll('.bet-r, .bet-s').forEach(r => { r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', 'false'); });
   const pickRow = r => { if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-pressed', 'false'); }

@@ -1353,6 +1353,8 @@ rep('Not played this season</b></div></div>`));', 'Not played this season</b></d
 rep('function seasonRecs() {', 'function seasonRecs0() {')
 rep('/* ---------- router ---------- */', SEASONRECS9 + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'fanscroll.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'punters.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'edits.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
 rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const RZ = S.raceZ || 1, BOT = Math.round(60 + 200 * RZ), MID = Math.round(60 + 100 * RZ), VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,")

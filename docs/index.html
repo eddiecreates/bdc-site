@@ -1889,6 +1889,40 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 /* a soft shadow where the front slip sits on the back one (beats mixed.css's no-shadow rule) */
 .bet-ov.in .bet-stack>:is(.bet-pop.is-front,#bs-x){box-shadow:0 -6px 18px rgba(0,0,0,.28),0 20px 50px rgba(0,0,0,.45)!important}
 .bet-ov.in .bet-stack>:is(.bet-pop.is-back,#bs-x){box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+/* PIN check for card changes */
+.pin-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.72)}
+.pin-b{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:#171A20;border:1px solid #252A33;color:var(--ink)}
+.pin-b b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.pin-b p{margin:0;font:500 14px/1.4 Inter,sans-serif;color:var(--muted)}
+.pin-b input{font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.4em;text-align:center;padding:12px;border-radius:10px;border:1px solid #2E333D;background:#0E1014;color:var(--ink)}
+.pin-b div{display:flex;gap:8px;justify-content:flex-end}
+.pin-b button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #2E333D;background:#0E1014;color:var(--ink);font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
+.pin-b button[type=submit]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
+/* Baddy Power strip on Home: countdown + bet of the week */
+.bp-strip{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;width:100%;margin:22px 0 4px;padding:14px 18px;border-radius:12px;background:#f7f7f4;color:#15161a;cursor:pointer;border-left:6px solid #4E9F0E}
+.bp-strip:hover{background:#fff}.bp-strip:focus-visible{outline:2px solid #4E9F0E;outline-offset:2px}
+.bp-strip small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#4E9F0E;margin-bottom:5px}
+.bps-t{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap}
+.bps-r{padding-left:18px;border-left:1.5px dashed #c9ccd2;font:600 14px/1.35 Inter,sans-serif;min-width:0}
+.bps-r small{color:#c2333a}
+.bp-strip.shut{border-left-color:#c2333a}.bp-strip.shut .bps-l small{color:#c2333a}
+@media(max-width:760px){.bp-strip{grid-template-columns:1fr;gap:10px;text-align:center}.bps-r{padding:10px 0 0;border-left:0;border-top:1.5px dashed #c9ccd2}.bps-t{font-size:20px;white-space:normal}}
+/* betting badges */
+.bpb{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:99px;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.bpb-top{background:#4E9F0E;color:#fff}.bpb-lucky{background:#2d6cdf;color:#fff}.bpb-skint{background:#c2333a;color:#fff}.bpb-friend{background:#15161a;color:#f4efe4}
+.bp-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px;font:600 13px Inter,sans-serif;color:var(--muted)}
+.bp-line b{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--ink)}.bp-line .bpb{margin-left:0}
+/* soft fade between pages (phones) */
+@media(max-width:760px){#app.pg-in{animation:pgin .24s cubic-bezier(.2,.8,.2,1)}}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#app.pg-in{animation:none}}
+/* the tick */
+.bdc-tick{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:99px;background:#4E9F0E;display:grid;place-items:center;pointer-events:none;animation:tickpop 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
+.bdc-tick svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:tickdraw .35s .12s ease-out forwards}
+.bet-calc .bc-go{position:relative}
+@keyframes tickpop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes tickdraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.bdc-tick{animation:none}.bdc-tick svg{animation:none;stroke-dashoffset:0}}
 
 
 /* wrapped */
@@ -2118,7 +2152,7 @@ async function loadSheet(S) {
   const get = async (gid, optional) => { for (const u of urls(gid)) { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; return parseCSV(tx); } catch (e) {} } if (optional) return []; throw new Error('Sheet ' + gid); };
   /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
   const frozenP = (async () => { try { if (typeof IMG_BASE === 'undefined') return null; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal }); clearTimeout(t); return r.ok ? (await r.json()).seasons || null : null; } catch (e) { return null; } })();
-  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP]);
+  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen, betsR] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP, get(731942001, true).catch(() => [])]);
   if (frozen) Object.keys(frozen).forEach(k => { const no = +k, f = frozen[k], keep = rows => rows.filter(r => num(r.Season) !== no);
     if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
@@ -2176,7 +2210,7 @@ async function loadSheet(S) {
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
-    points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+    points: cur.points, cz, bets: (betsR || []).filter(b => b.Player && num(b.Season)).map(b => ({ s: num(b.Season), w: num(b.Week), p: String(b.Player).trim(), mk: String(b.Market || ''), bet: b.Bet || '', odds: b.Odds || '', stake: num(b.Stake) || 0, st: b.Status || 'Open', ret: num(b.Return) || 0 })), rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
 
 function waiting(d) {
@@ -2967,7 +3001,7 @@ function orcRun(M, weeks, forced, sims, seed) {
     if (idx[0] !== lead) { leadOut++; if (leadSkip) leadOutSkip++; } }
   const d = v => Array.from(v, x => x / sims);
   return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0, poff: poff / sims }; }
-const orcSims = (M, w) => Math.max(3000, Math.min(20000, Math.round(900000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
+const orcSims = (M, w) => Math.max(2000, Math.min(4000, Math.round(400000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
 const orcPct = v => v >= .995 && v < 1 ? '>99%' : v < .001 ? '<0.1%' : v < .1 && v > 0 ? (v * 100).toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v * 100) + '%';
 /* mathematically out: can't reach the leader even winning every remaining week with every bonus */
 function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max(...M.cur); return M.cur.map(c => c + M.left * best < top); }
@@ -3022,12 +3056,20 @@ const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3
 /* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
 function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let best = ORC_LAD[0]; for (const f of ORC_LAD) { if (f[0] / f[1] + 1 <= dec) best = f; else break; } return best; }
 const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
+/* the slip is the same all week (same data, same seed), so it's worked out once and kept */
 function bookieHTML() {
+  const key = 'bp2:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
+  if (bookieHTML.memo && bookieHTML.memo[0] === key) return bookieHTML.memo[1];
+  try { const c = JSON.parse(localStorage.getItem('bdc_slip') || 'null'); if (c && c.k === key) { bookieHTML.memo = [key, c.h]; return c.h; } } catch (_) {}
+  const h = bookieHTML0(); bookieHTML.memo = [key, h]; try { localStorage.setItem('bdc_slip', JSON.stringify({ k: key, h })); } catch (_) {}
+  return h;
+}
+function bookieHTML0() {
   if (N >= (L.total || 99) && N) return '';
   const M = orcModel(); if (!M) return '';
-  const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
+  const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
   /* last week's prices, to show who's shortened and who's drifted */
-  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 12000, 104729 * N + 3) : null;
+  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 4000, 104729 * N + 3) : null;
   const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 7);
   const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
     return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
@@ -3143,7 +3185,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 
 /* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
 const betOn = () => !(N && N >= (L.total || 99));
-function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 20000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
+function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}${bookieRecordSlip()}
@@ -3192,7 +3234,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
     pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.final ? 'Final standings. Everyone starts the new season on 100.' : bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
-<div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
+<div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}${typeof bpBadgeHTML === 'function' ? bpBadgeHTML(p) : ''}</span><b>${bb(v)}</b></div>`).join('')}</div>
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
   const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; ac.dataset.err = 'Betting isn\'t switched on yet: the bookie is still setting up.'; drawAcct(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; ac.dataset.err = "Couldn't reach the bookie. Try again in a minute."; drawAcct(); });
   drawAcct(); load();
@@ -3217,7 +3259,7 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
     go.disabled = true; go.textContent = 'Placing…';
     fetch(BURL, { method: 'POST', body: JSON.stringify({ bet: d }) }).then(r => r.json()).then(j => {
       if (!j.ok) { msg.textContent = j.error || 'The bookie said no.'; if (/PIN/.test(j.error || '')) { acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); } gate(); go.disabled = false; return; }
-      bk = j; drawAcct(); msg.textContent = `Bet placed. ${bb(d.stake)} on, good luck (you'll need it).`; go.textContent = 'Placed ✓'; setTimeout(gate, 2500); })
+      bk = j; drawAcct(); if (typeof bdcTick === 'function') bdcTick(go); msg.textContent = `Bet placed. ${bb(d.stake)} on, good luck (you'll need it).`; go.textContent = 'Placed ✓'; setTimeout(gate, 2500); })
       .catch(() => { msg.textContent = "Couldn't reach the bookie."; go.disabled = false; go.textContent = 'Place bet'; }); });
   o.querySelectorAll('.bet-r, .bet-s').forEach(r => { r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', 'false'); });
   const pickRow = r => { if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-pressed', 'false'); }
@@ -3316,7 +3358,7 @@ function playerPage() {
   if (!allPlayerNames().includes(p)) return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${typeof punterLine === 'function' ? punterLine(p) : ''}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3404,6 +3446,14 @@ ${folder('power', [['power', 'Power table', pwrTable()], ['peak', 'Peak power', 
 }
 window.drawWeek = drawWeek; window.shareWeek = shareWeek;
 
+/* ---------- shared page hook: one watcher for the whole site, run once per frame after anything renders ---------- */
+const BDC_HOOK = (() => { const fns = []; let t = 0;
+  const run = () => { t = 0; fns.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+  const go = () => { if (!t) t = requestAnimationFrame(run); };
+  new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('hashchange', go); addEventListener('resize', go);
+  return { on: f => { fns.push(f); go(); }, go }; })();
+
 /* ---------- Results: week picker, bookie lines; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
@@ -3413,13 +3463,13 @@ function weekPicker(sel) {
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
 }
 const BKFAV = {};
-const BK_LS = () => `bdc_bk:${String(L.season || SEASON)}:${N}`;
+const BK_LS = () => `bdc_bk2:${String(L.season || SEASON)}:${N}`;
 try { Object.assign(BKFAV, JSON.parse(localStorage.getItem(BK_LS()) || '{}')); } catch (e) {}
 function bookieFav(wi) {
   if (wi in BKFAV) return BKFAV[wi];
   setTimeout(() => { try { localStorage.setItem(BK_LS(), JSON.stringify(BKFAV)); } catch (e) {} }, 0);
   let out = null;
-  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 20000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
+  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 4000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
     const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
   return (BKFAV[wi] = out);
 }
@@ -3511,8 +3561,8 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
 })();
 /* week number picker: when it scrolls sideways (phone), start on the selected week */
-new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
-  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
+BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
+  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; });
 /* week number picker on wider screens: rows split evenly (32 weeks that need 2 rows = 16 + 16; 16 or fewer that fit = one row) */
 (function () {
   const bal = () => document.querySelectorAll('.wkp').forEach(w => {
@@ -3525,7 +3575,7 @@ new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc
   });
   let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(bal); };
   addEventListener('resize', go);
-  new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } }).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } });
 })();
 
 /* season records: always 9 plaques (owner, 5 Dec) */
@@ -3591,8 +3641,97 @@ function seasonRecs() {
   addEventListener('scroll', go, { passive: true });
   addEventListener('resize', go);
   addEventListener('hashchange', () => setTimeout(go, 60));
-  new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(go);
   window.fanScrollUpdate = update;
+})();
+
+/* ---------- Baddy Power on the rest of the site: countdown, bet of the week, badges ---------- */
+const BET_START = { season: 1, week: 31 };   /* keep in step with BET_START in the Google Script */
+const BP_OPEN = 100, BP_WEEK = 10;
+function bpLive() { const s = L.seasonNo || 1, w = N + 1; return N < (L.total || 99) && (s > BET_START.season || (s === BET_START.season && w >= BET_START.week)); }
+/* 12 noon UK on the Friday of the next week */
+function bpCloses() {
+  const p = s => { const m = String(s || '').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/); if (!m) return null; const mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase()); return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]); };
+  let d = null; const last = L.nights[N - 1];
+  if (last && p(last.date)) d = p(last.date) + 7 * 864e5; else if (!N && p(L.start)) d = p(L.start);
+  if (d == null) { const t = new Date(), add = (5 - t.getUTCDay() + 7) % 7; d = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + add); }
+  const ymd = new Date(d), off = /GMT([+-]\d+)/.exec(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', timeZoneName: 'longOffset' }).format(new Date(d + 12 * 36e5)));
+  return d + 12 * 36e5 - (off ? +off[1] : 0) * 36e5;
+}
+function bpBets() { return (L.bets || []).filter(b => b.s === (L.seasonNo || 1)); }
+function bpBalances() {
+  const s = L.seasonNo || 1, bal = {};
+  Object.keys(ST).forEach(p => { const weeks = L.nights.filter(n => (s > BET_START.season || n.n >= BET_START.week) && n.r.some(r => r.p === p)).length; bal[p] = BP_OPEN + BP_WEEK * weeks; });
+  bpBets().forEach(b => { if (!(b.p in bal)) bal[b.p] = BP_OPEN; bal[b.p] += b.ret - b.stake; });
+  return bal;
+}
+const BP_DEC = o => { o = String(o).replace(/,/g, ''); if (/^evens$/i.test(o)) return 2; const m = o.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : 0; };
+/* badges: earned from this season's bets */
+function bpBadges() {
+  const bets = bpBets(); if (!bets.length) return {};
+  const bal = bpBalances(), out = {}, add = (p, b) => (out[p] = out[p] || []).push(b), who = Object.keys(bal).filter(p => bets.some(b => b.p === p));
+  const rich = who.slice().sort((a, b) => bal[b] - bal[a])[0]; if (rich && bal[rich] > BP_OPEN) add(rich, ['top', 'Top punter']);
+  who.filter(p => bal[p] <= 10).forEach(p => add(p, ['skint', 'Skint']));
+  const lucky = {}; bets.filter(b => b.st === 'Won' && BP_DEC(b.odds) >= 11).forEach(b => lucky[b.p] = 1); Object.keys(lucky).forEach(p => add(p, ['lucky', 'Lucky punter']));
+  const lost = {}; bets.filter(b => b.st === 'Lost').forEach(b => lost[b.p] = (lost[b.p] || 0) + b.stake);
+  const friend = Object.keys(lost).sort((a, b) => lost[b] - lost[a])[0]; if (friend && lost[friend] >= 30) add(friend, ['friend', "Bookie's best friend"]);
+  return out;
+}
+const bpBadgeHTML = p => (bpBadges()[p] || []).map(([k, t]) => `<span class="bpb bpb-${k}">${esc(t)}</span>`).join('');
+function punterLine(p) { if (!bpBets().length || !ST[p]) return ''; const v = bpBalances()[p]; return `<div class="bp-line"><span>Baddy Power</span><b>${Math.ceil(v)} BB</b>${bpBadgeHTML(p)}</div>`; }
+/* bet of the week: the best win from the last week settled, otherwise the boldest open bet */
+function betOfWeek() {
+  const bets = bpBets(); if (!bets.length) return null;
+  const won = bets.filter(b => b.st === 'Won' && b.w === N).sort((a, b) => (b.ret - b.stake) - (a.ret - a.stake))[0];
+  if (won) return { k: `Week ${won.w} bet of the week`, t: `${won.p} turned ${won.stake} BB into ${Math.ceil(won.ret)} on “${won.bet}” (${won.odds})` };
+  const open = bets.filter(b => b.st === 'Open' && b.w === N + 1).sort((a, b) => b.stake * BP_DEC(b.odds) - a.stake * BP_DEC(a.odds))[0];
+  if (open) return { k: 'Boldest bet this week', t: `${open.p} has ${open.stake} BB on “${open.bet}” at ${open.odds}` };
+  return null;
+}
+const bpLeft = ms => { if (ms <= 0) return ''; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3); return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`; };
+/* the Home strip: countdown to 12 noon on Friday + bet of the week; tap to open the slip */
+BDC_HOOK.on(() => {
+  const hero = document.querySelector('#app .hero'); if (!hero || document.querySelector('#app .bp-strip') || typeof N === 'undefined' || !N || !bpLive()) return;
+  const bow = betOfWeek(), el = document.createElement('button'); el.type = 'button'; el.className = 'bp-strip';
+  el.innerHTML = `<span class="bps-l"><small>Baddy Power</small><b class="bps-t"></b></span>${bow ? `<span class="bps-r"><small>${esc(bow.k)}</small><span>${esc(bow.t)}</span></span>` : '<span class="bps-r"><small>Bet of the week</small><span>Nobody brave enough yet. Be the first.</span></span>'}`;
+  el.onclick = () => { if (typeof betOpen === 'function') betOpen(); };
+  hero.after(el);
+  const end = bpCloses(), tick = () => { const t = el.querySelector('.bps-t'); if (!t.isConnected) return clearInterval(iv); const left = end - Date.now(); t.textContent = left > 0 ? `Betting closes in ${bpLeft(left)}` : `Betting's closed. Good luck tonight.`; el.classList.toggle('shut', left <= 0); };
+  const iv = setInterval(tick, 1000); tick();
+});
+/* soft fade between pages on phones */
+addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const a = document.getElementById('app'); if (!a) return; a.classList.remove('pg-in'); void a.offsetWidth; a.classList.add('pg-in'); });
+/* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
+function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
+
+/* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
+(function () {
+  if (window.__editPin) return; window.__editPin = 1;
+  const SCRIPT = 'script.google.com/macros/', ask = who => new Promise(res => {
+    const o = document.createElement('div'); o.className = 'pin-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = `<form class="pin-b"><b>${esc(who)}'s PIN</b><p>Only ${esc(who)} (or the boss) can change this card.</p><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" required><div><button type="button" class="pin-x">Cancel</button><button type="submit">OK</button></div></form>`;
+    document.body.appendChild(o); const i = o.querySelector('input'); setTimeout(() => i.focus(), 30);
+    const done = v => { o.remove(); res(v); };
+    o.querySelector('.pin-x').onclick = () => done(null);
+    o.addEventListener('click', e => { if (e.target === o) done(null); });
+    i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 4); if (i.value.length === 4) done(i.value); });
+    o.querySelector('form').onsubmit = e => { e.preventDefault(); if (/^\d{4}$/.test(i.value)) done(i.value); };
+  });
+  const f0 = window.fetch;
+  window.fetch = async function (u, o) {
+    try {
+      if (String(u && u.url || u).includes(SCRIPT) && o && typeof o.body === 'string') {
+        const d = JSON.parse(o.body);
+        if (d && d.player && (d.nickname !== undefined || d.look || d.image) && !d.pin) {
+          let me = null; try { me = JSON.parse(localStorage.getItem('bdc_punter') || 'null'); } catch (_) {}
+          const pin = me && me.player && me.player.toLowerCase() === String(d.player).toLowerCase() ? me.pin : await ask(d.player);
+          if (!pin) throw new Error('No PIN, no change');
+          d.pin = pin; o = Object.assign({}, o, { body: JSON.stringify(d) });
+        }
+      }
+    } catch (e) { if (e && /No PIN/.test(e.message)) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'No PIN, no change' }), { headers: { 'Content-Type': 'application/json' } })); }
+    return f0.call(this, u, o);
+  };
 })();
 
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
@@ -4409,6 +4548,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='88bea00d19';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='0ca9cca020';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
