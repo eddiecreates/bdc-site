@@ -1739,6 +1739,18 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .fld + section{margin-top:40px}
 .bsr{padding-bottom:18px}
 
+.rz{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0 2px}
+.rz button{width:34px;height:34px;border-radius:8px;border:1px solid #232833;background:#0d1015;color:var(--ink);font:700 20px/1 Inter,sans-serif;cursor:pointer}
+.rz button:disabled{opacity:.35;cursor:default}
+.rz button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rz span{font-size:12px;color:var(--muted)}
+.al-c{position:relative;padding-bottom:6px}
+.al-n{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);z-index:3;padding:4px 9px;border-radius:99px;background:#0d1015;border:1px solid #2a303b;white-space:nowrap;line-height:1}
+.al-n b{font-size:15px!important}
+.al-r{align-items:center!important}
+@media (min-width:900px){.al-g{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;gap:8px 4px!important}.al-i{width:34px!important;height:34px!important}.al-i svg{width:17px;height:17px}.al-l{font-size:10.5px!important}}
+.al-n{bottom:-12px!important}.al-c{padding-bottom:10px!important}
+
 
 /* wrapped */
 .swr{position:fixed;inset:0;z-index:9500;background:#07090c;display:flex;align-items:center;justify-content:center}
@@ -2548,7 +2560,7 @@ function drawRace() {
   const shown = S.race === 'all' ? all : S.race === 'top4' ? all.slice(0, 4) : all.filter(p => S.race.includes(p));
   const PW = S.rm === 'pwr' && PWR_WEEKS.length >= N;
   const cum = {}; all.forEach(p => cum[p] = []); for (let k = 1; k <= N; k++) { const t = PW ? null : tableAt(k); all.forEach(p => { if (PW) { const o = PWR_WEEKS[k - 1] || {}, v = o[PWR_AKA[p] || p] ?? o[p]; cum[p].push(v == null ? 1000 : Math.round(v)); return; } const r = t.find(x => x.name === p); cum[p].push(r ? r.pts : 0); }); }
-  const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620, sv = shown.flatMap(p => cum[p]), minY = PW ? Math.floor((Math.min(1000, ...sv) - 5) / 10) * 10 : 0, maxY = PW ? Math.max(minY + 20, Math.ceil((Math.max(1000, ...sv) + 5) / 10) * 10) : Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - (v - minY) / (maxY - minY) * 200;
+  const VW = Math.round((box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620) / (S.raceZ || 1)), sv = shown.flatMap(p => cum[p]), minY = PW ? Math.floor((Math.min(1000, ...sv) - 5) / 10) * 10 : 0, maxY = PW ? Math.max(minY + 20, Math.ceil((Math.max(1000, ...sv) + 5) / 10) * 10) : Math.max(5, Math.ceil(Math.max(0, ...shown.map(p => cum[p][N - 1] || 0)) / 10) * 10), step = (VW - 80) / Math.max(1, N - 1), X = i => 60 + i * step, Y = v => 260 - (v - minY) / (maxY - minY) * 200;
   const lines = shown.slice().reverse().map(p => `<polyline class="draw" points="${cum[p].map((v, j) => `${X(j)},${Y(v)}`).join(' ')}" fill="none" stroke="${col(p)}" stroke-opacity="${!S.focus || S.focus === p ? 1 : .15}" stroke-width="${all.indexOf(p) ? 2.3 : 3.4}" stroke-linejoin="round"/>`).join('');
   const labels = L.nights.map((n, i) => (i === 0 || (i + 1) % 4 === 0) ? `<text x="${X(i)}" y="282" fill="#7E8593" font-size="11" text-anchor="middle">W${n.n}</text>` : '').join('');
   const cols = L.nights.map((n, i) => `<rect data-hw="${i}" x="${X(i) - step / 2}" y="30" width="${step}" height="240" fill="transparent"/>`).join('');
@@ -3081,7 +3093,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonExtras() {
   if (!N) return '';
   const recs = seasonRecs();
-  const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
+  const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="rz" role="group" aria-label="Graph size"><button type="button" data-rz="-1" aria-label="Smaller graph">−</button><span>Size</span><button type="button" data-rz="1" aria-label="Bigger graph">+</button></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
   return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
 ${folder('power', [['power', 'Power table', pwrTable()], ['peak', 'Peak power', peakPowerHTML()]])}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
@@ -3182,6 +3194,9 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   f.querySelectorAll('[data-fld-t]').forEach(b => { const o = b.dataset.fldT === k; b.classList.toggle('on', o); b.setAttribute('aria-selected', o); });
   f.querySelectorAll('[data-fld-p]').forEach(p => { p.hidden = p.dataset.fldP !== k; });
   if (k === 'graph' && document.getElementById('race')) { try { drawRace(); } catch (x) {} } });
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-rz]'); if (!b) return; const Z = [1, 1.5, 2, 2.5], i = Math.max(0, Math.min(Z.length - 1, Z.indexOf(S.raceZ || 1) + +b.dataset.rz)); S.raceZ = Z[i];
+  document.querySelectorAll('[data-rz]').forEach(x => { x.disabled = (x.dataset.rz === '-1' && i === 0) || (x.dataset.rz === '1' && i === Z.length - 1); }); drawRace(); });
 
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
@@ -3385,7 +3400,7 @@ function lifetimeMedals() {
   return (MEDALS = out);
 }
 function trophyRoom() {
-  const M = lifetimeMedals(), ps = Object.keys(M).sort((a, b) => M[b].filter(x => x.got).length - M[a].filter(x => x.got).length || a.localeCompare(b)), cw = innerWidth < 560 ? 92 : 120;
+  const M = lifetimeMedals(), ps = Object.keys(M).sort((a, b) => M[b].filter(x => x.got).length - M[a].filter(x => x.got).length || a.localeCompare(b)), cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;
   if (!ps.length) return '';
   const rows = ps.map(p => { const a = M[p], n = a.filter(x => x.got).length, card = ST[p] ? cardHTML(cardOf(p), cw, { compact: true }) : `<span class="wr-mini" style="width:${cw}px;height:${Math.round(cw * 1.4)}px">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}<i>${esc(p)}</i></span>`;
     return `<div class="al-r" data-trp="${esc(p)}"><div class="al-c">${card}<div class="al-n"><b>${n}</b>/${ACH.length}</div></div><div class="al-g">${a.map(x => `<button class="al-m ${x.got ? 'on' : ''}" data-ach="${esc(x.name)}|${esc(x.desc)}|${x.got ? 1 : 0}|${esc(p)}|${esc(x.got ? x.when : x.prog)}" aria-label="${esc(x.name)}${x.got ? '' : ', locked'}"><span class="al-i">${aIcon(x.icon)}</span><span class="al-l">${esc(x.name)}</span></button>`).join('')}</div></div>`; }).join('');
@@ -3896,6 +3911,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='9b7c7ea68f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='876db93227';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
