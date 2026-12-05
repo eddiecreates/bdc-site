@@ -127,3 +127,9 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sl-tag.sl-tag3{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:8px!important}
 .sl-tag.sl-tag3>span,.sl-tag.sl-tag3>b{flex:1 1 0}
 .sl-tag.sl-tag3>b{text-align:right}
+
+/* Season stats: position + movement since last week */
+.sts-t td.sts-pos{white-space:nowrap}.sts-pos b{display:inline-block;min-width:22px;font-weight:700}
+.sts-mv{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;color:#7E8593}.sts-mv.up{color:#3DDC84}.sts-mv.dn{color:#FF5A5F}.sts-mv.nw{color:var(--acc)}
+.sts-t td.sts-pos{position:static!important;background:transparent!important;font-size:15px;width:64px}
+@media(max-width:760px){.sts-t td:nth-child(2){position:sticky;left:0;background:#12151B;z-index:1}}
