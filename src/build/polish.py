@@ -1345,7 +1345,14 @@ rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;disp
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
-rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const VW = Math.round((box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620) / (S.raceZ || 1)),")
+rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const RZ = S.raceZ || 1, BOT = Math.round(60 + 200 * RZ), MID = Math.round(60 + 100 * RZ), VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,")
+rep("Y = v => 260 - (v - minY) / (maxY - minY) * 200;", "Y = v => BOT - (v - minY) / (maxY - minY) * (BOT - 60);")
+rep('<text x="${X(i)}" y="282" fill="#7E8593" font-size="11" text-anchor="middle">W${n.n}</text>', '<text x="${X(i)}" y="${BOT + 22}" fill="#7E8593" font-size="11" text-anchor="middle">W${n.n}</text>')
+rep('x="${X(i) - step / 2}" y="30" width="${step}" height="240" fill="transparent"', 'x="${X(i) - step / 2}" y="30" width="${step}" height="${BOT - 20}" fill="transparent"')
+rep('<svg viewBox="0 0 ${VW} 290" role="img"', '<svg viewBox="0 0 ${VW} ${BOT + 30}" role="img"')
+rep('<line x1="40" y1="260" x2="${VW - 20}" y2="260" stroke="#262B35"/><line x1="40" y1="160" x2="${VW - 20}" y2="160" stroke="#1A1E26"/>', '<line x1="40" y1="${BOT}" x2="${VW - 20}" y2="${BOT}" stroke="#262B35"/><line x1="40" y1="${MID}" x2="${VW - 20}" y2="${MID}" stroke="#1A1E26"/>')
+rep('<text x="8" y="264" fill="#7E8593" font-size="11">${minY}</text><text x="8" y="164" fill="#7E8593" font-size="11">', '<text x="8" y="${BOT + 4}" fill="#7E8593" font-size="11">${minY}</text><text x="8" y="${MID + 4}" fill="#7E8593" font-size="11">')
+rep('<line id="hl" x1="0" y1="40" x2="0" y2="260"', '<line id="hl" x1="0" y1="40" x2="0" y2="${BOT}"')
 # Peak power moves from Hall of fame to This season, under the power table; tabs go This season, Trophy room, Hall of fame
 _pa = "${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR)"
 _pi = s.index(_pa); _pj = s.index('(() => {', _pi); _pb = s.index('{', _pj); _dep = 0

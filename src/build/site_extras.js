@@ -96,8 +96,8 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
 /* drag the corner to resize the Season graph (1x to 3x) */
 (() => { let st = null, raf = 0;
   const setZ = z => { S.raceZ = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; const h = document.querySelector('.rz-h'); if (h) h.setAttribute('aria-valuenow', S.raceZ); if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawRace(); }); };
-  document.addEventListener('pointerdown', e => { const h = e.target.closest('.rz-h'); if (!h) return; e.preventDefault(); const box = document.getElementById('race'); st = { y: e.clientY, h: box.getBoundingClientRect().height || 300, z: S.raceZ || 1 }; h.setPointerCapture(e.pointerId); document.body.classList.add('rz-drag'); });
-  document.addEventListener('pointermove', e => { if (!st) return; setZ(st.z * Math.max(.2, (st.h + (e.clientY - st.y)) / st.h)); });
+  document.addEventListener('pointerdown', e => { const h = e.target.closest('.rz-h'); if (!h) return; e.preventDefault(); const box = document.getElementById('race'); const sv = box.querySelector('svg[role=img]'), vb = sv ? sv.viewBox.baseVal : null; st = { y: e.clientY, z: S.raceZ || 1, px: sv && vb && vb.width ? 200 * sv.getBoundingClientRect().width / vb.width : 200 }; h.setPointerCapture(e.pointerId); document.body.classList.add('rz-drag'); });
+  document.addEventListener('pointermove', e => { if (!st) return; setZ(st.z + (e.clientY - st.y) / st.px); });
   const end = () => { if (!st) return; st = null; document.body.classList.remove('rz-drag'); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('dblclick', e => { if (e.target.closest('.rz-h')) setZ(1); });
