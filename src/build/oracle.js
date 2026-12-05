@@ -230,6 +230,23 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); void o.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('in')));
   const close = () => { if (o.classList.contains('out')) return; o.classList.remove('in'); o.classList.add('out'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 420); };
   const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
+  /* the calculator: tap a bet, type a stake, see the (imaginary) return */
+  const foot = o.querySelector('.bet-foot'), stk = o.querySelector('.bet-stake'), cv = document.createElement('div'); cv.className = 'bet-calc'; cv.hidden = true;
+  cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span>£<input type="number" inputmode="decimal" min="0" step="1" value="5" aria-label="Stake in pounds"></span></label><div class="bc-out"><small>Returns</small><b></b></div>`;
+  stk.after(cv); const inp = cv.querySelector('input');
+  const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
+  const money = v => '£' + (v >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.00$/, '') + 'm' : v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }));
+  let sel = null;
+  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = d ? money(Math.round(st * d * 100) / 100) : '—'; };
+  o.querySelectorAll('.bet-r, .bet-s').forEach(r => { r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', 'false'); });
+  const pickRow = r => { if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-pressed', 'false'); }
+    if (sel === r) { sel = null; cv.hidden = true; stk.hidden = false; return; }
+    sel = r; r.classList.add('sel'); r.setAttribute('aria-pressed', 'true');
+    const name = r.classList.contains('bet-r') ? `${(r.querySelector('.bet-n').firstChild || {}).textContent || ''} to win week ${N + 1}` : r.querySelector('span').textContent;
+    cv.querySelector('.bc-pick b').textContent = `${name.trim()} @ ${r.querySelector('.bet-o').textContent}`; cv.hidden = false; stk.hidden = true; upd(); };
+  o.addEventListener('click', e => { const r = e.target.closest('.bet-r, .bet-s'); if (r && o.contains(r)) pickRow(r); });
+  o.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('.bet-r, .bet-s'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
+  inp.addEventListener('input', upd);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.scrollTop = 0; o.querySelector('.bet-x').focus({ preventScroll: true }); }
 (() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return;
     const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);

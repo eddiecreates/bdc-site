@@ -162,3 +162,20 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-m h3{font:800 24px/1 'Barlow Condensed',sans-serif!important;letter-spacing:.02em!important;text-transform:uppercase;align-items:end;padding-bottom:8px!important}
 .bet-m h3::after{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;padding-bottom:3px}
 .bet-s small.sc-s{color:#4E9F0E!important}.bet-s small.sc-w{color:#c2333a!important}
+/* Baddy Power calculator */
+.bet-r,.bet-s{cursor:pointer;transition:background .15s}
+.bet-r:hover,.bet-s:hover{background:#f3f4f1!important}
+.bet-r.sel,.bet-s.sel{background:#eaf5e0!important;box-shadow:inset 3px 0 0 #4E9F0E}
+.bet-r.sel .bet-o,.bet-s.sel .bet-o{background:#4E9F0E!important;border-color:#4E9F0E!important;color:#fff!important}
+.bet-r:focus-visible,.bet-s:focus-visible{outline:2px solid #4E9F0E;outline-offset:-2px}
+.bet-calc{grid-area:stake;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:stretch}
+.bet-calc[hidden],.bet-stake[hidden]{display:none!important}
+.bet-calc>*{border:2px solid #15161a;border-radius:4px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.bet-calc small{font:800 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#15161a}
+.bet-calc .bc-pick b{font:800 16px/1.15 'Barlow Condensed',sans-serif;color:#15161a}
+.bet-calc .bc-in span{display:flex;align-items:center;gap:2px;font:800 22px/1 'Barlow Condensed',sans-serif;color:#15161a}
+.bet-calc input{width:84px;border:0;background:none;font:inherit;color:inherit;padding:0;outline:none;-moz-appearance:textfield}
+.bet-calc input::-webkit-inner-spin-button,.bet-calc input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bet-calc .bc-out{background:#4E9F0E;border-color:#4E9F0E}.bet-calc .bc-out small{color:#eaf5e0}
+.bet-calc .bc-out b{font:800 24px/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
+@media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr}.bet-calc .bc-pick{grid-column:1/-1}}
