@@ -1,6 +1,6 @@
 /* ---------- Baddy Power: the BP page (#bp). Tabs like a real bookie, a bet slip that slides up from the bottom ---------- */
 const BPX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
-const BPX_AK = typeof BPX_SIM !== 'undefined' && BPX_SIM ? 'bdc_punter_sim' : 'bdc_punter';
+const BPX_AK = 'bdc_punter';
 const BPX = { tab: null, bk: null, at: 0, err: '', busy: false,
   acct: (() => { try { return JSON.parse(localStorage.getItem(BPX_AK) || 'null'); } catch (_) { return null; } })() };
 const bpxBB = v => Math.ceil((+v || 0) - 1e-9).toLocaleString('en-GB') + ' BB';
@@ -43,7 +43,7 @@ function bpPage() {
   const pane = (k, html) => `<section class="bpx-p" id="bpx-p-${k}" role="tabpanel" aria-labelledby="bpx-t-${k}" data-bpx-p="${k}"${BPX.tab === k ? '' : ' hidden'}>${html}</section>`;
   return `<div class="bpx" id="bpx">
 <div class="bpx-hd"><div class="bpx-brand"><h1>BADDY POWER.</h1><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p></div><div class="bpx-hr"><div class="bpx-clock" data-bpx-clock aria-live="off"></div><button type="button" class="bpx-how" data-bpx-how>How it works</button></div></div>
-${typeof simPanel === 'function' ? simPanel() : ''}<div class="bpx-acct" data-bpx-acct></div>
+<div class="bpx-acct" data-bpx-acct></div>
 <div class="bpx-tabs" role="tablist" aria-label="Baddy Power">${tabs.map(([k, l]) => `<button type="button" role="tab" id="bpx-t-${k}" aria-controls="bpx-p-${k}" aria-selected="${k === BPX.tab}" data-bpx-t="${k}">${l}</button>`).join('')}</div>
 ${shut}${M ? pane('wk', winP) + pane('sp', spP) + pane('jk', jkP) : ''}${pane('book', '<div data-bpx-book></div>')}${pane('lb', `<div data-bpx-lb></div>${typeof bookieRecordSlip === 'function' ? bookieRecordSlip() : ''}`)}${pane('my', '<div data-bpx-my></div>')}
 <p class="bpx-fine">For entertainment only. No money changes hands. Please throw responsibly. Our accountant is shit: payouts come anywhere from 1 to 72 hours after the results.</p>
@@ -93,11 +93,11 @@ function bpxClock() {
 function bpxLoad(force) {
   if (BPX.busy || (!force && BPX.bk && Date.now() - BPX.at < 60000)) return Promise.resolve();
   BPX.busy = true;
-  return (typeof BPX_SIM !== 'undefined' && BPX_SIM ? simCall() : fetch(BPX_URL + '?bets=1').then(r => r.json())).then(j => { if (j && j.ok && j.balances) { BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; } else BPX.err = 'The bookie is still setting up.'; })
+  return fetch(BPX_URL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; } else BPX.err = 'The bookie is still setting up.'; })
     .catch(() => { BPX.err = "Couldn't reach the bookie. Try again in a minute."; })
     .finally(() => { BPX.busy = false; bpxDraw(); bpxClock(); bpxNews(); });
 }
-const bpxPost = d => typeof BPX_SIM !== 'undefined' && BPX_SIM ? simCall(d) : fetch(BPX_URL, { method: 'POST', body: JSON.stringify(d) }).then(r => r.json());
+const bpxPost = d => fetch(BPX_URL, { method: 'POST', body: JSON.stringify(d) }).then(r => r.json());
 
 /* ---------- PIN login, inline wherever it was asked for ---------- */
 function bpxLogin(host) {
@@ -228,7 +228,7 @@ function bpxHow() {
 /* settled bets you haven't seen yet: shown once, on any page, when you're logged in */
 function bpxNews() {
   const a = BPX.acct, bk = BPX.bk; if (!a || !bk || !bk.bets || document.querySelector('.bpx-mod')) return;
-  const key = (BPX_AK === 'bdc_punter' ? 'bdc_seen:' : 'bdc_seen_sim:') + a.player, settled = bk.bets.filter(b => b.player === a.player && (b.status === 'Won' || b.status === 'Lost') && String(b.market) !== 'bailout');
+  const key = 'bdc_seen:' + a.player, settled = bk.bets.filter(b => b.player === a.player && (b.status === 'Won' || b.status === 'Lost') && String(b.market) !== 'bailout');
   let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
   const id = b => b.row + ':' + b.status;
   if (!seen) { const lastW = Math.max(0, ...settled.map(b => b.week)); seen = settled.filter(b => b.week < lastW).map(id); }
