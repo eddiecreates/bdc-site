@@ -242,15 +242,15 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
   const bb = v => (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' BB';
   let sel = null;
-  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = sel.dataset.mk === 'joke' ? '0 BB' : d ? bb(st * d) : '—'; gate(); };
+  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = d ? bb(st * d) : '—'; gate(); };
   const gate = () => { if (!sel) return; const mk = sel.dataset.mk || '';
     if (!bk) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = 'Checking the bookie…'; return; }
     if (!bk.live) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = `Betting opens in Season ${bk.start.season}. Until then it's just maths.`; return; }
     if (bk.closes && Date.now() > bk.closes) { go.disabled = true; go.textContent = 'Closed'; msg.textContent = `Betting closed at 12 noon for week ${bk.week}.`; return; }
     if (!acct) { go.disabled = false; go.textContent = 'Log in to bet'; msg.textContent = ''; return; }
     const have = bk.balances[acct.player] || 0, st = Math.floor(parseFloat(inp.value) || 0);
-    const bad = mk === 'joke' ? "You don't want to do that. The bookie never pays out on this one." : sel.dataset.warn || '';
-    go.disabled = !(st >= 1 && st <= have); go.textContent = bad ? 'Bet anyway' : 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : bad; };
+    const bad = sel.dataset.warn || '', note = mk === 'joke' ? "The accountant decides this one once he hears what happened." : '';
+    go.disabled = !(st >= 1 && st <= have); go.textContent = bad ? 'Bet anyway' : 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : bad || note; msg.classList.toggle('calm', !bad && !!note && st <= have); };
   const drawAcct = () => {
     if (acct && bk) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span><span class="ba-bal">${bb(bk.balances[acct.player] || 0)}</span><button type="button" class="ba-out">Not you?</button>`;
     else if (acct) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span>`;
@@ -259,9 +259,9 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     if (!bk) { pun.innerHTML = ''; return; }
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
-    pun.innerHTML = `<div class="bp-h"><b>The punters</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div>
+    pun.innerHTML = `<div class="bp-h"><b>The punters</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
 <div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
-${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + ' on' : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
+${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
   const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; });
   load();
   const login = () => new Promise(res => {
