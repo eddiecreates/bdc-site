@@ -238,7 +238,15 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label><div class="bc-out"><small>Returns</small><b></b></div><button type="button" class="bc-go">Place bet</button><p class="bc-msg" aria-live="polite"></p>`;
   stk.after(cv); const inp = cv.querySelector('input'), go = cv.querySelector('.bc-go'), msg = cv.querySelector('.bc-msg');
   const ac = document.createElement('div'); ac.className = 'bet-acct'; o.querySelector('.bet-top').after(ac);
-  const pun = document.createElement('div'); pun.className = 'bet-pun'; (o.querySelector('.bsr') || foot).after(pun);
+  const pun = document.createElement('div'); pun.className = 'bet-pun';
+  /* the leaderboard is a second slip tucked behind this one: tap whichever is at the back to bring it forward */
+  const pop = o.querySelector('.bet-pop'), stack = document.createElement('div'); stack.className = 'bet-stack'; pop.before(stack); stack.appendChild(pop); pop.classList.add('is-front');
+  const lb = document.createElement('div'); lb.className = 'bet-pop bet-lb is-back'; lb.setAttribute('aria-label', 'Baddy Power leaderboard');
+  lb.innerHTML = `<div class="bet-top"><div class="bet-logo"><b>LEADERBOARD.</b></div><p>Baddy Power punters, richest first</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>`;
+  lb.appendChild(pun); stack.appendChild(lb);
+  const swap = () => { const f = stack.querySelector('.is-front'), b = stack.querySelector('.is-back'); f.classList.replace('is-front', 'is-back'); b.classList.replace('is-back', 'is-front'); stack.classList.toggle('flip'); o.scrollTop = 0; };
+  stack.addEventListener('click', e => { if (e.target.closest('.bet-x')) return; const back = stack.querySelector('.is-back'); if (back && back.contains(e.target)) { e.preventDefault(); e.stopPropagation(); swap(); } }, true);
+
   const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
   const bb = v => (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' BB';
   let sel = null;
@@ -262,7 +270,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     if (!bk) { pun.innerHTML = ''; return; }
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
-    pun.innerHTML = `<div class="bp-h"><b>The punters</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
+    pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
 <div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
   const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; ac.dataset.err = 'Betting isn\'t switched on yet: the bookie is still setting up.'; drawAcct(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; ac.dataset.err = "Couldn't reach the bookie. Try again in a minute."; drawAcct(); });
