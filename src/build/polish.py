@@ -1423,6 +1423,15 @@ s = s.replace('</style>', """.sc-big{display:flex;flex-direction:column;align-it
 .sc-l{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;color:var(--ink);display:flex;flex-direction:column;gap:2px}.sc-l small{font-family:Inter,sans-serif;font-weight:500;font-size:13px;text-transform:none;color:var(--muted)}
 @media(max-width:760px){.sc-b{font-size:56px}.sc-big{gap:6px}.riv .sc-big{grid-column:1/-1;order:-1}}
 </style>""", 1)
+# Results (owner, 5 Dec 2026): the week winner's card beside the write-up; week numbers centred
+rep('<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span>',
+    '<div class="rs-top" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span>')
+rep("white-space:pre-line\">${esc(cur.report)}</p>` : ''}</div>",
+    "white-space:pre-line\">${esc(cur.report)}</p>` : ''}${(() => { const w = (cur.r.find(r => r.f === 1) || {}).p; return w && innerWidth > 1000 ? `<div class=\"rs-card\">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner` }), Math.round(Math.min(340, Math.max(250, innerWidth * .2))), { pop: true, delay: 120 })}</div>` : ''; })()}</div>")
+s = s.replace('</style>', """@media(min-width:1001px){.rs-top:has(.rs-card){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:start}
+.rs-top>*{grid-column:1}.rs-top>.rs-card{grid-column:2;grid-row:1/span 4;align-self:start;transform:rotate(2deg);margin-top:8px}}
+@media(min-width:761px){.wkp{justify-content:center}}
+</style>""", 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
