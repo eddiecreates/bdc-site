@@ -31,6 +31,7 @@ Then commit `src/` and `docs/` together and push.
 - **Baddy Power (bookie) and Rivalries:** `build/oracle.js` + `oracle.css` (injected by polish.py). A seeded simulation model (attendance over the last 8 weeks + power ratings, Plackett-Luce finishing order) prices next week in Baddy Power, opened from the floating bet slip (`#betfab`, every page, hidden once a season is finished). The Oracle section was removed at the owner's request (`oracleHTML` still exists but is not placed). Rivalries (Compare page) use all-time head-to-heads. Class prefixes `orc-`, `bet-`, `rvl-` (`.bk` and `.rv` were already taken).
 - **Power rating:** Elo across all seasons (`PWR` in polish.py), each week's finishing order as pairwise matches, K = 48.
 - **`tv_template.html` and `tv_build.py`:** the TV mode page.
+- **Player pages and links:** `player_page.js` + `player_page.css` (injected by polish.py). `#player/NAME` is a full player page (card, career panel, week by week with verdicts); `#week-N` opens that week on Results; `#compare/A-v-B` opens Compare with two players. The card pop-ups show only the card plus a Full career button.
 - **`lessai.css`:** the "less AI" layer (solid surfaces, no gradient text, calmer tracking, bug fixes), injected by the last block of polish.py into the page's single `<style>`.
 
 ### Previews
