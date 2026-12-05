@@ -222,3 +222,10 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-login.hi{background:#eaf5e0;border-color:#4E9F0E}
 .bet-login.hi b{font-size:22px;color:#4E9F0E}
 .bet-login.hi span{font:600 14px Inter,sans-serif;color:#15161a}
+/* account bar under the slip title */
+.bet-pop>.bet-acct{display:flex;align-items:center;gap:12px;margin:0;padding:12px 26px;border-bottom:2px solid #15161a;background:#f7f7f4;font:600 14px/1.2 Inter,sans-serif;color:#15161a}
+.bet-pop>.bet-acct:empty{display:none}
+.bet-pop>.bet-acct .ba-bal{font:800 22px/1 'Barlow Condensed',sans-serif;color:#4E9F0E}
+.bet-pop>.bet-acct .ba-in{margin-left:auto;border:0;border-radius:4px;padding:9px 16px;background:#4E9F0E;color:#fff;font:800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
+.bet-pop>.bet-login{margin:0;border-width:0 0 2px;border-radius:0;padding:12px 26px}
+@media(max-width:560px){.bet-pop>.bet-acct,.bet-pop>.bet-login{padding:10px 16px}}
