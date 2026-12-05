@@ -143,3 +143,5 @@ body.bpx-slipping .bpx{padding-bottom:330px}
 @media (prefers-reduced-motion:reduce){.bpx-slip,.bpx-r,.bpx-o{transition:none}}
 @media (max-width:560px){.bpx-tabs{gap:0}.bpx-tabs button{flex:1 1 auto;padding:12px 6px 11px;font-size:14px;letter-spacing:.02em;text-align:center}}
 @media (min-width:761px){.bpx-slip{bottom:60px}body.bpx-slipping .bpx{max-width:min(880px,calc(100% - 430px));margin-left:0;padding-bottom:24px}}
+.bpx-sub{margin:-6px 2px 0;font:500 13px/1.4 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-p>.bpx-mh:not(:first-child){margin-top:14px}
