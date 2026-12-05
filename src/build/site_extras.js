@@ -93,5 +93,13 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   f.querySelectorAll('[data-fld-p]').forEach(p => { p.hidden = p.dataset.fldP !== k; });
   if (k === 'graph' && document.getElementById('race')) { try { drawRace(); } catch (x) {} } });
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-rz]'); if (!b) return; const Z = [1, 1.5, 2, 2.5], i = Math.max(0, Math.min(Z.length - 1, Z.indexOf(S.raceZ || 1) + +b.dataset.rz)); S.raceZ = Z[i];
-  document.querySelectorAll('[data-rz]').forEach(x => { x.disabled = (x.dataset.rz === '-1' && i === 0) || (x.dataset.rz === '1' && i === Z.length - 1); }); drawRace(); });
+/* drag the corner to resize the Season graph (1x to 3x) */
+(() => { let st = null, raf = 0;
+  const setZ = z => { S.raceZ = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; const h = document.querySelector('.rz-h'); if (h) h.setAttribute('aria-valuenow', S.raceZ); if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawRace(); }); };
+  document.addEventListener('pointerdown', e => { const h = e.target.closest('.rz-h'); if (!h) return; e.preventDefault(); const box = document.getElementById('race'); st = { y: e.clientY, h: box.getBoundingClientRect().height || 300, z: S.raceZ || 1 }; h.setPointerCapture(e.pointerId); document.body.classList.add('rz-drag'); });
+  document.addEventListener('pointermove', e => { if (!st) return; setZ(st.z * Math.max(.2, (st.h + (e.clientY - st.y)) / st.h)); });
+  const end = () => { if (!st) return; st = null; document.body.classList.remove('rz-drag'); };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dblclick', e => { if (e.target.closest('.rz-h')) setZ(1); });
+  document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
+})();
