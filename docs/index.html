@@ -1690,13 +1690,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .att-rules{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 18px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
 .att-rules .att{margin:0;font-size:16px}
 .att-rules p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
-.rx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rx-b{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:99px;border:1px solid #232833;background:#12151B;color:var(--ink);cursor:pointer;font-size:18px}
-.rx-b b{font:800 16px/1 'Barlow Condensed',sans-serif;min-width:10px}
-.rx-b:hover{border-color:#3a4150}
-.rx-b.on{border-color:var(--acc);background:#1a1d16}
-.rx-h{font-size:13px;color:var(--muted);margin-left:4px}
-.rx-off{display:none!important}
 .sts{display:flex;flex-direction:column;gap:16px}
 .sts-w{overflow-x:auto;border-radius:14px;border:1px solid #232833;background:#12151B}
 .sts-t{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
@@ -2503,7 +2496,7 @@ ${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''
 </div>
 <div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(480, Math.max(330, innerWidth * .31))), { delay: 150, pop: true })}<div class="hb-tag"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div>
 </section>
-${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>${rxBar(last.n)}
+${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>
 
 </div>`;
 }
@@ -2558,7 +2551,7 @@ function nights() {
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}
 <div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
 <div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}</div>
-${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}${rxBar(cur.n)}
+${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 ${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
 <div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div>
 </div></div>`;
@@ -3112,31 +3105,6 @@ function attLine(p) {
 function attRules() {
   return `<div class="att-rules"><span class="att att-l">${ICON_LAUREL}Ever-present</span><p>The laurel goes to whoever has played the most weeks out of the last 12 (at least 6). Ties share it.</p><span class="att att-f">${ICON_FLAME}3</span><p>The flame shows how many weeks in a row you've turned up, from 3 upwards. Miss one and it goes out.</p></div>`;
 }
-/* ---------- reactions on each week (needs the sheet script's reactions update) ---------- */
-const RX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
-const RX_KINDS = [['pint', '🍺', 'Cheers'], ['bin', '🗑️', 'Binned'], ['clown', '🤡', 'Clown show'], ['crown', '👑', 'Crowned']];
-let RX_DATA = null, RX_LOADING = null;
-const rxSeason = () => String(L.season || SEASON);
-const rxMine = (w, k) => { try { return localStorage.getItem(`bdc_rx:${rxSeason()}:${w}:${k}`) === '1'; } catch (e) { return false; } };
-function rxBar(w) {
-  return `<div class="rx" data-rx-week="${w}" aria-label="React to week ${w}">${RX_KINDS.map(([k, e, l]) => `<button type="button" class="rx-b${rxMine(w, k) ? ' on' : ''}" data-rx="${k}" aria-label="${l}"><span aria-hidden="true">${e}</span><b>·</b></button>`).join('')}<span class="rx-h">React to week ${w}</span></div>`;
-}
-function rxPaint() {
-  document.querySelectorAll('.rx').forEach(bar => { const w = bar.dataset.rxWeek, c = RX_DATA && RX_DATA.weeks && RX_DATA.weeks[w] || {};
-    bar.querySelectorAll('[data-rx]').forEach(b => { const n = c[b.dataset.rx] || 0; b.querySelector('b').textContent = RX_DATA ? n : '·'; b.classList.toggle('on', rxMine(w, b.dataset.rx)); }); });
-}
-function rxLoad() {
-  if (!document.querySelector('.rx')) return; if (RX_DATA) return rxPaint(); if (RX_LOADING) return;
-  RX_LOADING = fetch(`${RX_URL}?reactions=1&season=${encodeURIComponent(rxSeason())}`).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } else document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off')); })
-    .catch(() => document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off'))).finally(() => { RX_LOADING = null; });
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; const bar = b.closest('.rx'), w = bar.dataset.rxWeek, k = b.dataset.rx;
-  if (rxMine(w, k)) { toast('You already did that one.', 2200); return; }
-  try { localStorage.setItem(`bdc_rx:${rxSeason()}:${w}:${k}`, '1'); } catch (x) {}
-  RX_DATA = RX_DATA || { weeks: {} }; const c = RX_DATA.weeks[w] || (RX_DATA.weeks[w] = {}); c[k] = (c[k] || 0) + 1; rxPaint();
-  b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
-  fetch(RX_URL, { method: 'POST', body: JSON.stringify({ react: { season: rxSeason(), week: +w, kind: k } }) }).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } }).catch(() => {});
-});
 /* ---------- sortable season stats (item 34) ---------- */
 let STS = { k: 'pts', d: -1 };
 function statCols() {
@@ -3714,7 +3682,7 @@ function render() {
   if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = (a.classList.contains('nav-tv') || ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none'; });
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
-  if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } rxLoad(); { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
+  if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
   watchCards(); afterRender(key);
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
@@ -3867,6 +3835,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='9c2844c23b';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='d1100a3954';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
