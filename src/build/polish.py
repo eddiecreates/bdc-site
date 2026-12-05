@@ -1474,6 +1474,12 @@ _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
+# ---------- BP in the header and tab bar (opens the Baddy Power slip); Compare moves inside the Deck (5 Dec) ----------
+rep('<a href="#compare">Compare</a>', '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a>')
+_m = _re.search(r'<a href="#compare"><svg.*?</svg>Compare</a>', s, _re.S)
+assert _m, 'tabbar compare'
+s = s[:_m.start()] + '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M15 6v2M15 11v2M15 16v2"/></svg>BP</a>' + s[_m.end():]
+
 # ---------- Waste: fonts trimmed to the weights the site uses (5 Dec) ----------
 import re as _re
 _m = _re.search(r'https://fonts\.googleapis\.com/css2\?[^"]+', s)

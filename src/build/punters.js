@@ -57,10 +57,15 @@ addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(pref
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
 
-/* phone Baddy Power tab: hides while scrolling down, back on scroll up (Home hides it: the banner does the job) */
-(() => { let y = scrollY, acc = 0;
-  addEventListener('scroll', () => { const n = scrollY, d = n - y; y = n;
-    if (n < 80) { acc = 0; document.body.classList.remove('bf-away'); return; }
-    acc = (d > 0) === (acc > 0) ? acc + d : d;
-    if (acc > 24) document.body.classList.add('bf-away'); else if (acc < -24) document.body.classList.remove('bf-away'); }, { passive: true });
-  addEventListener('hashchange', () => document.body.classList.remove('bf-away')); })();
+/* BP (header + tab bar) opens the Baddy Power slip; Compare lives as a tab inside the Deck */
+document.addEventListener('click', e => { const a = e.target.closest('a[href="#bp"]'); if (!a) return; e.preventDefault();
+  const m = document.getElementById('menu'); if (document.body.classList.contains('nav-open') && m) m.click();
+  if (typeof betOpen === 'function' && betOn()) betOpen(); }, true);
+BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), isD = /^#deck(\/|$)/.test(h);
+  document.body.classList.toggle('bp-off', !(typeof betOn === 'function' && betOn()));
+  if (isC) document.querySelectorAll('#nav a[href="#deck"]:not(.on), #tabbar a[href="#deck"]:not(.on)').forEach(a => a.classList.add('on'));
+  const app = document.getElementById('app'); if (!app || !(isC || isD)) return;
+  const cur = app.querySelector(':scope > .dk-sw'); if (cur && cur.dataset.k === (isC ? 'c' : 'd')) return; if (cur) cur.remove();
+  const d = document.createElement('div'); d.className = 'dk-sw'; d.dataset.k = isC ? 'c' : 'd'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Deck or Compare');
+  d.innerHTML = `<a href="#deck"${isD ? ' class="on" aria-current="page"' : ''}>The Deck</a><a href="#compare"${isC ? ' class="on" aria-current="page"' : ''}>Compare</a>`;
+  app.prepend(d); });

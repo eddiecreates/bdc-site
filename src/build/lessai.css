@@ -1,34 +1,34 @@
-/* ---- Bug fixes ---- */
-/* Card pop-up panel: no sideways scroll on phones */
+
+
 .ppanel{width:100%!important;max-width:420px}
-/* Disabled buttons look disabled, not just faded */
+
 .go[disabled],.go:disabled{opacity:1!important;background:#1A1E25!important;color:#5D6472!important;border-color:#262B35!important;box-shadow:none!important;cursor:not-allowed!important}
-/* Locked medals: still dim, but readable */
+
 .al-b,.al-i{color:#646B78!important}
 
-/* ---- Less AI ---- */
-/* No frosted glass: solid surfaces instead */
+
+
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 header{background:#0E1014!important}
 .tkr,body .tabbar,body.mini .tabbar{background:#0B0E14!important}
 .pull.in,.fp.in,.phm,.bet-ov{background:rgba(5,7,10,.9)!important}
-/* Headline highlight: solid season colour, no shimmering gradient text */
+
 .hero-t .hl{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
-/* Nav in plain case */
+
 nav a,.tabbar a{text-transform:none!important;letter-spacing:0!important}
-/* One hover signal, no balloon zoom */
+
 .wr-mini:hover{transform:translateY(-2px) rotate(-3deg)!important}
-/* Even line breaks on headings */
+
 h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
 
-/* More gradient text gone: big week number and page titles go solid, glow kept */
+
 .hw-n b{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
 .pg-t{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important}
-/* Power mover sticker: no purple-to-blue, electric green instead */
+
 .ws-elec .tk-b{background:linear-gradient(120deg,#0B5E44,#17B26A 55%,#0B5E44)!important;background-size:100% 100%!important;animation:none!important}
-/* No glow on big titles and numbers (owner, 5 Dec) */
+
 .bdc-dc{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important;text-shadow:none!important;filter:none!important}
-:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *,.bet-fab *){text-shadow:none!important;filter:none!important}
+:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *{text-shadow:none!important;filter:none!important}
 .sts-t th{text-align:left}
 .sts-t th.r{text-align:right!important}
 .sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}

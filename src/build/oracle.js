@@ -185,7 +185,6 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 
 /* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
 const betOn = () => !(N && N >= (L.total || 99));
-function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}
@@ -271,11 +270,3 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
   o.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('.bet-r, .bet-s'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
   inp.addEventListener('input', upd);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.scrollTop = 0; o.querySelector('.bet-x').focus({ preventScroll: true }); }
-(() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return;
-    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);
-    const t = betTeaser();
-    b.innerHTML = `<span class="bf-band"><b>BADDY POWER.</b></span><span class="bf-body"><span class="bf-cols"><i>Selection</i><i>Week</i><i>Odds</i></span><span class="bf-msg">Week ${N + 1} predictions</span>${t ? `<span class="bf-fav">Fav: ${esc(t)}</span>` : ''}<span class="bf-bar" aria-hidden="true"></span></span>`;
-    b.addEventListener('click', betOpen); document.body.appendChild(b);
-    const fit = () => { const band = b.querySelector('.bf-band'), w = b.querySelector('.bf-band b'); if (!band || !w) return; w.style.fontSize = ''; let f = parseFloat(getComputedStyle(w).fontSize); while (f > 12 && w.scrollWidth > band.clientWidth - 18) { f -= 1; w.style.fontSize = f + 'px'; } };
-    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();

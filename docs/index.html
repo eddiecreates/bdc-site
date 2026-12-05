@@ -1334,7 +1334,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
 .bet,.rvl{display:flex;flex-direction:column;gap:18px}.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
-/* ===== The Bookie ===== */
+
 .bet-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .bet-stamp{transform:rotate(-8deg);border:3px solid #ff6b6b;color:#ff6b6b;border-radius:8px;padding:6px 10px;font:900 italic 15px/.95 Kanit,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85;mix-blend-mode:screen;box-shadow:inset 0 0 0 2px rgba(255,107,107,.25)}
 .bet-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
@@ -1359,7 +1359,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .bet-small{margin:0;font:500 12px/1.4 Inter,sans-serif;color:#6c7280}
 @media(max-width:860px){.bet-g{grid-template-columns:1fr}}
 @media(max-width:640px){.bet-m{padding:16px}.bet-sl{grid-template-columns:1fr 1fr}.bet-s{padding:12px}.bet-s span{font-size:16px}.bet-stamp{font-size:12px}}
-/* ===== Rivalries ===== */
+
 .rvl{max-width:980px;width:100%;margin:12px auto 0}
 .rvl-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .rvl-f{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--acc) 14%,#12151B),#12151B 60%);border:1px solid #232833}
@@ -1392,20 +1392,6 @@ body .tabbar a.on{transform:scale(1.2)}
 .rvl-r i.nm{color:#4a515e}
 @media(max-width:640px){.rvl-f,.rvl-gw{padding:16px}.rvl-vs b{font-size:22px}.rvl-vs span{font-size:32px}.rvl-r{grid-template-columns:64px repeat(var(--n),minmax(44px,1fr))}.rvl-g{min-width:calc(64px + var(--n) * 47px)}.rvl-r i{height:32px;font-size:13px}}
 
-/* ===== Baddy Power slip + pop-up ===== */
-.bet-fab{position:fixed;right:0;top:50%;z-index:55;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;
-  writing-mode:vertical-rl;transform:translate(6px,-50%) rotate(180deg);background:#F4EFE4;
-  -webkit-mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
-  mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
-  filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));transition:transform .25s cubic-bezier(.2,.9,.2,1);animation:bfIn .6s .3s cubic-bezier(.2,1.2,.3,1) both}
-.bet-fab:hover,.bet-fab:focus-visible{transform:translate(0,-50%) rotate(180deg)}
-.bet-fab:focus-visible{outline:3px solid #E5484D;outline-offset:3px}
-.bf-k{font:700 9px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#8a8478;border-left:1px dashed #c9c1b2;padding-left:6px;white-space:nowrap}
-.bf-n{font:900 italic 18px/.9 Kanit,sans-serif;color:#E5484D;white-space:nowrap}
-.bf-n br{display:none}
-.bf-t{font:700 11px/1 'Courier New',monospace;color:#15161a;background:#e8e1d2;padding:5px 3px;border-radius:2px;white-space:nowrap}
-@keyframes bfIn{from{opacity:0;transform:translate(60px,-50%) rotate(180deg)}}
-@media(max-width:760px){.bet-fab{padding:12px 8px 12px 11px;gap:6px}.bf-n{font-size:15px}.bf-t{display:none}.bf-k{font-size:8px}}
 .bet-lock,.bet-lock body{overflow:hidden}
 .bet-ov{position:fixed;inset:0;z-index:200;background:rgba(5,7,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:40px 16px;opacity:0;transition:opacity .25s}
 .bet-ov.in{opacity:1}
@@ -1421,36 +1407,12 @@ body .tabbar a.on{transform:scale(1.2)}
 @media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
 
 
-/* slip v4: a nod to a high-street betting slip. Lime header band + white paper body, rotated to sit on the right edge.
-   Only the band shows; hover slides the paper out with next week's message. */
-.bet-fab{--L:264px;--T:132px;--B:58px;all:unset;box-sizing:border-box;position:fixed;right:0;bottom:calc(64px + var(--L));z-index:55;width:var(--L);height:var(--T);display:flex;flex-direction:column;cursor:pointer;
-  transform-origin:100% 100%;transform:translateX(calc(var(--T) - var(--B))) rotate(-90deg);transition:transform .3s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));animation:bfIn .6s .3s cubic-bezier(.2,1.2,.3,1) both;
-  -webkit-mask:none;mask:none;background:none;padding:0;writing-mode:horizontal-tb;border-radius:0}
-.bet-fab:hover,.bet-fab:focus-visible{transform:translateX(0) rotate(-90deg)}
-.bet-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@keyframes bfIn{from{opacity:0;transform:translateX(var(--T)) rotate(-90deg)}}
-.bf-band{flex:none;height:var(--B);display:flex;align-items:center;justify-content:center;background:#4E9F0E;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0}
-.bf-band b{font:800 28px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;color:#fff;white-space:nowrap}
-.bf-body{flex:1;display:flex;flex-direction:column;gap:5px;padding:7px 14px 10px;background:#fff;color:#15161a}
-.bf-cols{display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:1.5px solid #15161a}
-.bf-cols i{font:800 9px/1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;text-transform:uppercase}
-.bf-msg{font:800 16px/1.05 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.03em}
-.bf-fav{font:700 12px/1 'Courier New',monospace;color:#4E9F0E}
-.bf-bar{margin-top:auto;height:12px;width:60%;background:repeating-linear-gradient(90deg,#15161a 0 2px,transparent 2px 3px,#15161a 3px 4px,transparent 4px 7px,#15161a 7px 10px,transparent 10px 11px)}
-@media(max-width:760px){.bet-fab{--L:138px;--T:34px;--B:34px;bottom:calc(env(safe-area-inset-bottom) + 92px + var(--L))}.bf-band{border-width:3px;border-bottom:0}.bf-band b{font-size:15px}.bf-body{display:none}}
-/* pop-up header: same band */
 .bet-top{background:#fff;padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
 .bet-logo{transform:none;background:#4E9F0E;padding:14px 18px;border:6px solid #fff;border-bottom:0;border-radius:14px 14px 0 0}
 .bet-logo b{font:800 34px/1 var(--bc,'Barlow Condensed'),sans-serif!important;color:#fff!important;letter-spacing:.02em}
 .bet-top p{padding:10px 18px 12px;border-top:1.5px solid #15161a;margin:0 6px;max-width:none}
 .bet-x{top:18px;right:18px;background:#fff;color:#15161a}
 @media(max-width:640px){.bet-logo b{font-size:26px!important}.bet-top{padding:0}.bet-top p{font-size:12px}}
-
-/* slip v5: white header strip with green lettering; the pop-up is a white betting slip, unlike the rest of the site */
-.bf-band{background:#fff;border:0;border-radius:6px 6px 0 0;border-bottom:2px solid #15161a}
-.bf-band b{color:#4E9F0E;font-size:42px;letter-spacing:.01em}
-.bf-body{padding-top:8px}
-@media(max-width:760px){.bf-band{border-bottom:0;border-radius:6px 6px 0 0}.bf-band b{font-size:19px}}
 .bet-ov{background:rgba(5,7,10,.78)}
 .bet-pop{max-width:680px;gap:0;padding:0;border-radius:6px;background:#fff;color:#15161a;border:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .bet-top{position:relative;display:block;padding:22px 64px 14px 26px;border-radius:0;background:#fff;border-bottom:2.5px solid #15161a;overflow:visible}
@@ -1489,16 +1451,15 @@ body .tabbar a.on{transform:scale(1.2)}
 .bet-foot p{grid-area:fine;margin:0;font:600 11px/1.4 Inter,sans-serif;color:#6b7078}
 @media(max-width:640px){.bet-top{padding:16px 54px 12px 16px}.bet-x{top:12px;right:12px;width:34px;height:34px}.bet-pop .bet{padding:0 16px}.bet-foot{padding:16px;grid-template-columns:1fr;grid-template-areas:'bp' 'stake' 'code' 'fine'}.bet-stake{justify-self:stretch}.bet-pop .bet-n{font-size:20px}}
 
-/* open: the slip flies out of the tab (bottom right) and settles with a little wobble; close: it tucks back in */
+
 .bet-ov{transition:opacity .3s ease}
 .bet-pop{transform-origin:100% 100%;transform:translate(34vw,60vh) rotate(24deg) scale(.35);opacity:0;transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .25s ease}
 .bet-ov.in .bet-pop{transform:none;opacity:1}
 .bet-ov.out{opacity:0;transition:opacity .35s ease .05s}
 .bet-ov.out .bet-pop{transform:translate(34vw,60vh) rotate(20deg) scale(.35);opacity:0;transition:transform .4s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s}
-.bet-lock .bet-fab{transform:translateX(var(--T)) rotate(-90deg)!important}
 @media(prefers-reduced-motion:reduce){.bet-pop,.bet-ov.out .bet-pop{transform:none!important;transition:opacity .2s!important}}
 
-/* compact: the whole slip fits on one screen */
+
 .bet-ov{align-items:center;padding:20px 16px}
 .bet-pop{max-width:880px;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .bet-top{padding:14px 60px 10px 22px}
@@ -1529,10 +1490,6 @@ body .tabbar a.on{transform:scale(1.2)}
   .bet-pop .bet-m{padding:8px 0}.bet-pop .bet-r{min-height:32px}.bet-pop .bet-n{font-size:17px}.bet-pop .bet-o{min-width:48px;padding:4px 6px;font-size:14px}
   .bet-pop .bet-f{display:none}.bet-pop .bet-s span{font-size:14.5px}.bet-pop .bet-s{padding:5px 0}
   .bet-foot{grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'fine fine';padding:8px 14px 12px}.bet-code{display:none}.bet-stake{justify-self:end}}
-
-/* tab 30% smaller on desktop */
-@media(min-width:761px){.bet-fab{--L:185px;--T:92px;--B:41px}
-.bf-band b{font-size:30px}.bf-body{gap:3px;padding:5px 10px 7px}.bf-cols{padding-bottom:3px}.bf-cols i{font-size:7px}.bf-msg{font-size:12px}.bf-fav{font-size:9px}.bf-bar{height:8px}}
 
 @media(max-width:760px){
 .modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
@@ -1625,14 +1582,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .rg-b b{color:var(--acc)}
 .rg-plus{display:none;font:900 italic 40px/1 Kanit,sans-serif;color:var(--muted);font-style:normal}
 @media (max-width:560px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-b{grid-column:span 1}.rg-t b{font-size:44px}.rg-plus{display:none}.bkr-g b{font-size:32px}}
-@media (max-width:760px){
-  .bet-fab{transform:none!important;width:auto!important;height:32px!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;animation:bfInM .5s .3s cubic-bezier(.2,.9,.2,1) both!important}
-  .bet-fab:hover,.bet-fab:focus-visible{transform:none!important}
-  .bet-fab .bf-band{height:32px!important;padding:0 10px 0 12px;border:3px solid #fff!important;border-right:0!important;border-radius:6px 0 0 6px!important}
-  .bet-fab .bf-band b{font-size:15px!important}
-  .bet-lock .bet-fab{transform:translateX(110%)!important}
-}
-@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}.pwo-h,.bet-top p{color:#8f95a1!important}
+.pwo-h,.bet-top p{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
 .att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
@@ -1720,22 +1670,22 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sl-tag.sl-tag3>span,.sl-tag.sl-tag3>b{flex:1 1 0}
 .sl-tag.sl-tag3>b{text-align:right}
 
-/* Season stats: position + movement since last week */
+
 .sts-t td.sts-pos{white-space:nowrap}.sts-pos b{display:inline-block;min-width:22px;font-weight:700}
 .sts-mv{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;color:#7E8593}.sts-mv.up{color:#3DDC84}.sts-mv.dn{color:#FF5A5F}.sts-mv.nw{color:var(--acc)}
 .sts-t td.sts-pos{position:static!important;background:transparent!important;font-size:15px;width:64px}
 @media(max-width:760px){.sts-t td:nth-child(2){position:sticky;left:0;background:#12151B;z-index:1}}
-/* phone tidy (owner, 5 Dec 2026) */
+
 .cmpm button{white-space:nowrap}
 @media(max-width:760px){
-  /* Season stats: Pos + Player stay frozen on the left while the rest scrolls under them */
+  
   .sts-t th:nth-child(1),.sts-t td:nth-child(1){position:sticky!important;left:0;z-index:2;background:#12151B!important;width:44px;min-width:44px;max-width:44px;box-sizing:border-box}
   .sts-t th:nth-child(2),.sts-t td:nth-child(2){position:sticky!important;left:44px;z-index:2;background:#12151B!important;box-shadow:6px 0 8px -6px rgba(0,0,0,.8)}
   .sts-t td.sts-pos{padding-left:10px;padding-right:0}.sts-t th:nth-child(1) button{padding-left:10px;padding-right:0}
   .sts-pos .sts-mv{display:block;margin:2px 0 0}
 }
 @media(max-width:560px){
-  /* Deck: #N and pts on one line, Full career full width underneath, nothing spills into the next sleeve */
+  
   .sl-tag.sl-tag3{flex-wrap:wrap!important;row-gap:8px!important;column-gap:6px!important;padding:0 2px}
   .sl-tag.sl-tag3>span{flex:1 1 auto;order:1;font-size:12px}
   .sl-tag.sl-tag3>b{flex:1 1 auto;order:2;font-size:16px}
@@ -1743,18 +1693,18 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
   .bd-grid{gap:14px!important}
 }
 @media(min-width:761px){.wkp.wkp-bal{display:grid!important;grid-template-columns:repeat(var(--wkc),max-content);justify-content:center}}
-/* 561-760px: the winner's card beside the stickers (2 x 2), instead of the big card dropping below them */
+
 @media (min-width:561px) and (max-width:760px){
   #app .hero .hero-c.hero-big.d-only{display:none!important}
   .wst-card{display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);z-index:2;grid-row:span 2}
   .wst-card>.pcard{zoom:1.38}
   .hero-x .tks.wst{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)!important;max-width:640px!important;width:100%;margin-inline:auto;align-items:center}
 }
-/* Baddy Power slip: column titles as big as The bookie's record */
+
 .bet-m h3{font:800 24px/1 'Barlow Condensed',sans-serif!important;letter-spacing:.02em!important;text-transform:uppercase;align-items:end;padding-bottom:8px!important}
 .bet-m h3::after{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;padding-bottom:3px}
 .bet-s small.sc-s{color:#4E9F0E!important}.bet-s small.sc-w{color:#c2333a!important}
-/* Baddy Power calculator */
+
 .bet-r,.bet-s{cursor:pointer;transition:background .15s}
 .bet-r:hover,.bet-s:hover{background:#f3f4f1!important}
 .bet-r.sel,.bet-s.sel{background:#eaf5e0!important;box-shadow:inset 3px 0 0 #4E9F0E}
@@ -1771,7 +1721,7 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-calc .bc-out{background:#4E9F0E;border-color:#4E9F0E}.bet-calc .bc-out small{color:#eaf5e0}
 .bet-calc .bc-out b{font:800 24px/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
 @media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr}.bet-calc .bc-pick{grid-column:1/-1}}
-/* Baddy Power: real (pretend) bets */
+
 .bet-calc{grid-template-columns:minmax(0,1fr) auto auto auto!important}
 .bet-calc .bc-in span i{font-style:normal;font-size:13px;margin-left:4px;color:#6b7280}
 .bet-calc .bc-go{border:0;border-radius:4px;padding:0 18px;background:#15161a;color:#fff;font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;min-height:56px}
@@ -1814,14 +1764,14 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-login.hi{background:#eaf5e0;border-color:#4E9F0E}
 .bet-login.hi b{font-size:22px;color:#4E9F0E}
 .bet-login.hi span{font:600 14px Inter,sans-serif;color:#15161a}
-/* account bar under the slip title */
+
 .bet-pop>.bet-acct{display:flex;align-items:center;gap:12px;margin:0;padding:12px 26px;border-bottom:2px solid #15161a;background:#f7f7f4;font:600 14px/1.2 Inter,sans-serif;color:#15161a}
 .bet-pop>.bet-acct:empty{display:none}
 .bet-pop>.bet-acct .ba-bal{font:800 22px/1 'Barlow Condensed',sans-serif;color:#4E9F0E}
 .bet-pop>.bet-acct .ba-in{margin-left:auto;border:0;border-radius:4px;padding:9px 16px;background:#4E9F0E;color:#fff;font:800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
 .bet-pop>.bet-login{margin:0;border-width:0 0 2px;border-radius:0;padding:12px 26px}
 @media(max-width:560px){.bet-pop>.bet-acct,.bet-pop>.bet-login{padding:10px 16px}}
-/* two slips: Baddy Power in front, Leaderboard tucked behind (tap the back one to swap) */
+
 .bet-stack{position:relative;width:100%;max-width:1040px;margin:58px auto 0;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
 .bet-stack>.bet-pop{grid-area:1/1;max-width:none!important;min-width:0}
 .bet-ov .bet-stack>.bet-pop{transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
@@ -1840,10 +1790,10 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 @media(max-width:560px){.bet-stack{margin-top:46px}.bet-ov.in .bet-stack>.bet-pop.is-back{transform:translate(8px,-44px) rotate(1.4deg)}}
 .bet-ov{overflow-x:hidden}
 
-/* a soft shadow where the front slip sits on the back one (beats mixed.css's no-shadow rule) */
+
 .bet-ov.in .bet-stack>:is(.bet-pop.is-front,#bs-x){box-shadow:0 -6px 18px rgba(0,0,0,.28),0 20px 50px rgba(0,0,0,.45)!important}
 .bet-ov.in .bet-stack>:is(.bet-pop.is-back,#bs-x){box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
-/* PIN check for card changes */
+
 .pin-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.72)}
 .pin-b{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:#171A20;border:1px solid #252A33;color:var(--ink)}
 .pin-b b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
@@ -1852,7 +1802,7 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .pin-b div{display:flex;gap:8px;justify-content:flex-end}
 .pin-b button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #2E333D;background:#0E1014;color:var(--ink);font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
 .pin-b button[type=submit]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
-/* Baddy Power strip on Home: countdown + bet of the week */
+
 .bp-strip{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;width:100%;margin:22px 0 4px;padding:14px 18px;border-radius:12px;background:#f7f7f4;color:#15161a;cursor:pointer;border-left:6px solid #4E9F0E}
 .bp-strip:hover{background:#fff}.bp-strip:focus-visible{outline:2px solid #4E9F0E;outline-offset:2px}
 .bp-strip small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#4E9F0E;margin-bottom:5px}
@@ -1861,28 +1811,30 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bps-r small{color:#c2333a}
 .bp-strip.shut{border-left-color:#c2333a}.bp-strip.shut .bps-l small{color:#c2333a}
 @media(max-width:760px){.bp-strip{grid-template-columns:1fr;gap:10px;text-align:center}.bps-r{padding:10px 0 0;border-left:0;border-top:1.5px dashed #c9ccd2}.bps-t{font-size:20px;white-space:normal}}
-/* betting badges */
+
 .bpb{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:99px;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
 .bpb-top{background:#4E9F0E;color:#fff}.bpb-lucky{background:#2d6cdf;color:#fff}.bpb-skint{background:#c2333a;color:#fff}.bpb-friend{background:#15161a;color:#f4efe4}
 .bp-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px;font:600 13px Inter,sans-serif;color:var(--muted)}
 .bp-line b{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--ink)}.bp-line .bpb{margin-left:0}
-/* soft fade between pages (phones) */
+
 @media(max-width:760px){#app.pg-in{animation:pgin .24s cubic-bezier(.2,.8,.2,1)}}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#app.pg-in{animation:none}}
-/* the tick */
+
 .bdc-tick{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:99px;background:#4E9F0E;display:grid;place-items:center;pointer-events:none;animation:tickpop 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
 .bdc-tick svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:tickdraw .35s .12s ease-out forwards}
 .bet-calc .bc-go{position:relative}
 @keyframes tickpop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes tickdraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.bdc-tick{animation:none}.bdc-tick svg{animation:none;stroke-dashoffset:0}}
-@media (max-width:760px){
-  .bet-fab{transition:transform .28s cubic-bezier(.2,.9,.2,1)}
-  body.bf-away .bet-fab{transform:translateX(115%)!important}
-  body.at-home .bet-fab{display:none!important}
-}
-@media (max-width:760px) and (prefers-reduced-motion:reduce){.bet-fab{transition:none}}
+/* Deck / Compare switch */
+.dk-sw{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 22px;padding:4px;border-radius:999px;background:var(--pan,#14161C);border:1px solid var(--pan-b,#262a33)}
+.dk-sw a{padding:10px 18px;border-radius:999px;font:700 14px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted,#9aa0aa);text-decoration:none;min-height:24px;display:flex;align-items:center}
+.dk-sw a.on{background:var(--acc);color:#111}
+.dk-sw a:not(.on):hover{color:var(--ink,#fff)}
+.dk-sw a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:760px){.dk-sw{margin:0 auto 18px}}
+body.bp-off .nav-bp{display:none!important}
 
 
 /* wrapped */
@@ -1972,37 +1924,37 @@ html.cg-open,html.cg-open body{overflow:hidden!important;overscroll-behavior:non
 
 
 /* lessai */
-/* ---- Bug fixes ---- */
-/* Card pop-up panel: no sideways scroll on phones */
+
+
 .ppanel{width:100%!important;max-width:420px}
-/* Disabled buttons look disabled, not just faded */
+
 .go[disabled],.go:disabled{opacity:1!important;background:#1A1E25!important;color:#5D6472!important;border-color:#262B35!important;box-shadow:none!important;cursor:not-allowed!important}
-/* Locked medals: still dim, but readable */
+
 .al-b,.al-i{color:#646B78!important}
 
-/* ---- Less AI ---- */
-/* No frosted glass: solid surfaces instead */
+
+
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 header{background:#0E1014!important}
 .tkr,body .tabbar,body.mini .tabbar{background:#0B0E14!important}
 .pull.in,.fp.in,.phm,.bet-ov{background:rgba(5,7,10,.9)!important}
-/* Headline highlight: solid season colour, no shimmering gradient text */
+
 .hero-t .hl{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
-/* Nav in plain case */
+
 nav a,.tabbar a{text-transform:none!important;letter-spacing:0!important}
-/* One hover signal, no balloon zoom */
+
 .wr-mini:hover{transform:translateY(-2px) rotate(-3deg)!important}
-/* Even line breaks on headings */
+
 h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
 
-/* More gradient text gone: big week number and page titles go solid, glow kept */
+
 .hw-n b{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
 .pg-t{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important}
-/* Power mover sticker: no purple-to-blue, electric green instead */
+
 .ws-elec .tk-b{background:linear-gradient(120deg,#0B5E44,#17B26A 55%,#0B5E44)!important;background-size:100% 100%!important;animation:none!important}
-/* No glow on big titles and numbers (owner, 5 Dec) */
+
 .bdc-dc{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important;text-shadow:none!important;filter:none!important}
-:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *,.bet-fab *){text-shadow:none!important;filter:none!important}
+:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *{text-shadow:none!important;filter:none!important}
 .sts-t th{text-align:left}
 .sts-t th.r{text-align:right!important}
 .sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}
@@ -2051,9 +2003,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 <div class="brand"><a href="#home" class="bdc" id="stitle" aria-label="Bad Darts Club home"><span class="bdc-bad" aria-hidden="true">BAD</span><span class="bdc-r"><span class="bdc-dc">Darts Club</span><span class="bdc-sub" id="ssub"></span></span></a></div>
 <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav id="nav" aria-label="Main">
-<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#compare">Compare</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>
+<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>
 </nav>
-</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg>Compare</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
+</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M15 6v2M15 11v2M15 16v2"/></svg>BP</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
 <main><div class="wrap" id="app"><div class="sk" aria-busy="true" aria-label="Loading the latest results"><div class="sk-hero"><div class="sk-l"><i class="sk-b sk-k"></i><i class="sk-b sk-big"></i><i class="sk-b sk-h"></i><i class="sk-b sk-h2"></i><div class="sk-tks"><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i></div></div><i class="sk-b sk-card"></i></div><div class="sk-pan"><i class="sk-b sk-pt2"></i><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div></div></div></div></main>
 <div id="modal"></div>
 <script>
@@ -3100,7 +3052,6 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 
 /* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
 const betOn = () => !(N && N >= (L.total || 99));
-function betTeaser() { try { const M = orcModel(); if (!M) return ''; const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)); return `${M.ps[i]} ${orcOf(orcOdds(R.win1[i]))}`; } catch (e) { return ''; } }
 function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
   const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
   o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}${bookieRecordSlip()}
@@ -3186,14 +3137,6 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
   o.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('.bet-r, .bet-s'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
   inp.addEventListener('input', upd);
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.scrollTop = 0; o.querySelector('.bet-x').focus({ preventScroll: true }); }
-(() => { const mk = () => { if (!betOn() || document.getElementById('betfab')) return;
-    const b = document.createElement('button'); b.id = 'betfab'; b.type = 'button'; b.className = 'bet-fab'; b.setAttribute('aria-label', `Open Baddy Power: predictions and odds for week ${N + 1}`);
-    const t = betTeaser();
-    b.innerHTML = `<span class="bf-band"><b>BADDY POWER.</b></span><span class="bf-body"><span class="bf-cols"><i>Selection</i><i>Week</i><i>Odds</i></span><span class="bf-msg">Week ${N + 1} predictions</span>${t ? `<span class="bf-fav">Fav: ${esc(t)}</span>` : ''}<span class="bf-bar" aria-hidden="true"></span></span>`;
-    b.addEventListener('click', betOpen); document.body.appendChild(b);
-    const fit = () => { const band = b.querySelector('.bf-band'), w = b.querySelector('.bf-band b'); if (!band || !w) return; w.style.fontSize = ''; let f = parseFloat(getComputedStyle(w).fontSize); while (f > 12 && w.scrollWidth > band.clientWidth - 18) { f -= 1; w.style.fontSize = f + 'px'; } };
-    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); addEventListener('resize', fit); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mk, 600)); else setTimeout(mk, 600); })();
 
 function histHTML(h, fin) {
   const medal = i => i < 3 ? `<span class="hm hm${i + 1}">${i + 1}</span>` : `<span class="hm">${i + 1}</span>`;
@@ -3619,13 +3562,18 @@ addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(pref
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
 
-/* phone Baddy Power tab: hides while scrolling down, back on scroll up (Home hides it: the banner does the job) */
-(() => { let y = scrollY, acc = 0;
-  addEventListener('scroll', () => { const n = scrollY, d = n - y; y = n;
-    if (n < 80) { acc = 0; document.body.classList.remove('bf-away'); return; }
-    acc = (d > 0) === (acc > 0) ? acc + d : d;
-    if (acc > 24) document.body.classList.add('bf-away'); else if (acc < -24) document.body.classList.remove('bf-away'); }, { passive: true });
-  addEventListener('hashchange', () => document.body.classList.remove('bf-away')); })();
+/* BP (header + tab bar) opens the Baddy Power slip; Compare lives as a tab inside the Deck */
+document.addEventListener('click', e => { const a = e.target.closest('a[href="#bp"]'); if (!a) return; e.preventDefault();
+  const m = document.getElementById('menu'); if (document.body.classList.contains('nav-open') && m) m.click();
+  if (typeof betOpen === 'function' && betOn()) betOpen(); }, true);
+BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), isD = /^#deck(\/|$)/.test(h);
+  document.body.classList.toggle('bp-off', !(typeof betOn === 'function' && betOn()));
+  if (isC) document.querySelectorAll('#nav a[href="#deck"]:not(.on), #tabbar a[href="#deck"]:not(.on)').forEach(a => a.classList.add('on'));
+  const app = document.getElementById('app'); if (!app || !(isC || isD)) return;
+  const cur = app.querySelector(':scope > .dk-sw'); if (cur && cur.dataset.k === (isC ? 'c' : 'd')) return; if (cur) cur.remove();
+  const d = document.createElement('div'); d.className = 'dk-sw'; d.dataset.k = isC ? 'c' : 'd'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Deck or Compare');
+  d.innerHTML = `<a href="#deck"${isD ? ' class="on" aria-current="page"' : ''}>The Deck</a><a href="#compare"${isC ? ' class="on" aria-current="page"' : ''}>Compare</a>`;
+  app.prepend(d); });
 
 /* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
 (function () {
@@ -4471,6 +4419,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='ae8b7e096d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='085c855ff3';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
