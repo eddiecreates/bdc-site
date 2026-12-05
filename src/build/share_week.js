@@ -70,9 +70,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonExtras() {
   if (!N) return '';
   const recs = seasonRecs();
-  return `<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
-${pwrTable()}
-${peakPowerHTML()}
+  const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
+  return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
+${folder('power', [['power', 'Power table', pwrTable()], ['peak', 'Peak power', peakPowerHTML()]])}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
 }
 window.drawWeek = drawWeek; window.shareWeek = shareWeek;

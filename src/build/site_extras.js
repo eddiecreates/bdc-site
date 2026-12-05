@@ -7,8 +7,11 @@ function weekPicker(sel) {
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
 }
 const BKFAV = {};
+const BK_LS = () => `bdc_bk:${String(L.season || SEASON)}:${N}`;
+try { Object.assign(BKFAV, JSON.parse(localStorage.getItem(BK_LS()) || '{}')); } catch (e) {}
 function bookieFav(wi) {
   if (wi in BKFAV) return BKFAV[wi];
+  setTimeout(() => { try { localStorage.setItem(BK_LS(), JSON.stringify(BKFAV)); } catch (e) {} }, 0);
   let out = null;
   try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 20000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
     const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
@@ -72,3 +75,20 @@ function statsTable() {
   return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Tap a column to sort. Top of each column highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
+
+function bookieRecordSlip() {
+  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
+  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
+  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
+  return `<div class="bsr"><div class="bsr-h"><b>The bookie's record</b><span>How our favourite actually did, ${esc(SEASON)}</span></div><div class="bsr-g"><div><b>${won}<small>/${ws.length}</small></b><span>Favourites won</span></div><div><b>${pct}%</b><span>Strike rate</span></div><div><b>${pod}</b><span>Made the podium</span></div></div><p class="bsr-v">${verdict}</p></div>`;
+}
+/* ---------- folder tabs: one section, a tab per panel ---------- */
+function folder(id, tabs) {
+  const on = (FOLD[id] && tabs.some(t => t[0] === FOLD[id])) ? FOLD[id] : tabs[0][0];
+  return `<section class="fld" data-fld="${id}"><div class="fld-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="fld-t${k === on ? ' on' : ''}" aria-selected="${k === on}" data-fld-t="${k}">${l}</button>`).join('')}</div><div class="fld-body">${tabs.map(([k, , h]) => `<div class="fld-p" data-fld-p="${k}"${k === on ? '' : ' hidden'}>${h}</div>`).join('')}</div></section>`;
+}
+const FOLD = {};
+document.addEventListener('click', e => { const t = e.target.closest('[data-fld-t]'); if (!t) return; const f = t.closest('[data-fld]'), k = t.dataset.fldT; FOLD[f.dataset.fld] = k;
+  f.querySelectorAll('[data-fld-t]').forEach(b => { const o = b.dataset.fldT === k; b.classList.toggle('on', o); b.setAttribute('aria-selected', o); });
+  f.querySelectorAll('[data-fld-p]').forEach(p => { p.hidden = p.dataset.fldP !== k; });
+  if (k === 'graph' && document.getElementById('race')) { try { drawRace(); } catch (x) {} } });
