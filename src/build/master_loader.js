@@ -47,7 +47,7 @@ async function loadSheet(S) {
   const nightsOf = s => weeksR.filter(r => sn(r) === s.no && wkn(r) !== null).sort((a, b) => wkn(a) - wkn(b)).map(n => {
     const w = wkn(n), rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
     const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
-    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'],
+    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'], bets: String(n['Bookie specials'] || '').split(/\n+/).map(x => x.split('|').map(y => y.trim())).filter(x => x[0] && x[1]),
       tv: num(n['Top score']), by, top: num(n['Top score']) !== null ? { v: num(n['Top score']), p: by.join(' & ') } : null,
       hiAvg: num(n['Highest average']) !== null ? { v: num(n['Highest average']), p: n['Highest average by'] } : null,
       flair: n['Flair player'] || null, flairWhy: n['Flair reason'] || '',

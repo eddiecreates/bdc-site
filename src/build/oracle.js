@@ -150,14 +150,16 @@ function bookieHTML() {
     at('Eddie') ? ['Eddie to mention his lead before the first dart', [1, 10]] : null,
     [`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['A dart to hit the floor', [1, 4]],
     ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
-  const nv = []; while (nv.length < 2 && nv.length < nov.length) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
+  /* this week's topical bets, written with the results (Weeks tab, Bookie specials: one "bet | odds" per line) */
+  const top = ((L.nights[N - 1] || {}).bets || []).map(([t, o]) => [t, o]);
+  const nv = [], pool = top.length ? top : nov, take = top.length ? 3 : 2; while (nv.length < take && nv.length < pool.length) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
   const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${scope(k)} · ${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
-  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, orcOf(f), 'nov')));
+  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov')));
   const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p))));
-  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? 3 : 2, want - real.length));
+  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? (top.length ? 4 : 3) : 2, want - real.length));
   const spec = real.slice(0, want - nFun).concat(fun.slice(0, nFun)).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
