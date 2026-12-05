@@ -14,9 +14,11 @@ function bpxMarkets() {
   const t = document.createElement('template'); t.innerHTML = h; const q = s => [...t.content.querySelectorAll(s)];
   const win = q('.bet-l > .bet-r').map(r => { const n = r.querySelector('.bet-n'), m = r.querySelector('.bet-in, .bet-out');
     return { name: (n.firstChild || {}).textContent.trim(), fav: r.classList.contains('fav'), mv: m ? { up: m.classList.contains('bet-in'), t: m.textContent } : null, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk }; });
-  const sp = q('.bet-s').map(r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; });
+  const rd = r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; };
+  const jk = q('.bet-jl .bet-s').map(rd);
+  const sp = q('.bet-sl .bet-s').map(r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; });
   const groups = q('.bet-grp').map(g => ({ h: g.dataset.h, sub: g.dataset.sub, rows: [...g.querySelectorAll('.bet-r')].map(r => ({ name: r.querySelector('.bet-n').textContent.trim(), lbl: r.dataset.lbl, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk })) }));
-  return { win, sp, groups };
+  return { win, sp, groups, jk };
 }
 /* one shape for bets, from the script (live) or the sheet (instant) */
 function bpxBets() {
@@ -29,20 +31,21 @@ const bpxCloses = () => BPX.bk && BPX.bk.closes ? +BPX.bk.closes : (typeof bpClo
 
 function bpPage() {
   const M = bpxMarkets(), wk = N + 1;
-  const tabs = (M ? [['wk', `Week ${wk}`], ['sp', 'Specials']] : []).concat([['book', 'The book'], ['lb', 'Table'], ['my', 'My bets']]);
+  const tabs = (M ? [['wk', `Week ${wk}`], ['sp', 'Specials'], ['jk', 'Off the board']] : []).concat([['book', 'The book'], ['lb', 'Table'], ['my', 'My bets']]);
   if (!tabs.some(t => t[0] === BPX.tab)) BPX.tab = tabs[0][0];
   const row = (grp, mk, lbl, odds, warn, inner, cls) => `<button type="button" class="bpx-r${cls ? ' ' + cls : ''}" data-grp="${esc(grp)}" data-mk="${esc(mk)}" data-lbl="${esc(lbl)}" data-odds="${esc(odds)}"${warn ? ` data-warn="${esc(warn)}"` : ''} aria-pressed="false">${inner}<b class="bpx-o">${esc(odds)}</b></button>`;
   const winP = M ? `<div class="bpx-mh"><h2>To win week ${wk}</h2><span>Odds</span></div><div class="bpx-l">${M.win.map(r => row('win', r.mk, `${r.name} to win week ${wk}`, r.odds, '',
     `<span class="bpx-n"><b>${esc(r.name)}</b>${r.fav ? '<small class="bpx-fav">Favourite</small>' : ''}${r.mv ? `<em class="${r.mv.up ? 'up' : 'dn'}">${esc(r.mv.t)}</em>` : ''}</span>`, r.fav ? 'fav' : '')).join('')}</div>${M.groups.map(g => `<div class="bpx-mh"><h2>${esc(g.h)}</h2><span>Odds</span></div>${g.sub ? `<p class="bpx-sub">${esc(g.sub)}</p>` : ''}<div class="bpx-l">${g.rows.map(r => row(r.mk.split(':')[0], r.mk, r.lbl, r.odds, '', `<span class="bpx-n"><b>${esc(r.name)}</b></span>`)).join('')}</div>`).join('')}` : '';
   const spP = M ? `<div class="bpx-mh"><h2>Specials</h2><span>Odds</span></div><div class="bpx-l">${M.sp.map(r => row(r.mk === 'joke' ? 'joke:' + r.t : r.mk, r.mk, r.t, r.odds, r.warn,
     `<span class="bpx-n"><small class="bpx-sc ${r.season ? 's' : 'w'}">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`, 'sp')).join('')}</div>` : '';
+  const jkP = M ? `<div class="bpx-mh"><h2>Off the board</h2><span>Odds</span></div><p class="bpx-sub">Things that definitely, probably, maybe happen on a darts week. Singles only (no accas), and the bookie decides what came in once he's heard the gossip.</p><div class="bpx-l">${M.jk.map(r => row('joke:' + r.t, 'joke', r.t, r.odds, '', `<span class="bpx-n"><small class="bpx-sc w">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`, 'sp')).join('')}</div>` : '';
   const shut = !M ? `<p class="bpx-shut">${N >= (L.total || 99) ? `The season's over, so the bookie's shut. Prices are back when the next season starts. The final standings are in the Table.` : 'No prices this week.'}</p>` : '';
   const pane = (k, html) => `<section class="bpx-p" id="bpx-p-${k}" role="tabpanel" aria-labelledby="bpx-t-${k}" data-bpx-p="${k}"${BPX.tab === k ? '' : ' hidden'}>${html}</section>`;
   return `<div class="bpx" id="bpx">
 <div class="bpx-hd"><div class="bpx-brand"><h1>BADDY POWER.</h1><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p></div><div class="bpx-hr"><div class="bpx-clock" data-bpx-clock aria-live="off"></div><button type="button" class="bpx-how" data-bpx-how>How it works</button></div></div>
 ${typeof simPanel === 'function' ? simPanel() : ''}<div class="bpx-acct" data-bpx-acct></div>
 <div class="bpx-tabs" role="tablist" aria-label="Baddy Power">${tabs.map(([k, l]) => `<button type="button" role="tab" id="bpx-t-${k}" aria-controls="bpx-p-${k}" aria-selected="${k === BPX.tab}" data-bpx-t="${k}">${l}</button>`).join('')}</div>
-${shut}${M ? pane('wk', winP) + pane('sp', spP) : ''}${pane('book', '<div data-bpx-book></div>')}${pane('lb', `<div data-bpx-lb></div>${typeof bookieRecordSlip === 'function' ? bookieRecordSlip() : ''}`)}${pane('my', '<div data-bpx-my></div>')}
+${shut}${M ? pane('wk', winP) + pane('sp', spP) + pane('jk', jkP) : ''}${pane('book', '<div data-bpx-book></div>')}${pane('lb', `<div data-bpx-lb></div>${typeof bookieRecordSlip === 'function' ? bookieRecordSlip() : ''}`)}${pane('my', '<div data-bpx-my></div>')}
 <p class="bpx-fine">For entertainment only. No money changes hands. Please throw responsibly. Our accountant is shit: payouts come anywhere from 1 to 72 hours after the results.</p>
 </div>`;
 }
@@ -174,7 +177,7 @@ function bpxSlipGate() {
   s.querySelector('.bps-ret b').textContent = d ? bpxBB(st * d) : '—';
   const set = (dis, label, m, calm) => { go.disabled = dis; go.textContent = label; msg.textContent = m || ''; msg.classList.toggle('calm', !!calm); };
   const bk = BPX.bk, a = BPX.acct, acca = BPX.picks.length > 1;
-  if (acca && BPX.picks.some(p => p.mk.startsWith('joke'))) return set(true, 'Place bet', "Joke bets can't go in an acca: the accountant can't cope. Take it out or bet it on its own.");
+  if (acca && BPX.picks.some(p => p.mk.startsWith('joke'))) return set(true, 'Place bet', "Off the board bets are singles only: the accountant can't cope. Take it out or bet it on its own.");
   if (!bk) return set(true, 'Place bet', BPX.err || 'Checking the bookie…', true);
   if (!bk.live) return set(true, 'Place bet', `Betting opens in Season ${bk.start.season}. Until then it's just maths.`, true);
   if (bk.closes && Date.now() > bk.closes) return set(true, 'Closed', `Betting closed at 12 noon for week ${bk.week}.`, true);
@@ -214,10 +217,10 @@ function bpxHow() {
 <li><b>Baddy Bucks.</b> Everyone gets 100 BB at the start of each season, plus 10 BB for every week you play. No real money, ever.</li>
 <li><b>Logging in.</b> Your 4-digit PIN is all you need. The site remembers you on that phone.</li>
 <li><b>Betting.</b> Tap a price to add it to your slip, pick a stake and place it. Bets close at 12 noon on Friday.</li>
-<li><b>Accas.</b> Add 2 to 6 picks and they become one accumulator: the odds multiply, but every pick has to come in. One pick per market and per player, and no joke bets.</li>
+<li><b>Accas.</b> Add 2 to 6 picks and they become one accumulator: the odds multiply, but every pick has to come in. One pick per market and per player. Off the board bets are singles only.</li>
 <li><b>Changed your mind?</b> Cancel a bet in My bets within an hour of placing it (before the Friday deadline) and get your stake back.</li>
 <li><b>No throwing.</b> You can't bet against yourself: your own no-show, missing the top 3, scoring one point, or finishing 2nd in a forecast.</li>
-<li><b>Payouts.</b> Real markets settle from the results. Joke bets go to the accountant, who asks what happened. He's shit, so it takes 1 to 72 hours.</li>
+<li><b>Payouts.</b> Week, Specials and accas settle from the results. Off the board bets go to the accountant, who asks what happened. He's shit, so it takes 1 to 72 hours.</li>
 <li><b>Skint?</b> Under 10 BB you can beg the bookie for 20 BB, three times a season.</li>
 <li><b>The prize.</b> The top punter when the season ends wins that season's Baddy card style: neon green dollars on your card.</li>
 </ul><button type="button" class="bpx-btn" data-bpm-ok>Got it</button>`, 'How Baddy Power works');
@@ -245,7 +248,7 @@ document.addEventListener('click', e => {
   const p = e.target.closest('#bpx'); if (!p) return;
   const t = e.target.closest('[data-bpx-t]'); if (t) { BPX.tab = t.dataset.bpxT;
     p.querySelectorAll('[data-bpx-t]').forEach(b => b.setAttribute('aria-selected', b === t)); p.querySelectorAll('[data-bpx-p]').forEach(s => s.hidden = s.dataset.bpxP !== BPX.tab);
-    const sl = document.getElementById('bpx-slip'); if (sl) { const tb = document.getElementById('tabbar'); sl.style.setProperty('--tbh', (tb && tb.getClientRects().length && getComputedStyle(tb).position === 'fixed' ? tb.offsetHeight : 0) + 'px'); sl.classList.toggle('tuck', !['wk', 'sp'].includes(BPX.tab)); } return; }
+    const sl = document.getElementById('bpx-slip'); if (sl) { const tb = document.getElementById('tabbar'); sl.style.setProperty('--tbh', (tb && tb.getClientRects().length && getComputedStyle(tb).position === 'fixed' ? tb.offsetHeight : 0) + 'px'); sl.classList.toggle('tuck', !['wk', 'sp', 'jk'].includes(BPX.tab)); } return; }
   const r = e.target.closest('.bpx-r'); if (r) { bpxPick(r); return; }
   const li = e.target.closest('[data-bpx-in]'); if (li) { const ac = p.querySelector('[data-bpx-acct]'); ac.scrollIntoView({ block: 'nearest' }); bpxLogin(ac); return; }
   if (e.target.closest('[data-bpx-out]')) { bpxSave(null); bpxDraw(); return; }

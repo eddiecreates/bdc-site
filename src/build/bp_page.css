@@ -207,3 +207,4 @@ body.bpx-slipping .bpx{padding-bottom:330px}
 .sim-last{margin:0;font:500 14px/1.45 Inter,sans-serif;color:#C9CED4}.sim-last b{color:#F2F4F6}
 .sim-cardw{display:flex;justify-content:center;padding:8px 0}
 .bpm-card h2{color:#39FF14;text-shadow:0 0 12px rgba(57,255,20,.5)}
+@media (max-width:560px){.bpx-tabs button{flex:none!important;padding:12px 10px 11px!important}.bpx-tabs{mask-image:linear-gradient(90deg,#000 85%,transparent)}}
