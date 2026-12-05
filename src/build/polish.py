@@ -1302,6 +1302,26 @@ rep("document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key
     "document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });\ndocument.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]'))")
 
 
+# ---- Player pages + links to everything (owner request 5 Dec 2026) ----
+_D = os.path.dirname(os.path.abspath(__file__))
+_pjs = open(os.path.join(_D, 'player_page.js'), encoding='utf-8').read()
+_pcss = open(os.path.join(_D, 'player_page.css'), encoding='utf-8').read()
+rep('/* ---------- router ---------- */', _pjs + '\n/* ---------- router ---------- */')
+rep('const PAGES = { home, deck, nights, compare, archive, rules };', 'const PAGES = { home, deck, nights, compare, archive, rules, player: playerPage };')
+rep("let key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';",
+    "const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\\//.test(HK) ? 'player' : /^week-\\d+$/.test(HK) ? 'nights' : /^compare\\/.+-v-.+$/.test(HK) ? 'compare' : 'home';\n  if (/^week-\\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }\n  if (/^compare\\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } }")
+rep("a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key))",
+    "a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key))")
+# pop-ups: card only, flippable, plus a Full career button
+rep("""<div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div></div>${careerPanel(p)}</div>`;""",
+    """<div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${fullBtn(p)}</div></div>`;""")
+rep("if (!e.target.closest('.pull-c,.ppanel')) close();", "if (!e.target.closest('.pull-c,.ppanel,.full-btn')) close();")
+rep("""<button class="btn" id="mclose" style="background:#14161C">Close</button></div>${playerPanel(p)}</div></div>`;""",
+    """${fullBtn(p)}<button class="btn" id="mclose" style="background:#14161C">Close</button></div></div></div>`;""")
+assert s.count('</style>') == 1
+s = s.replace('</style>', '\n/* player pages */\n' + _pcss + '\n</style>', 1)
+
+
 # ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----
 import re as _re
 _KEEP = ('pc-', 'pcard', 'stk', 'bdc-bad', 'bet-', 'ws-', '.tk', 'pq-', 'cz-', 'hof', 'plq', 'rosette')
