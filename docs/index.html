@@ -1739,11 +1739,12 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .fld + section{margin-top:40px}
 .bsr{padding-bottom:18px}
 
-.rz{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0 2px}
-.rz button{width:34px;height:34px;border-radius:8px;border:1px solid #232833;background:#0d1015;color:var(--ink);font:700 20px/1 Inter,sans-serif;cursor:pointer}
-.rz button:disabled{opacity:.35;cursor:default}
-.rz button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.rz span{font-size:12px;color:var(--muted)}
+.race-w{position:relative;padding-bottom:18px}
+.rz-h{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--muted);cursor:nwse-resize;touch-action:none;user-select:none}
+.rz-h svg{width:16px;height:16px}
+.rz-h:hover,.rz-drag .rz-h{color:var(--ink);background:#1a1e26}
+.rz-h:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rz-drag{cursor:nwse-resize;user-select:none}
 .al-c{position:relative;padding-bottom:6px}
 .al-n{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);z-index:3;padding:4px 9px;border-radius:99px;background:#0d1015;border:1px solid #2a303b;white-space:nowrap;line-height:1}
 .al-n b{font-size:15px!important}
@@ -3093,7 +3094,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonExtras() {
   if (!N) return '';
   const recs = seasonRecs();
-  const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="rz" role="group" aria-label="Graph size"><button type="button" data-rz="-1" aria-label="Smaller graph">−</button><span>Size</span><button type="button" data-rz="1" aria-label="Bigger graph">+</button></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
+  const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="race-w"><div id="race"></div><div class="rz-h" role="slider" tabindex="0" aria-label="Graph size: drag the corner to resize" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" title="Drag to resize, double-click to reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 6L6 15M15 11l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
   return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
 ${folder('power', [['power', 'Power table', pwrTable()], ['peak', 'Peak power', peakPowerHTML()]])}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
@@ -3195,8 +3196,16 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   f.querySelectorAll('[data-fld-p]').forEach(p => { p.hidden = p.dataset.fldP !== k; });
   if (k === 'graph' && document.getElementById('race')) { try { drawRace(); } catch (x) {} } });
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-rz]'); if (!b) return; const Z = [1, 1.5, 2, 2.5], i = Math.max(0, Math.min(Z.length - 1, Z.indexOf(S.raceZ || 1) + +b.dataset.rz)); S.raceZ = Z[i];
-  document.querySelectorAll('[data-rz]').forEach(x => { x.disabled = (x.dataset.rz === '-1' && i === 0) || (x.dataset.rz === '1' && i === Z.length - 1); }); drawRace(); });
+/* drag the corner to resize the Season graph (1x to 3x) */
+(() => { let st = null, raf = 0;
+  const setZ = z => { S.raceZ = Math.round(Math.max(1, Math.min(3, z)) * 100) / 100; const h = document.querySelector('.rz-h'); if (h) h.setAttribute('aria-valuenow', S.raceZ); if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawRace(); }); };
+  document.addEventListener('pointerdown', e => { const h = e.target.closest('.rz-h'); if (!h) return; e.preventDefault(); const box = document.getElementById('race'); st = { y: e.clientY, h: box.getBoundingClientRect().height || 300, z: S.raceZ || 1 }; h.setPointerCapture(e.pointerId); document.body.classList.add('rz-drag'); });
+  document.addEventListener('pointermove', e => { if (!st) return; setZ(st.z * Math.max(.2, (st.h + (e.clientY - st.y)) / st.h)); });
+  const end = () => { if (!st) return; st = null; document.body.classList.remove('rz-drag'); };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dblclick', e => { if (e.target.closest('.rz-h')) setZ(1); });
+  document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
+})();
 
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
@@ -3911,6 +3920,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='876db93227';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='28b49b68a8';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
