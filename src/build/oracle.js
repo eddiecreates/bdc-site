@@ -248,6 +248,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     if (!bk.live) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = `Betting opens in Season ${bk.start.season}. Until then it's just maths.`; return; }
     if (bk.closes && Date.now() > bk.closes) { go.disabled = true; go.textContent = 'Closed'; msg.textContent = `Betting closed at 12 noon for week ${bk.week}.`; return; }
     if (!acct) { go.disabled = false; go.textContent = 'Log in to bet'; msg.textContent = ''; return; }
+    { const k = mk.split(':')[0], a = mk.slice(mk.indexOf(':') + 1), me = x => String(x).trim().toLowerCase() === acct.player.toLowerCase();
+      if ((['show', 'miss3', 'onept'].includes(k) && me(a)) || (k === 'exa' && me(a.split('>')[1] || ''))) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = "You can't bet against yourself. Nice try."; msg.classList.remove('calm'); return; } }
     const have = bk.balances[acct.player] || 0, st = Math.floor(parseFloat(inp.value) || 0);
     const bad = sel.dataset.warn || '', note = mk === 'joke' ? "The accountant decides this one once he hears what happened." : '';
     go.disabled = !(st >= 1 && st <= have); go.textContent = bad ? 'Bet anyway' : 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : bad || note; msg.classList.toggle('calm', !bad && !!note && st <= have); };
