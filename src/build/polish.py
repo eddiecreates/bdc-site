@@ -1435,7 +1435,7 @@ s = s.replace('</style>', """@media(min-width:1001px){.rs-top:has(.rs-card){disp
 # Phone Home big title (owner, 5 Dec 2026): clears Safari's top bar, folds to the small header on scroll
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bigtitle.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 s = s.replace('</style>', """@media(max-width:760px){
-body.at-home:not(.mini) .hd{padding-top:28px;padding-bottom:14px}
+body.at-home:not(.mini) .hd{padding-top:20px;padding-bottom:12px}
 body.at-home:not(.mini) .bdc-bad{font-size:42px}
 body.at-home:not(.mini) .bdc-dc{font-size:36px}
 body.at-home:not(.mini) .bdc-sub{font-size:12px;max-width:none}
@@ -1450,7 +1450,7 @@ header .hd{justify-content:center!important}header .brand{flex:none!important;ju
 #app .hero-x .hx-act{justify-content:center!important}
 body.at-home #app .pg-t{text-align:center;display:block!important;width:100%;margin-inline:auto}body.at-home #app .pg-t::before{left:50%;transform:translateX(-50%)}
 body.at-home #app .lt-t .kick,body.at-home #app .wk-hd,body.at-home #app .wk-hd .kick{text-align:center!important;justify-content:center!important;align-items:center}
-body.at-home #app .wk-hd{flex-direction:column}body.at-home main{padding-top:12px!important}#app .hero-x{row-gap:12px!important}#app .hero-x>.hero-k,#app .hero-x>.hero-w{margin-bottom:0!important}#app .hero-x>.hx-act{margin-bottom:4px!important}#app .hero-x .hx-lede p{margin-bottom:0!important}body.at-home #app .lt-t .kick,body.at-home #app .wk-hd .kick{align-self:center!important;margin-left:0!important}body.at-home #app .lt-t>.pg-t{align-self:stretch}
+body.at-home #app .wk-hd{flex-direction:column}body.at-home main{padding-top:6px!important}#app .hero-x>.hero-k{height:0!important;overflow:hidden!important;visibility:hidden;margin:0 0 -12px!important}#app .hero-x{row-gap:12px!important}#app .hero-x>.hero-k,#app .hero-x>.hero-w{margin-bottom:0!important}#app .hero-x>.hx-act{margin-bottom:4px!important}#app .hero-x .hx-lede p{margin-bottom:0!important}body.at-home #app .lt-t .kick,body.at-home #app .wk-hd .kick{align-self:center!important;margin-left:0!important}body.at-home #app .lt-t>.pg-t{align-self:stretch}
 }
 </style>""", 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
