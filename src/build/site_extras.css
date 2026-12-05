@@ -233,8 +233,8 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-stack{position:relative;width:100%;max-width:1040px;margin-top:58px}
 .bet-ov .bet-stack>.bet-pop{transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
 .bet-ov.in .bet-stack>.bet-pop.is-front{position:relative;z-index:2;transform:none}
-.bet-ov.in .bet-stack>.bet-pop.is-back{position:absolute;top:0;left:0;right:0;z-index:1;max-height:150px;overflow:hidden;transform:translate(16px,-56px) rotate(1.6deg) scale(.97);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.bet-ov.in .bet-stack>.bet-pop.is-back:hover{transform:translate(16px,-66px) rotate(1.6deg) scale(.97)}
+.bet-ov.in .bet-stack>.bet-pop.is-back{position:absolute;top:0;bottom:0;left:0;right:0;z-index:1;overflow:hidden;transform:translate(16px,-56px) rotate(1.6deg);cursor:pointer}
+.bet-ov.in .bet-stack>.bet-pop.is-back:hover{transform:translate(16px,-66px) rotate(1.6deg)}
 .bet-ov.in .bet-stack>.bet-pop.is-back .bet-x{display:none}
 .bet-stack>.bet-pop.is-back *{pointer-events:none}
 .bet-lb .bet-pun{margin:18px 26px 26px!important}
@@ -244,5 +244,9 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-lb .bp-g i{font-size:20px;min-width:26px}
 .bet-lb .bp-g b{font-size:22px}
 .bet-lb .bp-g>div:first-child{border-width:2.5px}
-@media(max-width:560px){.bet-stack{margin-top:46px}.bet-ov.in .bet-stack>.bet-pop.is-back{transform:translate(8px,-44px) rotate(1.4deg) scale(.97)}}
+@media(max-width:560px){.bet-stack{margin-top:46px}.bet-ov.in .bet-stack>.bet-pop.is-back{transform:translate(8px,-44px) rotate(1.4deg)}}
 .bet-ov{overflow-x:hidden}
+
+/* a soft shadow where the front slip sits on the back one (beats mixed.css's no-shadow rule) */
+.bet-ov.in .bet-stack>:is(.bet-pop.is-front,#bs-x){box-shadow:0 -6px 18px rgba(0,0,0,.28),0 20px 50px rgba(0,0,0,.45)!important}
+.bet-ov.in .bet-stack>:is(.bet-pop.is-back,#bs-x){box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
