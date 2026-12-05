@@ -161,3 +161,4 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 /* Baddy Power slip: column titles as big as The bookie's record */
 .bet-m h3{font:800 24px/1 'Barlow Condensed',sans-serif!important;letter-spacing:.02em!important;text-transform:uppercase;align-items:end;padding-bottom:8px!important}
 .bet-m h3::after{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;padding-bottom:3px}
+.bet-s small.sc-s{color:#4E9F0E!important}.bet-s small.sc-w{color:#c2333a!important}
