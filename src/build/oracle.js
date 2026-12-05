@@ -54,49 +54,6 @@ function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max
 
 /* ---------- The Oracle (Home) ---------- */
 let ORC_BASE = null;
-function oracleHTML() {
-  if (!N || N >= (L.total || N)) return '';
-  const M = orcModel(); if (!M || !M.left) return '';
-  const sims = orcSims(M, M.left), R = ORC_BASE = orcRun(M, M.left, null, sims, 7919 * N + 17), out = orcOut(M);
-  const order = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a] || M.cur[b] - M.cur[a]);
-  const live = order.filter(i => !out[i]), fav = order[0], favP = R.title[fav];
-  const rows = order.filter(i => !out[i]).map(i => `<div class="orc-r ${out[i] ? 'out' : ''}" data-oi="${i}"><span class="orc-n">${esc(M.ps[i])}</span><span class="orc-b"><i style="width:${(R.title[i] * 100).toFixed(2)}%"></i></span><b>${out[i] ? 'Out' : orcPct(R.title[i])}</b><em></em></div>`).join('');
-  /* the story in two lines */
-  const leadN = M.ps[R.lead], gap = M.cur[R.lead] - Math.max(...M.cur.filter((c, i) => i !== R.lead));
-  let l1 = `<b>${esc(M.ps[fav])}</b> wins it in <b>${orcPct(favP)}</b> of ${(sims).toLocaleString('en-GB')} simulated endings.`;
-  if (live.length === 1) l1 = `<b>${esc(leadN)}</b> has it wrapped up. Nobody can catch ${gap > 0 ? 'them' : 'up'} now; the rest are playing for pride (and the podium).`;
-  let l2 = '';
-  if (live.length > 1 && fav === R.lead && R.leadOut > .005 && R.leadOutSkip > .5) l2 = `When ${esc(leadN)} does blow it, it's mostly by not turning up: that's how ${Math.round(R.leadOutSkip * 100)}% of those endings go.`;
-  else if (live.length > 1 && fav !== R.lead) l2 = `${esc(leadN)} is top of the table, but the model rates ${esc(M.ps[fav])} as the better player. Points aren't everything.`;
-  /* what-if machine: pick who wins each of the next weeks */
-  const wk = Math.min(3, M.left), cands = live.slice(0, 6);
-  const whatIf = live.length > 1 ? `<div class="orc-w"><div class="orc-wh"><h3>What if…</h3><button type="button" class="orc-reset" data-orc-reset hidden>Reset</button></div><p class="orc-ws">Pick who wins ${wk > 1 ? 'the next few weeks' : 'next week'} and watch the odds react.</p>
-${Array.from({ length: wk }, (_, k) => `<div class="orc-wk"><span>Week ${N + k + 1}</span><div class="orc-ch" role="group" aria-label="Winner of week ${N + k + 1}"><button type="button" class="on" data-orc-w="${k}" data-orc-p="-1">Let it play out</button>${cands.map(i => `<button type="button" data-orc-w="${k}" data-orc-p="${i}">${esc(M.ps[i])}</button>`).join('')}</div></div>`).join('')}
-<p class="orc-say" aria-live="polite"></p>${(() => { const ch = live.filter(i => i !== R.lead).slice(0, 3); if (!ch.length || M.left > 6) return ''; const sw = M.pts[0] + M.pts[4] + M.pts[5];
-  return `<div class="orc-m"><h3>The maths</h3>${ch.map(i => { const g = M.cur[R.lead] - M.cur[i]; return `<div><b>${esc(M.ps[i])}</b><span>${g > 0 ? `needs to outscore ${esc(leadN)} by <i>${g + 1}</i> over the last ${M.left === 1 ? 'week' : M.left + ' weeks'} (${g} forces a play-off)` : g === 0 ? `level with ${esc(leadN)}: just finish above them` : `leads by ${-g}`}</span></div>`; }).join('')}<p>Most anyone can gain on someone else in a week: ${sw} points (a win, top score and flair, while the other stays home).</p></div>`; })()}</div>` : '';
-  /* final table forecast heatmap */
-  const exp = i => R.pos[i].reduce((a, v, j) => a + v * (j + 1), 0), byExp = M.ps.map((p, i) => i).sort((a, b) => exp(a) - exp(b)), cols = Math.min(M.ps.length, 10);
-  const heat = `<div class="orc-hm" role="table" aria-label="Final table forecast: chance of each finishing position" style="--c:${cols}"><div class="orc-hr hd" role="row"><span role="columnheader">Finish</span>${Array.from({ length: cols }, (_, j) => `<i role="columnheader">${j + 1}${j === cols - 1 && cols < M.ps.length ? '+' : ''}</i>`).join('')}</div>
-${byExp.map(i => `<div class="orc-hr" role="row"><span role="rowheader">${esc(M.ps[i])}</span>${Array.from({ length: cols }, (_, j) => { const v = j === cols - 1 ? R.pos[i].slice(j).reduce((a, b) => a + b, 0) : R.pos[i][j]; return `<i role="cell" title="${esc(M.ps[i])}: ${orcPct(v)} to finish ${ordn(j + 1)}${j === cols - 1 && cols < M.ps.length ? ' or lower' : ''}" style="--v:${Math.min(1, v * 1.6).toFixed(3)}">${v >= .095 ? Math.round(v * 100) : ''}</i>`; }).join('')}</div>`).join('')}</div>`;
-  return `<section class="orc" id="orc"><div class="orc-hd"><div><h2 class="pg-t wk-t">The Oracle</h2><div class="kick" style="margin-top:10px">${M.left} week${M.left > 1 ? 's' : ''} left · every ending simulated</div></div></div>
-<div class="orc-g"><div class="orc-t"><h3>Title odds</h3><div class="orc-l">${rows}</div>${out.some(Boolean) && live.length > 1 ? `<p class="orc-outl"><span>Mathematically out</span>${order.filter(i => out[i]).map(i => esc(M.ps[i])).join(', ')}</p>` : ''}<p class="orc-st">${l1}</p>${l2 ? `<p class="orc-st dim">${l2}</p>` : ''}</div>${whatIf}</div>
-<div class="orc-f"><h3>Final table forecast</h3><p class="orc-ws">The chance of each player finishing in each position.</p>${heat}</div>
-<p class="orc-how">How it works: in every simulated week, who turns up comes from each player's attendance over their last 8 weeks, and the finishing order from their power ratings. Then it plays out the rest of the season, thousands of times.</p></section>`; }
-/* what-if: rerun with forced winners and animate the bars */
-function orcWhatIf(sec) {
-  const M = orcModel(); if (!M || !ORC_BASE) return; const forced = {}; let any = false;
-  sec.querySelectorAll('.orc-ch').forEach(g => { const b = g.querySelector('button.on'); const p = b ? +b.dataset.orcP : -1; if (p > -1) { forced[+b.dataset.orcW] = p; any = true; } });
-  const R = any ? orcRun(M, M.left, forced, orcSims(M, M.left), 7919 * N + 17) : ORC_BASE, out = orcOut(M);
-  sec.querySelectorAll('.orc-r').forEach(r => { const i = +r.dataset.oi, v = R.title[i], d = Math.round((v - ORC_BASE.title[i]) * 100);
-    r.querySelector('.orc-b i').style.width = (v * 100).toFixed(2) + '%'; r.querySelector('b').textContent = out[i] ? 'Out' : orcPct(v);
-    const em = r.querySelector('em'); em.textContent = any && d ? (d > 0 ? '▲' + d : '▼' + -d) : ''; em.className = d > 0 ? 'up' : d < 0 ? 'dn' : ''; });
-  const say = sec.querySelector('.orc-say'), rs = sec.querySelector('[data-orc-reset]'); rs.hidden = !any;
-  if (!any) { say.textContent = ''; return; }
-  const ord = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a]), top = ord[0], mv = M.ps.map((p, i) => i).sort((a, b) => Math.abs(R.title[b] - ORC_BASE.title[b]) - Math.abs(R.title[a] - ORC_BASE.title[a]))[0];
-  const picks = Object.keys(forced).sort().map(k => `${M.ps[forced[k]]} wins week ${N + +k + 1}`), dm = Math.round((R.title[mv] - ORC_BASE.title[mv]) * 100);
-  say.innerHTML = R.title[top] >= .995 ? `If ${esc(picks.join(' and '))}, it's all over: <b>${esc(M.ps[top])}</b> is champion in practically every ending.`
-    : `If ${esc(picks.join(' and '))}: <b>${esc(M.ps[top])}</b> ${orcPct(R.title[top])}${R.title[ord[1]] > .2 ? `, <b>${esc(M.ps[ord[1]])}</b> ${orcPct(R.title[ord[1]])}${Math.abs(R.title[top] - R.title[ord[1]]) < .12 ? '. Basically a coin flip' : ''}` : ''}. Biggest mover: ${esc(M.ps[mv])}, ${dm > 0 ? 'up' : 'down'} ${Math.abs(dm)}%.`; }
-
 /* ---------- The Bookie (Home) ---------- */
 const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3], [2, 5], [4, 9], [1, 2], [4, 7], [8, 13], [4, 6], [8, 11], [4, 5], [5, 6], [10, 11], [1, 1], [11, 10], [6, 5], [5, 4], [11, 8], [6, 4], [13, 8], [7, 4], [15, 8], [2, 1], [9, 4], [5, 2], [11, 4], [3, 1], [10, 3], [7, 2], [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2], [8, 1], [9, 1], [10, 1], [12, 1], [14, 1], [16, 1], [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [80, 1], [100, 1], [150, 1], [250, 1], [500, 1]];
 /* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
@@ -220,10 +177,8 @@ ${ps.map(a => `<div class="rvl-r" role="row"><span role="rowheader">${esc(a)}</s
   return `<section class="rvl"><div><h2 class="pg-t wk-t">Rivalries</h2><div class="kick" style="margin-top:10px">Who owns who, every season counted</div></div>
 <div class="rvl-fs">${feat}${os}</div><div class="rvl-gw"><h3>Who owns who</h3><p class="orc-ws">Read across: each row is that player's all-time record against the player above the column (who finished higher in weeks they both played). Tap any square to compare them.</p>${grid}</div></section>`; }
 
-/* clicks: what-if picks, reset, and rivalry squares */
+/* clicks: rivalry squares */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-orc-w]'); if (b) { const g = b.parentElement; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); orcWhatIf(b.closest('.orc')); return; }
-  const r = e.target.closest('[data-orc-reset]'); if (r) { const sec = r.closest('.orc'); sec.querySelectorAll('.orc-ch').forEach(g => g.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', !i))); orcWhatIf(sec); return; }
   const v = e.target.closest('[data-rv-a]'); if (v) { S.a = v.dataset.rvA; S.b = v.dataset.rvB; try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} if (location.hash === '#compare') render(); else location.hash = 'compare'; scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });

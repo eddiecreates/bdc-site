@@ -1,41 +1,5 @@
-/* ===== The Oracle ===== */
-.orc,.bet,.rvl{display:flex;flex-direction:column;gap:18px}
-.orc h3,.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.orc-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
-.orc-t,.orc-w,.orc-f{padding:22px;border-radius:16px;background:#12151B;border:1px solid #1f242e;display:flex;flex-direction:column;gap:14px}
-.orc-l{display:flex;flex-direction:column;gap:7px}
-.orc-r{display:grid;grid-template-columns:96px minmax(0,1fr) 58px 40px;align-items:center;gap:10px;min-height:30px}
-.orc-n{font:700 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orc-b{height:12px;border-radius:99px;background:#1b2029;overflow:hidden}
-.orc-b i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--acc);transition:width .7s cubic-bezier(.2,.9,.2,1)}
-.orc-r b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;text-align:right}
-.orc-r em{font:700 12px/1 Inter,sans-serif;font-style:normal;text-align:left}
-.orc-r em.up{color:var(--acc)}.orc-r em.dn{color:#ff6b6b}
-.orc-r.out{opacity:.4}.orc-r.out b{font-size:13px;font-family:Inter,sans-serif;font-weight:600;color:#8d94a1}.orc-r.out .orc-n{text-decoration:line-through;text-decoration-thickness:2px}
-.orc-st{margin:2px 0 0;font:500 15px/1.5 Inter,sans-serif;color:#cfd4dd}
-.orc-st b{color:#fff}.orc-st.dim{margin:0;color:#8d94a1;font-size:14px}
-.orc-wh{display:flex;justify-content:space-between;align-items:center}
-.orc-reset{font:600 12px/1 Inter,sans-serif;color:#aab0bc;background:none;border:1px solid #2a303b;border-radius:99px;padding:6px 11px;cursor:pointer}
-.orc-reset:hover{color:#fff;border-color:#3a414e}
+.bet,.rvl{display:flex;flex-direction:column;gap:18px}.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
-.orc-wk{display:flex;flex-direction:column;gap:8px}
-.orc-wk>span{font:700 15px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#cfd4dd}
-.orc-ch{display:flex;flex-wrap:wrap;gap:6px}
-.orc-ch button{font:600 13px/1 Inter,sans-serif;color:#cfd4dd;background:#181c24;border:1px solid #262c37;border-radius:99px;padding:8px 12px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.orc-ch button:hover{border-color:#3a414e;color:#fff}
-.orc-ch button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
-.orc-ch button:first-child.on{background:#2a303b;border-color:#3a414e;color:#fff}
-.orc-say{margin:4px 0 0;min-height:22px;font:500 15px/1.5 Inter,sans-serif;color:#cfd4dd}.orc-say b{color:#fff}
-.orc-hm{display:flex;flex-direction:column;gap:3px;overflow-x:auto}
-.orc-hr{display:grid;grid-template-columns:96px repeat(var(--c),minmax(28px,1fr));gap:3px;align-items:center}
-.orc-hr span{font:700 17px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orc-hr i{height:30px;display:grid;place-items:center;border-radius:6px;font:700 12px/1 Inter,sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--acc) calc(var(--v) * 100%),#171b22)}
-.orc-hr i[style*="--v:1.000"],.orc-hr i[style*="--v:0.9"],.orc-hr i[style*="--v:0.8"]{color:var(--acc-ink,#0b0e14)}
-.orc-hr.hd i{height:auto;background:none;color:#6c7280;font-size:11px;letter-spacing:.06em}
-.orc-hr.hd span{font:700 11px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6c7280}
-.orc-how{margin:0;font:500 12px/1.5 Inter,sans-serif;color:#6c7280;max-width:760px}
-@media(max-width:860px){.orc-g{grid-template-columns:1fr}}
-@media(max-width:640px){.orc-t,.orc-w,.orc-f{padding:16px}.orc-r{grid-template-columns:78px minmax(0,1fr) 50px 34px;gap:8px}.orc-n{font-size:17px}.orc-hr{grid-template-columns:70px repeat(var(--c),minmax(24px,1fr))}.orc-hr i{height:26px;font-size:10px}}
 /* ===== The Bookie ===== */
 .bet-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .bet-stamp{transform:rotate(-8deg);border:3px solid #ff6b6b;color:#ff6b6b;border-radius:8px;padding:6px 10px;font:900 italic 15px/.95 Kanit,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85;mix-blend-mode:screen;box-shadow:inset 0 0 0 2px rgba(255,107,107,.25)}
@@ -93,15 +57,6 @@
 .rvl-r i.me{background:repeating-linear-gradient(45deg,#14171d 0 4px,#191d24 4px 8px)}
 .rvl-r i.nm{color:#4a515e}
 @media(max-width:640px){.rvl-f,.rvl-gw{padding:16px}.rvl-vs b{font-size:22px}.rvl-vs span{font-size:32px}.rvl-r{grid-template-columns:64px repeat(var(--n),minmax(44px,1fr))}.rvl-g{min-width:calc(64px + var(--n) * 47px)}.rvl-r i{height:32px;font-size:13px}}
-
-.orc-outl{margin:2px 0 0;font:500 13px/1.5 Inter,sans-serif;color:#6c7280}
-.orc-outl span{display:inline-block;margin-right:8px;font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8d94a1}
-.orc-m{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid #1f242e}
-.orc-m>div{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:baseline}
-.orc-m b{font:700 18px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
-.orc-m span{font:500 14px/1.45 Inter,sans-serif;color:#cfd4dd}
-.orc-m i{font-style:normal;font-weight:800;color:var(--acc)}
-.orc-m p{margin:0;font:500 12px/1.45 Inter,sans-serif;color:#6c7280}
 
 /* ===== Baddy Power slip + pop-up ===== */
 .bet-fab{position:fixed;right:0;top:50%;z-index:55;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;

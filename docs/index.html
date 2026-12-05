@@ -16,7 +16,7 @@
 <title>Bad Darts Club</title>
 <link rel="icon" href="assets/favicon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bad Darts">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://eddiecreates.github.io" crossorigin><link rel="preconnect" href="https://docs.google.com">
-<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Kanit:ital,wght@0,300;0,400;0,600;1,300;1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: office darts league, cheeky but clean; stats and cards first
    IDEA: a trading-card collection plus a broadcast-style league table
@@ -1332,44 +1332,8 @@ body .tabbar a.on{transform:scale(1.2)}
 .hero-big::before{content:'';position:absolute;left:50%;top:44%;width:120%;height:90%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 30%,transparent),transparent);filter:blur(30px);z-index:-1;pointer-events:none}
 .hb-tag{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;background:#12151B;border:1px solid #262c37;font:700 13px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#cfd4dd}
 .hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
-/* ===== The Oracle ===== */
-.orc,.bet,.rvl{display:flex;flex-direction:column;gap:18px}
-.orc h3,.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-.orc-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
-.orc-t,.orc-w,.orc-f{padding:22px;border-radius:16px;background:#12151B;border:1px solid #1f242e;display:flex;flex-direction:column;gap:14px}
-.orc-l{display:flex;flex-direction:column;gap:7px}
-.orc-r{display:grid;grid-template-columns:96px minmax(0,1fr) 58px 40px;align-items:center;gap:10px;min-height:30px}
-.orc-n{font:700 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orc-b{height:12px;border-radius:99px;background:#1b2029;overflow:hidden}
-.orc-b i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--acc);transition:width .7s cubic-bezier(.2,.9,.2,1)}
-.orc-r b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;text-align:right}
-.orc-r em{font:700 12px/1 Inter,sans-serif;font-style:normal;text-align:left}
-.orc-r em.up{color:var(--acc)}.orc-r em.dn{color:#ff6b6b}
-.orc-r.out{opacity:.4}.orc-r.out b{font-size:13px;font-family:Inter,sans-serif;font-weight:600;color:#8d94a1}.orc-r.out .orc-n{text-decoration:line-through;text-decoration-thickness:2px}
-.orc-st{margin:2px 0 0;font:500 15px/1.5 Inter,sans-serif;color:#cfd4dd}
-.orc-st b{color:#fff}.orc-st.dim{margin:0;color:#8d94a1;font-size:14px}
-.orc-wh{display:flex;justify-content:space-between;align-items:center}
-.orc-reset{font:600 12px/1 Inter,sans-serif;color:#aab0bc;background:none;border:1px solid #2a303b;border-radius:99px;padding:6px 11px;cursor:pointer}
-.orc-reset:hover{color:#fff;border-color:#3a414e}
+.bet,.rvl{display:flex;flex-direction:column;gap:18px}.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
-.orc-wk{display:flex;flex-direction:column;gap:8px}
-.orc-wk>span{font:700 15px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#cfd4dd}
-.orc-ch{display:flex;flex-wrap:wrap;gap:6px}
-.orc-ch button{font:600 13px/1 Inter,sans-serif;color:#cfd4dd;background:#181c24;border:1px solid #262c37;border-radius:99px;padding:8px 12px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.orc-ch button:hover{border-color:#3a414e;color:#fff}
-.orc-ch button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
-.orc-ch button:first-child.on{background:#2a303b;border-color:#3a414e;color:#fff}
-.orc-say{margin:4px 0 0;min-height:22px;font:500 15px/1.5 Inter,sans-serif;color:#cfd4dd}.orc-say b{color:#fff}
-.orc-hm{display:flex;flex-direction:column;gap:3px;overflow-x:auto}
-.orc-hr{display:grid;grid-template-columns:96px repeat(var(--c),minmax(28px,1fr));gap:3px;align-items:center}
-.orc-hr span{font:700 17px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orc-hr i{height:30px;display:grid;place-items:center;border-radius:6px;font:700 12px/1 Inter,sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--acc) calc(var(--v) * 100%),#171b22)}
-.orc-hr i[style*="--v:1.000"],.orc-hr i[style*="--v:0.9"],.orc-hr i[style*="--v:0.8"]{color:var(--acc-ink,#0b0e14)}
-.orc-hr.hd i{height:auto;background:none;color:#6c7280;font-size:11px;letter-spacing:.06em}
-.orc-hr.hd span{font:700 11px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#6c7280}
-.orc-how{margin:0;font:500 12px/1.5 Inter,sans-serif;color:#6c7280;max-width:760px}
-@media(max-width:860px){.orc-g{grid-template-columns:1fr}}
-@media(max-width:640px){.orc-t,.orc-w,.orc-f{padding:16px}.orc-r{grid-template-columns:78px minmax(0,1fr) 50px 34px;gap:8px}.orc-n{font-size:17px}.orc-hr{grid-template-columns:70px repeat(var(--c),minmax(24px,1fr))}.orc-hr i{height:26px;font-size:10px}}
 /* ===== The Bookie ===== */
 .bet-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .bet-stamp{transform:rotate(-8deg);border:3px solid #ff6b6b;color:#ff6b6b;border-radius:8px;padding:6px 10px;font:900 italic 15px/.95 Kanit,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85;mix-blend-mode:screen;box-shadow:inset 0 0 0 2px rgba(255,107,107,.25)}
@@ -1427,15 +1391,6 @@ body .tabbar a.on{transform:scale(1.2)}
 .rvl-r i.me{background:repeating-linear-gradient(45deg,#14171d 0 4px,#191d24 4px 8px)}
 .rvl-r i.nm{color:#4a515e}
 @media(max-width:640px){.rvl-f,.rvl-gw{padding:16px}.rvl-vs b{font-size:22px}.rvl-vs span{font-size:32px}.rvl-r{grid-template-columns:64px repeat(var(--n),minmax(44px,1fr))}.rvl-g{min-width:calc(64px + var(--n) * 47px)}.rvl-r i{height:32px;font-size:13px}}
-
-.orc-outl{margin:2px 0 0;font:500 13px/1.5 Inter,sans-serif;color:#6c7280}
-.orc-outl span{display:inline-block;margin-right:8px;font-weight:700;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:#8d94a1}
-.orc-m{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid #1f242e}
-.orc-m>div{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:baseline}
-.orc-m b{font:700 18px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
-.orc-m span{font:500 14px/1.45 Inter,sans-serif;color:#cfd4dd}
-.orc-m i{font-style:normal;font-weight:800;color:var(--acc)}
-.orc-m p{margin:0;font:500 12px/1.45 Inter,sans-serif;color:#6c7280}
 
 /* ===== Baddy Power slip + pop-up ===== */
 .bet-fab{position:fixed;right:0;top:50%;z-index:55;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;
@@ -1677,8 +1632,7 @@ body .tabbar a.on{transform:scale(1.2)}
   .bet-fab .bf-band b{font-size:15px!important}
   .bet-lock .bet-fab{transform:translateX(110%)!important}
 }
-@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}
-.orc-how,.pwo-h,.bet-top p{color:#8f95a1!important}
+@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}.pwo-h,.bet-top p{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
 .att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
@@ -3008,49 +2962,6 @@ function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max
 
 /* ---------- The Oracle (Home) ---------- */
 let ORC_BASE = null;
-function oracleHTML() {
-  if (!N || N >= (L.total || N)) return '';
-  const M = orcModel(); if (!M || !M.left) return '';
-  const sims = orcSims(M, M.left), R = ORC_BASE = orcRun(M, M.left, null, sims, 7919 * N + 17), out = orcOut(M);
-  const order = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a] || M.cur[b] - M.cur[a]);
-  const live = order.filter(i => !out[i]), fav = order[0], favP = R.title[fav];
-  const rows = order.filter(i => !out[i]).map(i => `<div class="orc-r ${out[i] ? 'out' : ''}" data-oi="${i}"><span class="orc-n">${esc(M.ps[i])}</span><span class="orc-b"><i style="width:${(R.title[i] * 100).toFixed(2)}%"></i></span><b>${out[i] ? 'Out' : orcPct(R.title[i])}</b><em></em></div>`).join('');
-  /* the story in two lines */
-  const leadN = M.ps[R.lead], gap = M.cur[R.lead] - Math.max(...M.cur.filter((c, i) => i !== R.lead));
-  let l1 = `<b>${esc(M.ps[fav])}</b> wins it in <b>${orcPct(favP)}</b> of ${(sims).toLocaleString('en-GB')} simulated endings.`;
-  if (live.length === 1) l1 = `<b>${esc(leadN)}</b> has it wrapped up. Nobody can catch ${gap > 0 ? 'them' : 'up'} now; the rest are playing for pride (and the podium).`;
-  let l2 = '';
-  if (live.length > 1 && fav === R.lead && R.leadOut > .005 && R.leadOutSkip > .5) l2 = `When ${esc(leadN)} does blow it, it's mostly by not turning up: that's how ${Math.round(R.leadOutSkip * 100)}% of those endings go.`;
-  else if (live.length > 1 && fav !== R.lead) l2 = `${esc(leadN)} is top of the table, but the model rates ${esc(M.ps[fav])} as the better player. Points aren't everything.`;
-  /* what-if machine: pick who wins each of the next weeks */
-  const wk = Math.min(3, M.left), cands = live.slice(0, 6);
-  const whatIf = live.length > 1 ? `<div class="orc-w"><div class="orc-wh"><h3>What if…</h3><button type="button" class="orc-reset" data-orc-reset hidden>Reset</button></div><p class="orc-ws">Pick who wins ${wk > 1 ? 'the next few weeks' : 'next week'} and watch the odds react.</p>
-${Array.from({ length: wk }, (_, k) => `<div class="orc-wk"><span>Week ${N + k + 1}</span><div class="orc-ch" role="group" aria-label="Winner of week ${N + k + 1}"><button type="button" class="on" data-orc-w="${k}" data-orc-p="-1">Let it play out</button>${cands.map(i => `<button type="button" data-orc-w="${k}" data-orc-p="${i}">${esc(M.ps[i])}</button>`).join('')}</div></div>`).join('')}
-<p class="orc-say" aria-live="polite"></p>${(() => { const ch = live.filter(i => i !== R.lead).slice(0, 3); if (!ch.length || M.left > 6) return ''; const sw = M.pts[0] + M.pts[4] + M.pts[5];
-  return `<div class="orc-m"><h3>The maths</h3>${ch.map(i => { const g = M.cur[R.lead] - M.cur[i]; return `<div><b>${esc(M.ps[i])}</b><span>${g > 0 ? `needs to outscore ${esc(leadN)} by <i>${g + 1}</i> over the last ${M.left === 1 ? 'week' : M.left + ' weeks'} (${g} forces a play-off)` : g === 0 ? `level with ${esc(leadN)}: just finish above them` : `leads by ${-g}`}</span></div>`; }).join('')}<p>Most anyone can gain on someone else in a week: ${sw} points (a win, top score and flair, while the other stays home).</p></div>`; })()}</div>` : '';
-  /* final table forecast heatmap */
-  const exp = i => R.pos[i].reduce((a, v, j) => a + v * (j + 1), 0), byExp = M.ps.map((p, i) => i).sort((a, b) => exp(a) - exp(b)), cols = Math.min(M.ps.length, 10);
-  const heat = `<div class="orc-hm" role="table" aria-label="Final table forecast: chance of each finishing position" style="--c:${cols}"><div class="orc-hr hd" role="row"><span role="columnheader">Finish</span>${Array.from({ length: cols }, (_, j) => `<i role="columnheader">${j + 1}${j === cols - 1 && cols < M.ps.length ? '+' : ''}</i>`).join('')}</div>
-${byExp.map(i => `<div class="orc-hr" role="row"><span role="rowheader">${esc(M.ps[i])}</span>${Array.from({ length: cols }, (_, j) => { const v = j === cols - 1 ? R.pos[i].slice(j).reduce((a, b) => a + b, 0) : R.pos[i][j]; return `<i role="cell" title="${esc(M.ps[i])}: ${orcPct(v)} to finish ${ordn(j + 1)}${j === cols - 1 && cols < M.ps.length ? ' or lower' : ''}" style="--v:${Math.min(1, v * 1.6).toFixed(3)}">${v >= .095 ? Math.round(v * 100) : ''}</i>`; }).join('')}</div>`).join('')}</div>`;
-  return `<section class="orc" id="orc"><div class="orc-hd"><div><h2 class="pg-t wk-t">The Oracle</h2><div class="kick" style="margin-top:10px">${M.left} week${M.left > 1 ? 's' : ''} left · every ending simulated</div></div></div>
-<div class="orc-g"><div class="orc-t"><h3>Title odds</h3><div class="orc-l">${rows}</div>${out.some(Boolean) && live.length > 1 ? `<p class="orc-outl"><span>Mathematically out</span>${order.filter(i => out[i]).map(i => esc(M.ps[i])).join(', ')}</p>` : ''}<p class="orc-st">${l1}</p>${l2 ? `<p class="orc-st dim">${l2}</p>` : ''}</div>${whatIf}</div>
-<div class="orc-f"><h3>Final table forecast</h3><p class="orc-ws">The chance of each player finishing in each position.</p>${heat}</div>
-<p class="orc-how">How it works: in every simulated week, who turns up comes from each player's attendance over their last 8 weeks, and the finishing order from their power ratings. Then it plays out the rest of the season, thousands of times.</p></section>`; }
-/* what-if: rerun with forced winners and animate the bars */
-function orcWhatIf(sec) {
-  const M = orcModel(); if (!M || !ORC_BASE) return; const forced = {}; let any = false;
-  sec.querySelectorAll('.orc-ch').forEach(g => { const b = g.querySelector('button.on'); const p = b ? +b.dataset.orcP : -1; if (p > -1) { forced[+b.dataset.orcW] = p; any = true; } });
-  const R = any ? orcRun(M, M.left, forced, orcSims(M, M.left), 7919 * N + 17) : ORC_BASE, out = orcOut(M);
-  sec.querySelectorAll('.orc-r').forEach(r => { const i = +r.dataset.oi, v = R.title[i], d = Math.round((v - ORC_BASE.title[i]) * 100);
-    r.querySelector('.orc-b i').style.width = (v * 100).toFixed(2) + '%'; r.querySelector('b').textContent = out[i] ? 'Out' : orcPct(v);
-    const em = r.querySelector('em'); em.textContent = any && d ? (d > 0 ? '▲' + d : '▼' + -d) : ''; em.className = d > 0 ? 'up' : d < 0 ? 'dn' : ''; });
-  const say = sec.querySelector('.orc-say'), rs = sec.querySelector('[data-orc-reset]'); rs.hidden = !any;
-  if (!any) { say.textContent = ''; return; }
-  const ord = M.ps.map((p, i) => i).sort((a, b) => R.title[b] - R.title[a]), top = ord[0], mv = M.ps.map((p, i) => i).sort((a, b) => Math.abs(R.title[b] - ORC_BASE.title[b]) - Math.abs(R.title[a] - ORC_BASE.title[a]))[0];
-  const picks = Object.keys(forced).sort().map(k => `${M.ps[forced[k]]} wins week ${N + +k + 1}`), dm = Math.round((R.title[mv] - ORC_BASE.title[mv]) * 100);
-  say.innerHTML = R.title[top] >= .995 ? `If ${esc(picks.join(' and '))}, it's all over: <b>${esc(M.ps[top])}</b> is champion in practically every ending.`
-    : `If ${esc(picks.join(' and '))}: <b>${esc(M.ps[top])}</b> ${orcPct(R.title[top])}${R.title[ord[1]] > .2 ? `, <b>${esc(M.ps[ord[1]])}</b> ${orcPct(R.title[ord[1]])}${Math.abs(R.title[top] - R.title[ord[1]]) < .12 ? '. Basically a coin flip' : ''}` : ''}. Biggest mover: ${esc(M.ps[mv])}, ${dm > 0 ? 'up' : 'down'} ${Math.abs(dm)}%.`; }
-
 /* ---------- The Bookie (Home) ---------- */
 const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3], [2, 5], [4, 9], [1, 2], [4, 7], [8, 13], [4, 6], [8, 11], [4, 5], [5, 6], [10, 11], [1, 1], [11, 10], [6, 5], [5, 4], [11, 8], [6, 4], [13, 8], [7, 4], [15, 8], [2, 1], [9, 4], [5, 2], [11, 4], [3, 1], [10, 3], [7, 2], [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2], [8, 1], [9, 1], [10, 1], [12, 1], [14, 1], [16, 1], [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [80, 1], [100, 1], [150, 1], [250, 1], [500, 1]];
 /* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
@@ -3174,10 +3085,8 @@ ${ps.map(a => `<div class="rvl-r" role="row"><span role="rowheader">${esc(a)}</s
   return `<section class="rvl"><div><h2 class="pg-t wk-t">Rivalries</h2><div class="kick" style="margin-top:10px">Who owns who, every season counted</div></div>
 <div class="rvl-fs">${feat}${os}</div><div class="rvl-gw"><h3>Who owns who</h3>${grid}</div></section>`; }
 
-/* clicks: what-if picks, reset, and rivalry squares */
+/* clicks: rivalry squares */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-orc-w]'); if (b) { const g = b.parentElement; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); orcWhatIf(b.closest('.orc')); return; }
-  const r = e.target.closest('[data-orc-reset]'); if (r) { const sec = r.closest('.orc'); sec.querySelectorAll('.orc-ch').forEach(g => g.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', !i))); orcWhatIf(sec); return; }
   const v = e.target.closest('[data-rv-a]'); if (v) { S.a = v.dataset.rvA; S.b = v.dataset.rvB; try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} if (location.hash === '#compare') render(); else location.hash = 'compare'; scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });
@@ -4548,6 +4457,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='0ca9cca020';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='fa0b35116c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
