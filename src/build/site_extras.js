@@ -92,3 +92,6 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   f.querySelectorAll('[data-fld-t]').forEach(b => { const o = b.dataset.fldT === k; b.classList.toggle('on', o); b.setAttribute('aria-selected', o); });
   f.querySelectorAll('[data-fld-p]').forEach(p => { p.hidden = p.dataset.fldP !== k; });
   if (k === 'graph' && document.getElementById('race')) { try { drawRace(); } catch (x) {} } });
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-rz]'); if (!b) return; const Z = [1, 1.5, 2, 2.5], i = Math.max(0, Math.min(Z.length - 1, Z.indexOf(S.raceZ || 1) + +b.dataset.rz)); S.raceZ = Z[i];
+  document.querySelectorAll('[data-rz]').forEach(x => { x.disabled = (x.dataset.rz === '-1' && i === 0) || (x.dataset.rz === '1' && i === Z.length - 1); }); drawRace(); });

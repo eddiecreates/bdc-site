@@ -100,3 +100,15 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .fld{margin-top:32px}
 .fld + section{margin-top:40px}
 .bsr{padding-bottom:18px}
+
+.rz{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0 2px}
+.rz button{width:34px;height:34px;border-radius:8px;border:1px solid #232833;background:#0d1015;color:var(--ink);font:700 20px/1 Inter,sans-serif;cursor:pointer}
+.rz button:disabled{opacity:.35;cursor:default}
+.rz button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rz span{font-size:12px;color:var(--muted)}
+.al-c{position:relative;padding-bottom:6px}
+.al-n{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);z-index:3;padding:4px 9px;border-radius:99px;background:#0d1015;border:1px solid #2a303b;white-space:nowrap;line-height:1}
+.al-n b{font-size:15px!important}
+.al-r{align-items:center!important}
+@media (min-width:900px){.al-g{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;gap:8px 4px!important}.al-i{width:34px!important;height:34px!important}.al-i svg{width:17px;height:17px}.al-l{font-size:10.5px!important}}
+.al-n{bottom:-12px!important}.al-c{padding-bottom:10px!important}

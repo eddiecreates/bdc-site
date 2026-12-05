@@ -1344,6 +1344,8 @@ rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;disp
     '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
+rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
+rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const VW = Math.round((box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620) / (S.raceZ || 1)),")
 # Peak power moves from Hall of fame to This season, under the power table; tabs go This season, Trophy room, Hall of fame
 _pa = "${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR)"
 _pi = s.index(_pa); _pj = s.index('(() => {', _pi); _pb = s.index('{', _pj); _dep = 0
