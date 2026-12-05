@@ -43,6 +43,7 @@ Then commit `src/` and `docs/` together and push.
 - **`bigtitle.js`:** on phones, Home shows a big BAD DARTS CLUB title with extra top space (clears Safari's top bar), folding to the BDC sticker on scroll (`body.at-home`). On phones the header (big and small) is centred, and Home's hero, section titles and subtitles are centred too.
 - **`fanscroll.js`:** the table fan is a tight stack near the top and bottom of the screen and fully open while its centre is in the middle 20% (eases between). Reduced-motion users get it open.
 - **Compare:** cards are 220px (761–1099) / 252px (1100+); the middle is a big Stats won scoreboard (`.sc-big`, deliberately not `.sc`, which older CSS restyles).
+- **Trimmed (owner, 5 Dec):** a "Trim" block at the end of polish.py removes the +5 pts pill under the Home card, the Week/players chips and the verdicts subtitle on Results, the graph/stats help lines, the win-odds explainer, the Who owns who instructions, the rivalry sentence, the flip hint, and the second points list on Rules.
 - **`records9.js`:** tops Season records up to 9 plaques (wraps `seasonRecs0`).
 - **The Deck:** Full career sits inline under each card (#N, Full career, pts); the pulled-out card is 50% bigger and uses the full-res `KEY-card.jpg`.
 
