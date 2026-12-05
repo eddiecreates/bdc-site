@@ -237,7 +237,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const foot = o.querySelector('.bet-foot'), stk = o.querySelector('.bet-stake'), cv = document.createElement('div'); cv.className = 'bet-calc'; cv.hidden = true;
   cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label><div class="bc-out"><small>Returns</small><b></b></div><button type="button" class="bc-go">Place bet</button><p class="bc-msg" aria-live="polite"></p>`;
   stk.after(cv); const inp = cv.querySelector('input'), go = cv.querySelector('.bc-go'), msg = cv.querySelector('.bc-msg');
-  const ac = document.createElement('div'); ac.className = 'bet-acct'; foot.prepend(ac);
+  const ac = document.createElement('div'); ac.className = 'bet-acct'; o.querySelector('.bet-top').after(ac);
   const pun = document.createElement('div'); pun.className = 'bet-pun'; (o.querySelector('.bsr') || foot).after(pun);
   const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
   const bb = v => (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' BB';
@@ -254,7 +254,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const drawAcct = () => {
     if (acct && bk) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span><span class="ba-bal">${bb(bk.balances[acct.player] || 0)}</span><button type="button" class="ba-out">Not you?</button>`;
     else if (acct) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span>`;
-    else ac.innerHTML = '';
+    else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : '';
+    const lin = ac.querySelector('.ba-in'); if (lin) lin.onclick = e => { e.stopPropagation(); if (!o.querySelector('.bet-login')) login(ac).then(() => gate()); };
     const out = ac.querySelector('.ba-out'); if (out) out.onclick = e => { e.stopPropagation(); acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); gate(); };
     if (!bk) { pun.innerHTML = ''; return; }
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
@@ -264,10 +265,10 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
   const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; });
   load();
-  const login = () => new Promise(res => {
+  const login = (host) => new Promise(res => {
     const f = document.createElement('form'); f.className = 'bet-login';
     f.innerHTML = `<b>Your PIN</b><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required><button type="submit">Go</button><button type="button" class="bl-x">Cancel</button><p></p>`;
-    cv.after(f); const pi = f.querySelector('input'); pi.focus();
+    (host || cv).after(f); const pi = f.querySelector('input'); pi.focus();
     f.querySelector('.bl-x').onclick = () => { f.remove(); res(null); };
     const send = () => { const pin = pi.value.trim(); if (!/^\d{4}$/.test(pin)) return; f.querySelector('p').textContent = 'Checking…';
       fetch(BURL, { method: 'POST', body: JSON.stringify({ betLogin: { pin } }) }).then(r => r.json()).then(j => {
@@ -280,7 +281,7 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
     f.onsubmit = e => { e.preventDefault(); send(); };
   });
   go.addEventListener('click', async e => { e.stopPropagation(); if (!sel) return;
-    if (!acct) { if (!(await login())) return; gate(); if (go.disabled) return; }
+    if (!acct) { if (o.querySelector('.bet-login')) return; if (!(await login())) return; gate(); if (go.disabled) return; }
     const d = { player: acct.player, pin: acct.pin, market: sel.dataset.mk, label: cv.querySelector('.bc-pick b').textContent.replace(/ @ [^@]+$/, ''), odds: sel.querySelector('.bet-o').textContent, stake: Math.floor(parseFloat(inp.value) || 0) };
     go.disabled = true; go.textContent = 'Placing…';
     fetch(BURL, { method: 'POST', body: JSON.stringify({ bet: d }) }).then(r => r.json()).then(j => {
