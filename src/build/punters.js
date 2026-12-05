@@ -47,7 +47,7 @@ BDC_HOOK.on(() => {
   const hero = document.querySelector('#app .hero'); if (!hero || document.querySelector('#app .bp-strip') || typeof N === 'undefined' || !N || !bpLive()) return;
   const bow = betOfWeek(), el = document.createElement('button'); el.type = 'button'; el.className = 'bp-strip';
   el.innerHTML = `<span class="bps-l"><small>Baddy Power</small><b class="bps-t"></b></span>${bow ? `<span class="bps-r"><small>${esc(bow.k)}</small><span>${esc(bow.t)}</span></span>` : '<span class="bps-r"><small>Bet of the week</small><span>Nobody brave enough yet. Be the first.</span></span>'}`;
-  el.onclick = () => { if (typeof betOpen === 'function') betOpen(); };
+  el.onclick = () => { location.hash = '#bp'; };
   hero.after(el);
   const end = bpCloses(), tick = () => { const t = el.querySelector('.bps-t'); if (!t.isConnected) return clearInterval(iv); const left = end - Date.now(); t.textContent = left > 0 ? `Betting closes in ${bpLeft(left)}` : `Betting's closed. Good luck tonight.`; el.classList.toggle('shut', left <= 0); };
   const iv = setInterval(tick, 1000); tick();
@@ -57,12 +57,8 @@ addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(pref
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
 
-/* BP (header + tab bar) opens the Baddy Power slip; Compare lives as a tab inside the Deck */
-document.addEventListener('click', e => { const a = e.target.closest('a[href="#bp"]'); if (!a) return; e.preventDefault();
-  const m = document.getElementById('menu'); if (document.body.classList.contains('nav-open') && m) m.click();
-  if (typeof betOpen === 'function' && betOn()) betOpen(); }, true);
+/* Compare lives as a tab inside the Deck */
 BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), isD = /^#deck(\/|$)/.test(h);
-  document.body.classList.toggle('bp-off', !(typeof betOn === 'function' && betOn()));
   if (isC) document.querySelectorAll('#nav a[href="#deck"]:not(.on), #tabbar a[href="#deck"]:not(.on)').forEach(a => a.classList.add('on'));
   const app = document.getElementById('app'); if (!app || !(isC || isD)) return;
   const cur = app.querySelector(':scope > .dk-sw'); if (cur && cur.dataset.k === (isC ? 'c' : 'd')) return; if (cur) cur.remove();
