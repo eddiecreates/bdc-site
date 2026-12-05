@@ -1752,6 +1752,20 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 @media (min-width:900px){.al-g{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important;gap:8px 4px!important}.al-i{width:34px!important;height:34px!important}.al-i svg{width:17px;height:17px}.al-l{font-size:10.5px!important}}
 .al-n{bottom:-12px!important}.al-c{padding-bottom:10px!important}
 
+.wst-card{display:none}
+@media (min-width:761px) and (max-width:1150px){
+  #app .hero .hero-c.hero-big.d-only{display:none!important}
+  .wst-card{display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);z-index:2}
+  .hero-x .tks.wst{grid-template-columns:150px repeat(4,minmax(0,1fr))!important;max-width:820px!important;width:100%}
+}
+.pq-in>*{max-width:56%}
+.sl-full{align-self:center;margin:0;padding:7px 14px;border-radius:99px;border:1px solid #2a303b;background:#12151B;color:var(--ink);font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;text-decoration:none}
+.sl-full:hover{border-color:var(--acc);color:var(--acc)}
+.sl-full:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sl-tag.sl-tag3{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:8px!important}
+.sl-tag.sl-tag3>span,.sl-tag.sl-tag3>b{flex:1 1 0}
+.sl-tag.sl-tag3>b{text-align:right}
+
 
 /* wrapped */
 .swr{position:fixed;inset:0;z-index:9500;background:#07090c;display:flex;align-items:center;justify-content:center}
@@ -2473,7 +2487,7 @@ const S = { av: 'champs', dv: 'cards', sort: 'rank', night: N - 1, all: false, f
 let seen = null; try { const v = localStorage.getItem('ggpwdc_seen'); seen = v === null ? null : +v; localStorage.setItem('ggpwdc_seen', String(N)); } catch (e) {}
 const nameBtn = (p, extra = '') => `<button class="namebtn" data-open="${esc(p)}" style="${extra}">${esc(p)}</button>`;
 const posCls = i => 'pos' + (i === 0 ? ' p1' : i < 3 ? ' p' + (i + 1) : '');
-function seasonRecs() {
+function seasonRecs0() {
   const all = []; L.nights.forEach(n => n.r.forEach(r => all.push(Object.assign({ n: n.n }, r))));
   const maxBy = k => all.slice().sort((a, b) => (b[k] || 0) - (a[k] || 0))[0], t180 = all.filter(r => r.t180 > 0);
   const mw = P.slice().sort((a, b) => ST[b].wins - ST[a].wins)[0], mwho = P.filter(p => ST[p].wins === ST[mw].wins).joinAnd();
@@ -2545,7 +2559,7 @@ function home() {
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}<div class="hl3" aria-hidden="true"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
 ${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="btn hx-read" href="#week-${last.n}">Read the full week</a></div>
-<div class="tks wst">${weekStickers(last)}</div>
+<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
 </div>
 <div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(480, Math.max(330, innerWidth * .31))), { delay: 150, pop: true })}<div class="hb-tag"><span>Week ${last.n} winner</span><b>+${(last.r.find(r => r.p === winner) || {}).tot || 0} pts</b></div></div>
 </section>
@@ -2585,11 +2599,11 @@ function deck() {
   const order = standings.map(x => x.name), cw = innerWidth < 560 ? 136 : 210;
   const seg = `<div class="seg2" role="tablist"><button data-dv="cards" class="${S.dv !== 'album' ? 'on' : ''}">Cards</button><button data-dv="album" class="${S.dv === 'album' ? 'on' : ''}">Achievements</button></div>`;
   const ghosts = [...new Set((L.players || []).concat(L.veterans || [], Object.keys(IMAGES)))].filter(p => order.indexOf(p) < 0);
-  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag"><span>#${i + 1}</span><b>${ST[p].pts} pts</b></div></div>`)
-    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div></div>`));
+  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`)
+    .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div><a class="sl-full" href="${playerHref(p)}">Full career</a></div>`));
   const pad = (3 - sleeves.length % 3) % 3;
   
-  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1><div class="dk-act"><span>Pick a card to pull it out and see that player's whole career.</span></div>
+  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>
 <div class="binder" style="--cw:${cw}px"><div class="bd-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="bd-grid">${sleeves.join('')}</div></div></div>`;
 }
 function nights() {
@@ -3207,6 +3221,25 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
 })();
 
+/* season records: always 9 plaques (owner, 5 Dec) */
+function seasonRecs() {
+  const recs = seasonRecs0().slice(0, 9), have = new Set(recs.map(r => r[0]));
+  const all = []; L.nights.forEach(n => n.r.forEach(r => all.push(Object.assign({ n: n.n }, r))));
+  const cnt = f => { const c = {}; all.forEach(r => { if (f(r)) c[r.p] = (c[r.p] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); return { mx, who: Object.keys(c).filter(p => c[p] === mx) }; };
+  const hn = all.slice().sort((a, b) => b.tot - a.tot || a.n - b.n)[0], tops = hn ? all.filter(r => r.tot === hn.tot) : [];
+  const sec = cnt(r => r.f === 2), thr = cnt(r => r.f === 3), ones = cnt(r => r.f > 3);
+  const turn = L.nights.map(n => ({ n: n.n, c: n.r.length })).sort((a, b) => b.c - a.c || a.n - b.n)[0];
+  const pool = [
+    hn && ['Best single week', hn.tot + ' pts', tops.length === 1 ? `${hn.p} · Week ${hn.n}` : `${[...new Set(tops.map(r => r.p))].joinAnd()} · ${tops.length} times`],
+    sec.mx && ['Always the bridesmaid', sec.mx, `${sec.who.joinAnd()} · 2nd place finishes`],
+    thr.mx && ['Bronze collector', thr.mx, `${thr.who.joinAnd()} · 3rd place finishes`],
+    turn && ['Biggest turnout', turn.c, `Week ${turn.n} · players at the oche`],
+    ones.mx && ['Just happy to be here', ones.mx, `${ones.who.joinAnd()} · weeks off the podium`]
+  ].filter(Boolean);
+  for (const r of pool) { if (recs.length >= 9) break; if (!have.has(r[0])) { recs.push(r); have.add(r[0]); } }
+  return recs;
+}
+
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
 <div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
@@ -3303,10 +3336,10 @@ window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
 
 function pullCard(p, src) {
   if (document.querySelector('.pull')) return;
-  const sl = src.closest('.sl'), r = src.getBoundingClientRect(), W = innerWidth < 560 ? Math.min(230, innerWidth - 120) : Math.min(320, innerWidth - 60);
+  const sl = src.closest('.sl'), r = src.getBoundingClientRect(), W = Math.round(innerWidth < 560 ? Math.min(345, innerWidth - 40, (innerHeight - 170) / 1.4) : Math.min(480, innerWidth - 60, (innerHeight - 150) / 1.4));
   const ov = document.createElement('div'); ov.className = 'pull';
   const ghost = !ST[p];
-  ov.innerHTML = `<button class="pull-x" aria-label="Close">×</button><div class="pull-w"><div class="pull-col"><div class="pull-c">${ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W)}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${fullBtn(p)}</div></div>`;
+  ov.innerHTML = `<button class="pull-x" aria-label="Close">×</button><div class="pull-w"><div class="pull-col"><div class="pull-c">${ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W).replace(/-card\.webp/g, '-card.jpg')}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div></div></div>`;
   document.body.appendChild(ov);
   const pc = ov.querySelector('.pull-c'), t = pc.getBoundingClientRect(), k = r.width / t.width, dx = r.left - t.left, dy = r.top - t.top, lift = r.height * .75;
   sl.classList.add('out');
@@ -3920,6 +3953,54 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='b08ec41dfc';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<style id="mixed">
+/* ===== Mixed version (play copy): flat surfaces, motion and shiny medals kept, season colour strip: solid colours, no gradients, glows, shadows or moving backgrounds ===== */
+:root{--bg:#101216!important;--card:#171A20!important;--line:#252A33!important;--ink:#E8EAEE!important;--muted:#9AA0AB!important;--soft:#BDC2CB!important}
+html,body{background:#101216!important}
+body::before,body::after,.bk,.bk i{display:none!important}
+*:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(.al-b):not(.pp-mi):not(.pp-mi *):not([style*="url("]):not(.swr-ph):not(.swr-n i):not(.pq-cut){background-image:none!important}
+*:not(.al-i):not(.al-b):not(.pp-mi):not(.stk):not(.stk *):not(.tks *),*:not(.stk):not(.stk *):not(.tks *)::before,*:not(.stk):not(.stk *):not(.tks *)::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+*:not(.pcard *):not(.tks *):not(.stk):not(.stk *):not(img){filter:none!important}
+/* text that was gradient-filled becomes solid */
+.pg-t,.hero-t,.hw-n b,.hl,.bdc-dc,.sb-n,.hoc-t,.fpp-msg,.fp-cap b,.hero-t .hl{-webkit-text-fill-color:currentColor!important;background:none!important}
+.pg-t,.hero-t,.bdc-dc{color:var(--ink)!important}
+.hw-n b,.hl{color:var(--acc)!important}
+/* surfaces: one flat panel style */
+header,.tkr,body .tabbar,body.mini .tabbar{background:#101216!important;border-color:#252A33!important}
+.box,.wkbox,.lt,.pwt,.ppanel,.fld-body,.sts-w,.al-r,.ltr,.pwr,.wr-row,.plw-r,.rg-t,.att-rules,.slk,.tp,.binder,.album,.cr-tiles>div,.plaque,.hoc,.wk-b,.wkp-c,.chip,.btn,.fld-t,.swr-n,[class*="gm "]{background-color:#171A20!important;border-color:#252A33!important}
+.fld-t.on{background:#171A20!important;border-bottom-color:#171A20!important}
+.fld-t{background:#101216!important}
+.ltr.t1,.ltr.t2,.ltr.t3,.pwr.pt1,.pwr.pt2,.pwr.pt3{background:#171A20!important}
+.ltr .p,.pwr .p{background:#20242C!important;color:var(--ink)!important}
+.ltr.t1 .p{background:var(--acc)!important;color:var(--acc-ink)!important}
+.btn.share-wk,.full-btn,.wkp-c.on,.seg2 .on,.rv-seg .on,.rc-mode .on,[data-race].on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important}
+/* medals and plaques: flat gold, no shine */
+.plaque,.plaques>*{background:#171A20!important;border:1px solid #2E333D!important}
+.ws-elec .tk-b{background:#17B26A!important}
+/* corners: one radius */
+.box,.wkbox,.ppanel,.fld-body,.sts-w,.al-r,.plw-r,.rg-t,.att-rules,.plaque{border-radius:12px!important}
+/* card frames keep their art; only their drop shadows go */
+.pcard{filter:none!important}
+
+/* a thin strip of season colour */
+header{border-bottom:2px solid var(--acc)!important}
+.fld-t.on{border-top:2px solid var(--acc)!important}
+.pg-t::before{background:var(--acc)!important}
+/* table block matches the other panels */
+.lt{border:1px solid #252A33!important;border-radius:12px!important;padding:24px!important}
+/* record plaques: solid numbers */
+.pq-n{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important}
+.pq{padding:1px!important;background:#2E333D!important}
+.pq-in{background:#171A20!important}
+/* stacked table (mid widths): the cards sit on top of the table panel */
+@media (min-width:561px) and (max-width:1150px){
+  .lt{border:0!important;background:none!important;padding:0!important;isolation:isolate}
+  .lt-fan{position:relative;z-index:2;min-height:330px!important}
+  .lt-t{position:relative;padding:0 24px 24px!important}
+  .lt-t::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-126px;z-index:-1;background:#171A20;border:1px solid #252A33;border-radius:12px}
+}
+
+</style>
+<script>(function(){var B='6c665bccad';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

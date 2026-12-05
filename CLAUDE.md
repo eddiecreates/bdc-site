@@ -39,6 +39,10 @@ Then commit `src/` and `docs/` together and push.
 - **Results layout:** the week list on the left runs the full height of the week detail (scrolls inside on desktop); Table after week and everything below run full width. Below it, two folder-tab panels (`folder()` in `site_extras.js`): Season graph / Season stats, and Power table / Peak power; then Season records.
 - **`lessai.css`:** the "less AI" layer (solid surfaces, no gradient text, calmer tracking, bug fixes), injected by the last block of polish.py into the page's single `<style>`.
 
+- **`mixed.css` + `mixed.py`:** the "mixed" look (flat panels, season-colour strip, motion and shiny stickers/medals kept). `mixed.py` runs in build_b.sh after speed.py and adds it as the last `<style id="mixed">` before `</body>`, so it wins over everything above. Change the look here.
+- **`records9.js`:** tops Season records up to 9 plaques (wraps `seasonRecs0`).
+- **The Deck:** Full career sits inline under each card (#N, Full career, pts); the pulled-out card is 50% bigger and uses the full-res `KEY-card.jpg`.
+
 ### Previews
 - Artifact previews can't load outside images. `src/sim/mkprev.py` builds a preview with a scenario picker and local image copies, made from the simulated sheet (`sim/simulate.py` and `sim/scen.js`).
 - Card photo submissions: `inbox.py`, `auto_photo.py` and `make_player.py`; see the bdc-inbox repo notes.
