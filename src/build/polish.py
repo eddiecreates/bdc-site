@@ -1474,5 +1474,11 @@ _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
+# ---------- Waste: fonts trimmed to the weights the site uses (5 Dec) ----------
+import re as _re
+_m = _re.search(r'https://fonts\.googleapis\.com/css2\?[^"]+', s)
+assert _m, 'font link missing'
+s = s.replace(_m.group(0), 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap')
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

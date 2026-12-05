@@ -39,8 +39,7 @@
   .bet-fab .bf-band b{font-size:15px!important}
   .bet-lock .bet-fab{transform:translateX(110%)!important}
 }
-@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}
-.orc-how,.pwo-h,.bet-top p{color:#8f95a1!important}
+@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}.pwo-h,.bet-top p{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
 .att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
