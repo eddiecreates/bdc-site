@@ -1415,7 +1415,7 @@ rep("document.getElementById('allw').onclick = ", "const _aw = document.getEleme
 # Compare (owner, 5 Dec 2026): cards ~40% bigger on desktop, a big stats scoreboard in the middle
 rep("const cw = innerWidth < 420 ? 150 : 180;", "const cw = innerWidth < 420 ? 150 : innerWidth < 761 ? 180 : innerWidth < 1100 ? 220 : 252;")
 rep("""<div class="sc" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:44px;line-height:1;color:#3A404C">VS</div><div style="padding:6px 12px;border-radius:999px;background:#1A1E26;font-size:13px;color:#CFD5DF;text-align:center">${verdict}</div></div>""",
-    """<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div><div class="sc-l">${wa === wb ? 'Dead level' : `${esc(wa > wb ? a : b)} leads`}<small>out of ${rows.length} stats</small></div></div>""")
+    """<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div></div>""")
 s = s.replace('</style>', """.sc-big{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .sc-k{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;color:var(--muted)}
 .sc-b{display:flex;align-items:center;gap:14px;font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:clamp(56px,7vw,96px);line-height:.9}

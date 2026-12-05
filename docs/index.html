@@ -2696,7 +2696,7 @@ function compare() {
 <div class="tp-h"><div class="kick" style="margin:0">Tale of the tape</div><div class="tp-vs"><span>${esc(a)}</span><em>VS</em><span>${esc(b)}</span></div></div>
 <section class="box tp" style="padding:28px;display:flex;flex-direction:column;gap:28px">${CUT[a] ? `<img class="tp-g l" src="${IMG_BASE}players/${CUT[a]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}${CUT[b] ? `<img class="tp-g r" src="${IMG_BASE}players/${CUT[b]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}
 <div class="riv"><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pa" aria-label="First player">${opts(a, b)}</select>${cardHTML(cardOf(a), cw, { compact: true })}</div>
-<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div><div class="sc-l">${wa === wb ? 'Dead level' : `${esc(wa > wb ? a : b)} leads`}<small>out of ${rows.length} stats</small></div></div>
+<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pb" aria-label="Second player">${opts(b, a)}</select>${cardHTML(cardOf(b), cw, { compact: true })}</div></div>
 ${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))), pb = 100 - pa;
   return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
@@ -4112,6 +4112,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='057a089fde';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='53817ea077';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
