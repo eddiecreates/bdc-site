@@ -3059,9 +3059,9 @@ function bookieHTML() {
   const nv = [], pool = top.concat(auto, nov.slice(0, 5)), take = 3; while (nv.length < take && nv.length < pool.length) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
-  const row = (k, t, o, c, mk) => `<div class="bet-s${c ? ' ' + c : ''}" data-mk="${esc(mk || '')}"><small class="${SEAS.has(k) ? 'sc-s' : 'sc-w'}">${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
+  const row = (k, t, o, c, mk, warn) => `<div class="bet-s${c ? ' ' + c : ''}" data-mk="${esc(mk || 'joke')}"${warn ? ` data-warn="${esc(warn)}"` : ''}><small class="${SEAS.has(k) ? 'sc-s' : 'sc-w'}">${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
-  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov', miracle[3])] : []).concat(nv.map(([t, f, mk]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', mk)));
+  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov', miracle[3], 'Mathematically impossible. Your Baddy Bucks, your funeral.')] : []).concat(nv.map(([t, f, mk]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', mk)));
   const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k, mk]) => row(k, t, orcOf(orcOdds(p)), '', mk));
   const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? 4 : 2, want - real.length));
   const spec = real.slice(0, want - nFun).concat(fun.slice(0, nFun)).join('');
@@ -3128,15 +3128,15 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
   const bb = v => (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' BB';
   let sel = null;
-  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = d ? bb(st * d) : '—'; gate(); };
+  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = sel.dataset.mk === 'joke' ? '0 BB' : d ? bb(st * d) : '—'; gate(); };
   const gate = () => { if (!sel) return; const mk = sel.dataset.mk || '';
-    if (!mk) { go.disabled = true; go.textContent = "Can't bet"; msg.textContent = "You don't want to do that."; return; }
     if (!bk) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = 'Checking the bookie…'; return; }
     if (!bk.live) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = `Betting opens in Season ${bk.start.season}. Until then it's just maths.`; return; }
     if (bk.closes && Date.now() > bk.closes) { go.disabled = true; go.textContent = 'Closed'; msg.textContent = `Betting closed at 12 noon for week ${bk.week}.`; return; }
     if (!acct) { go.disabled = false; go.textContent = 'Log in to bet'; msg.textContent = ''; return; }
     const have = bk.balances[acct.player] || 0, st = Math.floor(parseFloat(inp.value) || 0);
-    go.disabled = !(st >= 1 && st <= have); go.textContent = 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : ''; };
+    const bad = mk === 'joke' ? "You don't want to do that. The bookie never pays out on this one." : sel.dataset.warn || '';
+    go.disabled = !(st >= 1 && st <= have); go.textContent = bad ? 'Bet anyway' : 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : bad; };
   const drawAcct = () => {
     if (acct && bk) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span><span class="ba-bal">${bb(bk.balances[acct.player] || 0)}</span><button type="button" class="ba-out">Not you?</button>`;
     else if (acct) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span>`;
@@ -4359,6 +4359,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='7f9235c273';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='de5da124d6';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
