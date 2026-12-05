@@ -1432,6 +1432,16 @@ s = s.replace('</style>', """@media(min-width:1001px){.rs-top:has(.rs-card){disp
 .rs-top>*{grid-column:1}.rs-top>.rs-card{grid-column:2;grid-row:1/span 4;align-self:start;transform:rotate(2deg);margin-top:8px}}
 @media(min-width:761px){.wkp{justify-content:center}}
 </style>""", 1)
+# Phone Home big title (owner, 5 Dec 2026): clears Safari's top bar, folds to the small header on scroll
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bigtitle.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+s = s.replace('</style>', """@media(max-width:760px){
+body.at-home:not(.mini) .hd{padding-top:28px;padding-bottom:14px}
+body.at-home:not(.mini) .bdc-bad{font-size:42px}
+body.at-home:not(.mini) .bdc-dc{font-size:36px}
+body.at-home:not(.mini) .bdc-sub{font-size:12px;max-width:none}
+body.at-home:not(.mini) .bdc-r{max-height:120px}
+}
+</style>""", 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
