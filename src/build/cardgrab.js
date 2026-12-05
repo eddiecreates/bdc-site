@@ -8,7 +8,7 @@
       const w = document.createElement('div'); w.className = 'cg-t'; c.parentNode.insertBefore(w, c); w.appendChild(c);
     });
   });
-  const sync = () => { const open = !!document.querySelector(OV); document.documentElement.classList.toggle('cg-open', open); if (open) wrap(); };
+  const sync = () => { document.querySelectorAll('.pull:not([data-cg])').forEach(o => { o.dataset.cg = 1; new MutationObserver(sync).observe(o, { attributes: true, attributeFilter: ['class'] }); }); const open = !!document.querySelector('.pull.in, #mb'); document.documentElement.classList.toggle('cg-open', open); if (open) wrap(); };
   new MutationObserver(sync).observe(document.body, { childList: true });
   new MutationObserver(sync).observe(document.getElementById('modal') || document.body, { childList: true, subtree: true });
 
