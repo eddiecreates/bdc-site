@@ -2953,7 +2953,7 @@ function bookieHTML() {
   const streak = p => { let c = 0; for (let i = ORC_TL.length - 1; i >= 0; i--) { if (ORC_TL[i].r.some(r => r.p === orcKey(p))) c++; else break; } return c; };
   const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) { sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man']); used.add(M.ps[iron]); }
   const ghost = M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] < .45).sort((a, b) => M.att[a] - M.att[b])[0]; if (ghost != null) sp.push([`${M.ps[ghost]} to actually turn up`, R.show[ghost], 'Rare sighting']);
-  const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`Forecast: ${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
+  const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
   if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
   /* season markets, from the full-season simulation (only outcomes that can still happen) */
   const B = ORC_BASE, out = orcOut(M);
@@ -2982,9 +2982,13 @@ function bookieHTML() {
     ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
   const nv = []; while (nv.length < 2 && nv.length < nov.length) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
-  const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
-  const spec = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).slice(0, 5).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p)))).join('')
-    + (miracle ? row(miracle[2], miracle[0], miracle[1], 'nov') : '') + nv.map(([t, f]) => row('Novelty', t, orcOf(f), 'nov')).join('');
+  const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
+  const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${scope(k)} · ${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
+  /* both columns the same length: jokes fill the end, real markets the rest */
+  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, orcOf(f), 'nov')));
+  const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p))));
+  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? 3 : 2, want - real.length));
+  const spec = real.slice(0, want - nFun).concat(fun.slice(0, nFun)).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
@@ -4217,6 +4221,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='863f2d75f1';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='f18e4d2efe';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
