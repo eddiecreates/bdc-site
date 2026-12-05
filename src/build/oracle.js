@@ -61,7 +61,7 @@ function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let
 const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
 /* the slip is the same all week (same data, same seed), so it's worked out once and kept */
 function bookieHTML() {
-  const key = 'bp2:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
+  const key = 'bp3:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
   if (bookieHTML.memo && bookieHTML.memo[0] === key) return bookieHTML.memo[1];
   try { const c = JSON.parse(localStorage.getItem('bdc_slip') || 'null'); if (c && c.k === key) { bookieHTML.memo = [key, c.h]; return c.h; } } catch (_) {}
   const h = bookieHTML0(); bookieHTML.memo = [key, h]; try { localStorage.setItem('bdc_slip', JSON.stringify({ k: key, h })); } catch (_) {}
@@ -77,6 +77,20 @@ function bookieHTML0() {
   const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
     return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
   const win = ord.map((i, j) => `<div class="bet-r${j === 0 ? ' fav' : ''}" data-mk="win:${esc(M.ps[i])}"><span class="bet-n">${esc(M.ps[i])}${j === 0 ? '<small>Favourite</small>' : ''}${mv(i)}</span><b class="bet-o">${orcOf(orcOdds(R.win1[i]))}</b></div>`).join('');
+  /* more week markets: top 3, win both games, win with a 40+ checkout, win via a bull-off (rates from this season's game log when there's enough) */
+  const W0 = L.nights.slice(0, N), wOf = w => (w.r.find(r => r.f === 1) || {}).p, clampR = v => Math.min(.95, Math.max(.05, v));
+  const gm = W0.filter(w => (w.games || []).some(g => /main|side/i.test(g.t)));
+  const rate = (f, d) => { const xs = gm.map(f).filter(v => v != null); return xs.length >= 4 ? clampR(xs.filter(Boolean).length / xs.length) : d; };
+  const pBoth = rate(w => { const ws = wOf(w), gs = w.games.filter(g => /main|side/i.test(g.t)); return ws && gs.length ? gs.every(g => g.w === ws) : null; }, .4);
+  const pTb = rate(w => w.games.some(g => /tie/i.test(g.t) && /1/.test(String(g.tb || ''))), .2);
+  const coW = W0.map(w => w.r.find(r => r.f === 1)).filter(r => r && r.co > 0), pCo = coW.length >= 4 ? clampR(coW.filter(r => r.co >= 40).length / coW.length) : .45;
+  const grp = (h, sub, rows) => rows ? `<div class="bet-grp" data-h="${esc(h)}" data-sub="${esc(sub)}">${rows}</div>` : '';
+  const gRow = (i, code, lbl, p) => `<div class="bet-r" data-mk="${code}:${esc(M.ps[i])}" data-lbl="${esc(lbl)}"><span class="bet-n">${esc(M.ps[i])}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`;
+  const top6 = M.ps.map((p, i) => i).sort((a, b) => R.top3[b] - R.top3[a]).filter(i => R.top3[i] > .01).slice(0, 6), top5 = ord.slice(0, 5);
+  const groups = grp('Top 3 finish', `Finish 1st, 2nd or 3rd in week ${wkN}`, top6.map(i => gRow(i, 'top3', `${M.ps[i]} to finish top 3 in week ${wkN}`, R.top3[i])).join(''))
+    + grp('Win both games', `Win the week by winning the main game and the side game`, top5.map(i => gRow(i, 'both', `${M.ps[i]} to win both games in week ${wkN}`, R.win1[i] * pBoth)).join(''))
+    + grp('Win with a 40+ checkout', `Win the week and hit a checkout of 40 or more`, top5.map(i => gRow(i, 'co40', `${M.ps[i]} to win week ${wkN} with a 40+ checkout`, R.win1[i] * pCo)).join(''))
+    + grp('Win via a bull-off', `Win the week in a tiebreak for 1st`, top5.map(i => gRow(i, 'tbw', `${M.ps[i]} to win week ${wkN} via a bull-off`, R.win1[i] * pTb)).join(''));
   /* specials, worked out from the data */
   const sp = [], pick = a => a[Math.floor(rnd() * a.length)];
   /* only outcomes that really exist in this league: a week has a 1st, 2nd and 3rd, everyone else just gets a point */
@@ -102,6 +116,13 @@ function bookieHTML0() {
     const br = M.ps.map((p, i) => i).filter(i => B.pos[i][2] > .08 && B.pos[i][2] < .85).sort((x, y) => B.pos[y][2] - B.pos[x][2]);
     if (br.length > 1) sp.push([`${M.ps[br[1]]} to finish 3rd in the season`, B.pos[br[1]][2], 'Bronze', `bronze:${M.ps[br[1]]}`]);
   }
+  /* turnout over/under, a first-time winner, 1st decided by a bull-off */
+  { let dist = [1]; R.show.forEach(q => { const nd = new Array(dist.length + 1).fill(0); dist.forEach((v, k) => { nd[k] += v * (1 - q); nd[k + 1] += v * q; }); dist = nd; });
+    const mean = R.show.reduce((a, q) => a + q, 0), line = Math.max(2, Math.round(mean) + (mean % 1 >= .5 ? 0 : 1)), over = dist.slice(line).reduce((a, v) => a + v, 0);
+    if (over > .03 && over < .97) { sp.push([`${line} or more players to turn up`, over, 'Turnout', `att:${line}`]); sp.push([`Fewer than ${line} players to turn up`, 1 - over, 'Turnout', `attu:${line}`]); } }
+  { const won = new Set(W0.flatMap(w => w.r.filter(r => r.f === 1).map(r => r.p))), pf = M.ps.reduce((a, p, i) => a + (won.has(p) ? 0 : R.win1[i]), 0);
+    if (W0.length >= 4 && pf > .01 && pf < .97) sp.push(['A first-time week winner this season', pf, 'Fresh face', 'fresh']); }
+  sp.push(['First place to be decided by a bull-off', pTb, 'Bull-off', 'tb1']);
   /* a "bet" the maths has already ruled out, priced accordingly */
   const dead = M.ps.map((p, i) => i).filter(i => out[i]).sort((x, y) => M.cur[x] - M.cur[y])[0];
   const miracle = dead != null ? [`${M.ps[dead]} to win ${SEASON}`, M.cur[dead] <= 5 ? '10,000/1' : '5,000/1', 'Miracle', `title:${M.ps[dead]}`] : null;
@@ -114,6 +135,13 @@ function bookieHTML0() {
     at('Barry') ? ['Barry to leave a double he then misses', [1, 5]] : null,
     at('Eddie') ? ['Eddie to mention his lead before the first dart', [1, 10]] : null,
     [`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['A dart to hit the floor', [1, 4]],
+    at('Ed') ? ['Ed to say "one more game" after the last game', [1, 6]] : null,
+    at('Alan') ? ['Alan to ask what the score is', [1, 3]] : null,
+    at('Jai') ? ['Jai to celebrate before the last dart lands', [7, 4]] : null,
+    at('Dunky') ? ['Dunky to turn up with new darts', [3, 1]] : null,
+    ['A dart to bounce out', [1, 6]], ['Someone to hit the wrong double and celebrate anyway', [5, 2]],
+    ['An argument about the chalkboard maths', [4, 6]], ['Someone to arrive after the first game has started', [4, 7]],
+    ['Nobody to hit a bull all week', [9, 1]], ['The board to be called wonky', [1, 8]],
     ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
   /* procedural bets from the season so far: funny on top, priced from real numbers underneath */
   const auto = [], W = L.nights.slice(0, N), lastW = W[W.length - 1];
@@ -136,17 +164,16 @@ function bookieHTML0() {
   }
   /* this week's topical bets, written with the results (Weeks tab, Bookie specials: one "bet | odds" per line) */
   const top = ((L.nights[N - 1] || {}).bets || []).map(([t, o, c]) => [t, o, c || '']);
-  const nv = [], pool = top.concat(auto, nov.slice(0, 5)), take = 3; while (nv.length < take && nv.length < pool.length) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
-  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
+  const nv = top.slice(0, 7), pool = auto.concat(nov), take = nv.length + 5; while (nv.length < take && pool.some(x => !nv.includes(x))) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
+  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Fresh face', 'Bull-off', 'Turnout', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
   const row = (k, t, o, c, mk, warn) => `<div class="bet-s${c ? ' ' + c : ''}" data-mk="${esc(mk || 'joke')}"${warn ? ` data-warn="${esc(warn)}"` : ''}><small class="${SEAS.has(k) ? 'sc-s' : 'sc-w'}">${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
   const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov', miracle[3], 'Mathematically impossible. Your Baddy Bucks, your funeral.')] : []).concat(nv.map(([t, f, mk]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', mk)));
   const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k, mk]) => row(k, t, orcOf(orcOdds(p)), '', mk));
-  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? 4 : 2, want - real.length));
-  const spec = real.slice(0, want - nFun).concat(fun.slice(0, nFun)).join('');
+  const spec = real.concat(fun).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
-<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
+<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div>${groups}<div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
 
 /* ---------- Rivalries (Compare) ---------- */

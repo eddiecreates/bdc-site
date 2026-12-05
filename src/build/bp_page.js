@@ -10,10 +10,11 @@ const bpxSave = a => { BPX.acct = a; try { a ? localStorage.setItem('bdc_punter'
 function bpxMarkets() {
   const h = typeof bookieHTML === 'function' && typeof betOn === 'function' && betOn() ? bookieHTML() : ''; if (!h) return null;
   const t = document.createElement('template'); t.innerHTML = h; const q = s => [...t.content.querySelectorAll(s)];
-  const win = q('.bet-r').map(r => { const n = r.querySelector('.bet-n'), m = r.querySelector('.bet-in, .bet-out');
+  const win = q('.bet-l > .bet-r').map(r => { const n = r.querySelector('.bet-n'), m = r.querySelector('.bet-in, .bet-out');
     return { name: (n.firstChild || {}).textContent.trim(), fav: r.classList.contains('fav'), mv: m ? { up: m.classList.contains('bet-in'), t: m.textContent } : null, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk }; });
   const sp = q('.bet-s').map(r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; });
-  return { win, sp };
+  const groups = q('.bet-grp').map(g => ({ h: g.dataset.h, sub: g.dataset.sub, rows: [...g.querySelectorAll('.bet-r')].map(r => ({ name: r.querySelector('.bet-n').textContent.trim(), lbl: r.dataset.lbl, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk })) }));
+  return { win, sp, groups };
 }
 /* one shape for bets, from the script (live) or the sheet (instant) */
 function bpxBets() {
@@ -30,7 +31,7 @@ function bpPage() {
   if (!tabs.some(t => t[0] === BPX.tab)) BPX.tab = tabs[0][0];
   const row = (cls, mk, lbl, odds, warn, inner) => `<button type="button" class="bpx-r ${cls}" data-mk="${esc(mk)}" data-lbl="${esc(lbl)}" data-odds="${esc(odds)}"${warn ? ` data-warn="${esc(warn)}"` : ''} aria-pressed="false">${inner}<b class="bpx-o">${esc(odds)}</b></button>`;
   const winP = M ? `<div class="bpx-mh"><h2>To win week ${wk}</h2><span>Odds</span></div><div class="bpx-l">${M.win.map(r => row(r.fav ? 'fav' : '', r.mk, `${r.name} to win week ${wk}`, r.odds, '',
-    `<span class="bpx-n"><b>${esc(r.name)}</b>${r.fav ? '<small class="bpx-fav">Favourite</small>' : ''}${r.mv ? `<em class="${r.mv.up ? 'up' : 'dn'}">${esc(r.mv.t)}</em>` : ''}</span>`)).join('')}</div>` : '';
+    `<span class="bpx-n"><b>${esc(r.name)}</b>${r.fav ? '<small class="bpx-fav">Favourite</small>' : ''}${r.mv ? `<em class="${r.mv.up ? 'up' : 'dn'}">${esc(r.mv.t)}</em>` : ''}</span>`)).join('')}</div>${M.groups.map(g => `<div class="bpx-mh"><h2>${esc(g.h)}</h2><span>Odds</span></div>${g.sub ? `<p class="bpx-sub">${esc(g.sub)}</p>` : ''}<div class="bpx-l">${g.rows.map(r => row('', r.mk, r.lbl, r.odds, '', `<span class="bpx-n"><b>${esc(r.name)}</b></span>`)).join('')}</div>`).join('')}` : '';
   const spP = M ? `<div class="bpx-mh"><h2>Specials</h2><span>Odds</span></div><div class="bpx-l">${M.sp.map(r => row('sp', r.mk, r.t, r.odds, r.warn,
     `<span class="bpx-n"><small class="bpx-sc ${r.season ? 's' : 'w'}">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`)).join('')}</div>` : '';
   const shut = !M ? `<p class="bpx-shut">${N >= (L.total || 99) ? `The season's over, so the bookie's shut. Prices are back when the next season starts. The final standings are below.` : 'No prices this week.'}</p>` : '';

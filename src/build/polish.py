@@ -1476,6 +1476,9 @@ assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
 rep('compare, archive, rules, player: playerPage };', 'compare, archive, rules, player: playerPage, bp: bpPage };')
+# ---------- Home: graph, stats and power panels replace Everyone's week (verdicts live on Results via Read the full week) (5 Dec) ----------
+rep("${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}${seasonPanels()}")
+rep("if (key === 'nights' && N && document.getElementById('race')) drawRace()", "if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace()")
 # ---------- BP in the header and tab bar (opens the Baddy Power slip); Compare moves inside the Deck (5 Dec) ----------
 rep('<a href="#compare">Compare</a>', '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a>')
 _m = _re.search(r'<a href="#compare"><svg.*?</svg>Compare</a>', s, _re.S)
