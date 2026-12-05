@@ -1359,7 +1359,11 @@ rep('/* ---------- router ---------- */', 'function peakPowerHTML() {' + _body +
 rep("${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('trophy', 'Trophy room')}", "${N ? b('season', 'This season') : ''}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}")
 
 rep('<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>', '<span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
-rep("return `<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>", "return `${bookieRecord()}${statsTable()}<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>")
+rep('${html}\n<div class="bet-foot">', '${html}${bookieRecordSlip()}\n<div class="bet-foot">')
+rep('const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = S.all ? list : list.slice(0, 10);', 'const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = list;')
+rep('<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">\n<aside class="wk-nav"', '<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">\n<aside class="wk-nav"')
+rep('${bookieLine(sel)}<div class="box" style="overflow-x:auto">', '${bookieLine(sel)}</div></div><div class="wk-full"><div class="box" style="overflow-x:auto">')
+rep('Next week</button></div>\n</div></div>`;', 'Next week</button></div></div>`;')
 s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
 
 _wjs = open(os.path.join(_D, 'wrapped.js'), encoding='utf-8').read()
