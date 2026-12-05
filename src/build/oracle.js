@@ -61,7 +61,7 @@ function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let
 const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
 /* the slip is the same all week (same data, same seed), so it's worked out once and kept */
 function bookieHTML() {
-  const key = 'bp3:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
+  const key = 'bp4:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
   if (bookieHTML.memo && bookieHTML.memo[0] === key) return bookieHTML.memo[1];
   try { const c = JSON.parse(localStorage.getItem('bdc_slip') || 'null'); if (c && c.k === key) { bookieHTML.memo = [key, c.h]; return c.h; } } catch (_) {}
   const h = bookieHTML0(); bookieHTML.memo = [key, h]; try { localStorage.setItem('bdc_slip', JSON.stringify({ k: key, h })); } catch (_) {}
@@ -103,6 +103,12 @@ function bookieHTML0() {
   const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) { sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man', `show:${M.ps[iron]}`]); used.add(M.ps[iron]); }
   const ghost = M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] < .45).sort((a, b) => M.att[a] - M.att[b])[0]; if (ghost != null) sp.push([`${M.ps[ghost]} to actually turn up`, R.show[ghost], 'Rare sighting', `show:${M.ps[ghost]}`]);
   const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta', `exa:${M.ps[a]}>${M.ps[b]}`]); }
+  /* more real markets, all settled by the script (so they can go in accas) */
+  Object.entries(R.exa).sort((a, b) => b[1] - a[1]).slice(1, 3).forEach(([k2, v]) => { const [a, b] = k2.split('>').map(Number); if (v / R.sims > .01) sp.push([`${M.ps[a]} 1st, ${M.ps[b]} 2nd`, v / R.sims, 'Exacta', `exa:${M.ps[a]}>${M.ps[b]}`]); });
+  { const f2 = ord[1]; if (f2 != null && !used.has(M.ps[f2]) && 1 - R.top3[f2] > .03) { sp.push([`${M.ps[f2]} to miss the top 3`, 1 - R.top3[f2], 'Shock', `miss3:${M.ps[f2]}`]); used.add(M.ps[f2]); } }
+  M.ps.map((p, i) => ({ i, q: R.show[i] * (1 - R.top3[i]) })).filter(x => !used.has(M.ps[x.i]) && x.q > .15 && x.q < .9).sort((a, b) => b.q - a.q).slice(0, 2).forEach(x => { sp.push([`${M.ps[x.i]} to score just one point`, x.q, 'One-pointer', `onept:${M.ps[x.i]}`]); used.add(M.ps[x.i]); });
+  M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] >= .45 && M.att[i] <= .85).sort((a, b) => M.att[b] - M.att[a]).slice(0, 2).forEach(i => { sp.push([`${M.ps[i]} to turn up`, R.show[i], 'Turn up', `show:${M.ps[i]}`]); used.add(M.ps[i]); });
+  M.ps.map((p, i) => i).sort((a, b) => R.top3[b] - R.top3[a]).filter(i => R.top3[i] > .02 && R.top3[i] < .97 && !used.has(M.ps[i])).slice(0, 2).forEach(i => sp.push([`${M.ps[i]} to finish top 3`, R.top3[i], 'Podium', `top3:${M.ps[i]}`]));
   if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
   /* season markets, from the full-season simulation (only outcomes that can still happen) */
   const B = ORC_BASE, out = orcOut(M);
@@ -111,6 +117,7 @@ function bookieHTML0() {
     const ch = t.find(i => B.title[i] > .004 && B.title[i] < .5 && !out[i]);
     if (ch != null) sp.push([`${M.ps[ch]} to win ${SEASON}`, B.title[ch], 'Outright', `title:${M.ps[ch]}`]);
     else if (B.title[t[0]] > .5) sp.push([`${M.ps[t[0]]} to win ${SEASON}`, B.title[t[0]], 'Outright', `title:${M.ps[t[0]]}`]);
+    t.filter(i => i !== ch && B.title[i] > .004 && B.title[i] < .97 && !out[i]).slice(0, 2).forEach(i => sp.push([`${M.ps[i]} to win ${SEASON}`, B.title[i], 'Outright', `title:${M.ps[i]}`]));
     if (B.poff > .004) sp.push(['The title to be settled by a play-off', B.poff, 'Play-off', 'poff']);
     /* the race for 3rd: the most open position that isn't settled */
     const br = M.ps.map((p, i) => i).filter(i => B.pos[i][2] > .08 && B.pos[i][2] < .85).sort((x, y) => B.pos[y][2] - B.pos[x][2]);
@@ -164,16 +171,18 @@ function bookieHTML0() {
   }
   /* this week's topical bets, written with the results (Weeks tab, Bookie specials: one "bet | odds" per line) */
   const top = ((L.nights[N - 1] || {}).bets || []).map(([t, o, c]) => [t, o, c || '']);
-  const nv = top.slice(0, 7), pool = auto.concat(nov), take = nv.length + 5; while (nv.length < take && pool.some(x => !nv.includes(x))) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
-  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Fresh face', 'Bull-off', 'Turnout', 'Drought', 'Iron man', 'Rare sighting'];
+  const realX = top.filter(x => x[2]).concat(auto.filter(x => x[2] && x[2] !== 'joke')), jokes = top.filter(x => !x[2]).concat(nov);
+  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Podium', 'Fresh face', 'Bull-off', 'Turnout', 'One-pointer', 'Turn up', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
   const row = (k, t, o, c, mk, warn) => `<div class="bet-s${c ? ' ' + c : ''}" data-mk="${esc(mk || 'joke')}"${warn ? ` data-warn="${esc(warn)}"` : ''}><small class="${SEAS.has(k) ? 'sc-s' : 'sc-w'}">${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
-  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov', miracle[3], 'Mathematically impossible. Your Baddy Bucks, your funeral.')] : []).concat(nv.map(([t, f, mk]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', mk)));
-  const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k, mk]) => row(k, t, orcOf(orcOdds(p)), '', mk));
-  const spec = real.concat(fun).join('');
+  const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k, mk]) => row(k, t, orcOf(orcOdds(p)), '', mk))
+    .concat(realX.map(([t, f, mk]) => row('Topical', t, typeof f === 'string' ? f : orcOf(f), '', mk)))
+    .concat(miracle ? [row(miracle[2], miracle[0], miracle[1], '', miracle[3], 'Mathematically impossible. Your Baddy Bucks, your funeral.')] : []);
+  const seenT = new Set(), spec = real.filter(h => { const k = h.replace(/<b class="bet-o">.*$/, ''); if (seenT.has(k)) return false; seenT.add(k); return true; }).join('');
+  const jk = jokes.map(([t, f]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', 'joke')).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
-<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div>${groups}<div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
+<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div>${groups}<div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div><div class="bet-m"><h3>Off the board</h3><div class="bet-jl">${jk}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
 
 /* ---------- Rivalries (Compare) ---------- */
