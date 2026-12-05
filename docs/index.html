@@ -3151,7 +3151,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const LSK = 'bdc_punter', me = (() => { try { return JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (_) { return null; } })();
   let acct = me, bk = null;
   const foot = o.querySelector('.bet-foot'), stk = o.querySelector('.bet-stake'), cv = document.createElement('div'); cv.className = 'bet-calc'; cv.hidden = true;
-  cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label><div class="bc-out"><small>Returns</small><b></b></div><button type="button" class="bc-go">Place bet</button><p class="bc-msg" aria-live="polite"></p>`;
+  cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" onkeydown="if(event.key==='.'||event.key===',')event.preventDefault()" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label><div class="bc-out"><small>Returns</small><b></b></div><button type="button" class="bc-go">Place bet</button><p class="bc-msg" aria-live="polite"></p>`;
   stk.after(cv); const inp = cv.querySelector('input'), go = cv.querySelector('.bc-go'), msg = cv.querySelector('.bc-msg');
   const ac = document.createElement('div'); ac.className = 'bet-acct'; o.querySelector('.bet-top').after(ac);
   const pun = document.createElement('div'); pun.className = 'bet-pun';
@@ -3164,7 +3164,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   stack.addEventListener('click', e => { if (e.target.closest('.bet-x')) return; const back = stack.querySelector('.is-back'); if (back && back.contains(e.target)) { e.preventDefault(); e.stopPropagation(); swap(); } }, true);
 
   const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
-  const bb = v => (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' BB';
+  const bb = v => Math.ceil(v - 1e-9).toLocaleString('en-GB') + ' BB';
   let sel = null;
   const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = d ? bb(st * d) : '—'; gate(); };
   const gate = () => { if (!sel) return; const mk = sel.dataset.mk || '';
@@ -4404,6 +4404,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='ca991cd797';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='a63bd51daf';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
