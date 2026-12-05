@@ -254,7 +254,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
   const drawAcct = () => {
     if (acct && bk) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span><span class="ba-bal">${bb(bk.balances[acct.player] || 0)}</span><button type="button" class="ba-out">Not you?</button>`;
     else if (acct) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span>`;
-    else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : '';
+    else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : bk ? `<span>Betting opens in Season ${bk.start.season}</span>` : `<span>${ac.dataset.err || 'Checking the bookie…'}</span>`;
     const lin = ac.querySelector('.ba-in'); if (lin) lin.onclick = e => { e.stopPropagation(); if (!o.querySelector('.bet-login')) login(ac).then(() => gate()); };
     const out = ac.querySelector('.ba-out'); if (out) out.onclick = e => { e.stopPropagation(); acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); gate(); };
     if (!bk) { pun.innerHTML = ''; return; }
@@ -263,8 +263,8 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     pun.innerHTML = `<div class="bp-h"><b>The punters</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
 <div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
-  const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; });
-  load();
+  const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; ac.dataset.err = 'Betting isn\'t switched on yet: the bookie is still setting up.'; drawAcct(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; ac.dataset.err = "Couldn't reach the bookie. Try again in a minute."; drawAcct(); });
+  drawAcct(); load();
   const login = (host) => new Promise(res => {
     const f = document.createElement('form'); f.className = 'bet-login';
     f.innerHTML = `<b>Your PIN</b><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required><button type="submit">Go</button><button type="button" class="bl-x">Cancel</button><p></p>`;
