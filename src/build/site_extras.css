@@ -179,3 +179,40 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-calc .bc-out{background:#4E9F0E;border-color:#4E9F0E}.bet-calc .bc-out small{color:#eaf5e0}
 .bet-calc .bc-out b{font:800 24px/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
 @media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr}.bet-calc .bc-pick{grid-column:1/-1}}
+/* Baddy Power: real (pretend) bets */
+.bet-calc{grid-template-columns:minmax(0,1fr) auto auto auto!important}
+.bet-calc .bc-in span i{font-style:normal;font-size:13px;margin-left:4px;color:#6b7280}
+.bet-calc .bc-go{border:0;border-radius:4px;padding:0 18px;background:#15161a;color:#fff;font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;min-height:56px}
+.bet-calc .bc-go:disabled{background:#c9ccd2;color:#6b7280;cursor:not-allowed}
+.bet-calc .bc-go:not(:disabled):hover{background:#4E9F0E}
+.bet-calc .bc-msg{grid-column:1/-1;margin:0;border:0;padding:0;min-height:0;font:600 13px/1.3 Inter,sans-serif;color:#c2333a}
+.bet-calc .bc-msg:empty{display:none}
+.bet-acct{grid-column:1/-1;display:flex;align-items:center;gap:12px;font:600 13px/1 Inter,sans-serif;color:#15161a}
+.bet-acct:empty{display:none}
+.bet-acct .ba-bal{font:800 18px/1 'Barlow Condensed',sans-serif;color:#4E9F0E}
+.bet-acct .ba-out{margin-left:auto;border:0;background:none;color:#6b7280;font:600 12px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.bet-login{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:2px solid #15161a;border-radius:4px;background:#f7f7f4}
+.bet-login b{font:800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-right:4px}
+.bet-login select,.bet-login input{font:600 15px Inter,sans-serif;padding:8px 10px;border:1.5px solid #15161a;border-radius:4px;background:#fff;color:#15161a}
+.bet-login input{width:80px;letter-spacing:.3em}
+.bet-login button{border:0;border-radius:4px;padding:9px 14px;background:#4E9F0E;color:#fff;font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
+.bet-login .bl-x{background:none;color:#6b7280;text-decoration:underline}
+.bet-login p{flex-basis:100%;margin:0;font:600 13px Inter,sans-serif;color:#c2333a}.bet-login p:empty{display:none}
+.bet-pun{margin:22px 26px 0}
+.bet-pun:empty{display:none}
+.bp-h{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.bp-h b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#15161a}
+.bp-h span{font:600 13px Inter,sans-serif;color:#6b7280}
+.bp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.bp-g>div{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #15161a;border-radius:4px;font:700 14px Inter,sans-serif;color:#15161a}
+.bp-g>div.me{background:#eaf5e0;border-color:#4E9F0E}
+.bp-g i{font-style:normal;font:800 14px 'Barlow Condensed',sans-serif;color:#6b7280;min-width:14px}
+.bp-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-g b{font:800 16px 'Barlow Condensed',sans-serif}
+.bp-mine{margin-top:12px;display:grid;gap:4px}
+.bp-mine small{font:800 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#15161a;margin-bottom:2px}
+.bp-mine>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #c9ccd2;font:600 14px Inter,sans-serif;color:#15161a}
+.bp-mine em{font-style:normal;color:#6b7280}
+.bp-mine b{font:800 16px 'Barlow Condensed',sans-serif;white-space:nowrap}
+.bp-mine .won b{color:#4E9F0E}.bp-mine .lost b{color:#c2333a}
+@media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr!important}.bet-calc .bc-go{grid-column:1/-1;min-height:48px}.bet-pun{margin:18px 16px 0}}
