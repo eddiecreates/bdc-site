@@ -40,6 +40,7 @@ Then commit `src/` and `docs/` together and push.
 - **`lessai.css`:** the "less AI" layer (solid surfaces, no gradient text, calmer tracking, bug fixes), injected by the last block of polish.py into the page's single `<style>`.
 
 - **`mixed.css` + `mixed.py`:** the "mixed" look (flat panels, season-colour strip, motion and shiny stickers/medals kept). `mixed.py` runs in build_b.sh after speed.py and adds it as the last `<style id="mixed">` before `</body>`, so it wins over everything above. Change the look here.
+- **`fanscroll.js`:** the table fan is a tight stack near the top and bottom of the screen and fully open while its centre is in the middle 20% (eases between). Reduced-motion users get it open.
 - **`records9.js`:** tops Season records up to 9 plaques (wraps `seasonRecs0`).
 - **The Deck:** Full career sits inline under each card (#N, Full career, pts); the pulled-out card is 50% bigger and uses the full-res `KEY-card.jpg`.
 

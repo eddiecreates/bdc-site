@@ -3240,6 +3240,41 @@ function seasonRecs() {
   return recs;
 }
 
+/* ---------- table fan opens as it scrolls into the middle of the screen ---------- */
+(function () {
+  if (window.__fanScroll) return; window.__fanScroll = 1;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let ticking = false;
+  function amount(el) {
+    const r = el.getBoundingClientRect(), H = innerHeight;
+    const c = (r.top + r.height / 2) / H;           // 0 = top of screen, 1 = bottom
+    if (c >= .4 && c <= .6) return 1;                // safe zone: middle 20%, fully open
+    const d = c < .4 ? (c - .05) / .35 : (.95 - c) / .35;
+    return ease(Math.max(0, Math.min(1, d)));
+  }
+  function update() {
+    ticking = false;
+    document.querySelectorAll('.lt-fan').forEach(f => {
+      const m = f.querySelector('.fc.m'); if (!m) return;
+      const k = reduce.matches ? 1 : amount(f);
+      const w = m.offsetWidth || 180, sm = innerWidth <= 560;
+      const X = w * (sm ? .44 : .56), A = sm ? 13 : 18;
+      const set = (el, v) => { if (!el) return; el.style.setProperty('transition', 'transform .15s linear', 'important'); el.style.setProperty('transform', v, 'important'); };
+      const x = 6 + (X - 6) * k, a = 3 + (A - 3) * k;   // closed = tight stack with a peek
+      set(f.querySelector('.fc.l'), `translateX(-50%) translateX(${-x}px) rotate(${-a}deg)`);
+      set(f.querySelector('.fc.r'), `translateX(-50%) translateX(${x}px) rotate(${a}deg)`);
+      set(m, `translateX(-50%) translateY(${-18 * k}px)`);
+    });
+  }
+  const go = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', go, { passive: true });
+  addEventListener('resize', go);
+  addEventListener('hashchange', () => setTimeout(go, 60));
+  new MutationObserver(go).observe(document.documentElement, { childList: true, subtree: true });
+  window.fanScrollUpdate = update;
+})();
+
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
 <div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
@@ -4001,6 +4036,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='a86e08c867';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='e262e1488d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
