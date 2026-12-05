@@ -174,7 +174,7 @@ function bookieHTML() {
   const nv = [], pool = top.concat(auto, nov.slice(0, 5)), take = 3; while (nv.length < take && nv.length < pool.length) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
-  const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${scope(k)} · ${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
+  const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
   const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov')));
   const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p))));
