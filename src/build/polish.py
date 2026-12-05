@@ -1355,6 +1355,7 @@ rep('/* ---------- router ---------- */', SEASONRECS9 + '\n/* ---------- router 
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'fanscroll.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'punters.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'edits.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bp_sim.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bp_page.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('</style>', open(os.path.join(_D, 'bp_page.css'), encoding='utf-8').read() + '\n</style>')
 rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
