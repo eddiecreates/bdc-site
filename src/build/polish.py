@@ -1333,7 +1333,7 @@ rep("""${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color
 _a = s.index('<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2>')
 _b = s.index('</section>', s.index('Season records', _a)) + len('</section>')
 s = s[:_a] + s[_b:]
-rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); }", "if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } }")
+rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); } else if (FIN) countUp();", "if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }")
 s = s.replace('</style>', '\n/* share + home */\n' + _scss + '\n</style>', 1)
 
 _xjs = open(os.path.join(_D, 'site_extras.js'), encoding='utf-8').read()
@@ -1346,6 +1346,11 @@ rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><d
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}')
 rep("return `<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>", "return `${bookieRecord()}<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>")
 s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
+
+_wjs = open(os.path.join(_D, 'wrapped.js'), encoding='utf-8').read()
+_wcss = open(os.path.join(_D, 'wrapped.css'), encoding='utf-8').read()
+rep('/* ---------- router ---------- */', _wjs + '\n/* ---------- router ---------- */')
+s = s.replace('</style>', '\n/* wrapped */\n' + _wcss + '\n</style>', 1)
 
 
 # ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----

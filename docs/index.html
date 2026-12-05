@@ -1683,6 +1683,53 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
 
 
+/* wrapped */
+.swr{position:fixed;inset:0;z-index:9500;background:#07090c;display:flex;align-items:center;justify-content:center}
+.swr-bars{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:16px;right:16px;display:flex;gap:6px;z-index:3;max-width:560px;margin:0 auto}
+.swr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.swr-bars i b{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.swr-bars i.on b{width:100%}
+.swr-x{position:absolute;top:calc(env(safe-area-inset-top) + 30px);right:18px;z-index:4;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+.swr-prev,.swr-next{position:absolute;top:0;bottom:0;z-index:2;border:0;background:transparent;cursor:pointer}
+.swr-prev{left:0;width:30%}.swr-next{right:0;width:70%}
+.swr-s{position:relative;z-index:1;width:min(560px,100%);height:min(900px,100%);padding:96px 32px 48px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:#0E1014;color:#E9ECF1;pointer-events:none}
+.swr-s a,.swr-s button{pointer-events:auto}
+@media (min-width:600px){.swr-s{border-radius:24px}}
+.swr-s small{font:800 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+.swr-s h2{margin:0;font:900 italic clamp(64px,16vw,96px)/.9 Kanit,sans-serif;text-transform:uppercase}
+.swr-s p{margin:0;font-size:20px;line-height:1.5;color:#c7ccd5}
+.swr-s p b{color:#fff}
+.swr-big{font:900 italic clamp(80px,22vw,132px)/.9 Kanit,sans-serif;text-transform:uppercase;color:#fff}
+.swr-big span{font-size:.45em;color:#8f95a1}
+.swr-mid{font:900 italic clamp(40px,10vw,58px)/1 Kanit,sans-serif;color:#15161a}
+.swr-r{font:700 italic 24px/1.3 Kanit,sans-serif!important;color:#fff!important}
+.swr-k{font:600 italic 24px/1 Kanit,sans-serif!important;text-transform:uppercase;color:rgba(255,255,255,.85)!important}
+.swr-tip{margin-top:auto!important;font-size:15px!important;opacity:.7}
+.swr-ph{width:100%;aspect-ratio:1/1.1;border-radius:20px;border:10px solid #F1EDE4;background:#1b1f27 center 20%/cover no-repeat}
+.swr-s blockquote{margin:6px 0 0;padding:18px 20px;border-radius:18px;background:#fff;color:#15161a;font:700 italic 22px/1.4 Kanit,sans-serif}
+.swr-v{font-size:28px!important}
+.swr-acc{background:var(--acc)!important;color:var(--acc-ink)!important}
+.swr-acc small,.swr-acc h2,.swr-acc .swr-k,.swr-acc p{color:var(--acc-ink)!important}
+.swr-acc .swr-ph{border-color:#fff}
+.swr-lt{background:#151a22!important}
+.swr-red{background:#7A1418!important}
+.swr-red small{color:#ffb4b4!important}
+.swr-wh{background:#fff!important;color:#15161a!important}
+.swr-wh p{color:#3b3f47!important}.swr-wh p b{color:#15161a!important}.swr-wh .swr-r{color:#15161a!important}
+.swr-bp{display:inline-block;align-self:flex-start;padding:6px 10px;border-radius:4px;background:#4E9F0E;color:#fff!important}
+.swr-sh{font-size:clamp(46px,12vw,72px)!important}
+.swr-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.swr-act .btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}
+.swr-pick{display:flex;flex-direction:column;gap:18px}
+.swr-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.swr-n{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#12151B;border:1px solid #232833;color:var(--ink);text-decoration:none;font-weight:700}
+.swr-n:hover{border-color:var(--acc)}
+.swr-n i{width:40px;height:40px;border-radius:50%;background:#1f242e center 15%/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--acc)}
+.wrap-btn{display:inline-flex;align-items:center;justify-content:center;min-width:200px;text-decoration:none;font-weight:700}
+.swr-prev:focus,.swr-next:focus,.swr-prev:focus-visible,.swr-next:focus-visible{outline:none!important;box-shadow:none!important}
+.swr-act .share-wk{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:transparent!important}
+
+
 /* lessai */
 /* ---- Bug fixes ---- */
 /* Card pop-up panel: no sideways scroll on phones */
@@ -2893,7 +2940,7 @@ function playerPage() {
   if (!allPlayerNames().includes(p)) return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div></div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3013,6 +3060,94 @@ function rulesGraphic() {
   const t = (n, l, s, cls) => `<div class="rg-t ${cls || ''}"><b>${n}</b><span>${l}</span><small>${s}</small></div>`;
   return `<div class="rg" aria-label="How points work">${t(g(0), '1st', 'Weekly winner', 'rg-1')}${t(g(1), '2nd', 'So close')}${t(g(2), '3rd', 'On the podium')}${t(g(3), 'Everyone else', 'Throw a dart, get a point')}<i class="rg-plus" aria-hidden="true">+</i>${t('+' + g(4), 'Top visit', 'Best 3 darts of the week', 'rg-b')}${t('+' + g(5), 'Flair', 'Majority vote, rare', 'rg-b')}</div>`;
 }
+
+/* ---------- Season Wrapped (owner list item 21, full roast, shareable) ----------
+   #wrapped/NAME opens a story for that player over the current page. Shown on the finished-season Home and on
+   player pages once the last week is in. */
+function wrappedData(p) {
+  const NW = L.nights.length, rs = L.nights.map(n => ({ n, r: n.r.find(x => x.p === p) })), mine = rs.filter(x => x.r);
+  if (!mine.length) return null;
+  const tab = tableAt(NW), pos = tab.findIndex(t => t.name === p) + 1, me = tab.find(t => t.name === p) || { pts: 0 };
+  const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0];
+  const h2h = {}; L.nights.forEach(n => { const a = n.r.find(x => x.p === p); if (!a) return; n.r.forEach(b => { if (b.p === p) return; const o = h2h[b.p] || (h2h[b.p] = { w: 0, l: 0 }); if (a.f < b.f) o.w++; else if (a.f > b.f) o.l++; }); });
+  const hl = Object.entries(h2h).map(([q, o]) => ({ q, ...o }));
+  const nem = hl.filter(x => x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w) || b.l - a.l)[0], own = hl.filter(x => x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w)[0];
+  const favs = []; L.nights.forEach((n, i) => { if (i < 2) return; const b = bookieFav(i); if (b && b.p === p) favs.push(b); });
+  const pw = PWR[p] || null, hs = pw ? pw.h.slice(-(mine.length + 1)) : [], jumps = hs.slice(1).map((v, i) => v - hs[i]), bigJump = jumps.length ? Math.max(...jumps) : 0;
+  let run = 0, streak = 0; rs.forEach(x => { if (x.r) { run++; streak = Math.max(streak, run); } else run = 0; });
+  const fin = (finishedSeason() || {}), V = Object.assign({}, fin.verdicts || {}, L.verdicts || {});
+  const lastVd = mine.slice().reverse().find(x => x.r.vd);
+  return { p, NW, pos, of: tab.length, pts: me.pts, played: mine.length, wins: mine.filter(x => x.r.f === 1).length, pod: mine.filter(x => x.r.f <= 3).length, best, nem, own, favs, pw, bigJump, streak,
+    verdict: V[p] || (lastVd ? lastVd.r.vd : ''), nick: (L.nicks || {})[p] || '' };
+}
+const ordw = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function wrappedSlides(d) {
+  const S = String(L.season || SEASON), pct = Math.round(d.played / Math.max(1, d.NW) * 100), img = IMAGES[d.p] && IMAGES[d.p].img;
+  const turn = pct >= 90 ? 'Basically lives at the oche.' : pct >= 70 ? 'Reliable. Like a cold pint.' : pct >= 45 ? 'Part-timer, full-time excuses.' : 'Rarer than a nine-darter.';
+  const posLine = d.pos === 1 ? 'Champion. Unbearable from here on.' : d.pos <= 3 ? 'On the podium. Not the top of it.' : d.pos === d.of ? 'Dead last. Someone had to be.' : d.pos <= Math.ceil(d.of / 2) ? 'Respectable. Forgettable, but respectable.' : 'Somewhere in the bottom half, quietly.';
+  const fw = d.favs.filter(b => b.f === 1).length;
+  const bk = !d.favs.length ? ['The bookie never fancied you once.', 'Not one week as favourite. Baddy Power knows.'] : [`Favourite ${d.favs.length} time${d.favs.length > 1 ? 's' : ''}. Won ${fw}.`, fw === d.favs.length ? 'The one sure thing in this league.' : fw ? 'Paid out sometimes. Lost the bookie a fortune the rest.' : 'Every single time, you bottled it.'];
+  return [
+    { cls: 'swr-acc', html: `<small>${esc(S)} wrapped</small>${img ? `<div class="swr-ph" style="background-image:url('${img}')"></div>` : ''}<h2>${esc(d.p)}</h2>${d.nick ? `<p class="swr-k">${esc(d.nick)}</p>` : ''}<p class="swr-tip">Tap to see how bad it got</p>` },
+    { cls: '', html: `<small>You finished</small><b class="swr-big">${ordw(d.pos)}</b><p>out of ${d.of}, on <b>${d.pts}</b> points.</p><p class="swr-r">${posLine}</p>` },
+    { cls: 'swr-lt', html: `<small>You turned up</small><b class="swr-big">${d.played}<span>/${d.NW}</span></b><p>weeks. That's ${pct}%. Longest run: ${d.streak} in a row.</p><p class="swr-r">${turn}</p>` },
+    { cls: '', html: `<small>Your best week</small><b class="swr-big">Week ${d.best.n.n}</b><p><b>+${d.best.r.tot}</b> points. ${esc(d.best.n.head || '')}.</p>${d.best.r.vd ? `<blockquote>${esc(d.best.r.vd)}</blockquote>` : ''}` },
+    { cls: 'swr-red', html: `<small>Your nemesis</small><b class="swr-big">${d.nem ? esc(d.nem.q) : 'Nobody'}</b><p>${d.nem ? `Finished above you ${d.nem.l} times. You beat them ${d.nem.w}.` : 'Nobody had your number. Suspicious.'}</p>${d.own ? `<p class="swr-r">You owned <b>${esc(d.own.q)}</b>: ${d.own.w}–${d.own.l}.</p>` : ''}` },
+    { cls: 'swr-wh', html: `<small class="swr-bp">Baddy Power</small><b class="swr-mid">${bk[0]}</b><p class="swr-r">${bk[1]}</p>${d.pw ? `<p>Power rating: <b>${d.pw.r}</b>. Peak <b>${d.pw.pk.v}</b>. Best single week: <b>+${d.bigJump}</b>.</p>` : ''}` },
+    { cls: 'swr-acc', html: `<small>The verdict</small><blockquote class="swr-v">${esc(d.verdict || 'No comment. Which says plenty.')}</blockquote>` },
+    { cls: '', html: `<small>That's a wrap</small><h2 class="swr-sh">${esc(d.p)}'s ${esc(S)}</h2><p>Make the card, post it, take the abuse.</p><div class="swr-act"><button type="button" class="btn share-wk" data-wrap-share="${esc(d.p)}">Share my wrapped</button><a class="btn" href="${playerHref(d.p)}">Full career</a></div>` }
+  ];
+}
+function openWrapped(p) {
+  if (document.querySelector('.swr')) return;
+  const d = wrappedData(p); if (!d) { toast(`${esc(p)} didn't play this season.`, 3000); return; }
+  const sl = wrappedSlides(d); let i = 0;
+  const ov = document.createElement('div'); ov.className = 'swr'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', `${p}'s season wrapped`);
+  ov.innerHTML = `<div class="swr-bars">${sl.map(() => '<i><b></b></i>').join('')}</div><button type="button" class="swr-x" aria-label="Close">×</button><div class="swr-s"></div><button type="button" class="swr-prev" aria-label="Previous"></button><button type="button" class="swr-next" aria-label="Next"></button>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const box = ov.querySelector('.swr-s'), bars = ov.querySelectorAll('.swr-bars i');
+  const show = () => { const s = sl[i]; box.className = 'swr-s ' + s.cls; box.innerHTML = s.html; box.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' }); bars.forEach((b, k) => b.classList.toggle('on', k <= i)); ov.querySelector('.swr-prev').style.visibility = i ? '' : 'hidden'; };
+  const close = () => { ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); if (/^#wrapped\//.test(location.hash)) history.replaceState(null, '', '#home'); };
+  const go = k => { i = Math.max(0, Math.min(sl.length - 1, i + k)); show(); };
+  const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); };
+  ov.querySelector('.swr-x').onclick = close; ov.querySelector('.swr-next').onclick = () => go(1); ov.querySelector('.swr-prev').onclick = () => go(-1);
+  document.addEventListener('keydown', key); show(); ov.querySelector('.swr-next').focus({ preventScroll: true });
+}
+async function drawWrapped(p) {
+  const d = wrappedData(p); if (!d) return null;
+  try { await Promise.all(['900 italic 80px Kanit', '700 italic 40px Kanit', '600 italic 40px Kanit', '800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const pic = await wkImg(IMAGES[p] && IMAGES[p].img), css = getComputedStyle(document.documentElement), ACC = (css.getPropertyValue('--acc') || '#D9B64E').trim();
+  const CW = 1080, CH = 1920, c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d');
+  x.fillStyle = '#0E1014'; x.fillRect(0, 0, CW, CH); x.fillStyle = ACC; x.fillRect(0, 0, CW, 14);
+  x.save(); x.translate(80, 150); x.rotate(-.06); x.fillStyle = '#E3262F'; wkRound(x, 0, -60, 158, 74, 12); x.fill(); x.fillStyle = '#fff'; x.font = '900 italic 58px Kanit'; x.fillText('BAD', 16, -8); x.restore();
+  x.fillStyle = '#E9ECF1'; x.font = '900 italic 58px Kanit'; x.fillText('DARTS CLUB', 255, 142);
+  x.fillStyle = ACC; x.font = '800 44px "Barlow Condensed"'; x.fillText(`${String(L.season || SEASON).toUpperCase()} WRAPPED`, 80, 222);
+  const cx = 80, cy = 270, cw = 920, ch = 700; x.fillStyle = '#F1EDE4'; wkRound(x, cx, cy, cw, ch, 44); x.fill(); x.save(); wkRound(x, cx + 26, cy + 26, cw - 52, ch - 52, 28); x.clip(); x.fillStyle = '#1b1f27'; x.fillRect(cx, cy, cw, ch);
+  if (pic) { const s = Math.max((cw - 52) / pic.width, (ch - 52) / pic.height), dw = pic.width * s, dh = pic.height * s; x.drawImage(pic, cx + 26 + (cw - 52 - dw) / 2, cy + 26 + (ch - 52 - dh) * .25, dw, dh); }
+  const g = x.createLinearGradient(0, cy + ch * .45, 0, cy + ch); g.addColorStop(0, 'rgba(10,12,16,0)'); g.addColorStop(1, 'rgba(10,12,16,.95)'); x.fillStyle = g; x.fillRect(cx, cy, cw, ch); x.restore();
+  x.fillStyle = '#fff'; x.font = '900 italic 150px Kanit'; x.fillText(p.toUpperCase(), cx + 60, cy + ch - 110); if (d.nick) { x.font = '600 italic 46px Kanit'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(d.nick.toUpperCase(), cx + 64, cy + ch - 52); }
+  const stats = [['FINISHED', ordw(d.pos) + ' / ' + d.of], ['POINTS', String(d.pts)], ['WEEKS', d.played + ' / ' + d.NW], ['BEST WEEK', '+' + d.best.r.tot + ' (wk ' + d.best.n.n + ')'], ['NEMESIS', d.nem ? d.nem.q : 'Nobody'], ['WINS', String(d.wins)]];
+  stats.forEach((s, k) => { const col = k % 2, row = Math.floor(k / 2), X = 80 + col * 470, Y = 1050 + row * 150; x.fillStyle = '#151920'; wkRound(x, X, Y, 450, 130, 22); x.fill();
+    x.fillStyle = ACC; x.font = '800 30px "Barlow Condensed"'; x.fillText(s[0], X + 30, Y + 46); x.fillStyle = '#E9ECF1'; x.font = '900 italic 54px Kanit'; x.fillText(s[1], X + 30, Y + 108); });
+  const vd = d.verdict || ''; if (vd) { x.font = '700 italic 40px Kanit'; const ls = wkClamp(x, wkWrap(x, `“${vd}”`, CW - 220), 3, CW - 220), bh = ls.length * 54 + 70, by = 1530; x.fillStyle = '#fff'; wkRound(x, 80, by, CW - 160, bh, 30); x.fill(); x.fillStyle = '#14161c'; ls.forEach((l, k) => x.fillText(l, 120, by + 72 + k * 54)); }
+  x.fillStyle = ACC; x.font = '800 40px "Barlow Condensed"'; x.fillText("BADDARTS.CLUB", 80, CH - 64);
+  return c;
+}
+async function shareWrapped(p, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Making it…'; }
+  try { const c = await drawWrapped(p); if (!c) return; const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], `${p}-wrapped.png`, { type: 'image/png' }), url = `https://baddarts.club/#wrapped/${encodeURIComponent(p)}`;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `My ${L.season || SEASON}, wrapped ${url}` }); } catch (e) {} return; }
+    if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${p}-wrapped.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    toast('Image saved. Post it before you change your mind.', 4000);
+  } catch (e) { toast('Couldn’t make the image this time. Try again.', 4000); } finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
+}
+function wrappedPicker() {
+  const names = tableAt(L.nights.length).map(t => t.name);
+  return `<section class="swr-pick"><div><h2 class="pg-t wk-t">Season wrapped</h2><div class="kick" style="margin-top:10px">Pick your name. No hiding.</div></div><div class="swr-names">${names.map(n => `<a class="swr-n" href="#wrapped/${encodeURIComponent(n)}">${IMAGES[n] ? `<i style="background-image:url('${IMAGES[n].sm}')"></i>` : `<i class="swr-ini">${esc(n[0])}</i>`}<span>${esc(n)}</span></a>`).join('')}</div></section>`;
+}
+const seasonDone = () => N > 0 && N >= (L.total || 99);
+document.addEventListener('click', e => { const b = e.target.closest('[data-wrap-share]'); if (b) { e.preventDefault(); shareWrapped(b.dataset.wrapShare, b); } });
+window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
 
 /* ---------- router ---------- */
 
@@ -3482,7 +3617,7 @@ function render() {
   if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = (a.classList.contains('nav-tv') || ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none'; });
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
-  if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } else if (FIN) countUp();
+  if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
   watchCards(); afterRender(key);
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
@@ -3635,6 +3770,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='e15171a30e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='84cd6b91ab';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
