@@ -1440,6 +1440,17 @@ body.at-home:not(.mini) .bdc-bad{font-size:42px}
 body.at-home:not(.mini) .bdc-dc{font-size:36px}
 body.at-home:not(.mini) .bdc-sub{font-size:12px;max-width:none}
 body.at-home:not(.mini) .bdc-r{max-height:120px}
+/* everything centred on phones (owner, 5 Dec 2026) */
+header .hd{justify-content:center!important}header .brand{flex:none!important;justify-content:center;margin:0 auto}header .bdc{justify-content:center}
+.mini header .bdc-r{margin-left:0!important}
+#app .hero-x .hero-k{text-align:center!important;justify-content:center}
+#app .hero-x .hero-w{justify-content:center!important;margin-inline:auto}
+#app .hero-x .hx-lede,#app .hero-x .hx-lede p{text-align:center!important;margin-inline:auto}
+#app .hero-x .hx-lede .rmore{margin-inline:auto!important;display:flex}
+#app .hero-x .hx-act{justify-content:center!important}
+body.at-home #app .pg-t{text-align:center;display:block!important;width:100%;margin-inline:auto}body.at-home #app .pg-t::before{left:50%;transform:translateX(-50%)}
+body.at-home #app .lt-t .kick,body.at-home #app .wk-hd,body.at-home #app .wk-hd .kick{text-align:center!important;justify-content:center!important;align-items:center}
+body.at-home #app .wk-hd{flex-direction:column}body.at-home #app .lt-t .kick,body.at-home #app .wk-hd .kick{align-self:center!important;margin-left:0!important}body.at-home #app .lt-t>.pg-t{align-self:stretch}
 }
 </style>""", 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
