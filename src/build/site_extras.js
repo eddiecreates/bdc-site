@@ -52,3 +52,48 @@ function attLine(p) {
 function attRules() {
   return `<div class="att-rules"><span class="att att-l">${ICON_LAUREL}Ever-present</span><p>The laurel goes to whoever has played the most weeks out of the last 12 (at least 6). Ties share it.</p><span class="att att-f">${ICON_FLAME}3</span><p>The flame shows how many weeks in a row you've turned up, from 3 upwards. Miss one and it goes out.</p></div>`;
 }
+/* ---------- reactions on each week (needs the sheet script's reactions update) ---------- */
+const RX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+const RX_KINDS = [['pint', '🍺', 'Cheers'], ['bin', '🗑️', 'Binned'], ['clown', '🤡', 'Clown show'], ['crown', '👑', 'Crowned']];
+let RX_DATA = null, RX_LOADING = null;
+const rxSeason = () => String(L.season || SEASON);
+const rxMine = (w, k) => { try { return localStorage.getItem(`bdc_rx:${rxSeason()}:${w}:${k}`) === '1'; } catch (e) { return false; } };
+function rxBar(w) {
+  return `<div class="rx" data-rx-week="${w}" aria-label="React to week ${w}">${RX_KINDS.map(([k, e, l]) => `<button type="button" class="rx-b${rxMine(w, k) ? ' on' : ''}" data-rx="${k}" aria-label="${l}"><span aria-hidden="true">${e}</span><b>·</b></button>`).join('')}<span class="rx-h">React to week ${w}</span></div>`;
+}
+function rxPaint() {
+  document.querySelectorAll('.rx').forEach(bar => { const w = bar.dataset.rxWeek, c = RX_DATA && RX_DATA.weeks && RX_DATA.weeks[w] || {};
+    bar.querySelectorAll('[data-rx]').forEach(b => { const n = c[b.dataset.rx] || 0; b.querySelector('b').textContent = RX_DATA ? n : '·'; b.classList.toggle('on', rxMine(w, b.dataset.rx)); }); });
+}
+function rxLoad() {
+  if (!document.querySelector('.rx')) return; if (RX_DATA) return rxPaint(); if (RX_LOADING) return;
+  RX_LOADING = fetch(`${RX_URL}?reactions=1&season=${encodeURIComponent(rxSeason())}`).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } else document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off')); })
+    .catch(() => document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off'))).finally(() => { RX_LOADING = null; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; const bar = b.closest('.rx'), w = bar.dataset.rxWeek, k = b.dataset.rx;
+  if (rxMine(w, k)) { toast('You already did that one.', 2200); return; }
+  try { localStorage.setItem(`bdc_rx:${rxSeason()}:${w}:${k}`, '1'); } catch (x) {}
+  RX_DATA = RX_DATA || { weeks: {} }; const c = RX_DATA.weeks[w] || (RX_DATA.weeks[w] = {}); c[k] = (c[k] || 0) + 1; rxPaint();
+  b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+  fetch(RX_URL, { method: 'POST', body: JSON.stringify({ react: { season: rxSeason(), week: +w, kind: k } }) }).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } }).catch(() => {});
+});
+/* ---------- sortable season stats (item 34) ---------- */
+let STS = { k: 'pts', d: -1 };
+function statCols() {
+  const base = [['name', 'Player', 0], ['played', 'P', 1], ['wins', 'W', 1], ['pod', 'Podiums', 1], ['pts', 'Pts', 1], ['ppn', 'Pts/wk', 1], ['bestNight', 'Best wk', 1], ['tvb', 'Top visit', 1], ['fpb', 'Flair', 1], ['run', 'Longest run', 1]];
+  return L.full ? base.concat([['avg', 'Avg', 1], ['t180', '180s', 1], ['ton', '100+', 1], ['best', 'Best visit', 1], ['co', 'Checkout', 1]]) : base;
+}
+function statRows() {
+  return Object.values(ST).map(s => { let run = 0, mx = 0; L.nights.forEach(n => { if (n.r.some(r => r.p === s.name)) { run++; mx = Math.max(mx, run); } else run = 0; });
+    return Object.assign({}, s, { pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
+}
+function statsInner() {
+  const rows0 = statRows(), cols = statCols().filter(([k, , n]) => !n || rows0.some(r => +r[k] > 0)), rows = rows0.sort((a, b) => { const x = a[STS.k], y = b[STS.k]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x - y)) * STS.d || b.pts - a.pts; });
+  const max = {}; cols.forEach(([k, , n]) => { if (n) max[k] = Math.max(...rows.map(r => +r[k] || 0)); });
+  return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : `<td class="r${n && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function statsTable() {
+  if (!N) return '';
+  return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Tap a column to sort. Top of each column highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
