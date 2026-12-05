@@ -107,3 +107,17 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
 /* week number picker: when it scrolls sideways (phone), start on the selected week */
 new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
   if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
+/* week number picker on wider screens: rows split evenly (32 weeks that need 2 rows = 16 + 16; 16 or fewer that fit = one row) */
+(function () {
+  const bal = () => document.querySelectorAll('.wkp').forEach(w => {
+    if (innerWidth <= 760) { w.style.removeProperty('--wkc'); w.classList.remove('wkp-bal'); return; }
+    const kids = w.children, n = kids.length; if (!n) return;
+    w.classList.remove('wkp-bal');
+    const cw = kids[0].offsetWidth, gap = parseFloat(getComputedStyle(w).columnGap) || 6, avail = w.parentElement.clientWidth;
+    const fit = Math.max(1, Math.floor((avail + gap) / (cw + gap))), rows = Math.ceil(n / fit);
+    w.style.setProperty('--wkc', Math.ceil(n / rows)); w.classList.add('wkp-bal');
+  });
+  let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(bal); };
+  addEventListener('resize', go);
+  new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } }).observe(document.documentElement, { childList: true, subtree: true });
+})();

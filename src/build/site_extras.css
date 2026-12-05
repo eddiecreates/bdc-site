@@ -150,3 +150,4 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
   .sl-tag.sl-tag3>.sl-full{order:3;flex:1 1 100%;text-align:center;padding:8px 6px;font-size:12px}
   .bd-grid{gap:14px!important}
 }
+@media(min-width:761px){.wkp.wkp-bal{display:grid!important;grid-template-columns:repeat(var(--wkc),max-content);justify-content:center}}
