@@ -1287,7 +1287,7 @@ _tail = _tail.replace('ST[p]', 'XS[p]').replace('L.nights.forEach', 'NN.forEach'
 _tail = _tail.replace("if (!MET) { XS[p] = XS[p]; return; }", "if (!MET) { XS[p] = ST[p]; return; }").replace("XS[p] = Object.assign({}, XS[p],", "XS[p] = Object.assign({}, ST[p],")
 s = s[:_i] + _head + _tail + s[_j:]
 rep('<div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}',
-    r"""<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Only weeks they both played <i>${NM}</i></button></div>
+    r"""<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Both played <i>${NM}</i></button></div>
 ${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r => r.p === a), rb = n.r.find(r => r.p === b); if (+ra.f < +rb.f) wa2++; else if (+rb.f < +ra.f) wb2++; }); return `<p class="cmpm-s">${NM ? `In their ${NM} shared week${NM > 1 ? 's' : ''}, ${esc(a)} finished higher ${wa2} time${wa2 === 1 ? '' : 's'} and ${esc(b)} ${wb2}${NM - wa2 - wb2 ? `, with ${NM - wa2 - wb2} level` : ''}.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`; })() : ''}
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}""")
 rep("  let wa = 0, wb = 0;\n  const cmp = rows.map", "  if (MET) rows = rows.filter(r => r[0] !== 'Weeks played');\n  let wa = 0, wb = 0;\n  const cmp = rows.map")

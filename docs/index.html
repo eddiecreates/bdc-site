@@ -1771,6 +1771,23 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sts-mv{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;color:#7E8593}.sts-mv.up{color:#3DDC84}.sts-mv.dn{color:#FF5A5F}.sts-mv.nw{color:var(--acc)}
 .sts-t td.sts-pos{position:static!important;background:transparent!important;font-size:15px;width:64px}
 @media(max-width:760px){.sts-t td:nth-child(2){position:sticky;left:0;background:#12151B;z-index:1}}
+/* phone tidy (owner, 5 Dec 2026) */
+.cmpm button{white-space:nowrap}
+@media(max-width:760px){
+  /* Season stats: Pos + Player stay frozen on the left while the rest scrolls under them */
+  .sts-t th:nth-child(1),.sts-t td:nth-child(1){position:sticky!important;left:0;z-index:2;background:#12151B!important;width:44px;min-width:44px;max-width:44px;box-sizing:border-box}
+  .sts-t th:nth-child(2),.sts-t td:nth-child(2){position:sticky!important;left:44px;z-index:2;background:#12151B!important;box-shadow:6px 0 8px -6px rgba(0,0,0,.8)}
+  .sts-t td.sts-pos{padding-left:10px;padding-right:0}.sts-t th:nth-child(1) button{padding-left:10px;padding-right:0}
+  .sts-pos .sts-mv{display:block;margin:2px 0 0}
+}
+@media(max-width:560px){
+  /* Deck: #N and pts on one line, Full career full width underneath, nothing spills into the next sleeve */
+  .sl-tag.sl-tag3{flex-wrap:wrap!important;row-gap:8px!important;column-gap:6px!important;padding:0 2px}
+  .sl-tag.sl-tag3>span{flex:1 1 auto;order:1;font-size:12px}
+  .sl-tag.sl-tag3>b{flex:1 1 auto;order:2;font-size:16px}
+  .sl-tag.sl-tag3>.sl-full{order:3;flex:1 1 100%;text-align:center;padding:8px 6px;font-size:12px}
+  .bd-grid{gap:14px!important}
+}
 
 
 /* wrapped */
@@ -2667,7 +2684,7 @@ ${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, p
   return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
 <div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
 <div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`; })()}
-<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Only weeks they both played <i>${NM}</i></button></div>
+<div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Both played <i>${NM}</i></button></div>
 ${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r => r.p === a), rb = n.r.find(r => r.p === b); if (+ra.f < +rb.f) wa2++; else if (+rb.f < +ra.f) wb2++; }); return `<p class="cmpm-s">${NM ? `In their ${NM} shared week${NM > 1 ? 's' : ''}, ${esc(a)} finished higher ${wa2} time${wa2 === 1 ? '' : 's'} and ${esc(b)} ${wb2}${NM - wa2 - wb2 ? `, with ${NM - wa2 - wb2} level` : ''}.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`; })() : ''}
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}</section></div>`;
 }
@@ -4066,6 +4083,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='537df6cbdf';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='9d25e20a9e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
