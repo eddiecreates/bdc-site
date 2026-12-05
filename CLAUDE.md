@@ -32,6 +32,7 @@ Then commit `src/` and `docs/` together and push.
 - **Power rating:** Elo across all seasons (`PWR` in polish.py), each week's finishing order as pairwise matches, K = 48.
 - **`tv_template.html` and `tv_build.py`:** the TV mode page.
 - **Player pages and links:** `player_page.js` + `player_page.css` (injected by polish.py). `#player/NAME` is a full player page (card, career panel, week by week with verdicts); `#week-N` opens that week on Results; `#compare/A-v-B` opens Compare with two players. The card pop-ups show only the card plus a Full career button.
+- **Share the week + link preview:** `share_week.js` + `share_week.css`. The Home hero has Share the week (a 1080x1350 image drawn on a canvas, shared or downloaded, with the link `?w=N#week-N`) and Read the full week. The site's link preview is `bdc-assets/og/latest.jpg`: **after each week's results** write a small JSON (see the top of `og_week.py`) and run `python3 src/build/og_week.py ../bdc-assets week.json`, then push bdc-assets. The race chart, power table and season records now live on Results (This season), not Home.
 - **`lessai.css`:** the "less AI" layer (solid surfaces, no gradient text, calmer tracking, bug fixes), injected by the last block of polish.py into the page's single `<style>`.
 
 ### Previews
