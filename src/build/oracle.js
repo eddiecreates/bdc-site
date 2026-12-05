@@ -266,14 +266,18 @@ ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<
   load();
   const login = () => new Promise(res => {
     const f = document.createElement('form'); f.className = 'bet-login';
-    f.innerHTML = `<b>Who's betting?</b><select required><option value="">Your name</option>${Object.keys(bk ? bk.balances : {}).map(p => `<option>${esc(p)}</option>`).join('')}</select><input type="password" inputmode="numeric" maxlength="4" placeholder="PIN" required><button type="submit">Go</button><button type="button" class="bl-x">Cancel</button><p></p>`;
-    cv.after(f); f.querySelector('select').focus();
+    f.innerHTML = `<b>Your PIN</b><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required><button type="submit">Go</button><button type="button" class="bl-x">Cancel</button><p></p>`;
+    cv.after(f); const pi = f.querySelector('input'); pi.focus();
     f.querySelector('.bl-x').onclick = () => { f.remove(); res(null); };
-    f.onsubmit = e => { e.preventDefault(); const d = { player: f.querySelector('select').value, pin: f.querySelector('input').value }; f.querySelector('p').textContent = 'Checking…';
-      fetch(BURL, { method: 'POST', body: JSON.stringify({ betLogin: d }) }).then(r => r.json()).then(j => {
-        if (!j.ok) { f.querySelector('p').textContent = j.error || 'Nope'; return; }
-        bk = j; acct = { player: j.player, pin: d.pin }; try { localStorage.setItem(LSK, JSON.stringify(acct)); } catch (_) {} f.remove(); drawAcct(); res(acct); })
+    const send = () => { const pin = pi.value.trim(); if (!/^\d{4}$/.test(pin)) return; f.querySelector('p').textContent = 'Checking…';
+      fetch(BURL, { method: 'POST', body: JSON.stringify({ betLogin: { pin } }) }).then(r => r.json()).then(j => {
+        if (!j.ok) { f.querySelector('p').textContent = j.error || 'Nope'; pi.value = ''; pi.focus(); return; }
+        bk = j; acct = { player: j.player, pin }; try { localStorage.setItem(LSK, JSON.stringify(acct)); } catch (_) {}
+        f.classList.add('hi'); f.innerHTML = `<b>Hi ${esc(j.player)}</b><span>${bb(j.balances[j.player] || 0)} to play with</span>`;
+        drawAcct(); setTimeout(() => { f.remove(); res(acct); }, 1100); })
         .catch(() => { f.querySelector('p').textContent = "Couldn't reach the bookie."; }); };
+    pi.addEventListener('input', () => { pi.value = pi.value.replace(/\D/g, '').slice(0, 4); if (pi.value.length === 4) send(); });
+    f.onsubmit = e => { e.preventDefault(); send(); };
   });
   go.addEventListener('click', async e => { e.stopPropagation(); if (!sel) return;
     if (!acct) { if (!(await login())) return; gate(); if (go.disabled) return; }
