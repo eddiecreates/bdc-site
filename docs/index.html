@@ -3423,23 +3423,25 @@ function seasonRecs() {
       const X = w * (sm ? .62 : .82), A = sm ? 9 : 10;   /* fully open: spread wide so faces and names show, gentle tilt */
       const L = f.querySelector('.fc.l'), R = f.querySelector('.fc.r');
       const set = (el, v) => { if (!el) return; el.style.setProperty('transition', 'none', 'important'); el.style.setProperty('transform', v, 'important'); };
-      const place = x => { const a = 3 + (A - 3) * k * Math.min(1, x / X);
+      const place = (xl, xr) => { const al = 3 + (A - 3) * k * Math.min(1, xl / X), ar = 3 + (A - 3) * k * Math.min(1, xr / X);
         /* open, the podium steps: 1st highest, 2nd a little lower, 3rd lowest */
-        set(L, `translateX(-50%) translateX(${-x}px) translateY(${(sm ? 14 : 46) * k}px) rotate(${-a}deg)`);
-        set(R, `translateX(-50%) translateX(${x}px) translateY(${(sm ? 28 : 64) * k}px) rotate(${a}deg)`); };
-      let x = 6 + (X - 6) * k;                          // closed = tight stack with a peek
+        set(L, `translateX(-50%) translateX(${-xl}px) translateY(${(sm ? 14 : 46) * k}px) rotate(${-al}deg)`);
+        set(R, `translateX(-50%) translateX(${xr}px) translateY(${(sm ? 28 : 64) * k}px) rotate(${ar}deg)`); };
+      let xl = 6 + (X - 6) * k, xr = xl;                // closed = tight stack with a peek
       set(m, `translateX(-50%) translateY(${-26 * k}px)`);
-      place(x);
-      // never cover the table: keep the right card left of the table's first column, the left card inside the panel
+      place(xl, xr);
       const t = f.parentElement && f.parentElement.querySelector('.lt-t'), box = f.parentElement;
-      for (let i = 0; i < 3 && t && R && L; i++) {
-        const tr = t.getBoundingClientRect(), rr = R.getBoundingClientRect(), lr = L.getBoundingClientRect(), br = box.getBoundingClientRect();
-        const side = tr.left > lr.left + 20 && tr.top < rr.bottom && tr.bottom > rr.top;   // table beside the fan, not under it
-        const limR = side ? tr.left + parseFloat(getComputedStyle(t).paddingLeft || 0) - 2 : Infinity;
-        const over = Math.max(rr.right - limR, br.left + 2 - lr.left, rr.right - (br.right - 2), 0);
-        if (over < 1) break;
-        x = Math.max(0, x - over); place(x);
-      }
+      const fit = (limL, limR, both) => { for (let i = 0; i < 3 && R && L; i++) {
+        const rr = R.getBoundingClientRect(), lr = L.getBoundingClientRect(), oR = Math.max(rr.right - limR(rr, lr), 0), oL = Math.max(limL() - lr.left, 0);
+        if (oR < 1 && oL < 1) break;
+        if (both) { const o = Math.max(oR, oL); xl = Math.max(0, xl - o); xr = xl; } else { xr = Math.max(0, xr - oR); xl = Math.max(0, xl - oL); }
+        place(xl, xr); } };
+      const besideT = (rr, lr) => { const tr = t && t.getBoundingClientRect(); return tr && tr.left > lr.left + 20 && tr.top < rr.bottom && tr.bottom > rr.top ? tr : null; };
+      /* 1: an even spread that fits inside the panel and beside the table */
+      fit(() => box.getBoundingClientRect().left + 2, (rr, lr) => { const tr = besideT(rr, lr); return Math.min(tr ? tr.left + parseFloat(getComputedStyle(t).paddingLeft || 0) - 2 : Infinity, box.getBoundingClientRect().right - 2); }, true);
+      /* 2: then 2nd and 3rd step out another 20% of a card each: out of the panel is fine, but not off the screen or onto the table's numbers */
+      { xl += w * .2 * k; xr += w * .2 * k; place(xl, xr);
+        fit(() => 4, (rr, lr) => { const tr = besideT(rr, lr), num = tr ? t.querySelector('.ltr:not(.ltr-h) .p') : null; return Math.min(num ? num.getBoundingClientRect().left - 6 : Infinity, innerWidth - 4); }, false); }
     });
   }
   const go = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -4644,6 +4646,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='ee52064b40';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='f13ff670d5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
