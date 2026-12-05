@@ -109,3 +109,8 @@ button.ph-big.cz-big{margin-top:10px}
 @keyframes czMolt{0%,100%{opacity:.75}50%{opacity:1}}
 .czb-molten .mo-e{animation:czEmber 5s linear infinite;transform-box:fill-box}
 @keyframes czEmber{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-70px);opacity:0}}
+.czb-baddy text{opacity:.85}
+.czb-baddy .bd-b{opacity:1}
+.czb-baddy .bd-f{animation:czBaddy 4s linear infinite}
+@keyframes czBaddy{0%,100%{opacity:.85}47%{opacity:.85}48%{opacity:.15}50%{opacity:.9}52%{opacity:.25}54%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.czb-baddy .bd-f{animation:none}}
