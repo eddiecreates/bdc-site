@@ -1,6 +1,6 @@
 .bet,.rvl{display:flex;flex-direction:column;gap:18px}.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
-/* ===== The Bookie ===== */
+
 .bet-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .bet-stamp{transform:rotate(-8deg);border:3px solid #ff6b6b;color:#ff6b6b;border-radius:8px;padding:6px 10px;font:900 italic 15px/.95 Kanit,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85;mix-blend-mode:screen;box-shadow:inset 0 0 0 2px rgba(255,107,107,.25)}
 .bet-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
@@ -25,7 +25,7 @@
 .bet-small{margin:0;font:500 12px/1.4 Inter,sans-serif;color:#6c7280}
 @media(max-width:860px){.bet-g{grid-template-columns:1fr}}
 @media(max-width:640px){.bet-m{padding:16px}.bet-sl{grid-template-columns:1fr 1fr}.bet-s{padding:12px}.bet-s span{font-size:16px}.bet-stamp{font-size:12px}}
-/* ===== Rivalries ===== */
+
 .rvl{max-width:980px;width:100%;margin:12px auto 0}
 .rvl-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .rvl-f{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--acc) 14%,#12151B),#12151B 60%);border:1px solid #232833}
@@ -58,20 +58,6 @@
 .rvl-r i.nm{color:#4a515e}
 @media(max-width:640px){.rvl-f,.rvl-gw{padding:16px}.rvl-vs b{font-size:22px}.rvl-vs span{font-size:32px}.rvl-r{grid-template-columns:64px repeat(var(--n),minmax(44px,1fr))}.rvl-g{min-width:calc(64px + var(--n) * 47px)}.rvl-r i{height:32px;font-size:13px}}
 
-/* ===== Baddy Power slip + pop-up ===== */
-.bet-fab{position:fixed;right:0;top:50%;z-index:55;display:flex;align-items:center;gap:8px;padding:16px 10px 16px 14px;border:0;border-radius:6px 0 0 6px;cursor:pointer;color:#15161a;
-  writing-mode:vertical-rl;transform:translate(6px,-50%) rotate(180deg);background:#F4EFE4;
-  -webkit-mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
-  mask:radial-gradient(circle 4px at 100% 50%,transparent 3.5px,#000 4px) 100% 0/8px 10px repeat-y,linear-gradient(#000,#000) 0 0/calc(100% - 7px) 100% no-repeat;
-  filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));transition:transform .25s cubic-bezier(.2,.9,.2,1);animation:bfIn .6s .3s cubic-bezier(.2,1.2,.3,1) both}
-.bet-fab:hover,.bet-fab:focus-visible{transform:translate(0,-50%) rotate(180deg)}
-.bet-fab:focus-visible{outline:3px solid #E5484D;outline-offset:3px}
-.bf-k{font:700 9px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a8478;border-left:1px dashed #c9c1b2;padding-left:6px;white-space:nowrap}
-.bf-n{font:900 italic 18px/.9 Kanit,sans-serif;color:#E5484D;white-space:nowrap}
-.bf-n br{display:none}
-.bf-t{font:700 11px/1 'Courier New',monospace;color:#15161a;background:#e8e1d2;padding:5px 3px;border-radius:2px;white-space:nowrap}
-@keyframes bfIn{from{opacity:0;transform:translate(60px,-50%) rotate(180deg)}}
-@media(max-width:760px){.bet-fab{padding:12px 8px 12px 11px;gap:6px}.bf-n{font-size:15px}.bf-t{display:none}.bf-k{font-size:8px}}
 .bet-lock,.bet-lock body{overflow:hidden}
 .bet-ov{position:fixed;inset:0;z-index:200;background:rgba(5,7,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:40px 16px;opacity:0;transition:opacity .25s}
 .bet-ov.in{opacity:1}
@@ -87,36 +73,12 @@
 @media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
 
 
-/* slip v4: a nod to a high-street betting slip. Lime header band + white paper body, rotated to sit on the right edge.
-   Only the band shows; hover slides the paper out with next week's message. */
-.bet-fab{--L:264px;--T:132px;--B:58px;all:unset;box-sizing:border-box;position:fixed;right:0;bottom:calc(64px + var(--L));z-index:55;width:var(--L);height:var(--T);display:flex;flex-direction:column;cursor:pointer;
-  transform-origin:100% 100%;transform:translateX(calc(var(--T) - var(--B))) rotate(-90deg);transition:transform .3s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));animation:bfIn .6s .3s cubic-bezier(.2,1.2,.3,1) both;
-  -webkit-mask:none;mask:none;background:none;padding:0;writing-mode:horizontal-tb;border-radius:0}
-.bet-fab:hover,.bet-fab:focus-visible{transform:translateX(0) rotate(-90deg)}
-.bet-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@keyframes bfIn{from{opacity:0;transform:translateX(var(--T)) rotate(-90deg)}}
-.bf-band{flex:none;height:var(--B);display:flex;align-items:center;justify-content:center;background:#4E9F0E;border:6px solid #fff;border-bottom:0;border-radius:6px 6px 0 0}
-.bf-band b{font:800 28px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;color:#fff;white-space:nowrap}
-.bf-body{flex:1;display:flex;flex-direction:column;gap:5px;padding:7px 14px 10px;background:#fff;color:#15161a}
-.bf-cols{display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:1.5px solid #15161a}
-.bf-cols i{font:800 9px/1 Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
-.bf-msg{font:800 16px/1.05 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.03em}
-.bf-fav{font:700 12px/1 'Courier New',monospace;color:#4E9F0E}
-.bf-bar{margin-top:auto;height:12px;width:60%;background:repeating-linear-gradient(90deg,#15161a 0 2px,transparent 2px 3px,#15161a 3px 4px,transparent 4px 7px,#15161a 7px 10px,transparent 10px 11px)}
-@media(max-width:760px){.bet-fab{--L:138px;--T:34px;--B:34px;bottom:calc(env(safe-area-inset-bottom) + 92px + var(--L))}.bf-band{border-width:3px;border-bottom:0}.bf-band b{font-size:15px}.bf-body{display:none}}
-/* pop-up header: same band */
 .bet-top{background:#fff;padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
 .bet-logo{transform:none;background:#4E9F0E;padding:14px 18px;border:6px solid #fff;border-bottom:0;border-radius:14px 14px 0 0}
 .bet-logo b{font:800 34px/1 var(--bc,'Barlow Condensed'),sans-serif!important;color:#fff!important;letter-spacing:.02em}
 .bet-top p{padding:10px 18px 12px;border-top:1.5px solid #15161a;margin:0 6px;max-width:none}
 .bet-x{top:18px;right:18px;background:#fff;color:#15161a}
 @media(max-width:640px){.bet-logo b{font-size:26px!important}.bet-top{padding:0}.bet-top p{font-size:12px}}
-
-/* slip v5: white header strip with green lettering; the pop-up is a white betting slip, unlike the rest of the site */
-.bf-band{background:#fff;border:0;border-radius:6px 6px 0 0;border-bottom:2px solid #15161a}
-.bf-band b{color:#4E9F0E;font-size:42px;letter-spacing:.01em}
-.bf-body{padding-top:8px}
-@media(max-width:760px){.bf-band{border-bottom:0;border-radius:6px 6px 0 0}.bf-band b{font-size:19px}}
 .bet-ov{background:rgba(5,7,10,.78)}
 .bet-pop{max-width:680px;gap:0;padding:0;border-radius:6px;background:#fff;color:#15161a;border:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .bet-top{position:relative;display:block;padding:22px 64px 14px 26px;border-radius:0;background:#fff;border-bottom:2.5px solid #15161a;overflow:visible}
@@ -155,16 +117,15 @@
 .bet-foot p{grid-area:fine;margin:0;font:600 11px/1.4 Inter,sans-serif;color:#6b7078}
 @media(max-width:640px){.bet-top{padding:16px 54px 12px 16px}.bet-x{top:12px;right:12px;width:34px;height:34px}.bet-pop .bet{padding:0 16px}.bet-foot{padding:16px;grid-template-columns:1fr;grid-template-areas:'bp' 'stake' 'code' 'fine'}.bet-stake{justify-self:stretch}.bet-pop .bet-n{font-size:20px}}
 
-/* open: the slip flies out of the tab (bottom right) and settles with a little wobble; close: it tucks back in */
+
 .bet-ov{transition:opacity .3s ease}
 .bet-pop{transform-origin:100% 100%;transform:translate(34vw,60vh) rotate(24deg) scale(.35);opacity:0;transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .25s ease}
 .bet-ov.in .bet-pop{transform:none;opacity:1}
 .bet-ov.out{opacity:0;transition:opacity .35s ease .05s}
 .bet-ov.out .bet-pop{transform:translate(34vw,60vh) rotate(20deg) scale(.35);opacity:0;transition:transform .4s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s}
-.bet-lock .bet-fab{transform:translateX(var(--T)) rotate(-90deg)!important}
 @media(prefers-reduced-motion:reduce){.bet-pop,.bet-ov.out .bet-pop{transform:none!important;transition:opacity .2s!important}}
 
-/* compact: the whole slip fits on one screen */
+
 .bet-ov{align-items:center;padding:20px 16px}
 .bet-pop{max-width:880px;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .bet-top{padding:14px 60px 10px 22px}
@@ -195,7 +156,3 @@
   .bet-pop .bet-m{padding:8px 0}.bet-pop .bet-r{min-height:32px}.bet-pop .bet-n{font-size:17px}.bet-pop .bet-o{min-width:48px;padding:4px 6px;font-size:14px}
   .bet-pop .bet-f{display:none}.bet-pop .bet-s span{font-size:14.5px}.bet-pop .bet-s{padding:5px 0}
   .bet-foot{grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'fine fine';padding:8px 14px 12px}.bet-code{display:none}.bet-stake{justify-self:end}}
-
-/* tab 30% smaller on desktop */
-@media(min-width:761px){.bet-fab{--L:185px;--T:92px;--B:41px}
-.bf-band b{font-size:30px}.bf-body{gap:3px;padding:5px 10px 7px}.bf-cols{padding-bottom:3px}.bf-cols i{font-size:7px}.bf-msg{font-size:12px}.bf-fav{font-size:9px}.bf-bar{height:8px}}
