@@ -1343,7 +1343,8 @@ rep('<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">'
 rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>',
     '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
-rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}')
+rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
+rep('<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>', '<span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
 rep("return `<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>", "return `${bookieRecord()}<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>")
 s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
 

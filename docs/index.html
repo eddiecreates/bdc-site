@@ -1681,6 +1681,15 @@ body .tabbar a.on{transform:scale(1.2)}
 .orc-how,.pwo-h,.bet-top p{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
+.att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
+.att svg{width:18px;height:18px}
+.att-l{color:#7FC77A}
+.att-f{color:#FF8A3D}
+.att-line{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.att-line .att{margin:0;padding:6px 10px;border-radius:99px;background:#12151B;border:1px solid #232833;font-size:15px}
+.att-rules{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 18px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
+.att-rules .att{margin:0;font-size:16px}
+.att-rules p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
 
 
 /* wrapped */
@@ -2899,7 +2908,7 @@ ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);
 function rules() {
   const row = (l, v, d) => `<div class="rl-r"><b>${l}</b><span>${d}</span><i>${v}</i></div>`;
   const st = (x, d) => `<div class="rl-s"><span class="rl-c">${chipHTML(x, 'rules')}</span><span>${d}</span></div>`;
-  return `<div class="rl"><h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}
+  return `<div class="rl"><h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}
 ${(() => { const R = (L.rules && L.rules.length) ? L.rules : [['How a week works', 'We warm up with a side game (Follow the leader, Halve it or Killer), then play the main game: 301 or 501, double out. Your place for the week comes from how many games you win.'], ['Ties', 'You have to win at least one game to finish 1st. Ties for 1st, 2nd or 3rd are settled on the spot with a bull-off or a play-off. No draws, no excuses.'], ['The season', 'Three seasons a year, and everyone starts on zero. Play any week you can and join any time. Whoever is top of the table after the last week wins. There’s no final, so nobody loses out for missing one week. The champion gets the trophy and the season logo on their card for good.']];
   const pt = (L.points || []).map((v, i) => v == null ? [5, 3, 2, 1, 1, 1][i] : v);
   const pts = `<section><h2>Points</h2><div class="rl-t">${row('1st', pt[0] ?? 5, 'Plus the weekly trophy')}${row('2nd', pt[1] ?? 3, 'So close')}${row('3rd', pt[2] ?? 2, 'On the podium')}${row('Everyone else', pt[3] ?? 1, 'Turn up, throw one dart, get a point.')}</div>
@@ -2940,7 +2949,7 @@ function playerPage() {
   if (!allPlayerNames().includes(p)) return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${attLine(p)}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3059,6 +3068,27 @@ function rulesGraphic() {
   const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];
   const t = (n, l, s, cls) => `<div class="rg-t ${cls || ''}"><b>${n}</b><span>${l}</span><small>${s}</small></div>`;
   return `<div class="rg" aria-label="How points work">${t(g(0), '1st', 'Weekly winner', 'rg-1')}${t(g(1), '2nd', 'So close')}${t(g(2), '3rd', 'On the podium')}${t(g(3), 'Everyone else', 'Throw a dart, get a point')}<i class="rg-plus" aria-hidden="true">+</i>${t('+' + g(4), 'Top visit', 'Best 3 darts of the week', 'rg-b')}${t('+' + g(5), 'Flair', 'Majority vote, rare', 'rg-b')}</div>`;
+}
+/* ---------- turning up: Ever-present laurel (most weeks in the last 12) + streak flame (weeks in a row) ---------- */
+const ICON_LAUREL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20c-3-2-5-5.5-5-9.5M16 20c3-2 5-5.5 5-9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 9.5c1.6.2 2.6 1.3 2.8 2.9-1.6-.2-2.6-1.3-2.8-2.9zM4.6 13.6c1.6 0 2.8 1 3.2 2.5-1.6 0-2.8-1-3.2-2.5zM6.4 17.2c1.5-.3 2.9.5 3.5 1.9-1.5.3-2.9-.5-3.5-1.9zM20 9.5c-1.6.2-2.6 1.3-2.8 2.9 1.6-.2 2.6-1.3 2.8-2.9zM19.4 13.6c-1.6 0-2.8 1-3.2 2.5 1.6 0 2.8-1 3.2-2.5zM17.6 17.2c-1.5-.3-2.9.5-3.5 1.9 1.5.3 2.9-.5 3.5-1.9z" fill="currentColor"/></svg>';
+const ICON_FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10.2A4.8 4.8 0 0 1 12 17.5a4.8 4.8 0 0 1-4.8-4.8c0-2 1-3.3 2.2-4.4.1 1.6.8 2.6 1.9 3 0-3.4-.4-6 .7-8.8z" fill="currentColor"/><path d="M12 21.5a3 3 0 0 1-3-3c0-1.6 1.4-2.6 2.2-3.8.4 1.3 1.1 1.8 1.8 2 .2-.8.1-1.5-.1-2.3 1.2 1 2.1 2.2 2.1 4.1a3 3 0 0 1-3 3z" fill="currentColor" opacity=".55"/></svg>';
+const ATT = (() => { const out = { laurel: [], streak: {}, lw: 0 }; if (!N) return out;
+  const last12 = L.nights.slice(-12), cnt = {}; last12.forEach(n => n.r.forEach(r => cnt[r.p] = (cnt[r.p] || 0) + 1));
+  const mx = Math.max(0, ...Object.values(cnt)); if (mx >= 6) out.laurel = Object.keys(cnt).filter(p => cnt[p] === mx); out.lw = mx; out.of = last12.length;
+  P.forEach(p => { let k = 0; for (let i = N - 1; i >= 0; i--) { if (L.nights[i].r.some(r => r.p === p)) k++; else break; } if (k >= 3) out.streak[p] = k; });
+  return out; })();
+function attTags(p) {
+  const l = ATT.laurel.includes(p) ? `<b class="att att-l" title="Ever-present: ${ATT.lw} of the last ${ATT.of} weeks">${ICON_LAUREL}</b>` : '';
+  const f = ATT.streak[p] ? `<b class="att att-f" title="${ATT.streak[p]} weeks in a row">${ICON_FLAME}${ATT.streak[p]}</b>` : '';
+  return l + f;
+}
+function attLine(p) {
+  const bits = []; if (ATT.laurel.includes(p)) bits.push(`<span class="att att-l">${ICON_LAUREL}Ever-present: ${ATT.lw} of the last ${ATT.of} weeks</span>`);
+  if (ATT.streak[p]) bits.push(`<span class="att att-f">${ICON_FLAME}${ATT.streak[p]} weeks in a row</span>`);
+  return bits.length ? `<div class="att-line">${bits.join('')}</div>` : '';
+}
+function attRules() {
+  return `<div class="att-rules"><span class="att att-l">${ICON_LAUREL}Ever-present</span><p>The laurel goes to whoever has played the most weeks out of the last 12 (at least 6). Ties share it.</p><span class="att att-f">${ICON_FLAME}3</span><p>The flame shows how many weeks in a row you've turned up, from 3 upwards. Miss one and it goes out.</p></div>`;
 }
 
 /* ---------- Season Wrapped (owner list item 21, full roast, shareable) ----------
@@ -3587,7 +3617,7 @@ function leadTable() {
   const rows = standings.map((s, i) => { const pi = prev.findIndex(x => x.name === s.name), d = pi < 0 ? null : pi - i;
     const mv = d === null ? (N > 1 ? '<em class="nw">NEW</em>' : '') : d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="dn">▼${-d}</em>` : '';
     const form = L.nights.slice(-5).map(n => { const r = n.r.find(x => x.p === s.name); return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`; }).join('');
-    return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`; }).join('');
+    return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`; }).join('');
   return `<section class="lt">${podFan()}
 <div class="lt-t"><h2 class="pg-t wk-t">The table</h2><div class="kick">After week <b>${N}</b> of ${L.total || N}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>`;
 }
@@ -3770,6 +3800,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='84cd6b91ab';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='950d33fc2e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
