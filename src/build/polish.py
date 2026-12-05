@@ -1321,6 +1321,21 @@ rep("""<button class="btn" id="mclose" style="background:#14161C">Close</button>
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* player pages */\n' + _pcss + '\n</style>', 1)
 
+_sjs = open(os.path.join(_D, 'share_week.js'), encoding='utf-8').read()
+_scss = open(os.path.join(_D, 'share_week.css'), encoding='utf-8').read()
+rep('/* ---------- router ---------- */', _sjs + '\n/* ---------- router ---------- */')
+rep('const PAGES = { home, deck, nights, compare, archive, rules, player: playerPage };', 'const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };')
+rep('<meta property="og:image" content="https://baddarts.club/assets/og.jpg">', '<meta property="og:image" content="https://eddiecreates.github.io/bdc-assets/og/latest.jpg">')
+# Home: one-line write-up + Read the full week + Share the week; race, power and records move to Results
+_SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+rep("""${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color:var(--soft);max-width:600px;white-space:pre-line">${esc(last.report)}</p>` : ''}""",
+    """${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}">""" + _SHARE_SVG + """Share the week</button><a class="btn hx-read" href="#week-${last.n}">Read the full week</a></div>""")
+_a = s.index('<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2>')
+_b = s.index('</section>', s.index('Season records', _a)) + len('</section>')
+s = s[:_a] + s[_b:]
+rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); }", "if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace();")
+s = s.replace('</style>', '\n/* share + home */\n' + _scss + '\n</style>', 1)
+
 
 # ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----
 import re as _re
