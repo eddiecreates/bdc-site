@@ -1465,6 +1465,9 @@ _a = s.index('<h3>Who owns who</h3><p class="orc-ws">') + len('<h3>Who owns who<
 rep('<p>${say}</p><button type="button" class="rvl-go"', '<button type="button" class="rvl-go"')
 rep("""${ghost ? 'Not played this season' : 'Tap the card to flip it'}""", """${ghost ? 'Not played this season' : ''}""", 2)
 rep("</section>${i === 0 ? pts : ''}`).join('')", "</section>`).join('')")  # Rules: the points graphic at the top already shows the points
+# Opened card (owner, 5 Dec 2026): press and drag to tilt, page behind blurred and locked
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'cardgrab.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+s = s.replace('</style>', open(os.path.join(_D, 'cardgrab.css'), encoding='utf-8').read() + '\n</style>', 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
