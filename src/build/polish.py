@@ -1309,7 +1309,7 @@ _pcss = open(os.path.join(_D, 'player_page.css'), encoding='utf-8').read()
 rep('/* ---------- router ---------- */', _pjs + '\n/* ---------- router ---------- */')
 rep('const PAGES = { home, deck, nights, compare, archive, rules };', 'const PAGES = { home, deck, nights, compare, archive, rules, player: playerPage };')
 rep("let key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';",
-    "const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\\//.test(HK) ? 'player' : /^week-\\d+$/.test(HK) ? 'nights' : /^compare\\/.+-v-.+$/.test(HK) ? 'compare' : 'home';\n  if (/^week-\\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }\n  if (/^compare\\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } }")
+    "const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\\//.test(HK) ? 'player' : /^week-\\d+$/.test(HK) ? 'nights' : /^compare\\/.+-v-.+$/.test(HK) ? 'compare' : 'home';\n  if (window.__hk !== HK) { window.__hk = HK; if (/^week-\\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }\n  if (/^compare\\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } } }")
 rep("a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key))",
     "a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key))")
 # pop-ups: card only, flippable, plus a Full career button
@@ -1333,8 +1333,19 @@ rep("""${last.report ? `<p style="margin:0;font-size:16px;line-height:1.65;color
 _a = s.index('<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2>')
 _b = s.index('</section>', s.index('Season records', _a)) + len('</section>')
 s = s[:_a] + s[_b:]
-rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); }", "if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace();")
+rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); }", "if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } }")
 s = s.replace('</style>', '\n/* share + home */\n' + _scss + '\n</style>', 1)
+
+_xjs = open(os.path.join(_D, 'site_extras.js'), encoding='utf-8').read()
+_xcss = open(os.path.join(_D, 'site_extras.css'), encoding='utf-8').read()
+rep('/* ---------- router ---------- */', _xjs + '\n/* ---------- router ---------- */')
+rep('<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">', '<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}')
+rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>',
+    '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
+rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
+rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}')
+rep("return `<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>", "return `${bookieRecord()}<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>")
+s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
 
 
 # ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----

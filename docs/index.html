@@ -1635,6 +1635,54 @@ body .tabbar a.on{transform:scale(1.2)}
 @media (max-width:560px){.hx-lede{font-size:16px}.hx-act .btn{flex:1 1 0;justify-content:center}}
 
 
+/* site extras */
+.wkp{display:flex;flex-wrap:wrap;gap:6px}
+.wkp-c{min-width:38px;height:38px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #232833;background:#12151B;color:var(--soft);font:700 16px/1 'Barlow Condensed',sans-serif;cursor:pointer}
+.wkp-c:hover{border-color:#3a4150;color:var(--ink)}
+.wkp-c.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.wkp-c.off{opacity:.3;cursor:default;border-style:dashed}
+.wkp-c:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:560px){.wkp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.wkp::-webkit-scrollbar{display:none}.wkp-c{flex:none}}
+.gms-flow{counter-reset:gm}
+.gms-flow .gm{counter-increment:gm;position:relative}
+.gms-flow .gm::before{content:counter(gm);position:absolute;left:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 11px/18px Inter,sans-serif;text-align:center}
+.bkl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px;border-radius:12px;background:#fff;color:#15161a;font-size:15px;line-height:1.4}
+.bkl b{font-weight:800}
+.bkl-t{font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#fff;background:#4E9F0E;padding:5px 8px;border-radius:4px;text-transform:uppercase}
+.bkl-s{margin-left:auto;font:800 15px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.bkl-ok .bkl-s{color:#4E9F0E}
+.bkl-no .bkl-s{color:#C8312F}
+.bkr{display:flex;flex-direction:column;gap:16px}
+.bkr-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bkr-g div{padding:16px;border-radius:12px;background:#fff;color:#15161a;display:flex;flex-direction:column;gap:4px}
+.bkr-g b{font:800 40px/1 'Barlow Condensed',sans-serif;color:#15161a}
+.bkr-g small{font-size:22px;color:#6b6f78}
+.bkr-g span{font-size:13px;color:#4a4e57}
+.bkr-v{margin:0;color:var(--soft);font-size:16px}
+.rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.rg-b{grid-column:span 2}
+.rg-t{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
+.rg-t b{font:900 italic 54px/1 Kanit,sans-serif;color:var(--ink)}
+.rg-t span{font-weight:700;color:var(--ink)}
+.rg-t small{font-size:13px;color:var(--muted)}
+.rg-1{border-color:var(--acc)}
+.rg-1 b{color:var(--acc)}
+.rg-b b{color:var(--acc)}
+.rg-plus{display:none;font:900 italic 40px/1 Kanit,sans-serif;color:var(--muted);font-style:normal}
+@media (max-width:560px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-b{grid-column:span 1}.rg-t b{font-size:44px}.rg-plus{display:none}.bkr-g b{font-size:32px}}
+@media (max-width:760px){
+  .bet-fab{transform:none!important;width:auto!important;height:32px!important;bottom:calc(env(safe-area-inset-bottom) + 84px)!important;animation:bfInM .5s .3s cubic-bezier(.2,.9,.2,1) both!important}
+  .bet-fab:hover,.bet-fab:focus-visible{transform:none!important}
+  .bet-fab .bf-band{height:32px!important;padding:0 10px 0 12px;border:3px solid #fff!important;border-right:0!important;border-radius:6px 0 0 6px!important}
+  .bet-fab .bf-band b{font-size:15px!important}
+  .bet-lock .bet-fab{transform:translateX(110%)!important}
+}
+@keyframes bfInM{from{opacity:0;transform:translateX(100%)}}
+.orc-how,.pwo-h,.bet-top p{color:#8f95a1!important}
+nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+@media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
+
+
 /* lessai */
 /* ---- Bug fixes ---- */
 /* Card pop-up panel: no sideways scroll on phones */
@@ -2429,11 +2477,11 @@ function nights() {
     return `<tr><td style="padding-left:18px;width:40px;color:var(--muted)">${i + 1}</td><td>${nameBtn(s.name, 'font-weight:600')}</td><td>${d === null ? '<span class="mv nw" style="margin:0">New</span>' : d > 0 ? `<span class="mv up" style="margin:0">▲ ${d}</span>` : d < 0 ? `<span class="mv dn" style="margin:0">▼ ${-d}</span>` : '<span style="color:#7E8593">–</span>'}</td><td class="r gap">${i ? '−' + (after[0].pts - s.pts) : 'Leader'}</td><td class="r" style="padding-right:18px;font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.pts}</td></tr>`; }).join('');
   return `<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
 <aside class="wk-nav" style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">EVERY WEEK</div><div class="wk-strip">${innerWidth <= 760 ? list.map(({ n, i }) => `<button data-night="${i}" class="wk-b ${i === sel ? 'on' : ''}"><small>Week ${n.n}</small><span>${esc(n.head)}</span></button>`).join('') : nav}</div><button id="allw" class="btn" style="border-style:dashed;color:var(--soft);font-size:13px">${S.all ? 'Show fewer' : `Show all ${N} weeks`}</button></aside>
-<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">
+<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}
 <div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
 <div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}</div>
-${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
-<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
+${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
+${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
 <div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div>
 </div></div>`;
 }
@@ -2804,7 +2852,7 @@ ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);
 function rules() {
   const row = (l, v, d) => `<div class="rl-r"><b>${l}</b><span>${d}</span><i>${v}</i></div>`;
   const st = (x, d) => `<div class="rl-s"><span class="rl-c">${chipHTML(x, 'rules')}</span><span>${d}</span></div>`;
-  return `<div class="rl"><h1 class="pg-t pg-deck">Rules</h1>
+  return `<div class="rl"><h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}
 ${(() => { const R = (L.rules && L.rules.length) ? L.rules : [['How a week works', 'We warm up with a side game (Follow the leader, Halve it or Killer), then play the main game: 301 or 501, double out. Your place for the week comes from how many games you win.'], ['Ties', 'You have to win at least one game to finish 1st. Ties for 1st, 2nd or 3rd are settled on the spot with a bull-off or a play-off. No draws, no excuses.'], ['The season', 'Three seasons a year, and everyone starts on zero. Play any week you can and join any time. Whoever is top of the table after the last week wins. There’s no final, so nobody loses out for missing one week. The champion gets the trophy and the season logo on their card for good.']];
   const pt = (L.points || []).map((v, i) => v == null ? [5, 3, 2, 1, 1, 1][i] : v);
   const pts = `<section><h2>Points</h2><div class="rl-t">${row('1st', pt[0] ?? 5, 'Plus the weekly trophy')}${row('2nd', pt[1] ?? 3, 'So close')}${row('3rd', pt[2] ?? 2, 'On the podium')}${row('Everyone else', pt[3] ?? 1, 'Turn up, throw one dart, get a point.')}</div>
@@ -2926,11 +2974,45 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonExtras() {
   if (!N) return '';
   const recs = seasonRecs();
-  return `<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
+  return `${bookieRecord()}<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
 ${pwrTable()}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
 }
 window.drawWeek = drawWeek; window.shareWeek = shareWeek;
+
+/* ---------- Results: week picker, bookie lines; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
+function weekPicker(sel) {
+  const tot = Math.max(L.total || 0, N);
+  const chips = Array.from({ length: tot }, (_, i) => i < N
+    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" aria-label="Week ${L.nights[i].n}">${L.nights[i].n}</button>`
+    : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
+  return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
+}
+const BKFAV = {};
+function bookieFav(wi) {
+  if (wi in BKFAV) return BKFAV[wi];
+  let out = null;
+  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 20000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
+    const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
+  return (BKFAV[wi] = out);
+}
+const finWord = f => f == null ? 'didn’t turn up' : f === 1 ? 'won it' : f === 2 ? 'came 2nd' : f === 3 ? 'came 3rd' : 'missed the podium';
+function bookieLine(wi) {
+  const b = wi > 1 ? bookieFav(wi) : null; if (!b) return '';
+  const ok = b.f === 1;
+  return `<div class="bkl ${ok ? 'bkl-ok' : 'bkl-no'}"><span class="bkl-t">Baddy Power</span><span>Had <b>${esc(b.p)}</b> as favourite at <b>${b.odds}</b>. ${esc(b.p)} ${finWord(b.f)}.</span><span class="bkl-s">${ok ? 'Bookie wins' : 'Bookie loses'}</span></div>`;
+}
+function bookieRecord() {
+  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
+  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
+  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
+  return `<section class="bkr"><div><h2 class="pg-t wk-t">The bookie's record</h2><div class="kick" style="margin-top:10px">How Baddy Power's favourite actually did, ${esc(SEASON)}</div></div><div class="bkr-g"><div><b>${won}<small>/${ws.length}</small></b><span>favourites won</span></div><div><b>${pct}%</b><span>strike rate</span></div><div><b>${pod}</b><span>made the podium</span></div></div><p class="bkr-v">${verdict}</p></section>`;
+}
+function rulesGraphic() {
+  const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];
+  const t = (n, l, s, cls) => `<div class="rg-t ${cls || ''}"><b>${n}</b><span>${l}</span><small>${s}</small></div>`;
+  return `<div class="rg" aria-label="How points work">${t(g(0), '1st', 'Weekly winner', 'rg-1')}${t(g(1), '2nd', 'So close')}${t(g(2), '3rd', 'On the podium')}${t(g(3), 'Everyone else', 'Throw a dart, get a point')}<i class="rg-plus" aria-hidden="true">+</i>${t('+' + g(4), 'Top visit', 'Best 3 darts of the week', 'rg-b')}${t('+' + g(5), 'Flair', 'Majority vote, rare', 'rg-b')}</div>`;
+}
 
 /* ---------- router ---------- */
 
@@ -3390,8 +3472,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-rv]'
   S.av = k === 'trophy' ? 'trophy' : 'champs'; if (location.hash === '#archive') { render(); scrollTo(0, 0); } else location.hash = 'archive'; });
 function render() {
   const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\//.test(HK) ? 'player' : /^week-\d+$/.test(HK) ? 'nights' : /^compare\/.+-v-.+$/.test(HK) ? 'compare' : 'home';
-  if (/^week-\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }
-  if (/^compare\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } }
+  if (window.__hk !== HK) { window.__hk = HK; if (/^week-\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }
+  if (/^compare\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } } }
   if (!N && key === 'nights') key = 'archive';
   if (!N && key !== 'archive' && key !== 'rules') key = 'home';
   const FIN = key === 'home' ? finishedSeason() : null;
@@ -3400,7 +3482,7 @@ function render() {
   if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = (a.classList.contains('nav-tv') || ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none'; });
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
-  if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace(); else if (FIN) countUp();
+  if (key === 'home' && N && !FIN) { countUp(); } if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } else if (FIN) countUp();
   watchCards(); afterRender(key);
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
@@ -3553,6 +3635,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='8682352b5f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='e15171a30e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
