@@ -262,7 +262,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     pun.innerHTML = `<div class="bp-h"><b>The punters</b><span>${bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div>
 <div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}</span><b>${bb(v)}</b></div>`).join('')}</div>
 ${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + ' on' : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
-  const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok) { bk = j; drawAcct(); gate(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; });
+  const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; });
   load();
   const login = () => new Promise(res => {
     const f = document.createElement('form'); f.className = 'bet-login';
