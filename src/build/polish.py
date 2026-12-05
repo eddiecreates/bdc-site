@@ -1301,5 +1301,26 @@ rep("</style>", """.cmpm{display:flex;gap:4px;align-self:center;padding:4px;bord
 rep("document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]'))",
     "document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });\ndocument.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]'))")
 
+
+# ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----
+import re as _re
+_KEEP = ('pc-', 'pcard', 'stk', 'bdc-bad', 'bet-', 'ws-', '.tk', 'pq-', 'cz-', 'hof', 'plq', 'rosette')
+def _calm(m):
+    sel, body = m.group(1), m.group(2)
+    if 'text-transform:uppercase' not in body or any(k in sel for k in _KEEP):
+        return m.group(0)
+    body = _re.sub(r'letter-spacing:\s*([.\d]+)em', lambda x: 'letter-spacing:.02em' if float(x.group(1)) >= .05 else x.group(0), body)
+    return sel + '{' + body + '}'
+s = _re.sub(r'([^{}]{1,300})\{([^{}]*)\}', _calm, s)
+for _old in ['transform .3s cubic-bezier(.2,.9,.3,1.2)', 'animation:fly .45s cubic-bezier(.2,.9,.3,1.2)',
+             'transform .45s cubic-bezier(.2,.9,.3,1.2)', 'transform .22s cubic-bezier(.2,.9,.3,1.3)']:
+    s = s.replace(_old, _old.split('cubic-bezier')[0] + 'cubic-bezier(.16,1,.3,1)')
+_e = 'cubic-bezier(.25,.8,.25,1)'
+s = s.replace('.hd,.bdc-r,.bdc-bad{transition:all .65s ' + _e + '}',
+  '.hd,.bdc-r,.bdc-bad{transition:' + ','.join(f'{k} .65s {_e}' for k in ['transform','opacity','font-size','padding','height','margin']) + '}')
+_css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
+assert s.count('</style>') == 1
+s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
