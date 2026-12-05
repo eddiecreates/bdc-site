@@ -1453,6 +1453,18 @@ body.at-home #app .lt-t .kick,body.at-home #app .wk-hd,body.at-home #app .wk-hd 
 body.at-home #app .wk-hd{flex-direction:column}body.at-home main{padding-top:6px!important}#app .hero-x>.hero-k{height:0!important;overflow:hidden!important;visibility:hidden;margin:0 0 -12px!important}#app .hero-x{row-gap:12px!important}#app .hero-x>.hero-k,#app .hero-x>.hero-w{margin-bottom:0!important}#app .hero-x>.hx-act{margin-bottom:4px!important}#app .hero-x .hx-lede p{margin-bottom:0!important}body.at-home #app .lt-t .kick,body.at-home #app .wk-hd .kick{align-self:center!important;margin-left:0!important}body.at-home #app .lt-t>.pg-t{align-self:stretch}
 }
 </style>""", 1)
+# Trim (owner, 5 Dec 2026): drop info the page already shows
+_a = s.index('<div class="hl3" aria-hidden="true">'); _b = s.index('</div>', _a) + 6; s = s[:_a] + s[_b:]
+_a = s.index('<div class="hb-tag">'); _b = s.index('</div>', _a) + 6; s = s[:_a] + s[_b:]
+rep('<span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>', '')
+rep("""<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>""", """${title ? '' : `<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>`}""")
+rep("""<div class="kick" style="margin-top:10px">Arrows show movement since last week. Tap a column to sort; the top of each column is highlighted.</div>""", '')
+rep("`Tap the chart to see the ${PW ? 'power ratings' : 'points'} each week. Tap a name to see just them, tap more to compare.` : `Hover the chart to see the ${PW ? 'power ratings' : 'points'} each week. Click a name to see just them, click more to compare.`", "'' : ''")
+rep('<small>Chance of finishing above the other when both play, from their power ratings</small>', '')
+_a = s.index('<h3>Who owns who</h3><p class="orc-ws">') + len('<h3>Who owns who</h3>'); _b = s.index('</p>', _a) + 4; s = s[:_a] + s[_b:]
+rep('<p>${say}</p><button type="button" class="rvl-go"', '<button type="button" class="rvl-go"')
+rep("""${ghost ? 'Not played this season' : 'Tap the card to flip it'}""", """${ghost ? 'Not played this season' : ''}""", 2)
+rep("</section>${i === 0 ? pts : ''}`).join('')", "</section>`).join('')")  # Rules: the points graphic at the top already shows the points
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
