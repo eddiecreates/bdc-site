@@ -216,3 +216,5 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bp-mine b{font:800 16px 'Barlow Condensed',sans-serif;white-space:nowrap}
 .bp-mine .won b{color:#4E9F0E}.bp-mine .lost b{color:#c2333a}
 @media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr!important}.bet-calc .bc-go{grid-column:1/-1;min-height:48px}.bet-pun{margin:18px 16px 0}}
+.bet-calc .bc-msg.calm{color:#6b7280}
+.bp-acc{margin:-4px 0 10px;font:italic 600 13px/1.3 Inter,sans-serif;color:#6b7280}
