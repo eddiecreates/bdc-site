@@ -56,3 +56,11 @@ BDC_HOOK.on(() => {
 addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const a = document.getElementById('app'); if (!a) return; a.classList.remove('pg-in'); void a.offsetWidth; a.classList.add('pg-in'); });
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
+
+/* phone Baddy Power tab: hides while scrolling down, back on scroll up (Home hides it: the banner does the job) */
+(() => { let y = scrollY, acc = 0;
+  addEventListener('scroll', () => { const n = scrollY, d = n - y; y = n;
+    if (n < 80) { acc = 0; document.body.classList.remove('bf-away'); return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) document.body.classList.add('bf-away'); else if (acc < -24) document.body.classList.remove('bf-away'); }, { passive: true });
+  addEventListener('hashchange', () => document.body.classList.remove('bf-away')); })();

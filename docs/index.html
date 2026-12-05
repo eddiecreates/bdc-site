@@ -1877,6 +1877,12 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 @keyframes tickpop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes tickdraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.bdc-tick{animation:none}.bdc-tick svg{animation:none;stroke-dashoffset:0}}
+@media (max-width:760px){
+  .bet-fab{transition:transform .28s cubic-bezier(.2,.9,.2,1)}
+  body.bf-away .bet-fab{transform:translateX(115%)!important}
+  body.at-home .bet-fab{display:none!important}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.bet-fab{transition:none}}
 
 
 /* wrapped */
@@ -3613,6 +3619,14 @@ addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(pref
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
 
+/* phone Baddy Power tab: hides while scrolling down, back on scroll up (Home hides it: the banner does the job) */
+(() => { let y = scrollY, acc = 0;
+  addEventListener('scroll', () => { const n = scrollY, d = n - y; y = n;
+    if (n < 80) { acc = 0; document.body.classList.remove('bf-away'); return; }
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (acc > 24) document.body.classList.add('bf-away'); else if (acc < -24) document.body.classList.remove('bf-away'); }, { passive: true });
+  addEventListener('hashchange', () => document.body.classList.remove('bf-away')); })();
+
 /* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
 (function () {
   if (window.__editPin) return; window.__editPin = 1;
@@ -4457,6 +4471,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='fa0b35116c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='ae8b7e096d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
