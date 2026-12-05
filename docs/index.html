@@ -2044,7 +2044,7 @@ async function loadSheet(S) {
   const nightsOf = s => weeksR.filter(r => sn(r) === s.no && wkn(r) !== null).sort((a, b) => wkn(a) - wkn(b)).map(n => {
     const w = wkn(n), rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
     const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
-    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'],
+    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'], bets: String(n['Bookie specials'] || '').split(/\n+/).map(x => x.split('|').map(y => y.trim())).filter(x => x[0] && x[1]),
       tv: num(n['Top score']), by, top: num(n['Top score']) !== null ? { v: num(n['Top score']), p: by.join(' & ') } : null,
       hiAvg: num(n['Highest average']) !== null ? { v: num(n['Highest average']), p: n['Highest average by'] } : null,
       flair: n['Flair player'] || null, flairWhy: n['Flair reason'] || '',
@@ -2980,14 +2980,16 @@ function bookieHTML() {
     at('Eddie') ? ['Eddie to mention his lead before the first dart', [1, 10]] : null,
     [`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['A dart to hit the floor', [1, 4]],
     ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
-  const nv = []; while (nv.length < 2 && nv.length < nov.length) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
+  /* this week's topical bets, written with the results (Weeks tab, Bookie specials: one "bet | odds" per line) */
+  const top = ((L.nights[N - 1] || {}).bets || []).map(([t, o]) => [t, o]);
+  const nv = [], pool = top.length ? top : nov, take = top.length ? 3 : 2; while (nv.length < take && nv.length < pool.length) { const x = pick(pool); if (!nv.includes(x)) nv.push(x); }
   const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
   const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
   const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${scope(k)} · ${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
   /* both columns the same length: jokes fill the end, real markets the rest */
-  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, orcOf(f), 'nov')));
+  const fun = (miracle ? [row(miracle[2], miracle[0], miracle[1], 'nov')] : []).concat(nv.map(([t, f]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov')));
   const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p))));
-  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? 3 : 2, want - real.length));
+  const want = Math.max(3, ord.length), nFun = Math.min(fun.length, Math.max(want >= 6 ? (top.length ? 4 : 3) : 2, want - real.length));
   const spec = real.slice(0, want - nFun).concat(fun.slice(0, nFun)).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
@@ -4221,6 +4223,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='f18e4d2efe';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='a68b22d3c8';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
