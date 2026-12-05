@@ -1,0 +1,45 @@
+/* ===== Mixed version (play copy): flat surfaces, motion and shiny medals kept, season colour strip: solid colours, no gradients, glows, shadows or moving backgrounds ===== */
+:root{--bg:#101216!important;--card:#171A20!important;--line:#252A33!important;--ink:#E8EAEE!important;--muted:#9AA0AB!important;--soft:#BDC2CB!important}
+html,body{background:#101216!important}
+body::before,body::after,.bk,.bk i{display:none!important}
+*:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(.al-b):not(.pp-mi):not(.pp-mi *):not([style*="url("]):not(.swr-ph):not(.swr-n i):not(.pq-cut){background-image:none!important}
+*:not(.al-i):not(.al-b):not(.pp-mi):not(.stk):not(.stk *):not(.tks *),*:not(.stk):not(.stk *):not(.tks *)::before,*:not(.stk):not(.stk *):not(.tks *)::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+*:not(.pcard *):not(.tks *):not(.stk):not(.stk *):not(img){filter:none!important}
+/* text that was gradient-filled becomes solid */
+.pg-t,.hero-t,.hw-n b,.hl,.bdc-dc,.sb-n,.hoc-t,.fpp-msg,.fp-cap b,.hero-t .hl{-webkit-text-fill-color:currentColor!important;background:none!important}
+.pg-t,.hero-t,.bdc-dc{color:var(--ink)!important}
+.hw-n b,.hl{color:var(--acc)!important}
+/* surfaces: one flat panel style */
+header,.tkr,body .tabbar,body.mini .tabbar{background:#101216!important;border-color:#252A33!important}
+.box,.wkbox,.lt,.pwt,.ppanel,.fld-body,.sts-w,.al-r,.ltr,.pwr,.wr-row,.plw-r,.rg-t,.att-rules,.slk,.tp,.binder,.album,.cr-tiles>div,.plaque,.hoc,.wk-b,.wkp-c,.chip,.btn,.fld-t,.swr-n,[class*="gm "]{background-color:#171A20!important;border-color:#252A33!important}
+.fld-t.on{background:#171A20!important;border-bottom-color:#171A20!important}
+.fld-t{background:#101216!important}
+.ltr.t1,.ltr.t2,.ltr.t3,.pwr.pt1,.pwr.pt2,.pwr.pt3{background:#171A20!important}
+.ltr .p,.pwr .p{background:#20242C!important;color:var(--ink)!important}
+.ltr.t1 .p{background:var(--acc)!important;color:var(--acc-ink)!important}
+.btn.share-wk,.full-btn,.wkp-c.on,.seg2 .on,.rv-seg .on,.rc-mode .on,[data-race].on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important}
+/* medals and plaques: flat gold, no shine */
+.plaque,.plaques>*{background:#171A20!important;border:1px solid #2E333D!important}
+.ws-elec .tk-b{background:#17B26A!important}
+/* corners: one radius */
+.box,.wkbox,.ppanel,.fld-body,.sts-w,.al-r,.plw-r,.rg-t,.att-rules,.plaque{border-radius:12px!important}
+/* card frames keep their art; only their drop shadows go */
+.pcard{filter:none!important}
+
+/* a thin strip of season colour */
+header{border-bottom:2px solid var(--acc)!important}
+.fld-t.on{border-top:2px solid var(--acc)!important}
+.pg-t::before{background:var(--acc)!important}
+/* table block matches the other panels */
+.lt{border:1px solid #252A33!important;border-radius:12px!important;padding:24px!important}
+/* record plaques: solid numbers */
+.pq-n{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important}
+.pq{padding:1px!important;background:#2E333D!important}
+.pq-in{background:#171A20!important}
+/* stacked table (mid widths): the cards sit on top of the table panel */
+@media (min-width:561px) and (max-width:1150px){
+  .lt{border:0!important;background:none!important;padding:0!important;isolation:isolate}
+  .lt-fan{position:relative;z-index:2;min-height:330px!important}
+  .lt-t{position:relative;padding:0 24px 24px!important}
+  .lt-t::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-126px;z-index:-1;background:#171A20;border:1px solid #252A33;border-radius:12px}
+}

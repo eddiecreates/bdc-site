@@ -690,6 +690,7 @@ rep("</body>", r"""<div class="phm" id="nkm" hidden role="dialog" aria-modal="tr
 
 # ---- card customisation (backgrounds, finishes, glows) ----
 _D = os.path.dirname(os.path.abspath(__file__))
+SEASONRECS9 = open(os.path.join(_D, 'records9.js'), encoding='utf-8').read()
 rep("function cardHTML(", open(os.path.join(_D, 'customise_card.js'), encoding='utf-8').read() + "\nfunction cardHTML(")
 rep("</style>", open(os.path.join(_D, 'customise_card.css'), encoding='utf-8').read() + "\n</style>")
 rep("const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0;", "const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0, LK = c.czCap ? { bg: c.czCap.style || '', fin: '', gl: '' } : czLook(c.name, opt);")
@@ -1314,7 +1315,7 @@ rep("a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive
     "a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key))")
 # pop-ups: card only, flippable, plus a Full career button
 rep("""<div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div></div>${careerPanel(p)}</div>`;""",
-    """<div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div>${fullBtn(p)}</div></div>`;""")
+    """<div class="pull-h">${ghost ? 'Not played this season' : 'Tap the card to flip it'}</div></div></div>`;""")
 rep("if (!e.target.closest('.pull-c,.ppanel')) close();", "if (!e.target.closest('.pull-c,.ppanel,.full-btn')) close();")
 rep("""<button class="btn" id="mclose" style="background:#14161C">Close</button></div>${playerPanel(p)}</div></div>`;""",
     """${fullBtn(p)}<button class="btn" id="mclose" style="background:#14161C">Close</button></div></div></div>`;""")
@@ -1344,6 +1345,14 @@ rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;disp
     '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
+rep('<div class="dk-act"><span>Pick a card to pull it out and see that player\'s whole career.</span></div>', '')
+rep("const sl = src.closest('.sl'), r = src.getBoundingClientRect(), W = innerWidth < 560 ? Math.min(230, innerWidth - 120) : Math.min(320, innerWidth - 60);", "const sl = src.closest('.sl'), r = src.getBoundingClientRect(), W = Math.round(innerWidth < 560 ? Math.min(345, innerWidth - 40, (innerHeight - 170) / 1.4) : Math.min(480, innerWidth - 60, (innerHeight - 150) / 1.4));")
+rep(": cardHTML(cardOf(p), W)}</div><div class=\"pull-h\">", ": cardHTML(cardOf(p), W).replace(/-card\\.webp/g, '-card.jpg')}</div><div class=\"pull-h\">")
+rep('<div class="sl-tag"><span>#${i + 1}</span><b>${ST[p].pts} pts</b></div></div>`)', '<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`)')
+rep('Not played this season</b></div></div>`));', 'Not played this season</b></div><a class="sl-full" href="${playerHref(p)}">Full career</a></div>`));')
+rep('function seasonRecs() {', 'function seasonRecs0() {')
+rep('/* ---------- router ---------- */', SEASONRECS9 + '\n/* ---------- router ---------- */')
+rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
 rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const RZ = S.raceZ || 1, BOT = Math.round(60 + 200 * RZ), MID = Math.round(60 + 100 * RZ), VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,")
 rep("Y = v => 260 - (v - minY) / (maxY - minY) * 200;", "Y = v => BOT - (v - minY) / (maxY - minY) * (BOT - 60);")
