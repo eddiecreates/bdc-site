@@ -1332,33 +1332,8 @@ body .tabbar a.on{transform:scale(1.2)}
 .hero-big::before{content:'';position:absolute;left:50%;top:44%;width:120%;height:90%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 30%,transparent),transparent);filter:blur(30px);z-index:-1;pointer-events:none}
 .hb-tag{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;background:#12151B;border:1px solid #262c37;font:700 13px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#cfd4dd}
 .hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
-.bet,.rvl{display:flex;flex-direction:column;gap:18px}.bet h3,.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.rvl{display:flex;flex-direction:column;gap:18px}.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
-
-.bet-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.bet-stamp{transform:rotate(-8deg);border:3px solid #ff6b6b;color:#ff6b6b;border-radius:8px;padding:6px 10px;font:900 italic 15px/.95 Kanit,sans-serif;letter-spacing:.04em;text-align:center;opacity:.85;mix-blend-mode:screen;box-shadow:inset 0 0 0 2px rgba(255,107,107,.25)}
-.bet-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
-.bet-m{padding:22px;border-radius:16px;background:#12151B;border:1px solid #1f242e;display:flex;flex-direction:column;gap:14px}
-.bet-l{display:flex;flex-direction:column;gap:6px}
-.bet-r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 6px 0 14px;border-radius:10px;background:#171b22}
-.bet-r.fav{background:color-mix(in srgb,var(--acc) 12%,#171b22);box-shadow:inset 3px 0 0 var(--acc)}
-.bet-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font:700 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;min-width:0}
-.bet-n small{font:700 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
-.bet-n em{font:600 11px/1 Inter,sans-serif;font-style:normal;padding:3px 7px;border-radius:99px;white-space:nowrap}
-.bet-in{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.bet-in::before{content:'▼ '}
-.bet-out{color:#ff6b6b;background:rgba(255,107,107,.12)}.bet-out::before{content:'▲ '}
-.bet-o{flex:none;min-width:64px;padding:9px 10px;border-radius:8px;background:#0b0e14;border:1px solid #2a303b;font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#fff;text-align:center;letter-spacing:.02em}
-.bet-r.fav .bet-o{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
-.bet-f{margin:0;font:500 12px/1.4 Inter,sans-serif;color:#6c7280}
-.bet-sl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bet-s{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px;border-radius:12px;background:#171b22;border:1px solid #20252f}
-.bet-s small{font:700 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
-.bet-s.nov small{color:#ff9f6b}
-.bet-s span{font:700 18px/1.15 var(--bc,'Barlow Condensed'),sans-serif;color:#fff}
-.bet-s .bet-o{justify-self:start;font-size:18px;padding:7px 10px}
-.bet-small{margin:0;font:500 12px/1.4 Inter,sans-serif;color:#6c7280}
-@media(max-width:860px){.bet-g{grid-template-columns:1fr}}
-@media(max-width:640px){.bet-m{padding:16px}.bet-sl{grid-template-columns:1fr 1fr}.bet-s{padding:12px}.bet-s span{font-size:16px}.bet-stamp{font-size:12px}}
 
 .rvl{max-width:980px;width:100%;margin:12px auto 0}
 .rvl-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -1392,105 +1367,6 @@ body .tabbar a.on{transform:scale(1.2)}
 .rvl-r i.nm{color:#4a515e}
 @media(max-width:640px){.rvl-f,.rvl-gw{padding:16px}.rvl-vs b{font-size:22px}.rvl-vs span{font-size:32px}.rvl-r{grid-template-columns:64px repeat(var(--n),minmax(44px,1fr))}.rvl-g{min-width:calc(64px + var(--n) * 47px)}.rvl-r i{height:32px;font-size:13px}}
 
-.bet-lock,.bet-lock body{overflow:hidden}
-.bet-ov{position:fixed;inset:0;z-index:200;background:rgba(5,7,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:40px 16px;opacity:0;transition:opacity .25s}
-.bet-ov.in{opacity:1}
-.bet-pop{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:22px;padding:26px;border-radius:22px;background:#0d1015;border:1px solid #262c37;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:translateY(24px) scale(.98);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
-.bet-ov.in .bet-pop{transform:none}
-.bet-top{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;background:#F4EFE4;color:#15161a;position:relative}
-.bet-logo{display:flex;flex-direction:column;transform:rotate(-3deg);flex:none}
-.bet-logo b{font:900 italic 34px/.86 Kanit,sans-serif;color:#E5484D}
-.bet-logo b+b{color:#15161a}
-.bet-top p{margin:0;font:600 14px/1.4 Inter,sans-serif;color:#4a463e;max-width:420px}
-.bet-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:99px;border:0;background:#15161a;color:#F4EFE4;font:700 16px/1 Inter,sans-serif;cursor:pointer}
-.bet-pop .bet>.bet-hd{display:none}
-@media(max-width:640px){.bet-ov{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 10px)}.bet-ov::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);background:#05070a;z-index:2;pointer-events:none}.bet-pop{padding:14px;border-radius:18px}.bet-logo b{font-size:26px}.bet-top{padding:12px 54px 12px 14px;gap:12px}.bet-top p{font-size:12px}}
-
-
-.bet-top{background:#fff;padding:0;overflow:hidden;flex-direction:column;align-items:stretch;gap:0}
-.bet-logo{transform:none;background:#4E9F0E;padding:14px 18px;border:6px solid #fff;border-bottom:0;border-radius:14px 14px 0 0}
-.bet-logo b{font:800 34px/1 var(--bc,'Barlow Condensed'),sans-serif!important;color:#fff!important;letter-spacing:.02em}
-.bet-top p{padding:10px 18px 12px;border-top:1.5px solid #15161a;margin:0 6px;max-width:none}
-.bet-x{top:18px;right:18px;background:#fff;color:#15161a}
-@media(max-width:640px){.bet-logo b{font-size:26px!important}.bet-top{padding:0}.bet-top p{font-size:12px}}
-.bet-ov{background:rgba(5,7,10,.78)}
-.bet-pop{max-width:680px;gap:0;padding:0;border-radius:6px;background:#fff;color:#15161a;border:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.bet-top{position:relative;display:block;padding:22px 64px 14px 26px;border-radius:0;background:#fff;border-bottom:2.5px solid #15161a;overflow:visible}
-.bet-logo{padding:0;border:0;border-radius:0;background:none}
-.bet-logo b{display:block;font:800 clamp(46px,11vw,78px)/.9 var(--bc,'Barlow Condensed'),sans-serif!important;color:#4E9F0E!important;letter-spacing:0}
-.bet-top p{margin:8px 0 0;padding:0;border:0;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#15161a}
-.bet-x{top:16px;right:16px;width:38px;height:38px;background:#15161a;color:#fff}
-.bet-pop .bet{gap:0;padding:0 26px}
-.bet-pop .bet-g{grid-template-columns:1fr;gap:0}
-.bet-pop .bet-m{padding:18px 0;border:0;border-radius:0;background:none;gap:0;border-bottom:2.5px solid #15161a}
-.bet-pop .bet-m h3{display:grid;grid-template-columns:1fr auto;padding:0 0 8px;margin:0 0 4px;border-bottom:1.5px solid #15161a;font:800 13px/1 Inter,sans-serif;letter-spacing:.1em;color:#15161a}
-.bet-pop .bet-m h3::after{content:'Odds'}
-.bet-pop .bet-l,.bet-pop .bet-sl{display:flex;flex-direction:column;gap:0}
-.bet-pop .bet-r{min-height:48px;padding:0 0 0 2px;border-radius:0;background:none;border-bottom:1px dashed #c9ccd2;box-shadow:none}
-.bet-pop .bet-r.fav{background:none;box-shadow:none}
-.bet-pop .bet-n{color:#15161a;font-size:22px}
-.bet-pop .bet-n small{color:#4E9F0E}
-.bet-pop .bet-in{color:#3c7d08;background:#eaf5df}.bet-pop .bet-out{color:#c2333a;background:#fbe9ea}
-.bet-pop .bet-o{min-width:66px;background:#fff;border:2px solid #15161a;border-radius:4px;color:#15161a;font-size:20px}
-.bet-pop .bet-r.fav .bet-o{background:#4E9F0E;border-color:#4E9F0E;color:#fff}
-.bet-pop .bet-f{margin-top:10px;color:#6b7078}
-.bet-pop .bet-s{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-items:center;padding:12px 0 12px 2px;border:0;border-bottom:1px dashed #c9ccd2;border-radius:0;background:none}
-.bet-pop .bet-s small{grid-column:1;color:#4E9F0E}
-.bet-pop .bet-s.nov small{color:#c2333a}
-.bet-pop .bet-s span{grid-column:1;color:#15161a;font-size:19px}
-.bet-pop .bet-s .bet-o{grid-column:2;grid-row:1/3;justify-self:end}
-.bet-pop .bet-small{display:none}
-.bet-foot{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'code code' 'fine fine';gap:14px 18px;align-items:center;padding:18px 26px 22px}
-.bet-bp{grid-area:bp;display:flex;align-items:center;gap:10px}
-.bet-bp b{font:800 44px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#4E9F0E}
-.bet-bp span{font:800 12px/1.1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#15161a}
-.bet-stake{grid-area:stake;justify-self:end;min-width:170px;padding:8px 12px;border:2px solid #15161a;border-radius:4px}
-.bet-stake small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.bet-stake b{display:block;margin-top:6px;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;color:#4E9F0E}
-.bet-code{grid-area:code;height:34px;width:min(320px,70%);background:repeating-linear-gradient(90deg,#15161a 0 2px,transparent 2px 3px,#15161a 3px 4px,transparent 4px 7px,#15161a 7px 10px,transparent 10px 11px,#15161a 11px 12px,transparent 12px 15px)}
-.bet-foot p{grid-area:fine;margin:0;font:600 11px/1.4 Inter,sans-serif;color:#6b7078}
-@media(max-width:640px){.bet-top{padding:16px 54px 12px 16px}.bet-x{top:12px;right:12px;width:34px;height:34px}.bet-pop .bet{padding:0 16px}.bet-foot{padding:16px;grid-template-columns:1fr;grid-template-areas:'bp' 'stake' 'code' 'fine'}.bet-stake{justify-self:stretch}.bet-pop .bet-n{font-size:20px}}
-
-
-.bet-ov{transition:opacity .3s ease}
-.bet-pop{transform-origin:100% 100%;transform:translate(34vw,60vh) rotate(24deg) scale(.35);opacity:0;transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .25s ease}
-.bet-ov.in .bet-pop{transform:none;opacity:1}
-.bet-ov.out{opacity:0;transition:opacity .35s ease .05s}
-.bet-ov.out .bet-pop{transform:translate(34vw,60vh) rotate(20deg) scale(.35);opacity:0;transition:transform .4s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s}
-@media(prefers-reduced-motion:reduce){.bet-pop,.bet-ov.out .bet-pop{transform:none!important;transition:opacity .2s!important}}
-
-
-.bet-ov{align-items:center;padding:20px 16px}
-.bet-pop{max-width:880px;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
-.bet-top{padding:14px 60px 10px 22px}
-.bet-logo b{font-size:clamp(34px,6.5vw,56px)!important}
-.bet-top p{margin-top:4px;font-size:11px}
-.bet-x{top:12px;right:12px;width:34px;height:34px}
-.bet-pop .bet{padding:0 22px}
-.bet-pop .bet-m{padding:12px 0}
-.bet-pop .bet-m h3{font-size:11px;padding-bottom:6px}
-.bet-pop .bet-r{min-height:36px}
-.bet-pop .bet-n{font-size:18px}
-.bet-pop .bet-n em{font-size:10px;padding:2px 6px}
-.bet-pop .bet-o{min-width:54px;padding:5px 8px;font-size:16px;border-width:1.5px}
-.bet-pop .bet-f{margin-top:6px;font-size:11px}
-.bet-pop .bet-s{padding:6px 0 6px 2px;row-gap:1px}
-.bet-pop .bet-s small{font-size:9px}
-.bet-pop .bet-s span{font-size:16px;line-height:1.1}
-.bet-pop .bet-s .bet-o{padding:5px 8px;font-size:15px}
-.bet-foot{grid-template-columns:auto auto 1fr;grid-template-areas:'bp stake code' 'fine fine fine';gap:8px 16px;padding:10px 22px 14px;border-top:2.5px solid #15161a}
-.bet-bp b{font-size:32px}.bet-bp span{font-size:10px}
-.bet-stake{justify-self:start;min-width:0;padding:5px 10px}.bet-stake b{font-size:17px;margin-top:3px}.bet-stake small{font-size:9px}
-.bet-code{height:26px;width:100%;max-width:220px;justify-self:end}
-.bet-foot p{font-size:10px}
-@media(min-width:761px){.bet-pop .bet-g{grid-template-columns:1fr 1.15fr;gap:30px}.bet-pop .bet-m{border-bottom:0}}
-@media(max-width:760px){.bet-ov{padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px)!important;align-items:center}
-  .bet-pop{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)}
-  .bet-top{padding:12px 50px 8px 14px}.bet-top p{font-size:9.5px;letter-spacing:.08em}.bet-pop .bet{padding:0 14px}
-  .bet-pop .bet-m{padding:8px 0}.bet-pop .bet-r{min-height:32px}.bet-pop .bet-n{font-size:17px}.bet-pop .bet-o{min-width:48px;padding:4px 6px;font-size:14px}
-  .bet-pop .bet-f{display:none}.bet-pop .bet-s span{font-size:14.5px}.bet-pop .bet-s{padding:5px 0}
-  .bet-foot{grid-template-columns:auto 1fr;grid-template-areas:'bp stake' 'fine fine';padding:8px 14px 12px}.bet-code{display:none}.bet-stake{justify-self:end}}
-
 @media(max-width:760px){
 .modal,.pull{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important}
 .modal::before,.pull::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#05070a;z-index:5;pointer-events:none}
@@ -1503,7 +1379,7 @@ body .tabbar a.on{transform:scale(1.2)}
 @media(max-width:760px){header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0e1014!important}
 .bdc-dc{text-shadow:none!important;filter:none!important}
 .och{text-shadow:none!important;filter:none!important;-webkit-font-smoothing:antialiased}
-.bet-ov,.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
+.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
 .cmpm{display:flex;gap:4px;align-self:center;padding:4px;border-radius:99px;background:#0f1217;border:1px solid #2a303b;max-width:100%}
 .cmpm button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:99px;font:700 13px/1.1 Inter,sans-serif;color:#aab0bc;text-align:center}
 .cmpm button i{font-style:normal;display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:#1f242e;color:#cfd4dd;font-size:11px}
@@ -1546,6 +1422,152 @@ body .tabbar a.on{transform:scale(1.2)}
 .hx-act .btn svg{width:17px;height:17px}
 @media (max-width:560px){.hx-lede{font-size:16px}.hx-act .btn{flex:1 1 0;justify-content:center}}
 
+/* ===== Baddy Power page (#bp): a Paddy Power parody in the site's dark skin. Green is the bookie's colour; no white panels ===== */
+.bpx,.bpx-slip,.bp-strip{--bp:#4E9F0E;--bp-hi:#7ED321;--bp-ink:#0B1606;--bp-pan:#12181A;--bp-pan2:#172024;--bp-line:#26313A;--bp-red:#FF7A7A;--bp-mut:#9BA4AE;--bp-txt:#F2F4F6}
+.bpx{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:24px;color:var(--bp-txt)}
+body.bpx-slipping .bpx{padding-bottom:330px}
+
+/* masthead */
+.bpx-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;padding:20px 22px;border-radius:18px;background:var(--bp);color:var(--bp-ink)}
+.bpx-brand{min-width:0}
+.bpx-brand h1{margin:0;font:800 clamp(38px,8vw,58px)/.9 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.005em;color:#fff;overflow-wrap:break-word}
+.bpx-brand p{margin:8px 0 0;font:700 13px/1.3 Inter,sans-serif;color:var(--bp-ink)}
+.bpx-clock{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:12px;background:var(--bp-ink);color:#fff;min-width:0}
+.bpx-clock small{font:700 11px/1 Inter,sans-serif;color:var(--bp-hi)}
+.bpx-clock b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* account bar */
+.bpx-acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line)}
+.bpx-who{flex:1;min-width:0;font:500 14px/1.35 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-who b{color:var(--bp-txt)}
+.bpx-bal{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi);white-space:nowrap}
+.bpx-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;min-height:40px;display:inline-flex;align-items:center;border-radius:999px;background:var(--bp);color:var(--bp-ink);font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.bpx-btn:hover{background:var(--bp-hi)}
+.bpx-link{all:unset;cursor:pointer;font:600 13px/1 Inter,sans-serif;color:var(--bp-mut);text-decoration:underline;text-underline-offset:3px;padding:8px 2px}
+.bpx-link:hover{color:var(--bp-txt)}
+.bpx-btn:focus-visible,.bpx-link:focus-visible,.bpx-r:focus-visible,.bpx-tabs button:focus-visible,.bpx-slip button:focus-visible,.bpx-slip input:focus-visible,.bpx-pin input:focus-visible{outline:2px solid var(--bp-hi);outline-offset:2px}
+
+/* PIN login */
+.bpx-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:14px;background:var(--bp-pan2);border:1px solid var(--bp)}
+.bpx-pin label{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.bpx-pin input{width:96px;padding:10px 12px;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-ink);color:#fff;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.3em;text-align:center}
+.bpx-pin p{flex-basis:100%;margin:0;font:600 13px/1.3 Inter,sans-serif;color:var(--bp-red)}
+.bpx-pin p:empty{display:none}
+.bpx-pin.hi{border-color:var(--bp-hi)}.bpx-pin.hi b{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi)}.bpx-pin.hi span{font:600 14px/1 Inter,sans-serif;color:var(--bp-mut)}
+
+/* tabs */
+.bpx-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bp-line);margin-top:4px}
+.bpx-tabs::-webkit-scrollbar{display:none}
+.bpx-tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:12px 16px 11px;min-height:44px;font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--bp-mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.bpx-tabs button:hover{color:var(--bp-txt)}
+.bpx-tabs button[aria-selected="true"]{color:var(--bp-txt);border-bottom-color:var(--bp)}
+.bpx-p{display:flex;flex-direction:column;gap:12px}
+.bpx-p[hidden]{display:none}
+
+/* markets */
+.bpx-mh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.bpx-mh h2{margin:0;font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.bpx-mh span{font:600 13px/1 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-l{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
+.bpx-r{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;min-height:56px;border-top:1px solid var(--bp-line);transition:background-color .15s}
+.bpx-r:first-child{border-top:0}
+.bpx-r:hover{background:var(--bp-pan2)}
+.bpx-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.bpx-n b{font:700 21px/1.05 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt)}
+.bpx-n>span{flex-basis:100%;font:600 15px/1.3 Inter,sans-serif;color:var(--bp-txt)}
+.bpx-fav{font:800 11px/1 Inter,sans-serif;color:var(--bp-hi)}
+.bpx-n em{font:600 12px/1 Inter,sans-serif;font-style:normal;color:var(--bp-mut)}
+.bpx-n em.up{color:var(--bp-hi)}.bpx-n em.dn{color:var(--bp-red)}
+.bpx-n em.up::before{content:'▼ ';font-size:9px}.bpx-n em.dn::before{content:'▲ ';font-size:9px}
+.bpx-sc{font:800 11px/1 Inter,sans-serif}
+.bpx-sc.s{color:var(--bp-hi)}.bpx-sc.w{color:var(--bp-red)}
+.bpx-o{min-width:66px;padding:10px;border-radius:8px;border:2px solid var(--bp);text-align:center;font:800 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt);font-variant-numeric:tabular-nums;transition:background-color .15s,color .15s}
+.bpx-r:hover .bpx-o{background:color-mix(in srgb,var(--bp) 22%,transparent)}
+.bpx-r.fav .bpx-o{background:color-mix(in srgb,var(--bp) 22%,transparent)}
+.bpx-r.sel{background:color-mix(in srgb,var(--bp) 14%,var(--bp-pan))}
+.bpx-r.sel .bpx-o{background:var(--bp);color:var(--bp-ink)}
+.bpx-shut{margin:0;padding:16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line);font:500 15px/1.45 Inter,sans-serif;color:var(--bp-mut)}
+
+/* leaderboard */
+.bpx-lb{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
+.bpx-lb li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--bp-line)}
+.bpx-lb li:first-child{border-top:0}
+.bpx-lb i{font:800 18px/1 var(--bc,'Barlow Condensed'),sans-serif;font-style:normal;color:var(--bp-mut)}
+.bpx-lb span{font:700 20px/1.1 var(--bc,'Barlow Condensed'),sans-serif;min-width:0}
+.bpx-lb b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt);white-space:nowrap}
+.bpx-lb li.me{background:color-mix(in srgb,var(--bp) 12%,var(--bp-pan));box-shadow:inset 3px 0 0 var(--bp)}
+.bpx-lb li.me b{color:var(--bp-hi)}
+.bpx-note{margin:0;font:500 13px/1.45 Inter,sans-serif;color:var(--bp-mut)}
+.bpx .bpb-friend{background:#2a333b;color:var(--bp-txt)}
+/* the bookie's record, dark */
+.bpx .bsr{margin:6px 0 0;padding:16px;border:1px solid var(--bp-line);border-radius:14px;background:var(--bp-pan);color:var(--bp-txt)}
+.bpx .bsr-h span{color:var(--bp-mut)}
+.bpx .bsr-g div{border:1px solid var(--bp-line);border-radius:10px;background:var(--bp-pan2)}
+.bpx .bsr-g b{color:var(--bp-txt)}.bpx .bsr-g small{color:var(--bp-mut)}.bpx .bsr-g span{color:var(--bp-mut)}
+.bpx .bsr-v{color:var(--bp-hi)}
+
+/* my bets */
+.bpx-empty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line)}
+.bpx-empty p{flex:1;min-width:200px;margin:0;font:500 15px/1.4 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bpx-sum div{padding:12px 14px;border-radius:12px;background:var(--bp-pan);border:1px solid var(--bp-line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.bpx-sum small{font:600 12px/1 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-sum b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;white-space:nowrap}
+.bpx-sum div:first-child b{color:var(--bp-hi)}
+.bpx-my{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
+.bpx-my li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bp-line);font:600 14px/1.35 Inter,sans-serif}
+.bpx-my li:first-child{border-top:0}
+.bpx-my small{display:block;margin-bottom:3px;font:700 11px/1 Inter,sans-serif;color:var(--bp-mut)}
+.bpx-my em{font-style:normal;color:var(--bp-mut)}
+.bpx-stk{color:var(--bp-mut);white-space:nowrap}
+.bpx-my b{font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;white-space:nowrap}
+.bpx-my b.won{color:var(--bp-hi)}.bpx-my b.lost{color:var(--bp-red)}.bpx-my b.open{color:var(--bp-txt)}
+.bpx-my li.lost span:first-child{color:var(--bp-mut)}
+.bpx-fine{margin:10px 0 0;font:500 12px/1.5 Inter,sans-serif;color:var(--bp-mut);text-align:center}
+
+/* the bet slip */
+.bpx-slip{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;flex-direction:column;gap:12px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:#0E1512;border-top:3px solid var(--bp);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.6);color:var(--bp-txt);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
+.bpx-slip.in{transform:none}
+.bpx-slip[hidden]{display:none}
+@media (min-width:761px){.bpx-slip{left:auto;right:24px;bottom:24px;width:400px;border-radius:16px;border:1px solid var(--bp-line);border-top:3px solid var(--bp);transform:translateY(calc(100% + 40px))}}
+.bps-hd{display:flex;align-items:center;justify-content:space-between}
+.bps-hd b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--bp-hi)}
+.bps-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--bp-pan2);color:var(--bp-txt);font-size:16px}
+.bps-x:hover{background:var(--bp-line)}
+.bps-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 16px/1.3 Inter,sans-serif}
+.bps-pick b{flex:none;padding:7px 10px;border-radius:8px;background:var(--bp);color:var(--bp-ink);font:800 18px/1 var(--bc,'Barlow Condensed'),sans-serif}
+.bps-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px}
+.bps-in small,.bps-ret small{display:block;margin-bottom:6px;font:600 12px/1 Inter,sans-serif;color:var(--bp-mut)}
+.bps-in span{display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-pan)}
+.bps-in input{width:64px;padding:10px 0;border:0;background:none;color:#fff;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;-moz-appearance:textfield}
+.bps-in input::-webkit-outer-spin-button,.bps-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.bps-in i{font:700 13px/1 Inter,sans-serif;font-style:normal;color:var(--bp-mut)}
+.bps-q{display:flex;gap:6px}
+.bps-q button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 10px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-pan);font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif}
+.bps-q button:hover{border-color:var(--bp)}
+.bps-ret{text-align:right}
+.bps-ret b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi);white-space:nowrap}
+.bps-go{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:100%;min-height:52px;display:grid;place-items:center;border-radius:12px;background:var(--bp);color:var(--bp-ink);font:800 21px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.bps-go:hover:not(:disabled){background:var(--bp-hi)}
+.bps-go:disabled{cursor:default;background:var(--bp-pan2);color:var(--bp-mut)}
+.bps-msg{margin:0;font:600 13px/1.35 Inter,sans-serif;color:var(--bp-red)}
+.bps-msg.calm{color:var(--bp-mut)}
+.bps-msg:empty{display:none}
+.bpx-slip .bpx-pin{padding:10px 12px}
+@media (max-width:420px){.bps-row{grid-template-columns:auto auto;grid-template-areas:'in ret' 'q q'}.bps-in{grid-area:in}.bps-ret{grid-area:ret}.bps-q{grid-area:q}.bps-q button{flex:1}}
+
+/* Home countdown banner: dark, not white */
+.bp-strip{background:var(--bp-pan)!important;color:var(--bp-txt)!important;border:1px solid var(--bp-line);box-shadow:inset 4px 0 0 var(--bp)}
+.bp-strip:hover{background:var(--bp-pan2)!important}
+.bp-strip small{color:var(--bp-hi)!important}
+.bp-strip .bps-r{border-left-color:var(--bp-line)!important;border-top-color:var(--bp-line)!important;color:var(--bp-txt)!important}
+.bp-strip .bps-r small{color:var(--bp-red)!important}
+
+@media (max-width:760px){.bpx-hd{padding:18px;border-radius:16px}.bpx-clock{flex-basis:100%}.bpx-mh h2{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.bpx-slip,.bpx-r,.bpx-o{transition:none}}
+@media (max-width:560px){.bpx-tabs{gap:0}.bpx-tabs button{flex:1 1 auto;padding:12px 6px 11px;font-size:14px;letter-spacing:.02em;text-align:center}}
+@media (min-width:761px){.bpx-slip{bottom:60px}body.bpx-slipping .bpx{max-width:min(880px,calc(100% - 430px));margin-left:0;padding-bottom:24px}}
+
 
 /* site extras */
 .wkp{display:flex;flex-wrap:wrap;gap:6px}
@@ -1582,7 +1604,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .rg-b b{color:var(--acc)}
 .rg-plus{display:none;font:900 italic 40px/1 Kanit,sans-serif;color:var(--muted);font-style:normal}
 @media (max-width:560px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-b{grid-column:span 1}.rg-t b{font-size:44px}.rg-plus{display:none}.bkr-g b{font-size:32px}}
-.pwo-h,.bet-top p{color:#8f95a1!important}
+.pwo-h{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
 .att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
@@ -1701,99 +1723,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
   .hero-x .tks.wst{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)!important;max-width:640px!important;width:100%;margin-inline:auto;align-items:center}
 }
 
-.bet-m h3{font:800 24px/1 'Barlow Condensed',sans-serif!important;letter-spacing:.02em!important;text-transform:uppercase;align-items:end;padding-bottom:8px!important}
-.bet-m h3::after{font:800 11px/1 Inter,sans-serif;letter-spacing:.1em;padding-bottom:3px}
-.bet-s small.sc-s{color:#4E9F0E!important}.bet-s small.sc-w{color:#c2333a!important}
-
-.bet-r,.bet-s{cursor:pointer;transition:background .15s}
-.bet-r:hover,.bet-s:hover{background:#f3f4f1!important}
-.bet-r.sel,.bet-s.sel{background:#eaf5e0!important;box-shadow:inset 3px 0 0 #4E9F0E}
-.bet-r.sel .bet-o,.bet-s.sel .bet-o{background:#4E9F0E!important;border-color:#4E9F0E!important;color:#fff!important}
-.bet-r:focus-visible,.bet-s:focus-visible{outline:2px solid #4E9F0E;outline-offset:-2px}
-.bet-calc{grid-area:stake;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:stretch}
-.bet-calc[hidden],.bet-stake[hidden]{display:none!important}
-.bet-calc>*{border:2px solid #15161a;border-radius:4px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
-.bet-calc small{font:800 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#15161a}
-.bet-calc .bc-pick b{font:800 16px/1.15 'Barlow Condensed',sans-serif;color:#15161a}
-.bet-calc .bc-in span{display:flex;align-items:center;gap:2px;font:800 22px/1 'Barlow Condensed',sans-serif;color:#15161a}
-.bet-calc input{width:84px;border:0;background:none;font:inherit;color:inherit;padding:0;outline:none;-moz-appearance:textfield}
-.bet-calc input::-webkit-inner-spin-button,.bet-calc input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.bet-calc .bc-out{background:#4E9F0E;border-color:#4E9F0E}.bet-calc .bc-out small{color:#eaf5e0}
-.bet-calc .bc-out b{font:800 24px/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap}
-@media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr}.bet-calc .bc-pick{grid-column:1/-1}}
-
-.bet-calc{grid-template-columns:minmax(0,1fr) auto auto auto!important}
-.bet-calc .bc-in span i{font-style:normal;font-size:13px;margin-left:4px;color:#6b7280}
-.bet-calc .bc-go{border:0;border-radius:4px;padding:0 18px;background:#15161a;color:#fff;font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;min-height:56px}
-.bet-calc .bc-go:disabled{background:#c9ccd2;color:#6b7280;cursor:not-allowed}
-.bet-calc .bc-go:not(:disabled):hover{background:#4E9F0E}
-.bet-calc .bc-msg{grid-column:1/-1;margin:0;border:0;padding:0;min-height:0;font:600 13px/1.3 Inter,sans-serif;color:#c2333a}
-.bet-calc .bc-msg:empty{display:none}
-.bet-acct{grid-column:1/-1;display:flex;align-items:center;gap:12px;font:600 13px/1 Inter,sans-serif;color:#15161a}
-.bet-acct:empty{display:none}
-.bet-acct .ba-bal{font:800 18px/1 'Barlow Condensed',sans-serif;color:#4E9F0E}
-.bet-acct .ba-out{margin-left:auto;border:0;background:none;color:#6b7280;font:600 12px Inter,sans-serif;text-decoration:underline;cursor:pointer}
-.bet-login{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:2px solid #15161a;border-radius:4px;background:#f7f7f4}
-.bet-login b{font:800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-right:4px}
-.bet-login select,.bet-login input{font:600 15px Inter,sans-serif;padding:8px 10px;border:1.5px solid #15161a;border-radius:4px;background:#fff;color:#15161a}
-.bet-login input{width:80px;letter-spacing:.3em}
-.bet-login button{border:0;border-radius:4px;padding:9px 14px;background:#4E9F0E;color:#fff;font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
-.bet-login .bl-x{background:none;color:#6b7280;text-decoration:underline}
-.bet-login p{flex-basis:100%;margin:0;font:600 13px Inter,sans-serif;color:#c2333a}.bet-login p:empty{display:none}
-.bet-pun{margin:22px 26px 0}
-.bet-pun:empty{display:none}
-.bp-h{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
-.bp-h b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#15161a}
-.bp-h span{font:600 13px Inter,sans-serif;color:#6b7280}
-.bp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.bp-g>div{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #15161a;border-radius:4px;font:700 14px Inter,sans-serif;color:#15161a}
-.bp-g>div.me{background:#eaf5e0;border-color:#4E9F0E}
-.bp-g i{font-style:normal;font:800 14px 'Barlow Condensed',sans-serif;color:#6b7280;min-width:14px}
-.bp-g span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bp-g b{font:800 16px 'Barlow Condensed',sans-serif}
-.bp-mine{margin-top:12px;display:grid;gap:4px}
-.bp-mine small{font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#15161a;margin-bottom:2px}
-.bp-mine>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #c9ccd2;font:600 14px Inter,sans-serif;color:#15161a}
-.bp-mine em{font-style:normal;color:#6b7280}
-.bp-mine b{font:800 16px 'Barlow Condensed',sans-serif;white-space:nowrap}
-.bp-mine .won b{color:#4E9F0E}.bp-mine .lost b{color:#c2333a}
-@media(max-width:560px){.bet-calc{grid-template-columns:1fr 1fr!important}.bet-calc .bc-go{grid-column:1/-1;min-height:48px}.bet-pun{margin:18px 16px 0}}
-.bet-calc .bc-msg.calm{color:#6b7280}
-.bp-acc{margin:-4px 0 10px;font:italic 600 13px/1.3 Inter,sans-serif;color:#6b7280}
-.bet-login input{width:110px!important;font-size:22px!important;text-align:center}
-.bet-login.hi{background:#eaf5e0;border-color:#4E9F0E}
-.bet-login.hi b{font-size:22px;color:#4E9F0E}
-.bet-login.hi span{font:600 14px Inter,sans-serif;color:#15161a}
-
-.bet-pop>.bet-acct{display:flex;align-items:center;gap:12px;margin:0;padding:12px 26px;border-bottom:2px solid #15161a;background:#f7f7f4;font:600 14px/1.2 Inter,sans-serif;color:#15161a}
-.bet-pop>.bet-acct:empty{display:none}
-.bet-pop>.bet-acct .ba-bal{font:800 22px/1 'Barlow Condensed',sans-serif;color:#4E9F0E}
-.bet-pop>.bet-acct .ba-in{margin-left:auto;border:0;border-radius:4px;padding:9px 16px;background:#4E9F0E;color:#fff;font:800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
-.bet-pop>.bet-login{margin:0;border-width:0 0 2px;border-radius:0;padding:12px 26px}
-@media(max-width:560px){.bet-pop>.bet-acct,.bet-pop>.bet-login{padding:10px 16px}}
-
-.bet-stack{position:relative;width:100%;max-width:1040px;margin:58px auto 0;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
-.bet-stack>.bet-pop{grid-area:1/1;max-width:none!important;min-width:0}
-.bet-ov .bet-stack>.bet-pop{transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
-.bet-ov.in .bet-stack>.bet-pop.is-front{position:relative;z-index:2;transform:none}
-.bet-ov.in .bet-stack>.bet-pop.is-back{position:relative;z-index:1;overflow:hidden;transform:translate(16px,-56px) rotate(1.6deg);cursor:pointer}
-.bet-ov.in .bet-stack>.bet-pop.is-back:hover{transform:translate(16px,-66px) rotate(1.6deg)}
-.bet-ov.in .bet-stack>.bet-pop.is-back .bet-x{display:none}
-.bet-stack>.bet-pop.is-back *{pointer-events:none}
-.bet-lb .bet-pun{margin:18px 26px 26px!important}
-@media(max-width:560px){.bet-lb .bet-pun{margin:14px 14px 18px!important}}
-.bet-lb .bp-g{grid-template-columns:1fr!important;gap:8px}
-.bet-lb .bp-g>div{padding:12px 16px;font-size:17px}
-.bet-lb .bp-g i{font-size:20px;min-width:26px}
-.bet-lb .bp-g b{font-size:22px}
-.bet-lb .bp-g>div:first-child{border-width:2.5px}
-@media(max-width:560px){.bet-stack{margin-top:46px}.bet-ov.in .bet-stack>.bet-pop.is-back{transform:translate(8px,-44px) rotate(1.4deg)}}
-.bet-ov{overflow-x:hidden}
-
-
-.bet-ov.in .bet-stack>:is(.bet-pop.is-front,#bs-x){box-shadow:0 -6px 18px rgba(0,0,0,.28),0 20px 50px rgba(0,0,0,.45)!important}
-.bet-ov.in .bet-stack>:is(.bet-pop.is-back,#bs-x){box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
-
 .pin-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,7,10,.72)}
 .pin-b{width:min(340px,100%);display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:#171A20;border:1px solid #252A33;color:var(--ink)}
 .pin-b b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
@@ -1823,18 +1752,16 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 
 .bdc-tick{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:99px;background:#4E9F0E;display:grid;place-items:center;pointer-events:none;animation:tickpop 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
 .bdc-tick svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:tickdraw .35s .12s ease-out forwards}
-.bet-calc .bc-go{position:relative}
 @keyframes tickpop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes tickdraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.bdc-tick{animation:none}.bdc-tick svg{animation:none;stroke-dashoffset:0}}
-/* Deck / Compare switch */
+
 .dk-sw{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 22px;padding:4px;border-radius:999px;background:var(--pan,#14161C);border:1px solid var(--pan-b,#262a33)}
 .dk-sw a{padding:10px 18px;border-radius:999px;font:700 14px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted,#9aa0aa);text-decoration:none;min-height:24px;display:flex;align-items:center}
 .dk-sw a.on{background:var(--acc);color:#111}
 .dk-sw a:not(.on):hover{color:var(--ink,#fff)}
 .dk-sw a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:760px){.dk-sw{margin:0 auto 18px}}
-body.bp-off .nav-bp{display:none!important}
 
 
 /* wrapped */
@@ -1937,7 +1864,7 @@ html.cg-open,html.cg-open body{overflow:hidden!important;overscroll-behavior:non
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 header{background:#0E1014!important}
 .tkr,body .tabbar,body.mini .tabbar{background:#0B0E14!important}
-.pull.in,.fp.in,.phm,.bet-ov{background:rgba(5,7,10,.9)!important}
+.pull.in,.fp.in,.phm{background:rgba(5,7,10,.9)!important}
 
 .hero-t .hl{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
 
@@ -1958,7 +1885,7 @@ h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
 .sts-t th.r{text-align:right!important}
 .sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}
 #och,.och{display:none!important}
-:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *){text-shadow:none!important;filter:none!important}
+:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *){text-shadow:none!important;filter:none!important}
 
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
@@ -3050,93 +2977,9 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });
 
-/* ---------- Baddy Power: the floating betting slip that opens the Bookie ---------- */
+/* ---------- Baddy Power: is betting on? (the page is bp_page.js) ---------- */
 const betOn = () => !(N && N >= (L.total || 99));
-function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = null;
-  const o = document.createElement('div'); o.className = 'bet-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Baddy Power');
-  o.innerHTML = `<div class="bet-pop"><div class="bet-top"><div class="bet-logo"><b>BADDY POWER.</b></div><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>${html}${bookieRecordSlip()}
-<div class="bet-foot"><div class="bet-bp"><b>BP.</b></div><div class="bet-stake"><small>Total stake</small><b>Your dignity</b></div><div class="bet-code" aria-hidden="true"></div><p>For entertainment only. No money changes hands. Please throw responsibly.</p></div></div>`;
-  document.body.appendChild(o); document.documentElement.classList.add('bet-lock'); void o.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('in')));
-  const close = () => { if (o.classList.contains('out')) return; o.classList.remove('in'); o.classList.add('out'); document.documentElement.classList.remove('bet-lock'); removeEventListener('keydown', esc2); setTimeout(() => o.remove(), 420); };
-  const esc2 = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc2);
-  /* the calculator + real (pretend) bets: tap a bet, type a stake, place it with your PIN */
-  const BURL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
-  const LSK = 'bdc_punter', me = (() => { try { return JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (_) { return null; } })();
-  let acct = me, bk = null;
-  const foot = o.querySelector('.bet-foot'), stk = o.querySelector('.bet-stake'), cv = document.createElement('div'); cv.className = 'bet-calc'; cv.hidden = true;
-  cv.innerHTML = `<div class="bc-pick"><small>Your bet</small><b></b></div><label class="bc-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" onkeydown="if(event.key==='.'||event.key===',')event.preventDefault()" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label><div class="bc-out"><small>Returns</small><b></b></div><button type="button" class="bc-go">Place bet</button><p class="bc-msg" aria-live="polite"></p>`;
-  stk.after(cv); const inp = cv.querySelector('input'), go = cv.querySelector('.bc-go'), msg = cv.querySelector('.bc-msg');
-  const ac = document.createElement('div'); ac.className = 'bet-acct'; o.querySelector('.bet-top').after(ac);
-  const pun = document.createElement('div'); pun.className = 'bet-pun';
-  /* the leaderboard is a second slip tucked behind this one: tap whichever is at the back to bring it forward */
-  const pop = o.querySelector('.bet-pop'), stack = document.createElement('div'); stack.className = 'bet-stack'; pop.before(stack); stack.appendChild(pop); pop.classList.add('is-front');
-  const lb = document.createElement('div'); lb.className = 'bet-pop bet-lb is-back'; lb.setAttribute('aria-label', 'Baddy Power leaderboard');
-  lb.innerHTML = `<div class="bet-top"><div class="bet-logo"><b>LEADERBOARD.</b></div><p>Baddy Power punters, richest first</p><button type="button" class="bet-x" aria-label="Close">✕</button></div>`;
-  lb.appendChild(pun); stack.appendChild(lb);
-  const swap = () => { const f = stack.querySelector('.is-front'), b = stack.querySelector('.is-back'); f.classList.replace('is-front', 'is-back'); b.classList.replace('is-back', 'is-front'); stack.classList.toggle('flip'); o.scrollTop = 0; };
-  stack.addEventListener('click', e => { if (e.target.closest('.bet-x')) return; const back = stack.querySelector('.is-back'); if (back && back.contains(e.target)) { e.preventDefault(); e.stopPropagation(); swap(); } }, true);
 
-  const dec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
-  const bb = v => Math.ceil(v - 1e-9).toLocaleString('en-GB') + ' BB';
-  let sel = null;
-  const upd = () => { if (!sel) return; const d = dec(sel.querySelector('.bet-o').textContent), st = Math.max(0, parseFloat(inp.value) || 0); cv.querySelector('.bc-out b').textContent = d ? bb(st * d) : '—'; gate(); };
-  const gate = () => { if (!sel) return; const mk = sel.dataset.mk || '';
-    if (!bk) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = 'Checking the bookie…'; return; }
-    if (!bk.live) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = `Betting opens in Season ${bk.start.season}. Until then it's just maths.`; return; }
-    if (bk.closes && Date.now() > bk.closes) { go.disabled = true; go.textContent = 'Closed'; msg.textContent = `Betting closed at 12 noon for week ${bk.week}.`; return; }
-    if (!acct) { go.disabled = false; go.textContent = 'Log in to bet'; msg.textContent = ''; return; }
-    { const k = mk.split(':')[0], a = mk.slice(mk.indexOf(':') + 1), me = x => String(x).trim().toLowerCase() === acct.player.toLowerCase();
-      if ((['show', 'miss3', 'onept'].includes(k) && me(a)) || (k === 'exa' && me(a.split('>')[1] || ''))) { go.disabled = true; go.textContent = 'Place bet'; msg.textContent = "You can't bet against yourself. Nice try."; msg.classList.remove('calm'); return; } }
-    const have = bk.balances[acct.player] || 0, st = Math.floor(parseFloat(inp.value) || 0);
-    const bad = sel.dataset.warn || '', note = mk === 'joke' ? "The accountant decides this one once he hears what happened." : '';
-    go.disabled = !(st >= 1 && st <= have); go.textContent = bad ? 'Bet anyway' : 'Place bet'; msg.textContent = st > have ? `You've only got ${bb(have)}.` : bad || note; msg.classList.toggle('calm', !bad && !!note && st <= have); };
-  const drawAcct = () => {
-    if (acct && bk) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span><span class="ba-bal">${bb(bk.balances[acct.player] || 0)}</span><button type="button" class="ba-out">Not you?</button>`;
-    else if (acct) ac.innerHTML = `<span>Betting as <b>${esc(acct.player)}</b></span>`;
-    else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : bk ? `<span>Betting opens in Season ${bk.start.season}</span>` : `<span>${ac.dataset.err || 'Checking the bookie…'}</span>`;
-    const lin = ac.querySelector('.ba-in'); if (lin) lin.onclick = e => { e.stopPropagation(); if (!o.querySelector('.bet-login')) login(ac).then(() => gate()); };
-    const out = ac.querySelector('.ba-out'); if (out) out.onclick = e => { e.stopPropagation(); acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); gate(); };
-    if (!bk) { pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${ac.dataset.err || 'Fetching the standings…'}</span></div>`; return; }
-    const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
-    const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
-    pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.final ? 'Final standings. Everyone starts the new season on 100.' : bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
-<div class="bp-g">${rows.map(([p, v], i) => `<div class="${acct && acct.player === p ? 'me' : ''}"><i>${i + 1}</i><span>${esc(p)}${typeof bpBadgeHTML === 'function' ? bpBadgeHTML(p) : ''}</span><b>${bb(v)}</b></div>`).join('')}</div>
-${mine.length ? `<div class="bp-mine"><small>Your bets</small>${mine.map(b => `<div class="${String(b.status).toLowerCase()}"><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>${b.status === 'Open' ? bb(b.stake) + (String(b.market).startsWith('joke') && b.week < bk.week ? ' · with the accountant' : ' on') : b.status === 'Won' ? '+' + bb(b.ret) : b.status === 'Void' ? 'Void' : 'Lost'}</b></div>`).join('')}</div>` : ''}`; };
-  const load = () => fetch(BURL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { bk = j; drawAcct(); gate(); } else { msg.textContent = 'The bookie is still setting up.'; ac.dataset.err = 'Betting isn\'t switched on yet: the bookie is still setting up.'; drawAcct(); } }).catch(() => { msg.textContent = "Couldn't reach the bookie."; ac.dataset.err = "Couldn't reach the bookie. Try again in a minute."; drawAcct(); });
-  drawAcct(); load();
-  const login = (host) => new Promise(res => {
-    const f = document.createElement('form'); f.className = 'bet-login';
-    f.innerHTML = `<b>Your PIN</b><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required><button type="submit">Go</button><button type="button" class="bl-x">Cancel</button><p></p>`;
-    (host || cv).after(f); const pi = f.querySelector('input'); pi.focus();
-    f.querySelector('.bl-x').onclick = () => { f.remove(); res(null); };
-    const send = () => { const pin = pi.value.trim(); if (!/^\d{4}$/.test(pin)) return; f.querySelector('p').textContent = 'Checking…';
-      fetch(BURL, { method: 'POST', body: JSON.stringify({ betLogin: { pin } }) }).then(r => r.json()).then(j => {
-        if (!j.ok) { f.querySelector('p').textContent = j.error || 'Nope'; pi.value = ''; pi.focus(); return; }
-        bk = j; acct = { player: j.player, pin }; try { localStorage.setItem(LSK, JSON.stringify(acct)); } catch (_) {}
-        f.classList.add('hi'); f.innerHTML = `<b>Hi ${esc(j.player)}</b><span>${bb(j.balances[j.player] || 0)} to play with</span>`;
-        drawAcct(); setTimeout(() => { f.remove(); res(acct); }, 1100); })
-        .catch(() => { f.querySelector('p').textContent = "Couldn't reach the bookie."; }); };
-    pi.addEventListener('input', () => { pi.value = pi.value.replace(/\D/g, '').slice(0, 4); if (pi.value.length === 4) send(); });
-    f.onsubmit = e => { e.preventDefault(); send(); };
-  });
-  go.addEventListener('click', async e => { e.stopPropagation(); if (!sel) return;
-    if (!acct) { if (o.querySelector('.bet-login')) return; if (!(await login())) return; gate(); if (go.disabled) return; }
-    const d = { player: acct.player, pin: acct.pin, market: sel.dataset.mk, label: cv.querySelector('.bc-pick b').textContent.replace(/ @ [^@]+$/, ''), odds: sel.querySelector('.bet-o').textContent, stake: Math.floor(parseFloat(inp.value) || 0) };
-    go.disabled = true; go.textContent = 'Placing…';
-    fetch(BURL, { method: 'POST', body: JSON.stringify({ bet: d }) }).then(r => r.json()).then(j => {
-      if (!j.ok) { msg.textContent = j.error || 'The bookie said no.'; if (/PIN/.test(j.error || '')) { acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); } gate(); go.disabled = false; return; }
-      bk = j; drawAcct(); if (typeof bdcTick === 'function') bdcTick(go); msg.textContent = `Bet placed. ${bb(d.stake)} on, good luck (you'll need it).`; go.textContent = 'Placed ✓'; setTimeout(gate, 2500); })
-      .catch(() => { msg.textContent = "Couldn't reach the bookie."; go.disabled = false; go.textContent = 'Place bet'; }); });
-  o.querySelectorAll('.bet-r, .bet-s').forEach(r => { r.tabIndex = 0; r.setAttribute('role', 'button'); r.setAttribute('aria-pressed', 'false'); });
-  const pickRow = r => { if (sel) { sel.classList.remove('sel'); sel.setAttribute('aria-pressed', 'false'); }
-    if (sel === r) { sel = null; cv.hidden = true; stk.hidden = false; return; }
-    sel = r; r.classList.add('sel'); r.setAttribute('aria-pressed', 'true');
-    const name = r.classList.contains('bet-r') ? `${(r.querySelector('.bet-n').firstChild || {}).textContent || ''} to win week ${N + 1}` : r.querySelector('span').textContent;
-    cv.querySelector('.bc-pick b').textContent = `${name.trim()} @ ${r.querySelector('.bet-o').textContent}`; cv.hidden = false; stk.hidden = true; msg.textContent = ''; upd(); };
-  o.addEventListener('click', e => { const r = e.target.closest('.bet-r, .bet-s'); if (r && o.contains(r)) pickRow(r); });
-  o.addEventListener('keydown', e => { const r = e.target.closest && e.target.closest('.bet-r, .bet-s'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
-  inp.addEventListener('input', upd);
-  o.addEventListener('click', e => { if (e.target === o || e.target.closest('.bet-x')) close(); }); o.scrollTop = 0; o.querySelector('.bet-x').focus({ preventScroll: true }); }
 
 function histHTML(h, fin) {
   const medal = i => i < 3 ? `<span class="hm hm${i + 1}">${i + 1}</span>` : `<span class="hm">${i + 1}</span>`;
@@ -3552,7 +3395,7 @@ BDC_HOOK.on(() => {
   const hero = document.querySelector('#app .hero'); if (!hero || document.querySelector('#app .bp-strip') || typeof N === 'undefined' || !N || !bpLive()) return;
   const bow = betOfWeek(), el = document.createElement('button'); el.type = 'button'; el.className = 'bp-strip';
   el.innerHTML = `<span class="bps-l"><small>Baddy Power</small><b class="bps-t"></b></span>${bow ? `<span class="bps-r"><small>${esc(bow.k)}</small><span>${esc(bow.t)}</span></span>` : '<span class="bps-r"><small>Bet of the week</small><span>Nobody brave enough yet. Be the first.</span></span>'}`;
-  el.onclick = () => { if (typeof betOpen === 'function') betOpen(); };
+  el.onclick = () => { location.hash = '#bp'; };
   hero.after(el);
   const end = bpCloses(), tick = () => { const t = el.querySelector('.bps-t'); if (!t.isConnected) return clearInterval(iv); const left = end - Date.now(); t.textContent = left > 0 ? `Betting closes in ${bpLeft(left)}` : `Betting's closed. Good luck tonight.`; el.classList.toggle('shut', left <= 0); };
   const iv = setInterval(tick, 1000); tick();
@@ -3562,12 +3405,8 @@ addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(pref
 /* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
 function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
 
-/* BP (header + tab bar) opens the Baddy Power slip; Compare lives as a tab inside the Deck */
-document.addEventListener('click', e => { const a = e.target.closest('a[href="#bp"]'); if (!a) return; e.preventDefault();
-  const m = document.getElementById('menu'); if (document.body.classList.contains('nav-open') && m) m.click();
-  if (typeof betOpen === 'function' && betOn()) betOpen(); }, true);
+/* Compare lives as a tab inside the Deck */
 BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), isD = /^#deck(\/|$)/.test(h);
-  document.body.classList.toggle('bp-off', !(typeof betOn === 'function' && betOn()));
   if (isC) document.querySelectorAll('#nav a[href="#deck"]:not(.on), #tabbar a[href="#deck"]:not(.on)').forEach(a => a.classList.add('on'));
   const app = document.getElementById('app'); if (!app || !(isC || isD)) return;
   const cur = app.querySelector(':scope > .dk-sw'); if (cur && cur.dataset.k === (isC ? 'c' : 'd')) return; if (cur) cur.remove();
@@ -3604,6 +3443,197 @@ BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), is
     return f0.call(this, u, o);
   };
 })();
+
+/* ---------- Baddy Power: the BP page (#bp). Tabs like a real bookie, a bet slip that slides up from the bottom ---------- */
+const BPX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+const BPX = { tab: null, sel: null, bk: null, at: 0, err: '', busy: false,
+  acct: (() => { try { return JSON.parse(localStorage.getItem('bdc_punter') || 'null'); } catch (_) { return null; } })() };
+const bpxBB = v => Math.ceil((+v || 0) - 1e-9).toLocaleString('en-GB') + ' BB';
+const bpxDec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
+const bpxSave = a => { BPX.acct = a; try { a ? localStorage.setItem('bdc_punter', JSON.stringify(a)) : localStorage.removeItem('bdc_punter'); } catch (_) {} };
+
+/* the prices come from the bookie model (oracle.js); read them out of its markup */
+function bpxMarkets() {
+  const h = typeof bookieHTML === 'function' && typeof betOn === 'function' && betOn() ? bookieHTML() : ''; if (!h) return null;
+  const t = document.createElement('template'); t.innerHTML = h; const q = s => [...t.content.querySelectorAll(s)];
+  const win = q('.bet-r').map(r => { const n = r.querySelector('.bet-n'), m = r.querySelector('.bet-in, .bet-out');
+    return { name: (n.firstChild || {}).textContent.trim(), fav: r.classList.contains('fav'), mv: m ? { up: m.classList.contains('bet-in'), t: m.textContent } : null, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk }; });
+  const sp = q('.bet-s').map(r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; });
+  return { win, sp };
+}
+/* one shape for bets, from the script (live) or the sheet (instant) */
+function bpxBets() {
+  if (BPX.bk && BPX.bk.bets) return BPX.bk.bets.map(b => ({ p: b.player, bet: b.bet, odds: b.odds, stake: +b.stake, st: b.status, ret: +b.ret || 0, mk: b.market || '', w: +b.week }));
+  return (typeof bpBets === 'function' ? bpBets() : []).map(b => ({ p: b.p, bet: b.bet, odds: b.odds, stake: +b.stake, st: b.st, ret: +b.ret || 0, mk: b.mk || '', w: +b.w }));
+}
+const bpxBal = () => BPX.bk && BPX.bk.balances ? BPX.bk.balances : (typeof bpBalances === 'function' ? bpBalances() : {});
+const bpxLive = () => BPX.bk ? !!BPX.bk.live : (typeof bpLive === 'function' && bpLive());
+const bpxCloses = () => BPX.bk && BPX.bk.closes ? +BPX.bk.closes : (typeof bpCloses === 'function' ? bpCloses() : 0);
+
+function bpPage() {
+  const M = bpxMarkets(), wk = N + 1;
+  const tabs = (M ? [['wk', `Week ${wk}`], ['sp', 'Specials']] : []).concat([['lb', 'Leaderboard'], ['my', 'My bets']]);
+  if (!tabs.some(t => t[0] === BPX.tab)) BPX.tab = tabs[0][0];
+  const row = (cls, mk, lbl, odds, warn, inner) => `<button type="button" class="bpx-r ${cls}" data-mk="${esc(mk)}" data-lbl="${esc(lbl)}" data-odds="${esc(odds)}"${warn ? ` data-warn="${esc(warn)}"` : ''} aria-pressed="false">${inner}<b class="bpx-o">${esc(odds)}</b></button>`;
+  const winP = M ? `<div class="bpx-mh"><h2>To win week ${wk}</h2><span>Odds</span></div><div class="bpx-l">${M.win.map(r => row(r.fav ? 'fav' : '', r.mk, `${r.name} to win week ${wk}`, r.odds, '',
+    `<span class="bpx-n"><b>${esc(r.name)}</b>${r.fav ? '<small class="bpx-fav">Favourite</small>' : ''}${r.mv ? `<em class="${r.mv.up ? 'up' : 'dn'}">${esc(r.mv.t)}</em>` : ''}</span>`)).join('')}</div>` : '';
+  const spP = M ? `<div class="bpx-mh"><h2>Specials</h2><span>Odds</span></div><div class="bpx-l">${M.sp.map(r => row('sp', r.mk, r.t, r.odds, r.warn,
+    `<span class="bpx-n"><small class="bpx-sc ${r.season ? 's' : 'w'}">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`)).join('')}</div>` : '';
+  const shut = !M ? `<p class="bpx-shut">${N >= (L.total || 99) ? `The season's over, so the bookie's shut. Prices are back when the next season starts. The final standings are below.` : 'No prices this week.'}</p>` : '';
+  return `<div class="bpx" id="bpx">
+<div class="bpx-hd"><div class="bpx-brand"><h1>BADDY POWER.</h1><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p></div><div class="bpx-clock" data-bpx-clock aria-live="off"></div></div>
+<div class="bpx-acct" data-bpx-acct></div>
+<div class="bpx-tabs" role="tablist" aria-label="Baddy Power">${tabs.map(([k, l]) => `<button type="button" role="tab" id="bpx-t-${k}" aria-controls="bpx-p-${k}" aria-selected="${k === BPX.tab}" data-bpx-t="${k}">${l}</button>`).join('')}</div>
+${shut}
+${M ? `<section class="bpx-p" id="bpx-p-wk" role="tabpanel" aria-labelledby="bpx-t-wk" data-bpx-p="wk"${BPX.tab === 'wk' ? '' : ' hidden'}>${winP}</section>
+<section class="bpx-p" id="bpx-p-sp" role="tabpanel" aria-labelledby="bpx-t-sp" data-bpx-p="sp"${BPX.tab === 'sp' ? '' : ' hidden'}>${spP}</section>` : ''}
+<section class="bpx-p" id="bpx-p-lb" role="tabpanel" aria-labelledby="bpx-t-lb" data-bpx-p="lb"${BPX.tab === 'lb' ? '' : ' hidden'}><div data-bpx-lb></div>${typeof bookieRecordSlip === 'function' ? bookieRecordSlip() : ''}</section>
+<section class="bpx-p" id="bpx-p-my" role="tabpanel" aria-labelledby="bpx-t-my" data-bpx-p="my"${BPX.tab === 'my' ? '' : ' hidden'}><div data-bpx-my></div></section>
+<p class="bpx-fine">For entertainment only. No money changes hands. Please throw responsibly. Our accountant is shit: payouts come anywhere from 1 to 72 hours after the results.</p>
+</div>`;
+}
+
+/* ---------- drawing the live bits ---------- */
+function bpxDraw() {
+  const p = document.getElementById('bpx'); if (!p) return;
+  const a = BPX.acct, bal = bpxBal(), live = bpxLive();
+  const ac = p.querySelector('[data-bpx-acct]');
+  ac.innerHTML = a ? `<span class="bpx-who">Betting as <b>${esc(a.player)}</b></span><b class="bpx-bal">${bpxBB(bal[a.player] || 0)}</b><button type="button" class="bpx-link" data-bpx-out>Not you?</button>`
+    : `<span class="bpx-who">${BPX.err ? esc(BPX.err) : live ? 'Log in with your PIN to bet and see your Baddy Bucks' : 'Log in to see your bets'}</span><button type="button" class="bpx-btn" data-bpx-in>Log in</button>`;
+  /* leaderboard */
+  const rows = Object.entries(bal).sort((x, y) => y[1] - x[1]);
+  const final = BPX.bk ? BPX.bk.final : N >= (L.total || 99);
+  p.querySelector('[data-bpx-lb]').innerHTML = `<div class="bpx-mh"><h2>Leaderboard</h2><span>${final ? 'Final standings' : 'Baddy Bucks'}</span></div>
+${final ? '<p class="bpx-note">Final standings. Everyone starts the new season on 100.</p>' : ''}
+${rows.length ? `<ol class="bpx-lb">${rows.map(([n, v], i) => `<li class="${a && a.player === n ? 'me' : ''}"><i>${i + 1}</i><span>${esc(n)}${typeof bpBadgeHTML === 'function' ? bpBadgeHTML(n) : ''}</span><b>${bpxBB(v)}</b></li>`).join('')}</ol>` : '<p class="bpx-note">Nobody on the books yet.</p>'}
+<p class="bpx-note">100 BB at the start of each season, plus 10 for every week you play.</p>`;
+  /* my bets */
+  const my = p.querySelector('[data-bpx-my]');
+  if (!a) my.innerHTML = `<div class="bpx-mh"><h2>My bets</h2></div><div class="bpx-empty"><p>Log in with your 4-digit PIN to see your bets.</p><button type="button" class="bpx-btn" data-bpx-in>Log in</button></div>`;
+  else { const mine = bpxBets().filter(b => b.p === a.player).reverse(), wkNow = BPX.bk ? BPX.bk.week : N + 1;
+    const staked = mine.reduce((s, b) => s + b.stake, 0), won = mine.filter(b => b.st === 'Won').reduce((s, b) => s + b.ret, 0);
+    const res = b => b.st === 'Won' ? `<b class="won">+${bpxBB(b.ret)}</b>` : b.st === 'Lost' ? '<b class="lost">Lost</b>' : b.st === 'Void' ? '<b>Void</b>' : `<b class="open">${String(b.mk).startsWith('joke') && b.w < wkNow ? 'With the accountant' : 'Open'}</b>`;
+    my.innerHTML = `<div class="bpx-mh"><h2>My bets</h2><span>${mine.length} this season</span></div>
+<div class="bpx-sum"><div><small>Balance</small><b>${bpxBB(bal[a.player] || 0)}</b></div><div><small>Staked</small><b>${bpxBB(staked)}</b></div><div><small>Won back</small><b>${bpxBB(won)}</b></div></div>
+${mine.length ? `<ul class="bpx-my">${mine.map(b => `<li class="${String(b.st).toLowerCase()}"><span><small>Week ${b.w}</small>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><span class="bpx-stk">${bpxBB(b.stake)}</span>${res(b)}</li>`).join('')}</ul>` : '<p class="bpx-note">No bets yet. The bookie is disappointed in you.</p>'}`; }
+  bpxSlipGate();
+}
+function bpxClock() {
+  const c = document.querySelector('[data-bpx-clock]'); if (!c) return false;
+  const live = bpxLive(), end = bpxCloses(), left = end - Date.now(), wk = BPX.bk ? BPX.bk.week : N + 1;
+  c.innerHTML = N >= (L.total || 99) ? '<small>Season</small><b>Finished</b>' : !live ? `<small>Betting opens</small><b>Season ${(BPX.bk && BPX.bk.start && BPX.bk.start.season) || (typeof BET_START !== 'undefined' ? BET_START.season : '')}</b>`
+    : left > 0 ? `<small>Week ${wk} closes Fri 12 noon</small><b>${typeof bpLeft === 'function' ? bpLeft(left) : ''}</b>` : `<small>Week ${wk}</small><b>Closed</b>`;
+  return true;
+}
+function bpxLoad(force) {
+  if (BPX.busy || (!force && BPX.bk && Date.now() - BPX.at < 60000)) return;
+  BPX.busy = true;
+  fetch(BPX_URL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; } else BPX.err = 'The bookie is still setting up.'; })
+    .catch(() => { BPX.err = "Couldn't reach the bookie. Try again in a minute."; })
+    .finally(() => { BPX.busy = false; bpxDraw(); bpxClock(); });
+}
+
+/* ---------- PIN login, inline wherever it was asked for ---------- */
+function bpxLogin(host) {
+  return new Promise(res => {
+    const old = document.querySelector('.bpx-pin'); if (old) old.remove();
+    const f = document.createElement('form'); f.className = 'bpx-pin';
+    f.innerHTML = `<label><span>Your PIN</span><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required></label><button type="button" class="bpx-link" data-x>Cancel</button><p aria-live="polite"></p>`;
+    host.after(f); const pi = f.querySelector('input'), say = f.querySelector('p'); pi.focus();
+    f.querySelector('[data-x]').onclick = () => { f.remove(); res(null); };
+    const send = () => { const pin = pi.value.trim(); if (!/^\d{4}$/.test(pin)) return; say.textContent = 'Checking…';
+      fetch(BPX_URL, { method: 'POST', body: JSON.stringify({ betLogin: { pin } }) }).then(r => r.json()).then(j => {
+        if (!j.ok) { say.textContent = j.error || 'Nope.'; pi.value = ''; pi.focus(); return; }
+        BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; bpxSave({ player: j.player, pin });
+        f.classList.add('hi'); f.innerHTML = `<b>Hi ${esc(j.player)}</b><span>${bpxBB(j.balances[j.player] || 0)} to play with</span>`;
+        setTimeout(() => { f.remove(); bpxDraw(); res(BPX.acct); }, 1100); })
+        .catch(() => { say.textContent = "Couldn't reach the bookie."; }); };
+    pi.addEventListener('input', () => { pi.value = pi.value.replace(/\D/g, '').slice(0, 4); if (pi.value.length === 4) send(); });
+    f.onsubmit = e => { e.preventDefault(); send(); };
+  });
+}
+
+/* ---------- the bet slip: slides up from the bottom ---------- */
+function bpxSlip() {
+  let s = document.getElementById('bpx-slip'); if (s) return s;
+  s = document.createElement('div'); s.id = 'bpx-slip'; s.className = 'bpx-slip'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Bet slip'); s.hidden = true;
+  s.innerHTML = `<div class="bps-hd"><b>Bet slip</b><button type="button" class="bps-x" aria-label="Close the bet slip">✕</button></div>
+<div class="bps-pick"><span></span><b></b></div>
+<div class="bps-row"><label class="bps-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label>
+<div class="bps-q" role="group" aria-label="Add to stake"><button type="button" data-q="5">+5</button><button type="button" data-q="10">+10</button><button type="button" data-q="25">+25</button></div>
+<div class="bps-ret"><small>Returns</small><b></b></div></div>
+<button type="button" class="bps-go">Place bet</button><p class="bps-msg" aria-live="polite"></p>`;
+  document.body.appendChild(s);
+  const inp = s.querySelector('input');
+  inp.addEventListener('keydown', e => { if (e.key === '.' || e.key === ',') e.preventDefault(); });
+  inp.addEventListener('input', bpxSlipGate);
+  s.querySelector('.bps-q').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; inp.value = Math.max(0, Math.floor(+inp.value || 0)) + +b.dataset.q; bpxSlipGate(); });
+  s.querySelector('.bps-x').addEventListener('click', () => bpxPick(null));
+  s.querySelector('.bps-go').addEventListener('click', bpxPlace);
+  return s;
+}
+function bpxPick(r) {
+  document.querySelectorAll('.bpx-r.sel').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+  const s = bpxSlip();
+  if (!r || BPX.sel === r.dataset.mk + '|' + r.dataset.lbl) { BPX.sel = null; s.classList.remove('in'); document.body.classList.remove('bpx-slipping'); setTimeout(() => { if (!BPX.sel) s.hidden = true; }, 300); return; }
+  BPX.sel = r.dataset.mk + '|' + r.dataset.lbl; r.classList.add('sel'); r.setAttribute('aria-pressed', 'true');
+  s.dataset.mk = r.dataset.mk; s.dataset.warn = r.dataset.warn || ''; s.dataset.odds = r.dataset.odds; s.dataset.lbl = r.dataset.lbl;
+  s.querySelector('.bps-pick span').textContent = r.dataset.lbl; s.querySelector('.bps-pick b').textContent = r.dataset.odds;
+  s.querySelector('.bps-msg').textContent = ''; const old = s.querySelector('.bpx-pin'); if (old) old.remove();
+  s.hidden = false; void s.offsetWidth; s.classList.add('in'); document.body.classList.add('bpx-slipping');
+  bpxSlipGate();
+}
+function bpxSlipGate() {
+  const s = document.getElementById('bpx-slip'); if (!s || s.hidden) return;
+  const inp = s.querySelector('input'), go = s.querySelector('.bps-go'), msg = s.querySelector('.bps-msg'), mk = s.dataset.mk || '';
+  const d = bpxDec(s.dataset.odds), st = Math.max(0, Math.floor(+inp.value || 0));
+  s.querySelector('.bps-ret b').textContent = d ? bpxBB(st * d) : '—';
+  const set = (dis, label, m, calm) => { go.disabled = dis; go.textContent = label; msg.textContent = m || ''; msg.classList.toggle('calm', !!calm); };
+  const bk = BPX.bk, a = BPX.acct;
+  if (!bk) return set(true, 'Place bet', BPX.err || 'Checking the bookie…', true);
+  if (!bk.live) return set(true, 'Place bet', `Betting opens in Season ${bk.start.season}. Until then it's just maths.`, true);
+  if (bk.closes && Date.now() > bk.closes) return set(true, 'Closed', `Betting closed at 12 noon for week ${bk.week}.`, true);
+  if (!a) return set(false, 'Log in to bet', '');
+  const k = mk.split(':')[0], arg = mk.slice(mk.indexOf(':') + 1), me = x => String(x).trim().toLowerCase() === a.player.toLowerCase();
+  if ((['show', 'miss3', 'onept'].includes(k) && me(arg)) || (k === 'exa' && me(arg.split('>')[1] || ''))) return set(true, 'Place bet', "You can't bet against yourself. Nice try.");
+  const have = bk.balances[a.player] || 0, warn = s.dataset.warn, note = mk === 'joke' ? 'The accountant decides this one once he hears what happened.' : '';
+  if (st > have) return set(true, warn ? 'Bet anyway' : 'Place bet', `You've only got ${bpxBB(have)}.`);
+  set(!(st >= 1), warn ? 'Bet anyway' : 'Place bet', warn || note, !warn && !!note);
+}
+async function bpxPlace() {
+  const s = document.getElementById('bpx-slip'), go = s.querySelector('.bps-go'), msg = s.querySelector('.bps-msg');
+  if (!BPX.acct) { if (s.querySelector('.bpx-pin')) return; if (!(await bpxLogin(s.querySelector('.bps-row')))) return; bpxSlipGate(); if (go.disabled) return; }
+  const d = { player: BPX.acct.player, pin: BPX.acct.pin, market: s.dataset.mk, label: s.dataset.lbl, odds: s.dataset.odds, stake: Math.floor(+s.querySelector('input').value || 0) };
+  go.disabled = true; go.textContent = 'Placing…';
+  fetch(BPX_URL, { method: 'POST', body: JSON.stringify({ bet: d }) }).then(r => r.json()).then(j => {
+    if (!j.ok) { if (/PIN/.test(j.error || '')) bpxSave(null); bpxDraw(); msg.textContent = j.error || 'The bookie said no.'; go.disabled = false; go.textContent = 'Place bet'; return; }
+    BPX.bk = j; BPX.at = Date.now(); bpxDraw(); if (typeof bdcTick === 'function') bdcTick(go);
+    go.disabled = true; go.textContent = 'Placed ✓'; msg.classList.remove('calm'); msg.textContent = `Bet placed. ${bpxBB(d.stake)} on, good luck (you'll need it).`;
+    setTimeout(() => { if (go.textContent === 'Placed ✓') bpxSlipGate(); }, 2500); })
+    .catch(() => { msg.textContent = "Couldn't reach the bookie."; go.disabled = false; go.textContent = 'Place bet'; });
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click', e => {
+  const p = e.target.closest('#bpx'); if (!p) return;
+  const t = e.target.closest('[data-bpx-t]'); if (t) { BPX.tab = t.dataset.bpxT;
+    p.querySelectorAll('[data-bpx-t]').forEach(b => b.setAttribute('aria-selected', b === t)); p.querySelectorAll('[data-bpx-p]').forEach(s => s.hidden = s.dataset.bpxP !== BPX.tab); if (BPX.sel && (BPX.tab === 'lb' || BPX.tab === 'my')) bpxPick(null); return; }
+  const r = e.target.closest('.bpx-r'); if (r) { bpxPick(r); return; }
+  const li = e.target.closest('[data-bpx-in]'); if (li) { const ac = p.querySelector('[data-bpx-acct]'); ac.scrollIntoView({ block: 'nearest' }); bpxLogin(ac); return; }
+  if (e.target.closest('[data-bpx-out]')) { bpxSave(null); bpxDraw(); }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target.closest && e.target.closest('[data-bpx-t]'); if (!t || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const all = [...t.parentElement.children], i = all.indexOf(t), n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); n.click();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && BPX.sel) bpxPick(null); });
+BDC_HOOK.on(() => {
+  const p = document.getElementById('bpx'), s = document.getElementById('bpx-slip');
+  if (!p) { if (s) { s.remove(); BPX.sel = null; document.body.classList.remove('bpx-slipping'); } return; }
+  if (p.dataset.init) return; p.dataset.init = 1; BPX.sel = null; if (s) s.hidden = true;
+  bpxDraw(); bpxClock(); bpxLoad();
+  const iv = setInterval(() => { if (!bpxClock()) clearInterval(iv); }, 1000);
+});
 
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
@@ -3919,7 +3949,7 @@ ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">All-time rivals <span>weeks finished above · below</span></div><div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l} all time</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l} all time</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div></div><div class="ph-row"><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>New photo<small>Goes on the card once it's approved</small></span></button><button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Nickname<small>Goes on the card straight away</small></span></button><button class="ph-big cz-big" data-cz="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Card style<small>Backgrounds you've unlocked</small></span></button></div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) { S.cp = b.dataset.cp; render(); return; } const c = e.target.closest('[data-career]'); if (c) { e.preventDefault(); S.cp = c.dataset.career; closeCard(); document.querySelectorAll('.pull').forEach(x => x.remove()); if (location.hash === '#career') render(); else location.hash = 'career'; } });
-const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };
+const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage, bp: bpPage };
 
 function wrapStats(h, p) {
   const nights = (h.nights || []).slice().sort((a, b) => a.n - b.n), N = nights.length, row = h.table.find(x => x.name === p) || {};
@@ -4419,6 +4449,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='95a35f700a';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='fa2f0138a6';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

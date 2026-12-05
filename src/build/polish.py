@@ -1270,7 +1270,7 @@ rep("</style>", """@media(max-width:760px){
 rep("</style>", """@media(max-width:760px){header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0e1014!important}
 .bdc-dc{text-shadow:none!important;filter:none!important}
 .och{text-shadow:none!important;filter:none!important;-webkit-font-smoothing:antialiased}
-.bet-ov,.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
+.phm{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(5,7,10,.92)!important}}
 </style>""")
 
 
@@ -1355,6 +1355,8 @@ rep('/* ---------- router ---------- */', SEASONRECS9 + '\n/* ---------- router 
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'fanscroll.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'punters.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'edits.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bp_page.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('</style>', open(os.path.join(_D, 'bp_page.css'), encoding='utf-8').read() + '\n</style>')
 rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
 rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const RZ = S.raceZ || 1, BOT = Math.round(60 + 200 * RZ), MID = Math.round(60 + 100 * RZ), VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,")
@@ -1380,7 +1382,6 @@ rep('/* ---------- router ---------- */', 'function peakPowerHTML() {' + _body +
 rep("${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('trophy', 'Trophy room')}", "${N ? b('season', 'This season') : ''}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}")
 
 rep('<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>', '<span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
-rep('${html}\n<div class="bet-foot">', '${html}${bookieRecordSlip()}\n<div class="bet-foot">')
 rep('const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = S.all ? list : list.slice(0, 10);', 'const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = list;')
 rep('<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">\n<aside class="wk-nav"', '<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">\n<aside class="wk-nav"')
 rep('${bookieLine(sel)}<div class="box" style="overflow-x:auto">', '${bookieLine(sel)}</div></div><div class="wk-full"><div class="box" style="overflow-x:auto">')
@@ -1474,6 +1475,7 @@ _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
+rep('compare, archive, rules, player: playerPage };', 'compare, archive, rules, player: playerPage, bp: bpPage };')
 # ---------- BP in the header and tab bar (opens the Baddy Power slip); Compare moves inside the Deck (5 Dec) ----------
 rep('<a href="#compare">Compare</a>', '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a>')
 _m = _re.search(r'<a href="#compare"><svg.*?</svg>Compare</a>', s, _re.S)
