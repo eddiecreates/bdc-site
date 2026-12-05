@@ -31,7 +31,7 @@ async function loadSheet(S) {
   const get = async (gid, optional) => { for (const u of urls(gid)) { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; return parseCSV(tx); } catch (e) {} } if (optional) return []; throw new Error('Sheet ' + gid); };
   /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
   const frozenP = (async () => { try { if (typeof IMG_BASE === 'undefined') return null; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal }); clearTimeout(t); return r.ok ? (await r.json()).seasons || null : null; } catch (e) { return null; } })();
-  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP]);
+  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen, betsR] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP, get(731942001, true).catch(() => [])]);
   if (frozen) Object.keys(frozen).forEach(k => { const no = +k, f = frozen[k], keep = rows => rows.filter(r => num(r.Season) !== no);
     if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
@@ -89,5 +89,5 @@ async function loadSheet(S) {
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
-    points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+    points: cur.points, cz, bets: (betsR || []).filter(b => b.Player && num(b.Season)).map(b => ({ s: num(b.Season), w: num(b.Week), p: String(b.Player).trim(), mk: String(b.Market || ''), bet: b.Bet || '', odds: b.Odds || '', stake: num(b.Stake) || 0, st: b.Status || 'Open', ret: num(b.Return) || 0 })), rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
