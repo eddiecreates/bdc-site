@@ -1788,6 +1788,7 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
   .sl-tag.sl-tag3>.sl-full{order:3;flex:1 1 100%;text-align:center;padding:8px 6px;font-size:12px}
   .bd-grid{gap:14px!important}
 }
+@media(min-width:761px){.wkp.wkp-bal{display:grid!important;grid-template-columns:repeat(var(--wkc),max-content);justify-content:center}}
 
 
 /* wrapped */
@@ -3284,6 +3285,20 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
 /* week number picker: when it scrolls sideways (phone), start on the selected week */
 new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
   if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
+/* week number picker on wider screens: rows split evenly (32 weeks that need 2 rows = 16 + 16; 16 or fewer that fit = one row) */
+(function () {
+  const bal = () => document.querySelectorAll('.wkp').forEach(w => {
+    if (innerWidth <= 760) { w.style.removeProperty('--wkc'); w.classList.remove('wkp-bal'); return; }
+    const kids = w.children, n = kids.length; if (!n) return;
+    w.classList.remove('wkp-bal');
+    const cw = kids[0].offsetWidth, gap = parseFloat(getComputedStyle(w).columnGap) || 6, avail = w.parentElement.clientWidth;
+    const fit = Math.max(1, Math.floor((avail + gap) / (cw + gap))), rows = Math.ceil(n / fit);
+    w.style.setProperty('--wkc', Math.ceil(n / rows)); w.classList.add('wkp-bal');
+  });
+  let t = 0; const go = () => { cancelAnimationFrame(t); t = requestAnimationFrame(bal); };
+  addEventListener('resize', go);
+  new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } }).observe(document.documentElement, { childList: true, subtree: true });
+})();
 
 /* season records: always 9 plaques (owner, 5 Dec) */
 function seasonRecs() {
@@ -4166,6 +4181,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='bb6be062dc';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='daa0fee2a5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
