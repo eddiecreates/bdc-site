@@ -43,3 +43,12 @@
 .orc-how,.pwo-h,.bet-top p{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
+.att{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:800 13px/1 'Barlow Condensed',sans-serif;vertical-align:middle;font-style:normal}
+.att svg{width:18px;height:18px}
+.att-l{color:#7FC77A}
+.att-f{color:#FF8A3D}
+.att-line{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.att-line .att{margin:0;padding:6px 10px;border-radius:99px;background:#12151B;border:1px solid #232833;font-size:15px}
+.att-rules{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 18px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
+.att-rules .att{margin:0;font-size:16px}
+.att-rules p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
