@@ -1868,10 +1868,11 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .bet-pop>.bet-login{margin:0;border-width:0 0 2px;border-radius:0;padding:12px 26px}
 @media(max-width:560px){.bet-pop>.bet-acct,.bet-pop>.bet-login{padding:10px 16px}}
 /* two slips: Baddy Power in front, Leaderboard tucked behind (tap the back one to swap) */
-.bet-stack{position:relative;width:100%;max-width:1040px;margin-top:58px}
+.bet-stack{position:relative;width:100%;max-width:1040px;margin:58px auto 0;display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+.bet-stack>.bet-pop{grid-area:1/1;max-width:none!important;min-width:0}
 .bet-ov .bet-stack>.bet-pop{transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .3s}
 .bet-ov.in .bet-stack>.bet-pop.is-front{position:relative;z-index:2;transform:none}
-.bet-ov.in .bet-stack>.bet-pop.is-back{position:absolute;top:0;bottom:0;left:0;right:0;z-index:1;overflow:hidden;transform:translate(16px,-56px) rotate(1.6deg);cursor:pointer}
+.bet-ov.in .bet-stack>.bet-pop.is-back{position:relative;z-index:1;overflow:hidden;transform:translate(16px,-56px) rotate(1.6deg);cursor:pointer}
 .bet-ov.in .bet-stack>.bet-pop.is-back:hover{transform:translate(16px,-66px) rotate(1.6deg)}
 .bet-ov.in .bet-stack>.bet-pop.is-back .bet-x{display:none}
 .bet-stack>.bet-pop.is-back *{pointer-events:none}
@@ -3187,7 +3188,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : bk ? `<span>Betting opens in Season ${bk.start.season}</span>` : `<span>${ac.dataset.err || 'Checking the bookie…'}</span>`;
     const lin = ac.querySelector('.ba-in'); if (lin) lin.onclick = e => { e.stopPropagation(); if (!o.querySelector('.bet-login')) login(ac).then(() => gate()); };
     const out = ac.querySelector('.ba-out'); if (out) out.onclick = e => { e.stopPropagation(); acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); gate(); };
-    if (!bk) { pun.innerHTML = ''; return; }
+    if (!bk) { pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${ac.dataset.err || 'Fetching the standings…'}</span></div>`; return; }
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
     pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.final ? 'Final standings. Everyone starts the new season on 100.' : bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
@@ -4408,6 +4409,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='51521486a4';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='88bea00d19';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

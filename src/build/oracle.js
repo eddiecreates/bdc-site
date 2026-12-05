@@ -267,7 +267,7 @@ function betOpen() { const html = bookieHTML(); if (!html) return; ORC_BASE = nu
     else ac.innerHTML = bk && bk.live ? `<span>See your Baddy Bucks and place bets</span><button type="button" class="ba-in">Log in</button>` : bk ? `<span>Betting opens in Season ${bk.start.season}</span>` : `<span>${ac.dataset.err || 'Checking the bookie…'}</span>`;
     const lin = ac.querySelector('.ba-in'); if (lin) lin.onclick = e => { e.stopPropagation(); if (!o.querySelector('.bet-login')) login(ac).then(() => gate()); };
     const out = ac.querySelector('.ba-out'); if (out) out.onclick = e => { e.stopPropagation(); acct = null; try { localStorage.removeItem(LSK); } catch (_) {} drawAcct(); gate(); };
-    if (!bk) { pun.innerHTML = ''; return; }
+    if (!bk) { pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${ac.dataset.err || 'Fetching the standings…'}</span></div>`; return; }
     const rows = Object.entries(bk.balances).sort((x, y) => y[1] - x[1]);
     const mine = acct ? bk.bets.filter(b => b.player === acct.player).slice(-6).reverse() : [];
     pun.innerHTML = `<div class="bp-h"><b>Standings</b><span>${bk.final ? 'Final standings. Everyone starts the new season on 100.' : bk.live ? `Week ${bk.week} closes Friday 12 noon` : `Opens in Season ${bk.start.season}`}</span></div><p class="bp-acc">Our accountant is shit. Payouts come anywhere from 1 to 72 hours after the results.</p>
