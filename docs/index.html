@@ -1845,6 +1845,13 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 @media(min-width:1001px){.rs-top:has(.rs-card){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:start}
 .rs-top>*{grid-column:1}.rs-top>.rs-card{grid-column:2;grid-row:1/span 4;align-self:start;transform:rotate(2deg);margin-top:8px}}
 @media(min-width:761px){.wkp{justify-content:center}}
+@media(max-width:760px){
+body.at-home:not(.mini) .hd{padding-top:28px;padding-bottom:14px}
+body.at-home:not(.mini) .bdc-bad{font-size:42px}
+body.at-home:not(.mini) .bdc-dc{font-size:36px}
+body.at-home:not(.mini) .bdc-sub{font-size:12px;max-width:none}
+body.at-home:not(.mini) .bdc-r{max-height:120px}
+}
 
 /* lessai */
 /* ---- Bug fixes ---- */
@@ -3414,6 +3421,17 @@ const seasonDone = () => N > 0 && N >= (L.total || 99);
 document.addEventListener('click', e => { const b = e.target.closest('[data-wrap-share]'); if (b) { e.preventDefault(); shareWrapped(b.dataset.wrapShare, b); } });
 window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
 
+/* ---------- phone Home: big title at the top that folds to the small header on scroll ---------- */
+(function () {
+  if (window.__bigTitle) return; window.__bigTitle = 1;
+  const isHome = () => /^#?(home)?$/.test(location.hash.split('/')[0]);
+  const measure = () => { if (typeof hdMeasure === 'function') { hdMeasure(); setTimeout(hdMeasure, 700); } };
+  const sync = () => { document.body.classList.toggle('at-home', isHome()); measure(); };
+  addEventListener('hashchange', sync);
+  new MutationObserver(m => { if (!document.body.classList.contains('mini')) measure(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
+
 /* ---------- router ---------- */
 
 function pullCard(p, src) {
@@ -4083,6 +4101,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='9d25e20a9e';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='ad3a83d950';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

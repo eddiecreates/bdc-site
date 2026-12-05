@@ -40,6 +40,7 @@ Then commit `src/` and `docs/` together and push.
 - **`lessai.css`:** the "less AI" layer (solid surfaces, no gradient text, calmer tracking, bug fixes), injected by the last block of polish.py into the page's single `<style>`.
 
 - **`mixed.css` + `mixed.py`:** the "mixed" look (flat panels, season-colour strip, motion and shiny stickers/medals kept). `mixed.py` runs in build_b.sh after speed.py and adds it as the last `<style id="mixed">` before `</body>`, so it wins over everything above. Change the look here.
+- **`bigtitle.js`:** on phones, Home shows a big BAD DARTS CLUB title with extra top space (clears Safari's top bar), folding to the BDC sticker on scroll (`body.at-home`).
 - **`fanscroll.js`:** the table fan is a tight stack near the top and bottom of the screen and fully open while its centre is in the middle 20% (eases between). Reduced-motion users get it open.
 - **Compare:** cards are 220px (761–1099) / 252px (1100+); the middle is a big Stats won scoreboard (`.sc-big`, deliberately not `.sc`, which older CSS restyles).
 - **`records9.js`:** tops Season records up to 9 plaques (wraps `seasonRecs0`).
