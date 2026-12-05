@@ -1,5 +1,5 @@
 /* ---------- Baddy Power on the rest of the site: countdown, bet of the week, badges ---------- */
-const BET_START = { season: 1, week: 31 };   /* keep in step with BET_START in the Google Script */
+const BET_START = { season: 2, week: 1 };   /* keep in step with BET_START in the Google Script */
 const BP_OPEN = 100, BP_WEEK = 10;
 function bpLive() { const s = L.seasonNo || 1, w = N + 1; return N < (L.total || 99) && (s > BET_START.season || (s === BET_START.season && w >= BET_START.week)); }
 /* 12 noon UK on the Friday of the next week */
