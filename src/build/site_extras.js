@@ -52,31 +52,6 @@ function attLine(p) {
 function attRules() {
   return `<div class="att-rules"><span class="att att-l">${ICON_LAUREL}Ever-present</span><p>The laurel goes to whoever has played the most weeks out of the last 12 (at least 6). Ties share it.</p><span class="att att-f">${ICON_FLAME}3</span><p>The flame shows how many weeks in a row you've turned up, from 3 upwards. Miss one and it goes out.</p></div>`;
 }
-/* ---------- reactions on each week (needs the sheet script's reactions update) ---------- */
-const RX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
-const RX_KINDS = [['pint', '🍺', 'Cheers'], ['bin', '🗑️', 'Binned'], ['clown', '🤡', 'Clown show'], ['crown', '👑', 'Crowned']];
-let RX_DATA = null, RX_LOADING = null;
-const rxSeason = () => String(L.season || SEASON);
-const rxMine = (w, k) => { try { return localStorage.getItem(`bdc_rx:${rxSeason()}:${w}:${k}`) === '1'; } catch (e) { return false; } };
-function rxBar(w) {
-  return `<div class="rx" data-rx-week="${w}" aria-label="React to week ${w}">${RX_KINDS.map(([k, e, l]) => `<button type="button" class="rx-b${rxMine(w, k) ? ' on' : ''}" data-rx="${k}" aria-label="${l}"><span aria-hidden="true">${e}</span><b>·</b></button>`).join('')}<span class="rx-h">React to week ${w}</span></div>`;
-}
-function rxPaint() {
-  document.querySelectorAll('.rx').forEach(bar => { const w = bar.dataset.rxWeek, c = RX_DATA && RX_DATA.weeks && RX_DATA.weeks[w] || {};
-    bar.querySelectorAll('[data-rx]').forEach(b => { const n = c[b.dataset.rx] || 0; b.querySelector('b').textContent = RX_DATA ? n : '·'; b.classList.toggle('on', rxMine(w, b.dataset.rx)); }); });
-}
-function rxLoad() {
-  if (!document.querySelector('.rx')) return; if (RX_DATA) return rxPaint(); if (RX_LOADING) return;
-  RX_LOADING = fetch(`${RX_URL}?reactions=1&season=${encodeURIComponent(rxSeason())}`).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } else document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off')); })
-    .catch(() => document.querySelectorAll('.rx').forEach(b => b.classList.add('rx-off'))).finally(() => { RX_LOADING = null; });
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-rx]'); if (!b) return; const bar = b.closest('.rx'), w = bar.dataset.rxWeek, k = b.dataset.rx;
-  if (rxMine(w, k)) { toast('You already did that one.', 2200); return; }
-  try { localStorage.setItem(`bdc_rx:${rxSeason()}:${w}:${k}`, '1'); } catch (x) {}
-  RX_DATA = RX_DATA || { weeks: {} }; const c = RX_DATA.weeks[w] || (RX_DATA.weeks[w] = {}); c[k] = (c[k] || 0) + 1; rxPaint();
-  b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
-  fetch(RX_URL, { method: 'POST', body: JSON.stringify({ react: { season: rxSeason(), week: +w, kind: k } }) }).then(r => r.json()).then(d => { if (d && d.ok) { RX_DATA = d; rxPaint(); } }).catch(() => {});
-});
 /* ---------- sortable season stats (item 34) ---------- */
 let STS = { k: 'pts', d: -1 };
 function statCols() {

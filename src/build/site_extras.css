@@ -52,13 +52,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .att-rules{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin:0 0 18px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
 .att-rules .att{margin:0;font-size:16px}
 .att-rules p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
-.rx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rx-b{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:99px;border:1px solid #232833;background:#12151B;color:var(--ink);cursor:pointer;font-size:18px}
-.rx-b b{font:800 16px/1 'Barlow Condensed',sans-serif;min-width:10px}
-.rx-b:hover{border-color:#3a4150}
-.rx-b.on{border-color:var(--acc);background:#1a1d16}
-.rx-h{font-size:13px;color:var(--muted);margin-left:4px}
-.rx-off{display:none!important}
 .sts{display:flex;flex-direction:column;gap:16px}
 .sts-w{overflow-x:auto;border-radius:14px;border:1px solid #232833;background:#12151B}
 .sts-t{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
