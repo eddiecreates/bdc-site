@@ -1705,6 +1705,7 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sts-t td.top{color:var(--acc)}
 .sts-t tr:last-child td{border-bottom:0}
 .bkr{margin-bottom:12px}
+.pkp{margin-top:28px}
 
 
 /* wrapped */
@@ -1789,6 +1790,7 @@ h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
 .sts-t th{text-align:left}
 .sts-t th.r{text-align:right!important}
 .sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}
+#och,.och{display:none!important}
 
 /* skeleton screen (shown until the first data arrives) */
 .boot .brand{visibility:visible!important}
@@ -2920,10 +2922,7 @@ function archive() {
   const past = arch.filter(a => H[a.season]).concat(pend).map((a, i) => `<details class="ps" style="--sc:${esc((H[a.season] || {}).acc || 'var(--acc)')}"><summary><span class="ps-bar"></span><span class="ps-top"><span class="lbl">Season ${sno(a)} · ${esc(String(a.year || ''))}</span><span class="ps-tag">${a.pending ? 'In progress' : 'Finished'}</span></span><span class="ps-title">${esc(a.season)}</span><span class="ps-c">${a.pending ? esc(a.line || 'Champion to be decided') : `Champion: <b>${esc(a.champion)}</b>${a.line ? ` · ${esc(a.line.replace(/\s*\(Simulated\)/, ''))}` : ''}`}</span><span class="ps-x">${TOUCH ? 'Tap' : 'Click'} for the final table, every week and records</span></summary><div class="ps-b">${a.pending ? '' : seasonReview(a, ((H[a.season] || {}).table || []).map(x => x.name))}${histHTML(H[a.season], !a.pending)}</div></details>`).join('');
   const asw = `<div class="seg2" role="tablist"><button data-av="champs" class="${S.av !== 'trophy' ? 'on' : ''}">Champions</button><button data-av="trophy" class="${S.av === 'trophy' ? 'on' : ''}">Trophy room</button></div>`;
   if (S.av === 'trophy') return `<div class="stack" style="gap:28px">${asw}${trophyRoom()}</div>`;
-  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${(k * .37 % 2.6).toFixed(2)}s;--z:${6 + (k * 7) % 10}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
-  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
-<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
-<div class="pkp-l">${pk.slice(1).map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`).join('')}</div></div></section>`; })()}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ST[L.champion].pts} pts` : N ? `Week ${N} of ${L.total || '?'}${standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
+  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${(k * .37 % 2.6).toFixed(2)}s;--z:${6 + (k * 7) % 10}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ST[L.champion].pts} pts` : N ? `Week ${N} of ${L.total || '?'}${standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
 ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);border-radius:18px;padding:56px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><div style="font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--acc)">GGPWDC</div><h2 style="font-size:34px">Still being written</h2><p style="margin:0;color:var(--soft);max-width:520px">The champion's card, the final table and the season story land here the moment the finale on 18 December is over.</p><a href="#home" style="margin-top:8px;padding:12px 18px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:600">Go to the live table</a></section>`}</div>`;
 }
 function rules() {
@@ -3053,6 +3052,7 @@ function seasonExtras() {
   const recs = seasonRecs();
   return `${bookieRecord()}${statsTable()}<section class="box" style="padding:24px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div><h2 class="pg-t wk-t">The race</h2><div class="kick" style="margin-top:6px" id="rck">Points by week</div></div><div class="legend" id="legend"></div></div><div id="race"></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div></section>
 ${pwrTable()}
+${peakPowerHTML()}
 <section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
 }
 window.drawWeek = drawWeek; window.shareWeek = shareWeek;
@@ -3132,6 +3132,10 @@ function statsTable() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
 
+function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
+  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
+<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
+<div class="pkp-l">${pk.slice(1).map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`).join('')}</div></div></section>`; }
 /* ---------- Season Wrapped (owner list item 21, full roast, shareable) ----------
    #wrapped/NAME opens a story for that player over the current page. Shown on the finished-season Home and on
    player pages once the last week is in. */
@@ -3672,7 +3676,7 @@ function watchCards() {
 }
 function rvSeg(key) { const on = key === 'nights' ? 'season' : S.av === 'trophy' ? 'trophy' : 'hof';
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist">${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('trophy', 'Trophy room')}</div></div>`; }
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist">${N ? b('season', 'This season') : ''}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}</div></div>`; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; const k = b.dataset.rv;
   if (k === 'season') { location.hash = 'nights'; return; }
   S.av = k === 'trophy' ? 'trophy' : 'champs'; if (location.hash === '#archive') { render(); scrollTo(0, 0); } else location.hash = 'archive'; });
@@ -3841,6 +3845,6 @@ boot();
       .catch(function (e) { go.disabled = false; go.textContent = 'Try again'; msg.textContent = 'Couldn’t save it' + (e && e.message && e.message !== 'failed' ? ' (' + e.message + ')' : '') + '. Please try again.'; });
   };
 })();</script>
-<script>(function(){var B='ada279fe5d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='2ba8430874';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

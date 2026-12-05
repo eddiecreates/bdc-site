@@ -1344,6 +1344,20 @@ rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;disp
     '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
+# Peak power moves from Hall of fame to This season, under the power table; tabs go This season, Trophy room, Hall of fame
+_pa = "${S.av === 'trophy' ? '' : (() => { const seen = new Set(), pk = Object.keys(PWR)"
+_pi = s.index(_pa); _pj = s.index('(() => {', _pi); _pb = s.index('{', _pj); _dep = 0
+for _q in range(_pb, len(s)):
+    if s[_q] == '{': _dep += 1
+    elif s[_q] == '}':
+        _dep -= 1
+        if _dep == 0: _pe = _q; break
+assert s[_pe:_pe + 5] == '})()}'
+_body = s[_pb + 1:_pe]
+s = s[:_pi] + s[_pe + 5:]
+rep('/* ---------- router ---------- */', 'function peakPowerHTML() {' + _body + '}\n/* ---------- router ---------- */')
+rep("${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('trophy', 'Trophy room')}", "${N ? b('season', 'This season') : ''}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}")
+
 rep('<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>', '<span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
 rep("return `<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>", "return `${bookieRecord()}${statsTable()}<section class=\"box\" style=\"padding:24px\"><div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline\"><div><h2 class=\"pg-t wk-t\">The race</h2>")
 s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
