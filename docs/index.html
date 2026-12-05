@@ -1825,6 +1825,9 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sc-b b{color:#5B6270}.sc-b b.on{color:var(--acc)}.sc-b i{font-style:normal;color:#3A404C;font-size:.6em}
 .sc-l{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;color:var(--ink);display:flex;flex-direction:column;gap:2px}.sc-l small{font-family:Inter,sans-serif;font-weight:500;font-size:13px;text-transform:none;color:var(--muted)}
 @media(max-width:760px){.sc-b{font-size:56px}.sc-big{gap:6px}.riv .sc-big{grid-column:1/-1;order:-1}}
+@media(min-width:1001px){.rs-top:has(.rs-card){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:start}
+.rs-top>*{grid-column:1}.rs-top>.rs-card{grid-column:2;grid-row:1/span 4;align-self:start;transform:rotate(2deg);margin-top:8px}}
+@media(min-width:761px){.wkp{justify-content:center}}
 
 /* lessai */
 /* ---- Bug fixes ---- */
@@ -2627,8 +2630,8 @@ function nights() {
     return `<tr><td style="padding-left:18px;width:40px;color:var(--muted)">${i + 1}</td><td>${nameBtn(s.name, 'font-weight:600')}</td><td>${d === null ? '<span class="mv nw" style="margin:0">New</span>' : d > 0 ? `<span class="mv up" style="margin:0">▲ ${d}</span>` : d < 0 ? `<span class="mv dn" style="margin:0">▼ ${-d}</span>` : '<span style="color:#7E8593">–</span>'}</td><td class="r gap">${i ? '−' + (after[0].pts - s.pts) : 'Leader'}</td><td class="r" style="padding-right:18px;font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.pts}</td></tr>`; }).join('');
   return `<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}
-<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
-<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}</div>
+<div class="rs-top" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
+<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}${(() => { const w = (cur.r.find(r => r.f === 1) || {}).p; return w && innerWidth > 1000 ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner` }), Math.round(Math.min(340, Math.max(250, innerWidth * .2))), { pop: true, delay: 120 })}</div>` : ''; })()}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 ${bookieLine(sel)}</div></div><div class="wk-full"><div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
 }
@@ -4063,6 +4066,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='5150687774';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='537df6cbdf';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
