@@ -28,8 +28,8 @@ h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
 .ws-elec .tk-b{background:linear-gradient(120deg,#0B5E44,#17B26A 55%,#0B5E44)!important;background-size:100% 100%!important;animation:none!important}
 
 .bdc-dc{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important;text-shadow:none!important;filter:none!important}
-:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *{text-shadow:none!important;filter:none!important}
 .sts-t th{text-align:left}
 .sts-t th.r{text-align:right!important}
 .sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}
 #och,.och{display:none!important}
+:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *,.bet-pop *){text-shadow:none!important;filter:none!important}
