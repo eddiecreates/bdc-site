@@ -81,7 +81,7 @@ function bookieRecordSlip() {
   const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
   const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
   const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
-  return `<div class="bsr"><div class="bsr-h"><b>The bookie's record</b><span>How our favourite actually did, ${esc(SEASON)}</span></div><div class="bsr-g"><div><b>${won}<small>/${ws.length}</small></b><span>Favourites won</span></div><div><b>${pct}%</b><span>Strike rate</span></div><div><b>${pod}</b><span>Made the podium</span></div></div><p class="bsr-v">${verdict}</p></div>`;
+  return `<div class="bsr"><div class="bsr-h"><b>The bookie's record</b></div><div class="bsr-g"><div><b>${won}<small>/${ws.length}</small></b><span>Favourites won</span></div><div><b>${pct}%</b><span>Strike rate</span></div><div><b>${pod}</b><span>Made the podium</span></div></div><p class="bsr-v">${verdict}</p></div>`;
 }
 /* ---------- folder tabs: one section, a tab per panel ---------- */
 function folder(id, tabs) {

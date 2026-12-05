@@ -28,7 +28,7 @@ function orcModel(k) { k = k == null ? N : k;
 /* run the simulation: weeks to play, forced week winners { weekIndex: playerIndex } */
 function orcRun(M, weeks, forced, sims, seed) {
   const n = M.ps.length, rng = orcRng(seed), pt = M.pts, title = new Float64Array(n), pos = M.ps.map(() => new Float64Array(n)), last = new Float64Array(n), top3 = new Float64Array(n), win1 = new Float64Array(n), show = new Float64Array(n), exa = {};
-  let leadOut = 0, leadOutSkip = 0; const lead = M.cur.indexOf(Math.max(...M.cur)), tot = new Float64Array(n), key = new Float64Array(n), idx = []; for (let i = 0; i < n; i++) idx.push(i);
+  let leadOut = 0, leadOutSkip = 0, poff = 0; const lead = M.cur.indexOf(Math.max(...M.cur)), tot = new Float64Array(n), key = new Float64Array(n), idx = []; for (let i = 0; i < n; i++) idx.push(i);
   for (let s = 0; s < sims; s++) { for (let i = 0; i < n; i++) tot[i] = M.cur[i]; let leadSkip = false;
     for (let k = 0; k < weeks; k++) { const f = forced && forced[k] != null ? forced[k] : -1, here = [];
       for (let i = 0; i < n; i++) if (i === f || rng() < M.att[i]) { here.push(i); key[i] = i === f ? -1 : -Math.log(rng() || 1e-12) / M.w[i]; }
@@ -42,10 +42,11 @@ function orcRun(M, weeks, forced, sims, seed) {
     /* final order; a tie at the top is a play-off, decided by strength */
     for (let i = 0; i < n; i++) key[i] = Math.log(rng() || 1e-12) / M.w[i];
     idx.sort((a, b) => tot[b] - tot[a] || key[b] - key[a]);
+    if (n > 1 && tot[idx[0]] === tot[idx[1]]) poff++;
     title[idx[0]]++; idx.forEach((i, j) => pos[i][j]++);
     if (idx[0] !== lead) { leadOut++; if (leadSkip) leadOutSkip++; } }
   const d = v => Array.from(v, x => x / sims);
-  return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0 }; }
+  return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0, poff: poff / sims }; }
 const orcSims = (M, w) => Math.max(3000, Math.min(20000, Math.round(900000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
 const orcPct = v => v >= .995 && v < 1 ? '>99%' : v < .001 ? '<0.1%' : v < .1 && v > 0 ? (v * 100).toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v * 100) + '%';
 /* mathematically out: can't reach the leader even winning every remaining week with every bonus */
@@ -124,11 +125,36 @@ function bookieHTML() {
   const ghost = M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] < .45).sort((a, b) => M.att[a] - M.att[b])[0]; if (ghost != null) sp.push([`${M.ps[ghost]} to actually turn up`, R.show[ghost], 'Rare sighting']);
   const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`Forecast: ${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta']); }
   if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
-  if (ORC_BASE && N && M.left) { const t = ORC_BASE.title.map((v, i) => i).sort((a, b) => ORC_BASE.title[b] - ORC_BASE.title[a]), j = t.find(i => ORC_BASE.title[i] > .01 && ORC_BASE.title[i] < .5); if (j != null) sp.push([`${M.ps[j]} to win the title`, ORC_BASE.title[j], 'Outright']); }
-  const rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
-  const nov = [[`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['The side game to take longer than the main game', [4, 6]], [`${rp()} to say "one more game"`, [1, 12]], [`${rp()} to check out on double 1`, [14, 1]], ['A dart to hit the floor', [1, 4]], ['Someone to ask how Killer works. Again.', [1, 33]], [`${rp()} to claim the board is wonky`, [2, 5]], ['Everyone to miss the bull in the bull-off', [5, 2]]];
-  const nv = []; while (nv.length < 2) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
-  const PRI = ['Outright', 'Shock', 'Drought', 'Exacta', 'Iron man', 'Rare sighting'], spec = sp.sort((a, b) => PRI.indexOf(a[2]) - PRI.indexOf(b[2])).slice(0, 4).map(([t, p, k]) => `<div class="bet-s"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`).join('') + nv.map(([t, f]) => `<div class="bet-s nov"><small>Novelty</small><span>${esc(t)}</span><b class="bet-o">${orcOf(f)}</b></div>`).join('');
+  /* season markets, from the full-season simulation (only outcomes that can still happen) */
+  const B = ORC_BASE, out = orcOut(M);
+  if (B && N && M.left) {
+    const t = M.ps.map((p, i) => i).sort((x, y) => B.title[y] - B.title[x]);
+    const ch = t.find(i => B.title[i] > .004 && B.title[i] < .5 && !out[i]);
+    if (ch != null) sp.push([`${M.ps[ch]} to win ${SEASON}`, B.title[ch], 'Outright']);
+    else if (B.title[t[0]] > .5) sp.push([`${M.ps[t[0]]} to win ${SEASON}`, B.title[t[0]], 'Outright']);
+    if (B.poff > .004) sp.push(['The title to be settled by a play-off', B.poff, 'Play-off']);
+    /* the race for 3rd: the most open position that isn't settled */
+    const br = M.ps.map((p, i) => i).filter(i => B.pos[i][2] > .08 && B.pos[i][2] < .85).sort((x, y) => B.pos[y][2] - B.pos[x][2]);
+    if (br.length > 1) sp.push([`${M.ps[br[1]]} to finish 3rd in the season`, B.pos[br[1]][2], 'Bronze']);
+  }
+  /* a "bet" the maths has already ruled out, priced accordingly */
+  const dead = M.ps.map((p, i) => i).filter(i => out[i]).sort((x, y) => M.cur[x] - M.cur[y])[0];
+  const miracle = dead != null ? [`${M.ps[dead]} to win ${SEASON}`, M.cur[dead] <= 5 ? '10,000/1' : '5,000/1', 'Miracle'] : null;
+  /* house jokes: named after whoever's likely to be there */
+  const at = n => M.ps.includes(n) && M.att[M.ps.indexOf(n)] > .3, rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
+  const nov = [
+    at('Darren') ? ['Darren to miss the board completely', [4, 9]] : null,
+    at('Mike') ? ['Mike to fail to hit the bull in a bull-off', [8, 13]] : null,
+    at('Willy') ? ['Willy to order the wrong drink', [2, 7]] : null,
+    at('Barry') ? ['Barry to leave a double he then misses', [1, 5]] : null,
+    at('Eddie') ? ['Eddie to mention his lead before the first dart', [1, 10]] : null,
+    [`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['A dart to hit the floor', [1, 4]],
+    ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
+  const nv = []; while (nv.length < 2 && nv.length < nov.length) { const x = pick(nov); if (!nv.includes(x)) nv.push(x); }
+  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Drought', 'Iron man', 'Rare sighting'];
+  const row = (k, t, o, c) => `<div class="bet-s${c ? ' ' + c : ''}"><small>${k}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
+  const spec = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).slice(0, 5).map(([t, p, k]) => row(k, t, orcOf(orcOdds(p)))).join('')
+    + (miracle ? row(miracle[2], miracle[0], miracle[1], 'nov') : '') + nv.map(([t, f]) => row('Novelty', t, orcOf(f), 'nov')).join('');
   return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
 <div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div><div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div></div>
 <p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
