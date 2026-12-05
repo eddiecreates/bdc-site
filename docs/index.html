@@ -1789,6 +1789,13 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
   .bd-grid{gap:14px!important}
 }
 @media(min-width:761px){.wkp.wkp-bal{display:grid!important;grid-template-columns:repeat(var(--wkc),max-content);justify-content:center}}
+/* 561-760px: the winner's card beside the stickers (2 x 2), instead of the big card dropping below them */
+@media (min-width:561px) and (max-width:760px){
+  #app .hero .hero-c.hero-big.d-only{display:none!important}
+  .wst-card{display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);z-index:2;grid-row:span 2}
+  .wst-card>.pcard{zoom:1.38}
+  .hero-x .tks.wst{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)!important;max-width:640px!important;width:100%;margin-inline:auto;align-items:center}
+}
 
 
 /* wrapped */
@@ -4181,6 +4188,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='daa0fee2a5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='5d525fba6a';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
