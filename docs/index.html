@@ -1766,6 +1766,12 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sl-tag.sl-tag3>span,.sl-tag.sl-tag3>b{flex:1 1 0}
 .sl-tag.sl-tag3>b{text-align:right}
 
+/* Season stats: position + movement since last week */
+.sts-t td.sts-pos{white-space:nowrap}.sts-pos b{display:inline-block;min-width:22px;font-weight:700}
+.sts-mv{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;color:#7E8593}.sts-mv.up{color:#3DDC84}.sts-mv.dn{color:#FF5A5F}.sts-mv.nw{color:var(--acc)}
+.sts-t td.sts-pos{position:static!important;background:transparent!important;font-size:15px;width:64px}
+@media(max-width:760px){.sts-t td:nth-child(2){position:sticky;left:0;background:#12151B;z-index:1}}
+
 
 /* wrapped */
 .swr{position:fixed;inset:0;z-index:9500;background:#07090c;display:flex;align-items:center;justify-content:center}
@@ -1813,6 +1819,12 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .swr-prev:focus,.swr-next:focus,.swr-prev:focus-visible,.swr-next:focus-visible{outline:none!important;box-shadow:none!important}
 .swr-act .share-wk{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:transparent!important}
 
+.sc-big{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.sc-k{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;color:var(--muted)}
+.sc-b{display:flex;align-items:center;gap:14px;font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:clamp(56px,7vw,96px);line-height:.9}
+.sc-b b{color:#5B6270}.sc-b b.on{color:var(--acc)}.sc-b i{font-style:normal;color:#3A404C;font-size:.6em}
+.sc-l{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;color:var(--ink);display:flex;flex-direction:column;gap:2px}.sc-l small{font-family:Inter,sans-serif;font-weight:500;font-size:13px;text-transform:none;color:var(--muted)}
+@media(max-width:760px){.sc-b{font-size:56px}.sc-big{gap:6px}.riv .sc-big{grid-column:1/-1;order:-1}}
 
 /* lessai */
 /* ---- Bug fixes ---- */
@@ -2614,13 +2626,11 @@ function nights() {
   const tab = after.map((s, i) => { const bi = before.findIndex(b => b.name === s.name), d = bi < 0 ? null : bi - i;
     return `<tr><td style="padding-left:18px;width:40px;color:var(--muted)">${i + 1}</td><td>${nameBtn(s.name, 'font-weight:600')}</td><td>${d === null ? '<span class="mv nw" style="margin:0">New</span>' : d > 0 ? `<span class="mv up" style="margin:0">▲ ${d}</span>` : d < 0 ? `<span class="mv dn" style="margin:0">▼ ${-d}</span>` : '<span style="color:#7E8593">–</span>'}</td><td class="r gap">${i ? '−' + (after[0].pts - s.pts) : 'Leader'}</td><td class="r" style="padding-right:18px;font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.pts}</td></tr>`; }).join('');
   return `<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">
-<aside class="wk-nav" style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">EVERY WEEK</div><div class="wk-strip">${innerWidth <= 760 ? list.map(({ n, i }) => `<button data-night="${i}" class="wk-b ${i === sel ? 'on' : ''}"><small>Week ${n.n}</small><span>${esc(n.head)}</span></button>`).join('') : nav}</div><button id="allw" class="btn" style="border-style:dashed;color:var(--soft);font-size:13px">${S.all ? 'Show fewer' : `Show all ${N} weeks`}</button></aside>
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}
 <div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip">Week ${cur.n}</span><span class="chip">${cur.r.length} players</span>${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
 <div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
-${bookieLine(sel)}</div></div><div class="wk-full"><div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2><span class="lbl" style="font-size:13px">Movement since the week before</span></div><table class="num"><tbody>${tab}</tbody></table></div>
-<div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
+${bookieLine(sel)}</div></div><div class="wk-full"><div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
 }
 function compare() {
   const names = standings.map(x => x.name);
@@ -2643,12 +2653,12 @@ function compare() {
     return `<div class="cmp"><span class="num r" style="font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:18px;color:${aw ? 'var(--acc)' : 'var(--ink)'}">${fv(va)}</span><div class="bar" style="justify-content:flex-end"><i style="width:${(va - m0) / m * 100}%;background:${aw ? 'var(--acc)' : '#3A404C'}"></i></div><span style="text-align:center;font-size:13px;color:var(--muted)">${k}</span><div class="bar"><i style="width:${(vb - m0) / m * 100}%;background:${bw ? '#C9CED8' : '#3A404C'}"></i></div><span class="num" style="font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:18px;color:${bw ? '#fff' : 'var(--ink)'}">${fv(vb)}</span></div>`; }).join('');
   const opts = (sel, ex) => names.filter(n => n !== ex).map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const verdict = wa === wb ? 'Dead level' : `${esc(wa > wb ? a : b)} leads ${Math.max(wa, wb)} of ${rows.length} stats`;
-  const cw = innerWidth < 420 ? 150 : 180;
+  const cw = innerWidth < 420 ? 150 : innerWidth < 761 ? 180 : innerWidth < 1100 ? 220 : 252;
   return `<div class="stack" style="gap:32px">
 <div class="tp-h"><div class="kick" style="margin:0">Tale of the tape</div><div class="tp-vs"><span>${esc(a)}</span><em>VS</em><span>${esc(b)}</span></div></div>
 <section class="box tp" style="padding:28px;display:flex;flex-direction:column;gap:28px">${CUT[a] ? `<img class="tp-g l" src="${IMG_BASE}players/${CUT[a]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}${CUT[b] ? `<img class="tp-g r" src="${IMG_BASE}players/${CUT[b]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}
 <div class="riv"><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pa" aria-label="First player">${opts(a, b)}</select>${cardHTML(cardOf(a), cw, { compact: true })}</div>
-<div class="sc" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:44px;line-height:1;color:#3A404C">VS</div><div style="padding:6px 12px;border-radius:999px;background:#1A1E26;font-size:13px;color:#CFD5DF;text-align:center">${verdict}</div></div>
+<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div><div class="sc-l">${wa === wb ? 'Dead level' : `${esc(wa > wb ? a : b)} leads`}<small>out of ${rows.length} stats</small></div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pb" aria-label="Second player">${opts(b, a)}</select>${cardHTML(cardOf(b), cw, { compact: true })}</div></div>
 ${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))), pb = 100 - pa;
   return `<div class="odds"><div class="odds-k">Win odds<small>Chance of finishing above the other when both play, from their power ratings</small></div>
@@ -3119,7 +3129,7 @@ window.drawWeek = drawWeek; window.shareWeek = shareWeek;
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
   const chips = Array.from({ length: tot }, (_, i) => i < N
-    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" aria-label="Week ${L.nights[i].n}">${L.nights[i].n}</button>`
+    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" title="${esc(L.nights[i].head || '')}" aria-label="Week ${L.nights[i].n}: ${esc(L.nights[i].head || '')}">${L.nights[i].n}</button>`
     : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
 }
@@ -3175,23 +3185,24 @@ function attRules() {
 /* ---------- sortable season stats (item 34) ---------- */
 let STS = { k: 'pts', d: -1 };
 function statCols() {
-  const base = [['name', 'Player', 0], ['played', 'P', 1], ['wins', 'W', 1], ['pod', 'Podiums', 1], ['pts', 'Pts', 1], ['ppn', 'Pts/wk', 1], ['bestNight', 'Best wk', 1], ['tvb', 'Top visit', 1], ['fpb', 'Flair', 1], ['run', 'Longest run', 1]];
+  const base = [['pos', 'Pos', 2], ['name', 'Player', 0], ['played', 'P', 1], ['wins', 'W', 1], ['pod', 'Podiums', 1], ['pts', 'Pts', 1], ['ppn', 'Pts/wk', 1], ['bestNight', 'Best wk', 1], ['tvb', 'Top visit', 1], ['fpb', 'Flair', 1], ['run', 'Longest run', 1]];
   return L.full ? base.concat([['avg', 'Avg', 1], ['t180', '180s', 1], ['ton', '100+', 1], ['best', 'Best visit', 1], ['co', 'Checkout', 1]]) : base;
 }
 function statRows() {
   return Object.values(ST).map(s => { let run = 0, mx = 0; L.nights.forEach(n => { if (n.r.some(r => r.p === s.name)) { run++; mx = Math.max(mx, run); } else run = 0; });
-    return Object.assign({}, s, { pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
+    const now = N ? tableAt(N) : [], prev = N > 1 ? tableAt(N - 1) : [], pi = now.findIndex(x => x.name === s.name), bi = prev.findIndex(x => x.name === s.name);
+    return Object.assign({}, s, { pos: pi + 1, mv: pi < 0 || N < 2 ? 0 : bi < 0 ? 'new' : bi - pi, pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
 }
 function statsInner() {
   const rows0 = statRows(), cols = statCols().filter(([k, , n]) => !n || rows0.some(r => +r[k] > 0)), rows = rows0.sort((a, b) => { const x = a[STS.k], y = b[STS.k]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x - y)) * STS.d || b.pts - a.pts; });
   const max = {}; cols.forEach(([k, , n]) => { if (n) max[k] = Math.max(...rows.map(r => +r[k] || 0)); });
-  return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : `<td class="r${n && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n === 1 ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : k === 'pos' ? `<td class="sts-pos"><b>${r.pos}</b>${r.mv === 'new' ? '<i class="sts-mv nw">New</i>' : r.mv > 0 ? `<i class="sts-mv up" aria-label="up ${r.mv}">▲${r.mv}</i>` : r.mv < 0 ? `<i class="sts-mv dn" aria-label="down ${-r.mv}">▼${-r.mv}</i>` : '<i class="sts-mv">–</i>'}</td>` : `<td class="r${n === 1 && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function statsTable() {
   if (!N) return '';
-  return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Tap a column to sort. Top of each column highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
+  return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Arrows show movement since last week. Tap a column to sort; the top of each column is highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' || k === 'pos' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
 
 function bookieRecordSlip() {
   const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
@@ -3220,6 +3231,9 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   document.addEventListener('dblclick', e => { if (e.target.closest('.rz-h')) setZ(1); });
   document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
 })();
+/* week number picker: when it scrolls sideways (phone), start on the selected week */
+new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
+  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
 
 /* season records: always 9 plaques (owner, 5 Dec) */
 function seasonRecs() {
@@ -3855,7 +3869,7 @@ function render() {
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
     document.getElementById('pa').onchange = e => { S.a = e.target.value; S.b = S.b || standings[1].name; keep(); render(); }; document.getElementById('pb').onchange = e => { S.b = e.target.value; S.a = S.a || standings[0].name; keep(); render(); }; }
   if (key === 'nights') { const on = document.querySelector('.wk-strip .wk-b.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-  if (key === 'nights') { document.getElementById('allw').onclick = () => { S.all = !S.all; render(); }; document.getElementById('prevw').onclick = () => { S.night = Math.max(0, S.night - 1); render(); }; document.getElementById('nextw').onclick = () => { S.night = Math.min(N - 1, S.night + 1); render(); }; }
+  if (key === 'nights') { const _aw = document.getElementById('allw'); if (_aw) _aw.onclick = () => { S.all = !S.all; render(); }; document.getElementById('prevw').onclick = () => { S.night = Math.max(0, S.night - 1); render(); }; document.getElementById('nextw').onclick = () => { S.night = Math.min(N - 1, S.night + 1); render(); }; }
 }
 document.addEventListener('click', e => { const t = e.target.closest('.nav-tv'); if (!t) return; try { sessionStorage.setItem('bdc_tv_from', location.hash || '#home'); sessionStorage.setItem('bdc_tv_back', '1'); } catch (x) {} t.setAttribute('href', 'tv.html' + location.search); });
 document.addEventListener('click', e => {
@@ -4049,6 +4063,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='2d551071d9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='5150687774';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

@@ -1407,6 +1407,22 @@ for _old in ['transform .3s cubic-bezier(.2,.9,.3,1.2)', 'animation:fly .45s cub
 _e = 'cubic-bezier(.25,.8,.25,1)'
 s = s.replace('.hd,.bdc-r,.bdc-bad{transition:all .65s ' + _e + '}',
   '.hd,.bdc-r,.bdc-bad{transition:' + ','.join(f'{k} .65s {_e}' for k in ['transform','opacity','font-size','padding','height','margin']) + '}')
+# Results tidy (owner, 5 Dec 2026): one week picker (the number grid), no Table after week (Season stats has Pos + movement)
+_a = s.index('<aside class="wk-nav"'); _b = s.index('</aside>\n', _a) + len('</aside>\n'); s = s[:_a] + s[_b:]
+_a = s.index('<div class="wk-full"><div class="box" style="overflow-x:auto">'); _b = s.index('</table></div>\n', _a) + len('</table></div>\n')
+assert 'Table after week' in s[_a:_b]; s = s[:_a] + '<div class="wk-full">' + s[_b:]
+rep("document.getElementById('allw').onclick = ", "const _aw = document.getElementById('allw'); if (_aw) _aw.onclick = ")
+# Compare (owner, 5 Dec 2026): cards ~40% bigger on desktop, a big stats scoreboard in the middle
+rep("const cw = innerWidth < 420 ? 150 : 180;", "const cw = innerWidth < 420 ? 150 : innerWidth < 761 ? 180 : innerWidth < 1100 ? 220 : 252;")
+rep("""<div class="sc" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:44px;line-height:1;color:#3A404C">VS</div><div style="padding:6px 12px;border-radius:999px;background:#1A1E26;font-size:13px;color:#CFD5DF;text-align:center">${verdict}</div></div>""",
+    """<div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div><div class="sc-l">${wa === wb ? 'Dead level' : `${esc(wa > wb ? a : b)} leads`}<small>out of ${rows.length} stats</small></div></div>""")
+s = s.replace('</style>', """.sc-big{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.sc-k{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;color:var(--muted)}
+.sc-b{display:flex;align-items:center;gap:14px;font-family:Kanit,sans-serif;font-weight:900;font-style:italic;font-size:clamp(56px,7vw,96px);line-height:.9}
+.sc-b b{color:#5B6270}.sc-b b.on{color:var(--acc)}.sc-b i{font-style:normal;color:#3A404C;font-size:.6em}
+.sc-l{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;color:var(--ink);display:flex;flex-direction:column;gap:2px}.sc-l small{font-family:Inter,sans-serif;font-weight:500;font-size:13px;text-transform:none;color:var(--muted)}
+@media(max-width:760px){.sc-b{font-size:56px}.sc-big{gap:6px}.riv .sc-big{grid-column:1/-1;order:-1}}
+</style>""", 1)
 _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css'), encoding='utf-8').read()
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)

@@ -2,7 +2,7 @@
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
   const chips = Array.from({ length: tot }, (_, i) => i < N
-    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" aria-label="Week ${L.nights[i].n}">${L.nights[i].n}</button>`
+    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" title="${esc(L.nights[i].head || '')}" aria-label="Week ${L.nights[i].n}: ${esc(L.nights[i].head || '')}">${L.nights[i].n}</button>`
     : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
 }
@@ -58,23 +58,24 @@ function attRules() {
 /* ---------- sortable season stats (item 34) ---------- */
 let STS = { k: 'pts', d: -1 };
 function statCols() {
-  const base = [['name', 'Player', 0], ['played', 'P', 1], ['wins', 'W', 1], ['pod', 'Podiums', 1], ['pts', 'Pts', 1], ['ppn', 'Pts/wk', 1], ['bestNight', 'Best wk', 1], ['tvb', 'Top visit', 1], ['fpb', 'Flair', 1], ['run', 'Longest run', 1]];
+  const base = [['pos', 'Pos', 2], ['name', 'Player', 0], ['played', 'P', 1], ['wins', 'W', 1], ['pod', 'Podiums', 1], ['pts', 'Pts', 1], ['ppn', 'Pts/wk', 1], ['bestNight', 'Best wk', 1], ['tvb', 'Top visit', 1], ['fpb', 'Flair', 1], ['run', 'Longest run', 1]];
   return L.full ? base.concat([['avg', 'Avg', 1], ['t180', '180s', 1], ['ton', '100+', 1], ['best', 'Best visit', 1], ['co', 'Checkout', 1]]) : base;
 }
 function statRows() {
   return Object.values(ST).map(s => { let run = 0, mx = 0; L.nights.forEach(n => { if (n.r.some(r => r.p === s.name)) { run++; mx = Math.max(mx, run); } else run = 0; });
-    return Object.assign({}, s, { pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
+    const now = N ? tableAt(N) : [], prev = N > 1 ? tableAt(N - 1) : [], pi = now.findIndex(x => x.name === s.name), bi = prev.findIndex(x => x.name === s.name);
+    return Object.assign({}, s, { pos: pi + 1, mv: pi < 0 || N < 2 ? 0 : bi < 0 ? 'new' : bi - pi, pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
 }
 function statsInner() {
   const rows0 = statRows(), cols = statCols().filter(([k, , n]) => !n || rows0.some(r => +r[k] > 0)), rows = rows0.sort((a, b) => { const x = a[STS.k], y = b[STS.k]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x - y)) * STS.d || b.pts - a.pts; });
   const max = {}; cols.forEach(([k, , n]) => { if (n) max[k] = Math.max(...rows.map(r => +r[k] || 0)); });
-  return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : `<td class="r${n && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n === 1 ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : k === 'pos' ? `<td class="sts-pos"><b>${r.pos}</b>${r.mv === 'new' ? '<i class="sts-mv nw">New</i>' : r.mv > 0 ? `<i class="sts-mv up" aria-label="up ${r.mv}">▲${r.mv}</i>` : r.mv < 0 ? `<i class="sts-mv dn" aria-label="down ${-r.mv}">▼${-r.mv}</i>` : '<i class="sts-mv">–</i>'}</td>` : `<td class="r${n === 1 && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function statsTable() {
   if (!N) return '';
-  return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Tap a column to sort. Top of each column highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
+  return `<section class="sts"><div><h2 class="pg-t wk-t">Season stats</h2><div class="kick" style="margin-top:10px">Arrows show movement since last week. Tap a column to sort; the top of each column is highlighted.</div></div><div class="sts-w" id="sts">${statsInner()}</div></section>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' || k === 'pos' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
 
 function bookieRecordSlip() {
   const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
@@ -103,3 +104,6 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-fld-
   document.addEventListener('dblclick', e => { if (e.target.closest('.rz-h')) setZ(1); });
   document.addEventListener('keydown', e => { if (!e.target.closest || !e.target.closest('.rz-h')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setZ((S.raceZ || 1) + .25); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setZ((S.raceZ || 1) - .25); } });
 })();
+/* week number picker: when it scrolls sideways (phone), start on the selected week */
+new MutationObserver(() => { const w = document.querySelector('.wkp:not([data-sc])'); if (!w) return; w.dataset.sc = 1; const on = w.querySelector('.on');
+  if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }).observe(document.documentElement, { childList: true, subtree: true });
