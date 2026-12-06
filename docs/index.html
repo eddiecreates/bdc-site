@@ -1922,7 +1922,7 @@ html.cg-open,html.cg-open body{overflow:hidden!important;overscroll-behavior:non
 .cg-t{position:relative;touch-action:none;transform-style:preserve-3d;will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cg-t:active{cursor:grabbing}
 .cg-t img{-webkit-user-drag:none;pointer-events:none}
-.cg-t::after{content:"";position:absolute;inset:0;border-radius:6%;pointer-events:none;opacity:0;transition:opacity .4s;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--cg-x,50%) var(--cg-y,50%),rgba(255,255,255,.65),transparent 55%)}
+.cg-t::after{content:"";position:absolute;inset:0;border-radius:6%;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--cg-x,50%) var(--cg-y,50%),rgba(255,255,255,.22),transparent 55%)}   /* normal blending: soft-light drew pale boxes round animated layers on iPhone */
 .cg-t.cg-on::after{opacity:1;transition:none}
 .pull-c,.mcard{perspective:1100px}
 
@@ -2407,10 +2407,10 @@ const CZ_DEF = {
   fin: [], gl: []
 };
 const CZ_SEASONAL = { wash: 1, sglow: 1, baddy: 1 };
-function czSeasons() { return ((L.cz || {}).seasons || []); }
+function czSeasons() { const s = ((L.cz || {}).seasons || []).slice(); if (typeof BET_START !== 'undefined' && !s.some(x => x.no >= BET_START.season)) s.push({ no: BET_START.season, name: 'Season ' + BET_START.season, future: 1 }); return s; }
 function czAcc(no) { const s = czSeasons().find(x => x.no === +no); return (s && s.acc) || ['#2FBF85', '#4F7BFF', '#E0607E', '#9B7BEA', '#3FC1C9', '#F08A4B'][(+no - 1) % 6]; }
 /* every item id that exists right now, e.g. bg:board, bg:wash2, gl:sglow3 */
-function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().filter(s => k !== 'baddy' || s.no >= (typeof BET_START !== 'undefined' ? BET_START.season : 2)).forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : k === 'baddy' ? ' Baddy' : ' glow'), how: how.replace('a season', s.name), col: k === 'baddy' ? '#39FF14' : czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
+function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().filter(s => k === 'baddy' ? s.no >= (typeof BET_START !== 'undefined' ? BET_START.season : 2) : !s.future).forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : k === 'baddy' ? ' Baddy' : ' glow'), how: how.replace('a season', s.name), col: k === 'baddy' ? '#39FF14' : czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
 /* card styles are unlocked by trophies: the same ones shown in the Trophy room, plus season titles and the wooden spoon */
 const CZ_TROPHY = { board: 'max', flames: 'hat', chalk: 'jack', diamond: 'bigco', glitter: 'sweep', arena: 'main', disco: 'flair', phoenix: 'comeback', frozen: 'ice', hypno: 'bullseye', storm: 'ton40', neon: 'side', wanted: 'lastman', forge: 'iron10', molten: 'iron15', slate: 'debut', mat: 'ten', tint: 'pod1' };
 let CZ_UN = null;
@@ -2421,6 +2421,7 @@ function czUnlocked(name) { if (globalThis.__CZ_ALL) return czItems('bg').map(x 
     Object.keys(H).forEach(k => { const h = H[k], t = h.table || []; if (h.status !== 'in progress' && t.length > 1) add(t[t.length - 1].name, 'wood'); });
     /* the Baddy card style: top of the Baddy Power table when a season finishes */
     if (typeof baddyWinners === 'function') baddyWinners().forEach(w => add(w.p, 'baddy' + w.s));
+    if (typeof BDC_TEST_UNLOCKS !== 'undefined') Object.keys(BDC_TEST_UNLOCKS).forEach(p => BDC_TEST_UNLOCKS[p].forEach(id => add(p, id.replace(/^bg:/, ''))));
     const wsh = (s, ns) => { if (!s) return; const c = {}; (ns || []).forEach(n => (n.r || []).forEach(r => { c[r.p] = (c[r.p] || 0) + 1; })); Object.keys(c).forEach(p => { if (c[p] >= 3) add(p, 'wash' + s); }); };
     Object.keys(H).forEach(k => wsh(H[k].seasonNo, H[k].nights)); wsh(L.seasonNo, (L.nights || []).slice(0, N)); }
   return CZ_UN[name] || []; }
@@ -3566,6 +3567,9 @@ function baddyWinners() {
 
 /* trophies awarded by hand (happened, but never made it onto the sheet) */
 const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
+
+/* TEMPORARY (owner testing, 6 Dec): unlock styles for a player. Remove when he says he's done. */
+const BDC_TEST_UNLOCKS = { Eddie: ['bg:baddy2'] };
 
 /* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
 (function () {
@@ -4722,6 +4726,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='4059fd0b3c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='3d22612113';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

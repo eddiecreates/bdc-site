@@ -80,3 +80,6 @@ function baddyWinners() {
 
 /* trophies awarded by hand (happened, but never made it onto the sheet) */
 const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
+
+/* TEMPORARY (owner testing, 6 Dec): unlock styles for a player. Remove when he says he's done. */
+const BDC_TEST_UNLOCKS = { Eddie: ['bg:baddy2'] };

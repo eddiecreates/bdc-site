@@ -4,10 +4,10 @@ const CZ_DEF = {
   fin: [], gl: []
 };
 const CZ_SEASONAL = { wash: 1, sglow: 1, baddy: 1 };
-function czSeasons() { return ((L.cz || {}).seasons || []); }
+function czSeasons() { const s = ((L.cz || {}).seasons || []).slice(); if (typeof BET_START !== 'undefined' && !s.some(x => x.no >= BET_START.season)) s.push({ no: BET_START.season, name: 'Season ' + BET_START.season, future: 1 }); return s; }
 function czAcc(no) { const s = czSeasons().find(x => x.no === +no); return (s && s.acc) || ['#2FBF85', '#4F7BFF', '#E0607E', '#9B7BEA', '#3FC1C9', '#F08A4B'][(+no - 1) % 6]; }
 /* every item id that exists right now, e.g. bg:board, bg:wash2, gl:sglow3 */
-function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().filter(s => k !== 'baddy' || s.no >= (typeof BET_START !== 'undefined' ? BET_START.season : 2)).forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : k === 'baddy' ? ' Baddy' : ' glow'), how: how.replace('a season', s.name), col: k === 'baddy' ? '#39FF14' : czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
+function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().filter(s => k === 'baddy' ? s.no >= (typeof BET_START !== 'undefined' ? BET_START.season : 2) : !s.future).forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : k === 'baddy' ? ' Baddy' : ' glow'), how: how.replace('a season', s.name), col: k === 'baddy' ? '#39FF14' : czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
 /* card styles are unlocked by trophies: the same ones shown in the Trophy room, plus season titles and the wooden spoon */
 const CZ_TROPHY = { board: 'max', flames: 'hat', chalk: 'jack', diamond: 'bigco', glitter: 'sweep', arena: 'main', disco: 'flair', phoenix: 'comeback', frozen: 'ice', hypno: 'bullseye', storm: 'ton40', neon: 'side', wanted: 'lastman', forge: 'iron10', molten: 'iron15', slate: 'debut', mat: 'ten', tint: 'pod1' };
 let CZ_UN = null;
@@ -18,6 +18,7 @@ function czUnlocked(name) { if (globalThis.__CZ_ALL) return czItems('bg').map(x 
     Object.keys(H).forEach(k => { const h = H[k], t = h.table || []; if (h.status !== 'in progress' && t.length > 1) add(t[t.length - 1].name, 'wood'); });
     /* the Baddy card style: top of the Baddy Power table when a season finishes */
     if (typeof baddyWinners === 'function') baddyWinners().forEach(w => add(w.p, 'baddy' + w.s));
+    if (typeof BDC_TEST_UNLOCKS !== 'undefined') Object.keys(BDC_TEST_UNLOCKS).forEach(p => BDC_TEST_UNLOCKS[p].forEach(id => add(p, id.replace(/^bg:/, ''))));
     const wsh = (s, ns) => { if (!s) return; const c = {}; (ns || []).forEach(n => (n.r || []).forEach(r => { c[r.p] = (c[r.p] || 0) + 1; })); Object.keys(c).forEach(p => { if (c[p] >= 3) add(p, 'wash' + s); }); };
     Object.keys(H).forEach(k => wsh(H[k].seasonNo, H[k].nights)); wsh(L.seasonNo, (L.nights || []).slice(0, N)); }
   return CZ_UN[name] || []; }
