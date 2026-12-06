@@ -302,18 +302,6 @@ rep("const PAGES = { home, deck, nights, compare, archive, rules, tv };", "const
 
 open(p, 'w', encoding='utf-8').write(s)
 
-# TV mode: 7th tab (desktop), opens tv.html in the same tab and remembers where you came from
-rep('<a href="#archive">Archive</a><a href="#rules">Rules</a>\n</nav>',
-    '<a href="#archive">Archive</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>\n</nav>')
-rep("document.addEventListener('click', e => {\n  const o = e.target.closest('[data-open]');",
-    "document.addEventListener('click', e => { const t = e.target.closest('.nav-tv'); if (!t) return; try { sessionStorage.setItem('bdc_tv_from', location.hash || '#home'); sessionStorage.setItem('bdc_tv_back', '1'); } catch (x) {} t.setAttribute('href', 'tv.html' + location.search); });\ndocument.addEventListener('click', e => {\n  const o = e.target.closest('[data-open]');")
-rep("/* game chips */", """/* TV tab */
-nav a.nav-tv{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;margin-left:4px;border:1px solid var(--pan-b);color:var(--ink)}
-nav a.nav-tv:hover{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc);color:var(--acc)}
-nav a.nav-tv svg{transition:transform .25s}nav a.nav-tv:hover svg{transform:scale(1.12) rotate(-4deg)}
-@media(max-width:760px){nav a.nav-tv{display:none!important}}
-/* game chips */""")
-
 # ---------- dead code ----------
 import re as _re
 # old TV mode (replaced by tv.html)
@@ -344,8 +332,6 @@ rep("['Fridays to go', Math.max(0, (L.total || N) - N), (L.total || N) - N > 0 ?
     "(() => { const co = last.r.slice().sort((a, b) => (b.co || 0) - (a.co || 0))[0], tn = last.r.slice().sort((a, b) => (b.ton || 0) - (a.ton || 0))[0]; return co && co.co ? ['Best checkout', co.co, co.p, 'paper', -2] : tn && tn.ton ? ['Most 100+ visits', tn.ton, tn.p, 'paper', -2] : ['Players', last.r.length, 'Week ' + last.n, 'paper', -2]; })()")
 
 # ---------- preview tools ----------
-# TV icon also shows between seasons (TV mode shows its "Season starts" screen then)
-rep("a.style.display = ['#home', '#archive', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none';", "a.style.display = (a.classList.contains('nav-tv') || ['#home', '#archive', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none';")
 # Friday pack from any preview state: switch to mid-season data and open the pack after reload
 rep("bar.onclick = e => { if (e.target.closest('[data-pack]')) { if (window.__fp) window.__fp(); return; }",
     "bar.onclick = e => { const sw = e.target.closest('[data-acc]'); if (sw) { bdcAcc(sw.dataset.acc, true); return; } if (e.target.closest('[data-pack]')) { if (m === 'fin') { try { localStorage.setItem('darts_demo', 'mid'); sessionStorage.setItem('bdc_open_pack', '1'); } catch (x) {} location.hash = 'home'; location.reload(); return; } if (window.__fp) window.__fp(); return; }")
@@ -365,23 +351,6 @@ rep("/* game chips */", """/* preview colour swatches */
 .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px var(--c)}
 @media(max-width:760px){.sws{display:none}}
 /* game chips */""")
-
-# ---------- coming back from TV: hold black, then a soft warm-up reveal ----------
-rep("</head>", "<script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>\n</head>")
-rep("/* game chips */", """/* back from TV */
-html.from-tv::after{content:"";position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
-.tvback{position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
-.tvback i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 24px 6px rgba(255,255,255,.55);opacity:0}
-/* game chips */""")
-rep("let PK = null;", """function fromTv() { let f = null; try { f = sessionStorage.getItem('bdc_from_tv'); sessionStorage.removeItem('bdc_from_tv'); } catch (e) {}
-  if (!f) { document.documentElement.classList.remove('from-tv'); return; }
-  const o = document.createElement('div'); o.className = 'tvback'; o.innerHTML = '<i></i>'; document.body.appendChild(o); document.documentElement.classList.remove('from-tv');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => o.remove(); return; }
-  o.firstChild.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: .9, offset: .45 }, { transform: 'scaleX(1) scaleY(40)', opacity: 0 }], { duration: 350, delay: 175, easing: 'ease-out', fill: 'both' });
-  o.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();
-  const m = document.querySelector('main'); if (m) m.animate([{ filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)' }, { filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)', offset: .45 }, { filter: 'none', transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
-addEventListener('pageshow', fromTv);
-let PK = null;""")
 
 # ---------- missing players: back to the greyed-out card (still opens their career) ----------
 a = s.index('function posterHTML(p) {'); b = s.index('function careerPanel(p) {')
@@ -658,7 +627,7 @@ rep("</style>", """button.ph-big.nk-big{margin-top:10px}.phm-in{all:unset;box-si
 </style>""")
 rep("</body>", r"""<div class="phm" id="nkm" hidden role="dialog" aria-modal="true" aria-labelledby="nkm-t"><div class="phm-b">
 <div class="phm-k">Change nickname</div><div class="phm-t" id="nkm-t"></div>
-<p class="phm-p">This goes on the card and the TV straight away. Keep it friendly, and only change your own.</p>
+<p class="phm-p">This goes on your card straight away. Keep it friendly, and only change your own.</p>
 <input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
 <div class="phm-a"><button type="button" id="nkm-x">Cancel</button><button type="button" class="go" id="nkm-go" disabled>Save</button></div>
 <div class="phm-m" id="nkm-m" role="status"></div></div></div>
@@ -1247,9 +1216,9 @@ rep("</style>", """.hero-big{flex:0 1 auto;display:flex;flex-direction:column;al
 </style>""")
 
 
-# ---- The Oracle (title odds + what-if + final table forecast), The Bookie (next week's prices), Rivalries (build/oracle.js/.css) ----
-rep("\nfunction histHTML(h, fin) {", "\n" + open('build/oracle.js', encoding='utf-8').read() + "\nfunction histHTML(h, fin) {")
-rep("</style>", open('build/oracle.css', encoding='utf-8').read() + "\n</style>")
+# ---- Rivalries on the Compare tab (build/rivals.js/.css) ----
+rep("\nfunction histHTML(h, fin) {", "\n" + open('build/rivals.js', encoding='utf-8').read() + "\nfunction histHTML(h, fin) {")
+rep("</style>", open('build/rivals.css', encoding='utf-8').read() + "\n</style>")
 rep("${cmp}</div></section></div>", "${cmp}</div>${rivalsHTML()}</section></div>")
 
 
@@ -1343,7 +1312,7 @@ _xcss = open(os.path.join(_D, 'site_extras.css'), encoding='utf-8').read()
 rep('/* ---------- router ---------- */', _xjs + '\n/* ---------- router ---------- */')
 rep('<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">', '<div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}')
 rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>',
-    '${bookieLine(sel)}<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
+    '<div class="box" style="overflow-x:auto"><div style="padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="font-size:20px">Table after week ${cur.n}</h2>')
 rep('<div class="lbl" style="letter-spacing:.08em;font-weight:600">GAMES</div><div class="gms">', '<div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">')
 rep('<h1 class="pg-t pg-deck">Rules</h1>', '<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}')
 rep('<div class="dk-act"><span>Pick a card to pull it out and see that player\'s whole career.</span></div>', '')
@@ -1354,10 +1323,8 @@ rep('Not played this season</b></div></div>`));', 'Not played this season</b></d
 rep('function seasonRecs() {', 'function seasonRecs0() {')
 rep('/* ---------- router ---------- */', SEASONRECS9 + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'fanscroll.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
-rep('/* ---------- router ---------- */', open(os.path.join(_D, 'punters.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'deck_extras.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'edits.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
-rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bp_page.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
-rep('</style>', open(os.path.join(_D, 'bp_page.css'), encoding='utf-8').read() + '\n</style>')
 rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
 rep("const VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,", "const RZ = S.raceZ || 1, BOT = Math.round(60 + 200 * RZ), MID = Math.round(60 + 100 * RZ), VW = box.clientWidth > 760 ? Math.round(290 * Math.min(4, box.clientWidth / 300)) : 620,")
@@ -1385,7 +1352,7 @@ rep("${N ? b('season', 'This season') : ''}${b('hof', 'Hall of fame')}${b('troph
 rep('<span class="n">${esc(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>', '<span class="n">${esc(s.name)}${attTags(s.name)}${mv}${pwrChg(s.name, N - 1)}</span>')
 rep('const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = S.all ? list : list.slice(0, 10);', 'const list = L.nights.map((n, i) => ({ n, i })).reverse(), shown = list;')
 rep('<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">\n<aside class="wk-nav"', '<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">\n<aside class="wk-nav"')
-rep('${bookieLine(sel)}<div class="box" style="overflow-x:auto">', '${bookieLine(sel)}</div></div><div class="wk-full"><div class="box" style="overflow-x:auto">')
+rep('<div class="box" style="overflow-x:auto"><div style="padding:16px 18px', '</div></div><div class="wk-full"><div class="box" style="overflow-x:auto"><div style="padding:16px 18px')
 rep('Next week</button></div>\n</div></div>`;', 'Next week</button></div></div>`;')
 s = s.replace('</style>', '\n/* site extras */\n' + _xcss + '\n</style>', 1)
 
@@ -1397,7 +1364,7 @@ s = s.replace('</style>', '\n/* wrapped */\n' + _wcss + '\n</style>', 1)
 
 # ---- Less-AI pass + bug fixes (owner approved 5 Dec 2026) ----
 import re as _re
-_KEEP = ('pc-', 'pcard', 'stk', 'bdc-bad', 'bet-', 'ws-', '.tk', 'pq-', 'cz-', 'hof', 'plq', 'rosette')
+_KEEP = ('pc-', 'pcard', 'stk', 'bdc-bad', 'ws-', '.tk', 'pq-', 'cz-', 'hof', 'plq', 'rosette')
 def _calm(m):
     sel, body = m.group(1), m.group(2)
     if 'text-transform:uppercase' not in body or any(k in sel for k in _KEEP):
@@ -1465,7 +1432,7 @@ rep("""<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verd
 rep("""<div class="kick" style="margin-top:10px">Arrows show movement since last week. Tap a column to sort; the top of each column is highlighted.</div>""", '')
 rep("`Tap the chart to see the ${PW ? 'power ratings' : 'points'} each week. Tap a name to see just them, tap more to compare.` : `Hover the chart to see the ${PW ? 'power ratings' : 'points'} each week. Click a name to see just them, click more to compare.`", "'' : ''")
 rep('<small>Chance of finishing above the other when both play, from their power ratings</small>', '')
-_a = s.index('<h3>Who owns who</h3><p class="orc-ws">') + len('<h3>Who owns who</h3>'); _b = s.index('</p>', _a) + 4; s = s[:_a] + s[_b:]
+_a = s.index('<h3>Who owns who</h3><p class="rvl-ws">') + len('<h3>Who owns who</h3>'); _b = s.index('</p>', _a) + 4; s = s[:_a] + s[_b:]
 rep('<p>${say}</p><button type="button" class="rvl-go"', '<button type="button" class="rvl-go"')
 rep("""${ghost ? 'Not played this season' : 'Tap the card to flip it'}""", """${ghost ? 'Not played this season' : ''}""", 2)
 rep("</section>${i === 0 ? pts : ''}`).join('')", "</section>`).join('')")  # Rules: the points graphic at the top already shows the points
@@ -1476,15 +1443,12 @@ _css = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lessai.css
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
-rep('compare, archive, rules, player: playerPage };', 'compare, archive, rules, player: playerPage, bp: bpPage };')
-# ---------- The Baddy trophy (top punter when a betting season ends) in the Trophy room (6 Dec) ----------
-rep("['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron']];", "['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron'], ['baddy', 'Baddy', 'Top of the Baddy Power table when a season ends', 'baddy']];")
-rep("const AICON = { iron:", "const AICON = { baddy: 'M12 3v18M16.5 7.5c-.9-1.5-2.6-2.2-4.5-2.2-2.5 0-4.3 1.3-4.3 3.2 0 2 1.9 2.7 4.3 3.2 2.5.5 4.5 1.3 4.5 3.4 0 2-1.9 3.3-4.5 3.3-2.1 0-3.8-.9-4.7-2.4', iron:")
-rep("  Object.keys(st).forEach(p => { const s = st[p], pr = {", "  if (typeof baddyWinners === 'function') baddyWinners().forEach(w => { const s = gp(w.p); if (!s.got.baddy) s.got.baddy = w.when; });\n  if (typeof BDC_MANUAL_TROPHIES !== 'undefined') BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p); if (!s.got[m.id]) s.got[m.id] = m.when; });\n  Object.keys(st).forEach(p => { const s = st[p], pr = {")
+# ---------- trophies awarded by hand (BDC_MANUAL_TROPHIES in deck_extras.js) ----------
+rep("  Object.keys(st).forEach(p => { const s = st[p], pr = {", "  if (typeof BDC_MANUAL_TROPHIES !== 'undefined') BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p); if (!s.got[m.id]) s.got[m.id] = m.when; });\n  Object.keys(st).forEach(p => { const s = st[p], pr = {")
 # ---------- Easy trophies for the part-timers: Debut, Regular, Ten points, First podium (6 Dec) ----------
-rep("['baddy', 'Baddy', 'Top of the Baddy Power table when a season ends', 'baddy']];", "['baddy', 'Baddy', 'Top of the Baddy Power table when a season ends', 'baddy'], ['debut', 'Debut', 'Play your first week', 'dart'], ['reg3', 'Regular', 'Play 3 weeks in a season', 'iron'], ['ten', 'Ten points', 'Score 10 points in your career', 'dart'], ['pod1', 'First podium', 'Finish top 3 for the first time', 'dart']];")
+rep("['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron']];", "['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron'], ['debut', 'Debut', 'Play your first week', 'dart'], ['reg3', 'Regular', 'Play 3 weeks in a season', 'iron'], ['ten', 'Ten points', 'Score 10 points in your career', 'dart'], ['pod1', 'First podium', 'Finish top 3 for the first time', 'dart']];")
 rep("if (r.f === 1) { run[p] = (run[p] || 0) + 1; un('first'); }", "un('debut'); if (r.f <= 3) un('pod1'); s.cp = (s.cp || 0) + (r.tot || 0); if (s.cp >= 10) un('ten'); (s.ws = s.ws || {})[se.label] = (s.ws[se.label] || 0) + 1; if (s.ws[se.label] >= 3) un('reg3');\n        if (r.f === 1) { run[p] = (run[p] || 0) + 1; un('first'); }")
-rep("var SW = { forge:", "var SW = { slate: 'linear-gradient(180deg,#4a5057,#25292e)', mat: 'radial-gradient(circle,#c89a6c,#8a5e36)', tint: 'radial-gradient(circle,#d29a78,#6b4430)', baddy: 'radial-gradient(circle,#7dff4f,#0f3d12)', forge:")
+rep("var SW = { forge:", "var SW = { slate: 'linear-gradient(180deg,#4a5057,#25292e)', mat: 'radial-gradient(circle,#c89a6c,#8a5e36)', tint: 'radial-gradient(circle,#d29a78,#6b4430)', forge:")
 # ---------- Home: graph, stats and power panels replace Everyone's week (verdicts live on Results via Read the full week) (5 Dec) ----------
 rep("${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}${seasonPanels()}")
 rep("if (key === 'nights' && N && document.getElementById('race')) drawRace()", "if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace()")
@@ -1492,11 +1456,11 @@ rep("if (key === 'nights' && N && document.getElementById('race')) drawRace()", 
 rep("  const pics = who.map((p, j) =>", "  const feat = /^(Best points per week|Most weeks won)$/.test(r[0]);\n  const pics = !feat ? '' : who.map((p, j) =>")
 rep("  const board = who.length ? '' :", "  const board = !feat || who.length ? '' :")
 rep('return `<div class="pq rise" style="animation-delay:${300 + i * 70}ms">', 'return `<div class="pq rise${feat ? \' pq-f\' : \' pq-sm\'}" style="animation-delay:${300 + i * 70}ms">')
-# ---------- BP in the header and tab bar (opens the Baddy Power slip); Compare moves inside the Deck (5 Dec) ----------
-rep('<a href="#compare">Compare</a>', '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a>')
+# ---------- Compare lives inside the Deck, so it leaves the header and the phone tab bar (5 Dec) ----------
+rep('<a href="#compare">Compare</a>', '')
 _m = _re.search(r'<a href="#compare"><svg.*?</svg>Compare</a>', s, _re.S)
 assert _m, 'tabbar compare'
-s = s[:_m.start()] + '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M15 6v2M15 11v2M15 16v2"/></svg>BP</a>' + s[_m.end():]
+s = s[:_m.start()] + s[_m.end():]
 
 # ---------- Waste: fonts trimmed to the weights the site uses (5 Dec) ----------
 import re as _re

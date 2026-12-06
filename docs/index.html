@@ -748,20 +748,11 @@ tbody tr:hover td{background:var(--row2)}
 .cmp>span:nth-child(3){font:700 13px/1.1 var(--bc)!important;letter-spacing:.02em;text-transform:uppercase}
 .cmp .num{font-size:22px!important}
 .bar{height:12px}
-/* TV tab */
-nav a.nav-tv{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;margin-left:4px;border:1px solid var(--pan-b);color:var(--ink)}
-nav a.nav-tv:hover{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc);color:var(--acc)}
-nav a.nav-tv svg{transition:transform .25s}nav a.nav-tv:hover svg{transform:scale(1.12) rotate(-4deg)}
-@media(max-width:760px){nav a.nav-tv{display:none!important}}
 /* preview colour swatches */
 .sws{display:inline-flex;gap:6px;align-items:center;margin-left:6px;padding-left:10px;border-left:1px solid var(--pan-b)}
 .sw{width:20px;height:20px;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.2)!important;background:var(--c)!important;cursor:pointer}
 .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px var(--c)}
 @media(max-width:760px){.sws{display:none}}
-/* back from TV */
-html.from-tv::after{content:"";position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
-.tvback{position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none}
-.tvback i{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 24px 6px rgba(255,255,255,.55);opacity:0}
 /* missing player: greyed-out card */
 .ghc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#101318;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.45);font-size:16px}
 .gh-card .ghc,.gh-card{border-radius:14px}
@@ -986,30 +977,7 @@ button.ph-big.cz-big{margin-top:10px}
 @keyframes czMolt{0%,100%{opacity:.75}50%{opacity:1}}
 .czb-molten .mo-e{animation:czEmber 5s linear infinite;transform-box:fill-box}
 @keyframes czEmber{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-70px);opacity:0}}
-/* Baddy: depth layers drift up at different speeds; front dollars breathe; glow pulses; a shine sweeps; layers slide with the tilt (--cg-rx/--cg-ry from cardgrab) */
-.czb-baddy .bd-m{animation:czBdUp 34s linear infinite}
-.czb-baddy .bd-l2 .bd-m{animation-duration:21s}
-.czb-baddy .bd-l3 .bd-m{animation-duration:13s}
-@keyframes czBdUp{to{transform:translateY(-140px)}}
-.czb-baddy .bd-p{transition:transform .5s cubic-bezier(.2,1,.3,1)}
-.czb-baddy .bd-l1{transform:translate(calc(var(--cg-ry,0) * -.06px),calc(var(--cg-rx,0) * .06px))}
-.czb-baddy .bd-l2{transform:translate(calc(var(--cg-ry,0) * -.16px),calc(var(--cg-rx,0) * .16px))}
-.czb-baddy .bd-l3{transform:translate(calc(var(--cg-ry,0) * -.34px),calc(var(--cg-rx,0) * .34px))}
-.czb-baddy .bd-s{transform-box:fill-box;transform-origin:center;animation:czBdBreathe 6s ease-in-out infinite alternate}
-@keyframes czBdBreathe{0%{scale:.75;fill:#2bd40f;opacity:.75}55%{scale:1.15;fill:#7dff4f;opacity:1}100%{scale:.9;fill:#39FF14;opacity:.9}}
-.czb-baddy .bd-3{animation:czBdGlow 3.6s ease-in-out infinite alternate}
-@keyframes czBdGlow{from{opacity:.75}to{opacity:1}}
-.czb-baddy .bd-h{transform-box:fill-box;transform-origin:center;animation:czBdHalo 5s ease-in-out infinite alternate}
-@keyframes czBdHalo{from{opacity:.35;scale:.85}to{opacity:.85;scale:1.1}}
-.czb-baddy .bd-sh{animation:czBdShine 7s ease-in-out infinite}
-@keyframes czBdShine{0%,55%{transform:translateX(-40px)}85%,100%{transform:translateX(170px)}}
-@media (prefers-reduced-motion:reduce){.czb-baddy *{animation:none!important;transition:none!important}}
 
-/* Baddy glow without SVG filters: a soft neon stroke round each dollar */
-.czb-baddy text{paint-order:stroke;stroke:#39FF14;stroke-linejoin:round}
-.czb-baddy .bd-1 text{stroke-width:0}
-.czb-baddy .bd-2 text{stroke-opacity:.28;stroke-width:2.4px}
-.czb-baddy .bd-3 text{stroke-opacity:.35;stroke-width:3.4px}
 /* easy styles: plain on purpose */
 .czb-slate{background:radial-gradient(60% 35% at 30% 30%,rgba(255,255,255,.07),transparent 70%),radial-gradient(50% 30% at 70% 65%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#3a3f45,#25292e)}
 .czb-tint{background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.06) 1px 2px,rgba(255,255,255,.03) 2px 3px,transparent 3px 5px),linear-gradient(115deg,transparent 30%,rgba(255,235,215,.32) 45%,transparent 58%),linear-gradient(180deg,#d29a78 0%,#a86f50 35%,#7c4c33 70%,#4a2e20 100%)}
@@ -1360,7 +1328,7 @@ body .tabbar a.on{transform:scale(1.2)}
 .hb-tag{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:99px;background:#12151B;border:1px solid #262c37;font:700 13px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#cfd4dd}
 .hb-tag b{padding:7px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink,#0b0e14);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em}
 .rvl{display:flex;flex-direction:column;gap:18px}.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-.orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
+.rvl-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
 
 .rvl{max-width:980px;width:100%;margin:12px auto 0}
 .rvl-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -1474,202 +1442,6 @@ body .tabbar a.on{transform:scale(1.2)}
 .hand.hd-rail .hd-c.hd-on{z-index:5}
 @media (prefers-reduced-motion:reduce){.hand .hd-c{transition:none}}
 
-/* ===== Baddy Power page (#bp): a Paddy Power parody in the site's dark skin. Green is the bookie's colour; no white panels ===== */
-.bpx,.bpx-slip,.bp-strip{--bp:#4E9F0E;--bp-hi:#7ED321;--bp-ink:#0B1606;--bp-pan:#12181A;--bp-pan2:#172024;--bp-line:#26313A;--bp-red:#FF7A7A;--bp-mut:#9BA4AE;--bp-txt:#F2F4F6}
-.bpx{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:24px;color:var(--bp-txt)}
-body.bpx-slipping .bpx{padding-bottom:330px}
-
-/* masthead */
-.bpx-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;padding:20px 22px;border-radius:18px;background:var(--bp);color:var(--bp-ink)}
-.bpx-brand{min-width:0}
-.bpx-brand h1{margin:0;font:800 clamp(38px,8vw,58px)/.9 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.005em;color:#fff;overflow-wrap:break-word}
-.bpx-brand p{margin:8px 0 0;font:700 13px/1.3 Inter,sans-serif;color:var(--bp-ink)}
-.bpx-clock{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:12px;background:var(--bp-ink);color:#fff;min-width:0}
-.bpx-clock small{font:700 11px/1 Inter,sans-serif;color:var(--bp-hi)}
-.bpx-clock b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-
-/* account bar */
-.bpx-acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line)}
-.bpx-who{flex:1;min-width:0;font:500 14px/1.35 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-who b{color:var(--bp-txt)}
-.bpx-bal{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi);white-space:nowrap}
-.bpx-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;min-height:40px;display:inline-flex;align-items:center;border-radius:999px;background:var(--bp);color:var(--bp-ink);font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.bpx-btn:hover{background:var(--bp-hi)}
-.bpx-link{all:unset;cursor:pointer;font:600 13px/1 Inter,sans-serif;color:var(--bp-mut);text-decoration:underline;text-underline-offset:3px;padding:8px 2px}
-.bpx-link:hover{color:var(--bp-txt)}
-.bpx-btn:focus-visible,.bpx-link:focus-visible,.bpx-r:focus-visible,.bpx-tabs button:focus-visible,.bpx-slip button:focus-visible,.bpx-slip input:focus-visible,.bpx-pin input:focus-visible{outline:2px solid var(--bp-hi);outline-offset:2px}
-
-/* PIN login */
-.bpx-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:14px;background:var(--bp-pan2);border:1px solid var(--bp)}
-.bpx-pin label{display:flex;align-items:center;gap:10px;font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.bpx-pin input{width:96px;padding:10px 12px;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-ink);color:#fff;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.3em;text-align:center}
-.bpx-pin p{flex-basis:100%;margin:0;font:600 13px/1.3 Inter,sans-serif;color:var(--bp-red)}
-.bpx-pin p:empty{display:none}
-.bpx-pin.hi{border-color:var(--bp-hi)}.bpx-pin.hi b{font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi)}.bpx-pin.hi span{font:600 14px/1 Inter,sans-serif;color:var(--bp-mut)}
-
-/* tabs */
-.bpx-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bp-line);margin-top:4px}
-.bpx-tabs::-webkit-scrollbar{display:none}
-.bpx-tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;padding:12px 16px 11px;min-height:44px;font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--bp-mut);border-bottom:3px solid transparent;margin-bottom:-1px}
-.bpx-tabs button:hover{color:var(--bp-txt)}
-.bpx-tabs button[aria-selected="true"]{color:var(--bp-txt);border-bottom-color:var(--bp)}
-.bpx-p{display:flex;flex-direction:column;gap:12px}
-.bpx-p[hidden]{display:none}
-
-/* markets */
-.bpx-mh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 0}
-.bpx-mh h2{margin:0;font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.bpx-mh span{font:600 13px/1 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-l{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
-.bpx-r{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;min-height:56px;border-top:1px solid var(--bp-line);transition:background-color .15s}
-.bpx-r:first-child{border-top:0}
-.bpx-r:hover{background:var(--bp-pan2)}
-.bpx-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
-.bpx-n b{font:700 21px/1.05 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt)}
-.bpx-n>span{flex-basis:100%;font:600 15px/1.3 Inter,sans-serif;color:var(--bp-txt)}
-.bpx-fav{font:800 11px/1 Inter,sans-serif;color:var(--bp-hi)}
-.bpx-n em{font:600 12px/1 Inter,sans-serif;font-style:normal;color:var(--bp-mut)}
-.bpx-n em.up{color:var(--bp-hi)}.bpx-n em.dn{color:var(--bp-red)}
-.bpx-n em.up::before{content:'▼ ';font-size:9px}.bpx-n em.dn::before{content:'▲ ';font-size:9px}
-.bpx-sc{font:800 11px/1 Inter,sans-serif}
-.bpx-sc.s{color:var(--bp-hi)}.bpx-sc.w{color:var(--bp-red)}
-.bpx-o{min-width:66px;padding:10px;border-radius:8px;border:2px solid var(--bp);text-align:center;font:800 19px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt);font-variant-numeric:tabular-nums;transition:background-color .15s,color .15s}
-.bpx-r:hover .bpx-o{background:color-mix(in srgb,var(--bp) 22%,transparent)}
-.bpx-r.fav .bpx-o{background:color-mix(in srgb,var(--bp) 22%,transparent)}
-.bpx-r.sel{background:color-mix(in srgb,var(--bp) 14%,var(--bp-pan))}
-.bpx-r.sel .bpx-o{background:var(--bp);color:var(--bp-ink)}
-.bpx-shut{margin:0;padding:16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line);font:500 15px/1.45 Inter,sans-serif;color:var(--bp-mut)}
-
-/* leaderboard */
-.bpx-lb{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
-.bpx-lb li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--bp-line)}
-.bpx-lb li:first-child{border-top:0}
-.bpx-lb i{font:800 18px/1 var(--bc,'Barlow Condensed'),sans-serif;font-style:normal;color:var(--bp-mut)}
-.bpx-lb span{font:700 20px/1.1 var(--bc,'Barlow Condensed'),sans-serif;min-width:0}
-.bpx-lb b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-txt);white-space:nowrap}
-.bpx-lb li.me{background:color-mix(in srgb,var(--bp) 12%,var(--bp-pan));box-shadow:inset 3px 0 0 var(--bp)}
-.bpx-lb li.me b{color:var(--bp-hi)}
-.bpx-note{margin:0;font:500 13px/1.45 Inter,sans-serif;color:var(--bp-mut)}
-.bpx .bpb-friend{background:#2a333b;color:var(--bp-txt)}
-/* the bookie's record, dark */
-.bpx .bsr{margin:6px 0 0;padding:16px;border:1px solid var(--bp-line);border-radius:14px;background:var(--bp-pan);color:var(--bp-txt)}
-.bpx .bsr-h span{color:var(--bp-mut)}
-.bpx .bsr-g div{border:1px solid var(--bp-line);border-radius:10px;background:var(--bp-pan2)}
-.bpx .bsr-g b{color:var(--bp-txt)}.bpx .bsr-g small{color:var(--bp-mut)}.bpx .bsr-g span{color:var(--bp-mut)}
-.bpx .bsr-v{color:var(--bp-hi)}
-
-/* my bets */
-.bpx-empty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px;border-radius:14px;background:var(--bp-pan);border:1px solid var(--bp-line)}
-.bpx-empty p{flex:1;min-width:200px;margin:0;font:500 15px/1.4 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.bpx-sum div{padding:12px 14px;border-radius:12px;background:var(--bp-pan);border:1px solid var(--bp-line);display:flex;flex-direction:column;gap:6px;min-width:0}
-.bpx-sum small{font:600 12px/1 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-sum b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;white-space:nowrap}
-.bpx-sum div:first-child b{color:var(--bp-hi)}
-.bpx-my{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;border:1px solid var(--bp-line);background:var(--bp-pan)}
-.bpx-my li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bp-line);font:600 14px/1.35 Inter,sans-serif}
-.bpx-my li:first-child{border-top:0}
-.bpx-my small{display:block;margin-bottom:3px;font:700 11px/1 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-my em{font-style:normal;color:var(--bp-mut)}
-.bpx-stk{color:var(--bp-mut);white-space:nowrap}
-.bpx-my b{font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;white-space:nowrap}
-.bpx-my b.won{color:var(--bp-hi)}.bpx-my b.lost{color:var(--bp-red)}.bpx-my b.open{color:var(--bp-txt)}
-.bpx-my li.lost span:first-child{color:var(--bp-mut)}
-.bpx-fine{margin:10px 0 0;font:500 12px/1.5 Inter,sans-serif;color:var(--bp-mut);text-align:center}
-
-/* the bet slip */
-.bpx-slip{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;flex-direction:column;gap:12px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:#0E1512;border-top:3px solid var(--bp);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.6);color:var(--bp-txt);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.2,1)}
-.bpx-slip.in{transform:none}
-.bpx-slip[hidden]{display:none}
-@media (min-width:761px){.bpx-slip{left:auto;right:24px;bottom:24px;width:400px;border-radius:16px;border:1px solid var(--bp-line);border-top:3px solid var(--bp);transform:translateY(calc(100% + 40px))}}
-.bps-hd{display:flex;align-items:center;justify-content:space-between}
-.bps-hd b{font:800 20px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--bp-hi)}
-.bps-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--bp-pan2);color:var(--bp-txt);font-size:16px}
-.bps-x:hover{background:var(--bp-line)}
-.bps-pick{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 16px/1.3 Inter,sans-serif}
-.bps-pick b{flex:none;padding:7px 10px;border-radius:8px;background:var(--bp);color:var(--bp-ink);font:800 18px/1 var(--bc,'Barlow Condensed'),sans-serif}
-.bps-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:10px}
-.bps-in small,.bps-ret small{display:block;margin-bottom:6px;font:600 12px/1 Inter,sans-serif;color:var(--bp-mut)}
-.bps-in span{display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-pan)}
-.bps-in input{width:64px;padding:10px 0;border:0;background:none;color:#fff;font:800 22px/1 var(--bc,'Barlow Condensed'),sans-serif;-moz-appearance:textfield}
-.bps-in input::-webkit-outer-spin-button,.bps-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.bps-in i{font:700 13px/1 Inter,sans-serif;font-style:normal;color:var(--bp-mut)}
-.bps-q{display:flex;gap:6px}
-.bps-q button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 10px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--bp-line);background:var(--bp-pan);font:800 15px/1 var(--bc,'Barlow Condensed'),sans-serif}
-.bps-q button:hover{border-color:var(--bp)}
-.bps-ret{text-align:right}
-.bps-ret b{font:800 24px/1 var(--bc,'Barlow Condensed'),sans-serif;color:var(--bp-hi);white-space:nowrap}
-.bps-go{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:100%;min-height:52px;display:grid;place-items:center;border-radius:12px;background:var(--bp);color:var(--bp-ink);font:800 21px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.bps-go:hover:not(:disabled){background:var(--bp-hi)}
-.bps-go:disabled{cursor:default;background:var(--bp-pan2);color:var(--bp-mut)}
-.bps-msg{margin:0;font:600 13px/1.35 Inter,sans-serif;color:var(--bp-red)}
-.bps-msg.calm{color:var(--bp-mut)}
-.bps-msg:empty{display:none}
-.bpx-slip .bpx-pin{padding:10px 12px}
-@media (max-width:420px){.bps-row{grid-template-columns:auto auto;grid-template-areas:'in ret' 'q q'}.bps-in{grid-area:in}.bps-ret{grid-area:ret}.bps-q{grid-area:q}.bps-q button{flex:1}}
-
-/* Home countdown banner: dark, not white */
-.bp-strip{background:var(--bp-pan)!important;color:var(--bp-txt)!important;border:1px solid var(--bp-line);box-shadow:inset 4px 0 0 var(--bp)}
-.bp-strip:hover{background:var(--bp-pan2)!important}
-.bp-strip small{color:var(--bp-hi)!important}
-.bp-strip .bps-r{border-left-color:var(--bp-line)!important;border-top-color:var(--bp-line)!important;color:var(--bp-txt)!important}
-.bp-strip .bps-r small{color:var(--bp-red)!important}
-
-@media (max-width:760px){.bpx-hd{padding:18px;border-radius:16px}.bpx-clock{flex-basis:100%}.bpx-mh h2{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.bpx-slip,.bpx-r,.bpx-o{transition:none}}
-@media (max-width:560px){.bpx-tabs{gap:0}.bpx-tabs button{flex:1 1 auto;padding:12px 6px 11px;font-size:14px;letter-spacing:.02em;text-align:center}}
-@media (min-width:761px){.bpx-slip{bottom:60px}body.bpx-slipping .bpx{max-width:min(880px,calc(100% - 430px));margin-left:0;padding-bottom:24px}}
-.bpx-sub{margin:-6px 2px 0;font:500 13px/1.4 Inter,sans-serif;color:var(--bp-mut)}
-.bpx-p>.bpx-mh:not(:first-child){margin-top:14px}
-/* masthead right: clock + How it works */
-.bpx-hr{display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.bpx-how{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:9px 14px;min-height:38px;border-radius:999px;border:2px solid var(--bp-ink);color:var(--bp-ink);font:800 14px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;letter-spacing:.04em}
-.bpx-how:hover{background:var(--bp-ink);color:#fff}
-.bpx-how:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:760px){.bpx-hr{flex-basis:100%;flex-direction:row}.bpx-hr .bpx-clock{flex:1}.bpx-how{align-self:center}}
-/* bailout + cancel */
-.bpx-beg{background:#E8B14A;color:#1a1306}.bpx-beg:hover{background:#f3c56a}.bpx-beg small{font:700 11px/1 Inter,sans-serif;text-transform:none;margin-left:6px}
-.bpx-x{all:unset;cursor:pointer;display:inline-block;margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--bp-red);color:var(--bp-red);font:700 12px/1 Inter,sans-serif}
-.bpx-x small{font-weight:500;color:var(--bp-mut)}
-.bpx-x:hover{background:color-mix(in srgb,var(--bp-red) 14%,transparent)}
-.bpx-x:focus-visible{outline:2px solid var(--bp-red);outline-offset:2px}
-.bpx-my li.cancelled{opacity:.6}
-.bpx-feed li.me{box-shadow:inset 3px 0 0 var(--bp)}
-.bpx-feed li.bailout b{color:#E8B14A}
-/* slip: picks list */
-.bps-hd{gap:10px}.bps-hd b{flex:none}
-.bps-kind{flex:1;font:700 13px/1 Inter,sans-serif;color:var(--bp-mut)}
-.bps-legs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow:auto}
-.bps-legs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bp-pan);border:1px solid var(--bp-line);font:700 14px/1.3 Inter,sans-serif}
-.bps-legs b{padding:6px 9px;border-radius:7px;background:var(--bp);color:var(--bp-ink);font:800 16px/1 var(--bc,'Barlow Condensed'),sans-serif}
-.bps-legs button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--bp-mut);font-size:13px}
-.bps-legs button:hover{background:var(--bp-line);color:var(--bp-txt)}
-.bpx-slip.tuck.in{transform:none;bottom:var(--tbh,0px);max-height:62px;overflow:hidden;padding-bottom:0;border-radius:18px 18px 0 0}
-.bpx-slip.tuck .bps-hd{cursor:pointer}
-/* pop-ups */
-.bpx-mod{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(4,8,6,.82);opacity:0;transition:opacity .25s}
-.bpx-mod.in{opacity:1}
-.bpm-box{position:relative;overflow:hidden;width:min(520px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;padding:26px 22px 22px;border-radius:18px;background:#0E1512;border:1px solid var(--bp-line,#26313A);border-top:4px solid #4E9F0E;color:#F2F4F6;display:flex;flex-direction:column;gap:14px;transform:translateY(16px);transition:transform .25s cubic-bezier(.2,.9,.2,1)}
-.bpx-mod.in .bpm-box{transform:none}
-.bpm-box h2{margin:0;padding-right:40px;font:800 30px/1 var(--bc,'Barlow Condensed'),sans-serif;text-transform:uppercase;color:#7ED321}
-.bpm-box small{font:700 12px/1 Inter,sans-serif;color:#9BA4AE}
-.bpm-box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.bpm-how li{font:500 15px/1.45 Inter,sans-serif;color:#C9CED4}.bpm-how li b{color:#F2F4F6}
-.bpm-news li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:#12181A;font:600 14px/1.35 Inter,sans-serif}.bpm-news li em{font-style:normal;color:#9BA4AE}.bpm-news li b{color:#7ED321;white-space:nowrap;font:800 18px/1 var(--bc,'Barlow Condensed'),sans-serif}
-.bpm-big{margin:0;font:800 64px/1 var(--bc,'Barlow Condensed'),sans-serif;color:#7ED321;text-shadow:0 0 18px rgba(126,211,33,.55)}
-.bpm-lost,.bpm-bal{margin:0;font:500 14px/1.4 Inter,sans-serif;color:#9BA4AE}.bpm-bal b{color:#F2F4F6}
-.bpm-x{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#172024;color:#F2F4F6}
-.bpm-x:focus-visible,.bpm-box .bpx-btn:focus-visible{outline:2px solid #7ED321;outline-offset:2px}
-.bpm-box .bpx-btn{--bp:#4E9F0E;--bp-hi:#7ED321;--bp-ink:#0B1606;align-self:flex-start;text-decoration:none}
-.bpm-rain{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bpm-rain i{position:absolute;top:-40px;font:800 28px/1 var(--bc,'Barlow Condensed'),sans-serif;font-style:normal;color:#39FF14;text-shadow:0 0 10px #39FF14;opacity:.5;animation:bpmRain 2.4s linear 2 both}
-@keyframes bpmRain{to{transform:translateY(560px) rotate(25deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bpx-mod,.bpm-box{transition:none}.bpm-rain{display:none}}
-
-@media (max-width:760px){.bpx-beg{order:5;flex-basis:100%;justify-content:center}}
-@media (min-width:761px){.bpx-slip.tuck.in{bottom:60px;border-radius:16px}}
-@media (max-width:560px){.bpx-tabs button{flex:none!important;padding:12px 10px 11px!important}.bpx-tabs{mask-image:linear-gradient(90deg,#000 85%,transparent)}}
-
 
 /* site extras */
 .wkp{display:flex;flex-wrap:wrap;gap:6px}
@@ -1682,19 +1454,6 @@ body.bpx-slipping .bpx{padding-bottom:330px}
 .gms-flow{counter-reset:gm}
 .gms-flow .gm{counter-increment:gm;position:relative}
 .gms-flow .gm::before{content:counter(gm);position:absolute;left:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 11px/18px Inter,sans-serif;text-align:center}
-.bkl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:14px 16px;border-radius:12px;background:#fff;color:#15161a;font-size:15px;line-height:1.4}
-.bkl b{font-weight:800}
-.bkl-t{font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#fff;background:#4E9F0E;padding:5px 8px;border-radius:4px;text-transform:uppercase}
-.bkl-s{margin-left:auto;font:800 15px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.bkl-ok .bkl-s{color:#4E9F0E}
-.bkl-no .bkl-s{color:#C8312F}
-.bkr{display:flex;flex-direction:column;gap:16px}
-.bkr-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.bkr-g div{padding:16px;border-radius:12px;background:#fff;color:#15161a;display:flex;flex-direction:column;gap:4px}
-.bkr-g b{font:800 40px/1 'Barlow Condensed',sans-serif;color:#15161a}
-.bkr-g small{font-size:22px;color:#6b6f78}
-.bkr-g span{font-size:13px;color:#4a4e57}
-.bkr-v{margin:0;color:var(--soft);font-size:16px}
 .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
 .rg-b{grid-column:span 2}
 .rg-t{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:14px;background:#12151B;border:1px solid #232833}
@@ -1705,7 +1464,7 @@ body.bpx-slipping .bpx{padding-bottom:330px}
 .rg-1 b{color:var(--acc)}
 .rg-b b{color:var(--acc)}
 .rg-plus{display:none;font:900 italic 40px/1 Kanit,sans-serif;color:var(--muted);font-style:normal}
-@media (max-width:560px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-b{grid-column:span 1}.rg-t b{font-size:44px}.rg-plus{display:none}.bkr-g b{font-size:32px}}
+@media (max-width:560px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-b{grid-column:span 1}.rg-t b{font-size:44px}.rg-plus{display:none}}
 .pwo-h{color:#8f95a1!important}
 nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus-visible,.share-wk:focus-visible,.hx-read:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
 @media (max-width:560px){.wr-b p,.plw-v{font-size:16px!important;line-height:1.6}}
@@ -1732,7 +1491,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .sts-t td.r{text-align:right}
 .sts-t td.top{color:var(--acc)}
 .sts-t tr:last-child td{border-bottom:0}
-.bkr{margin-bottom:12px}
 .pkp{margin-top:28px}
 
 .fld{display:flex;flex-direction:column}
@@ -1750,22 +1508,10 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .fld-p .sts-t td:first-child{background:#12151B}
 .fld + .fld{margin-top:8px}
 @media (max-width:560px){.fld-t{font-size:17px;padding:12px 14px 10px}.fld-body{padding:16px;border-radius:0 14px 14px 14px}.fld-tabs{padding-left:6px}}
-.bsr{margin:4px 26px 0;padding:18px 0 4px;border-top:2px dashed #d9d6cf;display:flex;flex-direction:column;gap:12px;color:#15161a}
-.bsr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
-.bsr-h b{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.bsr-h span{font-size:13px;color:#6b7078}
-.bsr-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.bsr-g div{padding:12px 14px;border:1.5px solid #15161a;border-radius:6px;display:flex;flex-direction:column;gap:4px}
-.bsr-g b{font:800 32px/1 'Barlow Condensed',sans-serif;color:#15161a}
-.bsr-g small{font-size:18px;color:#6b7078}
-.bsr-g span{font:700 11px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#4a4e57}
-.bsr-v{margin:0;font:700 15px/1.3 Inter,sans-serif;color:#4E9F0E}
-@media (max-width:640px){.bsr{margin:4px 16px 0}.bsr-g b{font-size:26px}}
 .wk-full{display:flex;flex-direction:column;gap:24px;margin-top:24px}
 @media (min-width:761px){.wk-nav{align-self:stretch;min-height:0}.wk-nav .wk-strip{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}#allw{display:none!important}}
 .fld{margin-top:32px}
 .fld + section{margin-top:40px}
-.bsr{padding-bottom:18px}
 
 .race-w{position:relative;padding-bottom:18px}
 .rz-h{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--muted);cursor:nwse-resize;touch-action:none;user-select:none}
@@ -1834,29 +1580,12 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .pin-b button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #2E333D;background:#0E1014;color:var(--ink);font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}
 .pin-b button[type=submit]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink,#0b0e14)}
 
-.bp-strip{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;width:100%;margin:22px 0 4px;padding:14px 18px;border-radius:12px;background:#f7f7f4;color:#15161a;cursor:pointer;border-left:6px solid #4E9F0E}
-.bp-strip:hover{background:#fff}.bp-strip:focus-visible{outline:2px solid #4E9F0E;outline-offset:2px}
-.bp-strip small{display:block;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#4E9F0E;margin-bottom:5px}
-.bps-t{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap}
-.bps-r{padding-left:18px;border-left:1.5px dashed #c9ccd2;font:600 14px/1.35 Inter,sans-serif;min-width:0}
-.bps-r small{color:#c2333a}
-.bp-strip.shut{border-left-color:#c2333a}.bp-strip.shut .bps-l small{color:#c2333a}
-@media(max-width:760px){.bp-strip{grid-template-columns:1fr;gap:10px;text-align:center}.bps-r{padding:10px 0 0;border-left:0;border-top:1.5px dashed #c9ccd2}.bps-t{font-size:20px;white-space:normal}}
 
-.bpb{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:99px;font:800 10px/1 Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
-.bpb-top{background:#4E9F0E;color:#fff}.bpb-lucky{background:#2d6cdf;color:#fff}.bpb-skint{background:#c2333a;color:#fff}.bpb-friend{background:#15161a;color:#f4efe4}
-.bp-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px;font:600 13px Inter,sans-serif;color:var(--muted)}
-.bp-line b{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--ink)}.bp-line .bpb{margin-left:0}
 
 @media(max-width:760px){#app.pg-in{animation:pgin .24s cubic-bezier(.2,.8,.2,1)}}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#app.pg-in{animation:none}}
 
-.bdc-tick{position:absolute;right:10px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:99px;background:#4E9F0E;display:grid;place-items:center;pointer-events:none;animation:tickpop 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
-.bdc-tick svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:tickdraw .35s .12s ease-out forwards}
-@keyframes tickpop{0%{transform:scale(0);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
-@keyframes tickdraw{to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.bdc-tick{animation:none}.bdc-tick svg{animation:none;stroke-dashoffset:0}}
 
 .dk-sw{display:flex;gap:4px;width:max-content;max-width:100%;margin:0 auto 22px;padding:4px;border-radius:999px;background:var(--pan,#14161C);border:1px solid var(--pan-b,#262a33)}
 .dk-sw a{padding:10px 18px;border-radius:999px;font:700 14px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted,#9aa0aa);text-decoration:none;min-height:24px;display:flex;align-items:center}
@@ -1899,7 +1628,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.wkp-c:focus-visible,.full-btn:focus
 .swr-red small{color:#ffb4b4!important}
 .swr-wh{background:#fff!important;color:#15161a!important}
 .swr-wh p{color:#3b3f47!important}.swr-wh p b{color:#15161a!important}.swr-wh .swr-r{color:#15161a!important}
-.swr-bp{display:inline-block;align-self:flex-start;padding:6px 10px;border-radius:4px;background:#4E9F0E;color:#fff!important}
 .swr-sh{font-size:clamp(46px,12vw,72px)!important}
 .swr-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .swr-act .btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}
@@ -2025,16 +1753,15 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 #bdcnew{top:auto;bottom:calc(98px + env(safe-area-inset-bottom))}
 }
 </style>
-<script>try{if(sessionStorage.getItem('bdc_from_tv'))document.documentElement.classList.add('from-tv')}catch(e){}</script>
 </head>
 <body class="boot">
 <header><div class="wrap hd">
 <div class="brand"><a href="#home" class="bdc" id="stitle" aria-label="Bad Darts Club home"><span class="bdc-bad" aria-hidden="true">BAD</span><span class="bdc-r"><span class="bdc-dc">Darts Club</span><span class="bdc-sub" id="ssub"></span></span></a></div>
 <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav id="nav" aria-label="Main">
-<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a><a href="#rules">Rules</a><a href="tv.html" class="nav-tv" aria-label="BDC TV mode" title="BDC TV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg></a>
+<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#rules">Rules</a>
 </nav>
-</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M15 6v2M15 11v2M15 16v2"/></svg>BP</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
+</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
 <main><div class="wrap" id="app"><div class="sk" aria-busy="true" aria-label="Loading the latest results"><div class="sk-hero"><div class="sk-l"><i class="sk-b sk-k"></i><i class="sk-b sk-big"></i><i class="sk-b sk-h"></i><i class="sk-b sk-h2"></i><div class="sk-tks"><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i></div></div><i class="sk-b sk-card"></i></div><div class="sk-pan"><i class="sk-b sk-pt2"></i><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div></div></div></div></main>
 <div id="modal"></div>
 <script>
@@ -2093,7 +1820,7 @@ async function loadSheet(S) {
   const get = async (gid, optional) => { for (const u of urls(gid)) { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) continue; const tx = await r.text(); if (/^\s*</.test(tx)) continue; return parseCSV(tx); } catch (e) {} } if (optional) return []; throw new Error('Sheet ' + gid); };
   /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
   const frozenP = (async () => { try { if (typeof IMG_BASE === 'undefined') return null; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal }); clearTimeout(t); return r.ok ? (await r.json()).seasons || null : null; } catch (e) { return null; } })();
-  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen, betsR] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP, get(731942001, true).catch(() => [])]);
+  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP]);
   if (frozen) Object.keys(frozen).forEach(k => { const no = +k, f = frozen[k], keep = rows => rows.filter(r => num(r.Season) !== no);
     if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
@@ -2109,7 +1836,7 @@ async function loadSheet(S) {
   const nightsOf = s => weeksR.filter(r => sn(r) === s.no && wkn(r) !== null).sort((a, b) => wkn(a) - wkn(b)).map(n => {
     const w = wkn(n), rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
     const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
-    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'], bets: String(n['Bookie specials'] || '').split(/\n+/).map(x => x.split('|').map(y => y.trim())).filter(x => x[0] && x[1]),
+    return { n: w, date: sheetDate(n.Date), game: num(n['Main game']) || n['Main game'], side: n['Side game'], head: n.Headline || `Week ${w}`, report: n.Report, moment: n['Best moment'],
       tv: num(n['Top score']), by, top: num(n['Top score']) !== null ? { v: num(n['Top score']), p: by.join(' & ') } : null,
       hiAvg: num(n['Highest average']) !== null ? { v: num(n['Highest average']), p: n['Highest average by'] } : null,
       flair: n['Flair player'] || null, flairWhy: n['Flair reason'] || '',
@@ -2151,7 +1878,7 @@ async function loadSheet(S) {
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
-    points: cur.points, cz, bets: (betsR || []).filter(b => b.Player && num(b.Season)).map(b => ({ s: num(b.Season), w: num(b.Week), p: String(b.Player).trim(), mk: String(b.Market || ''), bet: b.Bet || '', odds: b.Odds || '', stake: num(b.Stake) || 0, st: b.Status || 'Open', ret: num(b.Return) || 0 })), rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+    points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
 
 function waiting(d) {
@@ -2429,14 +2156,14 @@ Object.defineProperty(Array.prototype, 'joinAnd', { value() { return this.length
 const ordn = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
 /* ---------- card customisation: backgrounds, finishes, glows (unlocked from results, chosen by the player) ---------- */
 const CZ_DEF = {
-  bg: [['holo', 'Rainbow holo', 'Win a season title'], ['board', '180!', 'Win the Maximum trophy'], ['flames', 'Flames', 'Win the Hat-trick trophy'], ['chalk', 'Chrome shards', 'Win the Jack of all trades trophy'], ['diamond', 'Diamond', 'Win the Ton-up finish trophy'], ['glitter', 'Glitter', 'Win the Clean sweep trophy'], ['arena', 'Arena', 'Win the Main event trophy'], ['disco', 'Disco', 'Win the Showman trophy'], ['phoenix', 'Phoenix', 'Win the Comeback kid trophy'], ['frozen', 'Frozen', 'Win the Ice cold trophy'], ['hypno', 'Hypnotic bull', 'Win the Bullseye trophy'], ['storm', 'Lightning storm', 'Win the Ton-forty trophy'], ['neon', 'Neon', 'Win the Side hustle trophy'], ['wanted', 'Wanted', 'Win the Last man standing trophy'], ['forge', 'Forged iron', 'Win the Iron man II trophy'], ['molten', 'Molten iron', 'Win the Iron man III trophy'], ['wood', 'Pub carpet', 'Take the wooden spoon: finish last in a season'], ['baddy', 'Baddy', 'Win the Baddy trophy: top of the Baddy Power table in a season'], ['slate', 'Chalk', 'Win the Debut trophy: play your first week'], ['wash', 'Season colour', 'Win the Regular trophy: play 3 weeks in a season'], ['mat', 'Beer mat', 'Win the Ten points trophy: score 10 points'], ['tint', 'Bronze tint', 'Win the First podium trophy: finish top 3 once']],
+  bg: [['holo', 'Rainbow holo', 'Win a season title'], ['board', '180!', 'Win the Maximum trophy'], ['flames', 'Flames', 'Win the Hat-trick trophy'], ['chalk', 'Chrome shards', 'Win the Jack of all trades trophy'], ['diamond', 'Diamond', 'Win the Ton-up finish trophy'], ['glitter', 'Glitter', 'Win the Clean sweep trophy'], ['arena', 'Arena', 'Win the Main event trophy'], ['disco', 'Disco', 'Win the Showman trophy'], ['phoenix', 'Phoenix', 'Win the Comeback kid trophy'], ['frozen', 'Frozen', 'Win the Ice cold trophy'], ['hypno', 'Hypnotic bull', 'Win the Bullseye trophy'], ['storm', 'Lightning storm', 'Win the Ton-forty trophy'], ['neon', 'Neon', 'Win the Side hustle trophy'], ['wanted', 'Wanted', 'Win the Last man standing trophy'], ['forge', 'Forged iron', 'Win the Iron man II trophy'], ['molten', 'Molten iron', 'Win the Iron man III trophy'], ['wood', 'Pub carpet', 'Take the wooden spoon: finish last in a season'], ['slate', 'Chalk', 'Win the Debut trophy: play your first week'], ['wash', 'Season colour', 'Win the Regular trophy: play 3 weeks in a season'], ['mat', 'Beer mat', 'Win the Ten points trophy: score 10 points'], ['tint', 'Bronze tint', 'Win the First podium trophy: finish top 3 once']],
   fin: [], gl: []
 };
-const CZ_SEASONAL = { wash: 1, sglow: 1, baddy: 1 };
-function czSeasons() { const s = ((L.cz || {}).seasons || []).slice(); if (typeof BET_START !== 'undefined' && !s.some(x => x.no >= BET_START.season)) s.push({ no: BET_START.season, name: 'Season ' + BET_START.season, future: 1 }); return s; }
+const CZ_SEASONAL = { wash: 1, sglow: 1 };
+function czSeasons() { return ((L.cz || {}).seasons || []).slice(); }
 function czAcc(no) { const s = czSeasons().find(x => x.no === +no); return (s && s.acc) || ['#2FBF85', '#4F7BFF', '#E0607E', '#9B7BEA', '#3FC1C9', '#F08A4B'][(+no - 1) % 6]; }
 /* every item id that exists right now, e.g. bg:board, bg:wash2, gl:sglow3 */
-function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().filter(s => k === 'baddy' ? s.no >= (typeof BET_START !== 'undefined' ? BET_START.season : 2) : !s.future).forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : k === 'baddy' ? ' Baddy' : ' glow'), how: how.replace('a season', s.name), col: k === 'baddy' ? '#39FF14' : czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
+function czItems(slot) { const out = []; CZ_DEF[slot].forEach(([k, label, how]) => { if (CZ_SEASONAL[k]) czSeasons().forEach(s => out.push({ id: slot + ':' + k + s.no, k, label: (s.name.length <= 10 ? s.name : 'Season ' + s.no) + (k === 'wash' ? ' colour' : ' glow'), how: how.replace('a season', s.name), col: czAcc(s.no) })); else out.push({ id: slot + ':' + k, k, label, how }); }); return out; }
 /* card styles are unlocked by trophies: the same ones shown in the Trophy room, plus season titles and the wooden spoon */
 const CZ_TROPHY = { board: 'max', flames: 'hat', chalk: 'jack', diamond: 'bigco', glitter: 'sweep', arena: 'main', disco: 'flair', phoenix: 'comeback', frozen: 'ice', hypno: 'bullseye', storm: 'ton40', neon: 'side', wanted: 'lastman', forge: 'iron10', molten: 'iron15', slate: 'debut', mat: 'ten', tint: 'pod1' };
 let CZ_UN = null;
@@ -2445,8 +2172,6 @@ function czUnlocked(name) { if (globalThis.__CZ_ALL) return czItems('bg').map(x 
     Object.keys(M).forEach(p => M[p].forEach(m => { if (!m.got) return; Object.keys(CZ_TROPHY).forEach(k => { if (CZ_TROPHY[k] === m.id) add(p, k); }); }));
     Object.keys(L.titles || {}).forEach(p => { if ((L.titles[p] || []).length) add(p, 'holo'); });
     Object.keys(H).forEach(k => { const h = H[k], t = h.table || []; if (h.status !== 'in progress' && t.length > 1) add(t[t.length - 1].name, 'wood'); });
-    /* the Baddy card style: top of the Baddy Power table when a season finishes */
-    if (typeof baddyWinners === 'function') baddyWinners().forEach(w => add(w.p, 'baddy' + w.s));
     if (typeof BDC_TEST_UNLOCKS !== 'undefined') Object.keys(BDC_TEST_UNLOCKS).forEach(p => BDC_TEST_UNLOCKS[p].forEach(id => add(p, id.replace(/^bg:/, ''))));
     const wsh = (s, ns) => { if (!s) return; const c = {}; (ns || []).forEach(n => (n.r || []).forEach(r => { c[r.p] = (c[r.p] || 0) + 1; })); Object.keys(c).forEach(p => { if (c[p] >= 3) add(p, 'wash' + s); }); };
     Object.keys(H).forEach(k => wsh(H[k].seasonNo, H[k].nights)); wsh(L.seasonNo, (L.nights || []).slice(0, N)); }
@@ -2503,18 +2228,6 @@ function czBgInner(k, name, sn) { const n = ++CZ_N, R = czRng(czHash(name + k));
     const tube = (d, c, cls = '') => `<path class="ne ${cls}" d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 1.5px ${c}) drop-shadow(0 0 5px ${c})"/>`;
     return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><rect width="100" height="140" fill="#1a0f0d"/>${br}<rect width="100" height="140" fill="#000" opacity=".45"/>${tube('M12 26a10 10 0 1 0 0.1 0Z M12 31a5 5 0 1 0 0.1 0Z', '#ff3dbe')}${tube('M6 36l12-12', '#ff3dbe', 'fk')}${tube('M70 18l14 0M70 18l0 14M84 18l-14 14', '#3df5ff')}${tube('M8 70q6-8 12 0t12 0', '#fff23d', 'fk2')}${tube('M74 64l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z', '#3dff8b')}${tube('M10 112h22M10 118h16', '#ff8a3d')}${tube('M68 108q10-10 20 0q-10 10-20 0z', '#ff3dbe')}</svg>`; }
   if (k === 'wanted') { return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><defs><filter id="wnt${n}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="${n % 30}"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 0"/></filter><radialGradient id="wnv${n}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#e9d3a4"/><stop offset="1" stop-color="#9c7440"/></radialGradient></defs><rect width="100" height="140" fill="#5a3a1c"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 20}" width="19.6" height="140" fill="#${['6b4423', '5e3a1d', '734a26', '603d1e', '6a4322'][i]}"/>`).join('')}<path d="M6 4L94 3L95 30L96 70L94 120L95 137L5 136L4 90L6 50Z" fill="url(#wnv${n})"/><path d="M6 4L94 3L95 30L96 70L94 120L95 137L5 136L4 90L6 50Z" filter="url(#wnt${n})"/><circle cx="50" cy="6" r="1.6" fill="#555"/><g font-family="Rye,'Rockwell Extra Bold','Georgia',serif" font-weight="900" text-anchor="middle" fill="#3a2410"><text x="50" y="19" font-size="15" letter-spacing=".5">WANTED</text><text x="50" y="26" font-size="4.2" letter-spacing="1.2">FOR CRIMES AGAINST THE OCHE</text><text x="50" y="128" font-size="7" letter-spacing=".8">$180 REWARD</text><text transform="translate(13 76) rotate(-90)" font-size="10" letter-spacing="1">WANTED</text><text transform="translate(88 76) rotate(90)" font-size="6" letter-spacing="1">DEAD OR ALIVE</text></g><path d="M12 29h76M12 121h76" stroke="#3a2410" stroke-width=".5"/></svg>`; }
-  if (k === 'baddy') {
-    /* three layers of neon dollars drifting up at different speeds (depth), the front ones breathing in size and glow; they also slide with the card when it's tilted */
-    const layer = (cls, n, size, sz) => { let d = ''; for (let i = 0; i < n; i++) { const x = (R() * 100).toFixed(1), y = (R() * 140).toFixed(1), s = (size * (.8 + R() * .5)).toFixed(1), r = ((R() - .5) * 30).toFixed(0), dl = (R() * 7).toFixed(1), du = (4 + R() * 5).toFixed(1);
-        const g = `<text x="${x}" y="${y}" font-size="${s}" transform="rotate(${r} ${x} ${y})"${sz ? ` class="bd-s" style="animation-delay:-${dl}s;animation-duration:${du}s"` : ''}>$</text>`; d += g + g.replace(`y="${y}"`, `y="${(+y + 140).toFixed(1)}"`).replace(`${x} ${y})`, `${x} ${(+y + 140).toFixed(1)})`); }
-      return `<g class="bd-p ${cls}"><g class="bd-m">${d}</g></g>`; };
-    return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="czbd${n}" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#11481a"/><stop offset=".55" stop-color="#05210b"/><stop offset="1" stop-color="#010803"/></radialGradient>
-<radialGradient id="czbh${n}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#39FF14" stop-opacity=".55"/><stop offset="1" stop-color="#39FF14" stop-opacity="0"/></radialGradient>
-<linearGradient id="czbs${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9ffd0" stop-opacity="0"/><stop offset=".5" stop-color="#d9ffd0" stop-opacity=".28"/><stop offset="1" stop-color="#d9ffd0" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="100" height="140" fill="url(#czbd${n})"/><ellipse class="bd-h" cx="50" cy="62" rx="62" ry="58" fill="url(#czbh${n})"/>
-<g fill="#39FF14" font-family="Kanit,sans-serif" font-weight="900" text-anchor="middle"><g class="bd-1" opacity=".3">${layer('bd-l1', 22, 7)}</g><g class="bd-2" opacity=".75">${layer('bd-l2', 12, 12)}</g><g class="bd-3">${layer('bd-l3', 6, 21, 1)}</g></g>
-<g transform="skewX(-18)"><rect class="bd-sh" x="0" y="-10" width="26" height="160" fill="url(#czbs${n})"/></g></svg>`; }
   if (k === 'mat') {
     /* cork beer mat: ring stains top left and centre right, an ashtray and a set of darts poking in at the top right */
     const ring = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5e3a1c" stroke-opacity=".42" stroke-width="2.6"/><circle cx="${cx + 1.6}" cy="${cy + .8}" r="${r - 1.2}" fill="none" stroke="#5e3a1c" stroke-opacity=".2" stroke-width="1.1"/><path d="M${cx - r * .7} ${cy + r * .72}a${r} ${r} 0 0 0 ${r * 1.1} ${r * .3}" fill="none" stroke="#5e3a1c" stroke-opacity=".25" stroke-width="3.4"/>`;
@@ -2793,7 +2506,7 @@ function nights() {
 <div class="rs-top" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px">${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
 <div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}${(() => { const w = (cur.r.find(r => r.f === 1) || {}).p; return w && innerWidth > 1000 ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner` }), Math.round(Math.min(340, Math.max(250, innerWidth * .2))), { pop: true, delay: 120 })}</div>` : ''; })()}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
-${bookieLine(sel)}</div></div><div class="wk-full"><div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
+</div></div><div class="wk-full"><div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
 }
 function compare() {
   const names = standings.map(x => x.name);
@@ -2930,208 +2643,29 @@ function wsFit(root) {
   new MutationObserver(m => { if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.ws') || n.querySelector && n.querySelector('.ws'))))) go(); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener('resize', go); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); })();
 
-/* ===== The Oracle, the Bookie and Rivalries (build/oracle.js, injected by polish.py) =====
-   One model drives the Oracle and the Bookie:
-   - who turns up in a simulated week: each player's attendance over their last 8 weeks (smoothed)
-   - finishing order among those who turn up: drawn from power ratings (Plackett-Luce, weight 10^(rating/400))
-   - points: the season's own points table, plus the top score bonus to one player who turned up
-   The random numbers are seeded, so the same data always gives the same odds (no flicker on reload). */
-const ORC_PTS = () => { const d = [5, 3, 2, 1, 1, 1]; return d.map((v, i) => { const x = (L.points || [])[i]; return x == null || x === '' || isNaN(+x) ? v : +x; }); };
-function orcRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* ===== Rivalries on the Compare tab (build/rivals.js, injected by polish.py) ===== */
 /* every week ever played, oldest first, names merged (Will = Willy) */
-const ORC_TL = (() => { const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+const RV_TL = (() => { const hs = Object.values(L.history || {}).filter(h => h && Array.isArray(h.nights) && h.nights.some(n => n.r)).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
   const has = hs.some(h => h.seasonNo === L.seasonNo || h.name === SEASON); const out = [];
   hs.forEach(h => h.nights.slice().sort((a, b) => a.n - b.n).forEach(n => out.push({ s: h.seasonNo, n: n.n, r: (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: +r.f })) })));
   if (!has) L.nights.forEach(n => out.push({ s: L.seasonNo, n: n.n, r: n.r.map(r => ({ p: PWR_AKA[r.p] || r.p, f: +r.f })) }));
   return out; })();
-const orcKey = p => PWR_AKA[p] || p;
-/* the model at the end of week k of this season (k = N is now) */
-function orcModel(k) { k = k == null ? N : k;
-  let ps = k ? tableAt(k).map(s => s.name) : [];
-  if (!ps.length) { const seen = {}; ORC_TL.slice(-8).forEach(w => w.r.forEach(r => seen[r.p] = 1)); ps = Object.keys(seen); }
-  if (ps.length < 2) return null;
-  const upto = k >= N ? ORC_TL.length : ORC_TL.length - (N - k), past = ORC_TL.slice(0, upto), win = past.slice(-8);
-  const rate = k >= N || typeof PWR_WEEKS === 'undefined' || !PWR_WEEKS[k - 1] ? (p => PWR[p] ? PWR[p].r : 1000) : (p => { const v = PWR_WEEKS[k - 1][orcKey(p)]; return v == null ? 1000 : v; });
-  const cur = {}; if (k) tableAt(k).forEach(s => cur[s.name] = s.pts);
-  const M = { ps, k, left: Math.max(0, (L.total || k) - k), pts: ORC_PTS() };
-  M.att = ps.map(p => { const c = win.filter(w => w.r.some(r => r.p === orcKey(p))).length; return Math.min(.97, Math.max(.06, (c + .6) / (win.length + 1.2))); });
-  M.w = ps.map(p => Math.pow(10, rate(p) / 400)); M.r = ps.map(p => Math.round(rate(p))); M.cur = ps.map(p => cur[p] || 0);
-  return M; }
-/* run the simulation: weeks to play, forced week winners { weekIndex: playerIndex } */
-function orcRun(M, weeks, forced, sims, seed) {
-  const n = M.ps.length, rng = orcRng(seed), pt = M.pts, title = new Float64Array(n), pos = M.ps.map(() => new Float64Array(n)), last = new Float64Array(n), top3 = new Float64Array(n), win1 = new Float64Array(n), show = new Float64Array(n), exa = {};
-  let leadOut = 0, leadOutSkip = 0, poff = 0; const lead = M.cur.indexOf(Math.max(...M.cur)), tot = new Float64Array(n), key = new Float64Array(n), idx = []; for (let i = 0; i < n; i++) idx.push(i);
-  for (let s = 0; s < sims; s++) { for (let i = 0; i < n; i++) tot[i] = M.cur[i]; let leadSkip = false;
-    for (let k = 0; k < weeks; k++) { const f = forced && forced[k] != null ? forced[k] : -1, here = [];
-      for (let i = 0; i < n; i++) if (i === f || rng() < M.att[i]) { here.push(i); key[i] = i === f ? -1 : -Math.log(rng() || 1e-12) / M.w[i]; }
-      if (k === 0) here.forEach(i => show[i]++);
-      if (!here.includes(lead)) leadSkip = true;
-      if (!here.length) continue;
-      here.sort((a, b) => key[a] - key[b]);
-      here.forEach((i, j) => tot[i] += j < 3 ? pt[j] : pt[3]);
-      if (here.length > 1) { let tb = -1, tk = 1e18; for (const i of here) { const v = -Math.log(rng() || 1e-12) / M.w[i]; if (v < tk) { tk = v; tb = i; } } tot[tb] += pt[4]; }
-      if (k === 0 && weeks >= 1) { win1[here[0]]++; here.slice(0, 3).forEach(i => top3[i]++); if (here.length > 2) last[here[here.length - 1]]++; if (here.length > 1) { const e = here[0] + '>' + here[1]; exa[e] = (exa[e] || 0) + 1; } } }
-    /* final order; a tie at the top is a play-off, decided by strength */
-    for (let i = 0; i < n; i++) key[i] = Math.log(rng() || 1e-12) / M.w[i];
-    idx.sort((a, b) => tot[b] - tot[a] || key[b] - key[a]);
-    if (n > 1 && tot[idx[0]] === tot[idx[1]]) poff++;
-    title[idx[0]]++; idx.forEach((i, j) => pos[i][j]++);
-    if (idx[0] !== lead) { leadOut++; if (leadSkip) leadOutSkip++; } }
-  const d = v => Array.from(v, x => x / sims);
-  return { title: d(title), pos: pos.map(d), last: d(last), top3: d(top3), win1: d(win1), show: d(show), exa, sims, lead, leadOut: leadOut / sims, leadOutSkip: leadOut ? leadOutSkip / leadOut : 0, poff: poff / sims }; }
-const orcSims = (M, w) => Math.max(2000, Math.min(4000, Math.round(400000 / Math.max(1, w * M.ps.length) / 1000) * 1000));
-const orcPct = v => v >= .995 && v < 1 ? '>99%' : v < .001 ? '<0.1%' : v < .1 && v > 0 ? (v * 100).toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v * 100) + '%';
-/* mathematically out: can't reach the leader even winning every remaining week with every bonus */
-function orcOut(M) { const best = M.pts[0] + M.pts[4] + M.pts[5], top = Math.max(...M.cur); return M.cur.map(c => c + M.left * best < top); }
-
-/* ---------- The Oracle (Home) ---------- */
-let ORC_BASE = null;
-/* ---------- The Bookie (Home) ---------- */
-const ORC_LAD = [[1, 20], [1, 12], [1, 8], [1, 6], [1, 5], [1, 4], [2, 7], [1, 3], [2, 5], [4, 9], [1, 2], [4, 7], [8, 13], [4, 6], [8, 11], [4, 5], [5, 6], [10, 11], [1, 1], [11, 10], [6, 5], [5, 4], [11, 8], [6, 4], [13, 8], [7, 4], [15, 8], [2, 1], [9, 4], [5, 2], [11, 4], [3, 1], [10, 3], [7, 2], [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2], [8, 1], [9, 1], [10, 1], [12, 1], [14, 1], [16, 1], [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [80, 1], [100, 1], [150, 1], [250, 1], [500, 1]];
-/* a probability -> bookie odds (with the house's cut, always rounded in the house's favour) */
-function orcOdds(p) { const q = Math.min(.96, p * 1.16 + .004), dec = 1 / q; let best = ORC_LAD[0]; for (const f of ORC_LAD) { if (f[0] / f[1] + 1 <= dec) best = f; else break; } return best; }
-const orcOf = f => f[0] === f[1] ? 'Evens' : f[0] + '/' + f[1], orcDec = f => f[0] / f[1] + 1;
-/* the slip is the same all week (same data, same seed), so it's worked out once and kept */
-function bookieHTML() {
-  const key = 'bp4:' + SEASON + ':' + N + ':' + L.total + ':' + JSON.stringify(L.nights[N - 1] || {}).length + ':' + ((L.nights[N - 1] || {}).bets || []).length;
-  if (bookieHTML.memo && bookieHTML.memo[0] === key) return bookieHTML.memo[1];
-  try { const c = JSON.parse(localStorage.getItem('bdc_slip') || 'null'); if (c && c.k === key) { bookieHTML.memo = [key, c.h]; return c.h; } } catch (_) {}
-  const h = bookieHTML0(); bookieHTML.memo = [key, h]; try { localStorage.setItem('bdc_slip', JSON.stringify({ k: key, h })); } catch (_) {}
-  return h;
-}
-function bookieHTML0() {
-  if (N >= (L.total || 99) && N) return '';
-  const M = orcModel(); if (!M) return '';
-  const R = orcRun(M, 1, null, 4000, 104729 * (N + 1) + 3), wkN = N + 1, rnd = orcRng(31337 * (N + 1));
-  /* last week's prices, to show who's shortened and who's drifted */
-  const P0 = N > 1 ? orcModel(N - 1) : null, R0 = P0 ? orcRun(P0, 1, null, 4000, 104729 * N + 3) : null;
-  const ord = M.ps.map((p, i) => i).sort((a, b) => R.win1[b] - R.win1[a]).filter(i => R.win1[i] > .0005).slice(0, 7);
-  const mv = i => { if (!R0) return ''; const j = P0.ps.indexOf(M.ps[i]); if (j < 0 || R0.win1[j] < .0005) return ''; const a = orcOdds(R0.win1[j]), b = orcOdds(R.win1[i]); if (orcOf(a) === orcOf(b)) return '';
-    return orcDec(b) < orcDec(a) ? `<em class="bet-in" title="Shortened from ${orcOf(a)}">in from ${orcOf(a)}</em>` : `<em class="bet-out" title="Drifted from ${orcOf(a)}">out from ${orcOf(a)}</em>`; };
-  const win = ord.map((i, j) => `<div class="bet-r${j === 0 ? ' fav' : ''}" data-mk="win:${esc(M.ps[i])}"><span class="bet-n">${esc(M.ps[i])}${j === 0 ? '<small>Favourite</small>' : ''}${mv(i)}</span><b class="bet-o">${orcOf(orcOdds(R.win1[i]))}</b></div>`).join('');
-  /* more week markets: top 3, win both games, win with a 40+ checkout, win via a bull-off (rates from this season's game log when there's enough) */
-  const W0 = L.nights.slice(0, N), wOf = w => (w.r.find(r => r.f === 1) || {}).p, clampR = v => Math.min(.95, Math.max(.05, v));
-  const gm = W0.filter(w => (w.games || []).some(g => /main|side/i.test(g.t)));
-  const rate = (f, d) => { const xs = gm.map(f).filter(v => v != null); return xs.length >= 4 ? clampR(xs.filter(Boolean).length / xs.length) : d; };
-  const pBoth = rate(w => { const ws = wOf(w), gs = w.games.filter(g => /main|side/i.test(g.t)); return ws && gs.length ? gs.every(g => g.w === ws) : null; }, .4);
-  const pTb = rate(w => w.games.some(g => /tie/i.test(g.t) && /1/.test(String(g.tb || ''))), .2);
-  const coW = W0.map(w => w.r.find(r => r.f === 1)).filter(r => r && r.co > 0), pCo = coW.length >= 4 ? clampR(coW.filter(r => r.co >= 40).length / coW.length) : .45;
-  const grp = (h, sub, rows) => rows ? `<div class="bet-grp" data-h="${esc(h)}" data-sub="${esc(sub)}">${rows}</div>` : '';
-  const gRow = (i, code, lbl, p) => `<div class="bet-r" data-mk="${code}:${esc(M.ps[i])}" data-lbl="${esc(lbl)}"><span class="bet-n">${esc(M.ps[i])}</span><b class="bet-o">${orcOf(orcOdds(p))}</b></div>`;
-  const top6 = M.ps.map((p, i) => i).sort((a, b) => R.top3[b] - R.top3[a]).filter(i => R.top3[i] > .01).slice(0, 6), top5 = ord.slice(0, 5);
-  const groups = grp('Top 3 finish', `Finish 1st, 2nd or 3rd in week ${wkN}`, top6.map(i => gRow(i, 'top3', `${M.ps[i]} to finish top 3 in week ${wkN}`, R.top3[i])).join(''))
-    + grp('Win both games', `Win the week by winning the main game and the side game`, top5.map(i => gRow(i, 'both', `${M.ps[i]} to win both games in week ${wkN}`, R.win1[i] * pBoth)).join(''))
-    + grp('Win with a 40+ checkout', `Win the week and hit a checkout of 40 or more`, top5.map(i => gRow(i, 'co40', `${M.ps[i]} to win week ${wkN} with a 40+ checkout`, R.win1[i] * pCo)).join(''))
-    + grp('Win via a bull-off', `Win the week in a tiebreak for 1st`, top5.map(i => gRow(i, 'tbw', `${M.ps[i]} to win week ${wkN} via a bull-off`, R.win1[i] * pTb)).join(''));
-  /* specials, worked out from the data */
-  const sp = [], pick = a => a[Math.floor(rnd() * a.length)];
-  /* only outcomes that really exist in this league: a week has a 1st, 2nd and 3rd, everyone else just gets a point */
-  const used = new Set(), pod = p => { for (let k = N - 1; k >= 0; k--) { const r = L.nights[k].r.find(x => x.p === p); if (r && r.f <= 3) return N - 1 - k; } return null; };
-  const fav = ord[0];
-  if (fav != null && 1 - R.top3[fav] > .03) { sp.push([`${M.ps[fav]} to miss the top 3`, 1 - R.top3[fav], 'Shock', `miss3:${M.ps[fav]}`]); used.add(M.ps[fav]); }
-  const dry = M.ps.map((p, i) => ({ i, d: pod(p) })).filter(x => !used.has(M.ps[x.i]) && M.att[x.i] > .35 && (x.d === null ? N >= 4 : x.d >= 4) && R.top3[x.i] > .02).sort((a, b) => (b.d === null ? 999 : b.d) - (a.d === null ? 999 : a.d))[0];
-  if (dry) { sp.push([`${M.ps[dry.i]} to finish top 3 ${dry.d === null ? 'for the first time this season' : `for the first time in ${dry.d} weeks`}`, R.top3[dry.i], 'Drought', `top3:${M.ps[dry.i]}`]); used.add(M.ps[dry.i]); }
-  const streak = p => { let c = 0; for (let i = ORC_TL.length - 1; i >= 0; i--) { if (ORC_TL[i].r.some(r => r.p === orcKey(p))) c++; else break; } return c; };
-  const iron = M.ps.map((p, i) => i).sort((a, b) => streak(M.ps[b]) - streak(M.ps[a])).find(i => !used.has(M.ps[i])); if (iron != null && streak(M.ps[iron]) >= 3) { sp.push([`${M.ps[iron]} to turn up again (${streak(M.ps[iron])} weeks in a row)`, R.show[iron], 'Iron man', `show:${M.ps[iron]}`]); used.add(M.ps[iron]); }
-  const ghost = M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] < .45).sort((a, b) => M.att[a] - M.att[b])[0]; if (ghost != null) sp.push([`${M.ps[ghost]} to actually turn up`, R.show[ghost], 'Rare sighting', `show:${M.ps[ghost]}`]);
-  const ex = Object.entries(R.exa).sort((a, b) => b[1] - a[1])[0]; if (ex) { const [a, b] = ex[0].split('>').map(Number); sp.push([`${M.ps[a]} 1st, ${M.ps[b]} 2nd`, ex[1] / R.sims, 'Exacta', `exa:${M.ps[a]}>${M.ps[b]}`]); }
-  /* more real markets, all settled by the script (so they can go in accas) */
-  Object.entries(R.exa).sort((a, b) => b[1] - a[1]).slice(1, 3).forEach(([k2, v]) => { const [a, b] = k2.split('>').map(Number); if (v / R.sims > .01) sp.push([`${M.ps[a]} 1st, ${M.ps[b]} 2nd`, v / R.sims, 'Exacta', `exa:${M.ps[a]}>${M.ps[b]}`]); });
-  { const f2 = ord[1]; if (f2 != null && !used.has(M.ps[f2]) && 1 - R.top3[f2] > .03) { sp.push([`${M.ps[f2]} to miss the top 3`, 1 - R.top3[f2], 'Shock', `miss3:${M.ps[f2]}`]); used.add(M.ps[f2]); } }
-  M.ps.map((p, i) => ({ i, q: R.show[i] * (1 - R.top3[i]) })).filter(x => !used.has(M.ps[x.i]) && x.q > .15 && x.q < .9).sort((a, b) => b.q - a.q).slice(0, 2).forEach(x => { sp.push([`${M.ps[x.i]} to score just one point`, x.q, 'One-pointer', `onept:${M.ps[x.i]}`]); used.add(M.ps[x.i]); });
-  M.ps.map((p, i) => i).filter(i => !used.has(M.ps[i]) && M.att[i] >= .45 && M.att[i] <= .85).sort((a, b) => M.att[b] - M.att[a]).slice(0, 2).forEach(i => { sp.push([`${M.ps[i]} to turn up`, R.show[i], 'Turn up', `show:${M.ps[i]}`]); used.add(M.ps[i]); });
-  M.ps.map((p, i) => i).sort((a, b) => R.top3[b] - R.top3[a]).filter(i => R.top3[i] > .02 && R.top3[i] < .97 && !used.has(M.ps[i])).slice(0, 2).forEach(i => sp.push([`${M.ps[i]} to finish top 3`, R.top3[i], 'Podium', `top3:${M.ps[i]}`]));
-  if (N && M.left && !ORC_BASE) ORC_BASE = orcRun(M, M.left, null, orcSims(M, M.left), 7919 * N + 17);
-  /* season markets, from the full-season simulation (only outcomes that can still happen) */
-  const B = ORC_BASE, out = orcOut(M);
-  if (B && N && M.left) {
-    const t = M.ps.map((p, i) => i).sort((x, y) => B.title[y] - B.title[x]);
-    const ch = t.find(i => B.title[i] > .004 && B.title[i] < .5 && !out[i]);
-    if (ch != null) sp.push([`${M.ps[ch]} to win ${SEASON}`, B.title[ch], 'Outright', `title:${M.ps[ch]}`]);
-    else if (B.title[t[0]] > .5) sp.push([`${M.ps[t[0]]} to win ${SEASON}`, B.title[t[0]], 'Outright', `title:${M.ps[t[0]]}`]);
-    t.filter(i => i !== ch && B.title[i] > .004 && B.title[i] < .97 && !out[i]).slice(0, 2).forEach(i => sp.push([`${M.ps[i]} to win ${SEASON}`, B.title[i], 'Outright', `title:${M.ps[i]}`]));
-    if (B.poff > .004) sp.push(['The title to be settled by a play-off', B.poff, 'Play-off', 'poff']);
-    /* the race for 3rd: the most open position that isn't settled */
-    const br = M.ps.map((p, i) => i).filter(i => B.pos[i][2] > .08 && B.pos[i][2] < .85).sort((x, y) => B.pos[y][2] - B.pos[x][2]);
-    if (br.length > 1) sp.push([`${M.ps[br[1]]} to finish 3rd in the season`, B.pos[br[1]][2], 'Bronze', `bronze:${M.ps[br[1]]}`]);
-  }
-  /* turnout over/under, a first-time winner, 1st decided by a bull-off */
-  { let dist = [1]; R.show.forEach(q => { const nd = new Array(dist.length + 1).fill(0); dist.forEach((v, k) => { nd[k] += v * (1 - q); nd[k + 1] += v * q; }); dist = nd; });
-    const mean = R.show.reduce((a, q) => a + q, 0), line = Math.max(2, Math.round(mean) + (mean % 1 >= .5 ? 0 : 1)), over = dist.slice(line).reduce((a, v) => a + v, 0);
-    if (over > .03 && over < .97) { sp.push([`${line} or more players to turn up`, over, 'Turnout', `att:${line}`]); sp.push([`Fewer than ${line} players to turn up`, 1 - over, 'Turnout', `attu:${line}`]); } }
-  { const won = new Set(W0.flatMap(w => w.r.filter(r => r.f === 1).map(r => r.p))), pf = M.ps.reduce((a, p, i) => a + (won.has(p) ? 0 : R.win1[i]), 0);
-    if (W0.length >= 4 && pf > .01 && pf < .97) sp.push(['A first-time week winner this season', pf, 'Fresh face', 'fresh']); }
-  sp.push(['First place to be decided by a bull-off', pTb, 'Bull-off', 'tb1']);
-  /* a "bet" the maths has already ruled out, priced accordingly */
-  const dead = M.ps.map((p, i) => i).filter(i => out[i]).sort((x, y) => M.cur[x] - M.cur[y])[0];
-  const miracle = dead != null ? [`${M.ps[dead]} to win ${SEASON}`, M.cur[dead] <= 5 ? '10,000/1' : '5,000/1', 'Miracle', `title:${M.ps[dead]}`] : null;
-  /* house jokes: named after whoever's likely to be there */
-  const at = n => M.ps.includes(n) && M.att[M.ps.indexOf(n)] > .3, rp = () => pick(M.ps.filter((p, i) => M.att[i] > .3));
-  const nov = [
-    at('Darren') ? ['Darren to miss the board completely', [4, 9]] : null,
-    at('Mike') ? ['Mike to fail to hit the bull in a bull-off', [8, 13]] : null,
-    at('Willy') ? ['Willy to order the wrong drink', [2, 7]] : null,
-    at('Barry') ? ['Barry to leave a double he then misses', [1, 5]] : null,
-    at('Eddie') ? ['Eddie to mention his lead before the first dart', [1, 10]] : null,
-    [`${rp()} to blame the dartboard`, [1, 20]], ['Anyone to buy a pie', [66, 1]], ['A dart to hit the floor', [1, 4]],
-    at('Ed') ? ['Ed to say "one more game" after the last game', [1, 6]] : null,
-    at('Alan') ? ['Alan to ask what the score is', [1, 3]] : null,
-    at('Jai') ? ['Jai to celebrate before the last dart lands', [7, 4]] : null,
-    at('Dunky') ? ['Dunky to turn up with new darts', [3, 1]] : null,
-    ['A dart to bounce out', [1, 6]], ['Someone to hit the wrong double and celebrate anyway', [5, 2]],
-    ['An argument about the chalkboard maths', [4, 6]], ['Someone to arrive after the first game has started', [4, 7]],
-    ['Nobody to hit a bull all week', [9, 1]], ['The board to be called wonky', [1, 8]],
-    ['Someone to ask how Killer works. Again.', [1, 33]], ['The side game to take longer than the main game', [4, 6]]].filter(Boolean);
-  /* procedural bets from the season so far: funny on top, priced from real numbers underneath */
-  const auto = [], W = L.nights.slice(0, N), lastW = W[W.length - 1];
-  if (lastW && N) {
-    /* the one-point club: longest current run of exactly 1 point */
-    const ones = M.ps.map((p, i) => { let c = 0; for (let k = W.length - 1; k >= 0; k--) { const r = W[k].r.find(x => x.p === p); if (!r) continue; if (r.tot === 1) c++; else break; } return { i, c }; }).sort((a, b) => b.c - a.c)[0];
-    if (ones && ones.c >= 3) auto.push([`${M.ps[ones.i]} to score exactly one point for the ${ordn(ones.c + 1)} week running`, orcOf(orcOdds(Math.max(.02, R.show[ones.i] * (1 - R.top3[ones.i]) * .85))), `onept:${M.ps[ones.i]}`]);
-    /* the ghost: longest gone */
-    const gone = M.ps.map((p, i) => { let k = W.length - 1; while (k >= 0 && !W[k].r.some(x => x.p === p)) k--; return { i, gap: W.length - 1 - k, at: k >= 0 ? W[k].n : null }; }).filter(x => x.gap >= 4 && x.at).sort((a, b) => b.gap - a.gap)[0];
-    if (gone) auto.push([`${M.ps[gone.i]} to turn up (last seen week ${gone.at})`, orcOf(orcOdds(Math.max(.01, R.show[gone.i]))), `show:${M.ps[gone.i]}`]);
-    /* back-to-back: last week's winner to do it again */
-    const lw = (lastW.r.find(x => x.f === 1) || {}).p, li = M.ps.indexOf(lw);
-    if (li > -1) auto.push([`${lw} to win back-to-back weeks`, orcOf(orcOdds(R.win1[li])), `win:${lw}`]);
-    /* top score to beat: how often this season's weeks went higher */
-    const tvs = W.map(w => +w.tv).filter(v => v > 0), tv = +lastW.tv;
-    if (tv && tvs.length >= 4) { const hi = tvs.filter(v => v > tv).length / tvs.length; auto.push([`Anyone to beat last week's top score of ${tv}`, orcOf(orcOdds(Math.max(.02, Math.min(.95, hi)))), `beat:${tv}`]); }
-    /* 180s are rare in this league; price it from the season's tally */
-    const n180 = W.reduce((a, w) => a + w.r.reduce((b, r) => b + (+r.t180 || 0), 0), 0);
-    auto.push([n180 ? 'Anyone to hit a 180' : 'Anyone to hit the first 180 of the season', n180 ? orcOf(orcOdds(Math.min(.9, n180 / W.length))) : '50/1', '180']);
-  }
-  /* this week's topical bets, written with the results (Weeks tab, Bookie specials: one "bet | odds" per line) */
-  const top = ((L.nights[N - 1] || {}).bets || []).map(([t, o, c]) => [t, o, c || '']);
-  const realX = top.filter(x => x[2]).concat(auto.filter(x => x[2] && x[2] !== 'joke')), jokes = top.filter(x => !x[2]).concat(nov);
-  const PRI = ['Outright', 'Play-off', 'Bronze', 'Shock', 'Exacta', 'Podium', 'Fresh face', 'Bull-off', 'Turnout', 'One-pointer', 'Turn up', 'Drought', 'Iron man', 'Rare sighting'];
-  const SEAS = new Set(['Outright', 'Play-off', 'Bronze', 'Miracle']), scope = k => SEAS.has(k) ? 'Season' : `Week ${wkN}`;
-  const row = (k, t, o, c, mk, warn) => `<div class="bet-s${c ? ' ' + c : ''}" data-mk="${esc(mk || 'joke')}"${warn ? ` data-warn="${esc(warn)}"` : ''}><small class="${SEAS.has(k) ? 'sc-s' : 'sc-w'}">${scope(k)}</small><span>${esc(t)}</span><b class="bet-o">${o}</b></div>`;
-  /* both columns the same length: jokes fill the end, real markets the rest */
-  const real = sp.sort((x, y) => PRI.indexOf(x[2]) - PRI.indexOf(y[2])).map(([t, p, k, mk]) => row(k, t, orcOf(orcOdds(p)), '', mk))
-    .concat(realX.map(([t, f, mk]) => row('Topical', t, typeof f === 'string' ? f : orcOf(f), '', mk)))
-    .concat(miracle ? [row(miracle[2], miracle[0], miracle[1], '', miracle[3], 'Mathematically impossible. Your Baddy Bucks, your funeral.')] : []);
-  const seenT = new Set(), spec = real.filter(h => { const k = h.replace(/<b class="bet-o">.*$/, ''); if (seenT.has(k)) return false; seenT.add(k); return true; }).join('');
-  const jk = jokes.map(([t, f]) => row('Novelty', t, typeof f === 'string' ? f : orcOf(f), 'nov', 'joke')).join('');
-  return `<section class="bet" id="bookie"><div class="bet-hd"><div><h2 class="pg-t wk-t">Baddy Power</h2><div class="kick" style="margin-top:10px">Week ${wkN} prices · ${M.ps.length} runners</div></div><div class="bet-stamp" aria-hidden="true">UN<br>LICENSED</div></div>
-<div class="bet-g"><div class="bet-m"><h3>To win week ${wkN}</h3><div class="bet-l">${win}</div></div>${groups}<div class="bet-m"><h3>Specials</h3><div class="bet-sl">${spec}</div></div><div class="bet-m"><h3>Off the board</h3><div class="bet-jl">${jk}</div></div></div>
-<p class="bet-small">For entertainment only. No money changes hands. Dignity, however, is fair game.</p></section>`; }
-
+const rvKey = p => PWR_AKA[p] || p;
 /* ---------- Rivalries (Compare) ---------- */
 function rivalsHTML() {
   const ps = standings.map(s => s.name); if (ps.length < 3) return '';
-  const meet = (a, b, tl) => { let w = 0, l = 0; const seq = []; tl.forEach(x => { const ra = x.r.find(r => r.p === orcKey(a)), rb = x.r.find(r => r.p === orcKey(b)); if (!ra || !rb || ra.f === rb.f) return; if (ra.f < rb.f) { w++; seq.push(1); } else { l++; seq.push(-1); } }); return { w, l, m: w + l, seq }; };
+  const meet = (a, b, tl) => { let w = 0, l = 0; const seq = []; tl.forEach(x => { const ra = x.r.find(r => r.p === rvKey(a)), rb = x.r.find(r => r.p === rvKey(b)); if (!ra || !rb || ra.f === rb.f) return; if (ra.f < rb.f) { w++; seq.push(1); } else { l++; seq.push(-1); } }); return { w, l, m: w + l, seq }; };
   /* who owns who: all-time grid */
-  const cell = (a, b) => { if (a === b) return '<i class="me"></i>'; const x = meet(a, b, ORC_TL); if (!x.m) return '<i class="nm">–</i>';
+  const cell = (a, b) => { if (a === b) return '<i class="me"></i>'; const x = meet(a, b, RV_TL); if (!x.m) return '<i class="nm">–</i>';
     const v = (x.w - x.l) / x.m * Math.min(1, x.m / 8); return `<i data-rv-a="${esc(a)}" data-rv-b="${esc(b)}" role="button" tabindex="0" title="${esc(a)} v ${esc(b)}: ${x.w}–${x.l} all-time" class="${v > .05 ? 'up' : v < -.05 ? 'dn' : 'ev'}" style="--v:${Math.min(1, Math.abs(v) * 1.4).toFixed(2)}">${x.w}–${x.l}</i>`; };
   const grid = `<div class="rvl-sc"><div class="rvl-g" style="--n:${ps.length}" role="table" aria-label="All-time head-to-heads: row player's record against column player"><div class="rvl-r hd" role="row"><span></span>${ps.map(p => `<b role="columnheader" title="${esc(p)}">${esc(p.slice(0, 3))}</b>`).join('')}</div>
 ${ps.map(a => `<div class="rvl-r" role="row"><span role="rowheader">${esc(a)}</span>${ps.map(b => cell(a, b)).join('')}</div>`).join('')}</div></div>`;
   /* rivalry of the season: lots of meetings, close record, lead changing hands */
-  const cur = ORC_TL.filter(x => x.s === L.seasonNo); let best = null, one = null;
+  const cur = RV_TL.filter(x => x.s === L.seasonNo); let best = null, one = null;
   for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const x = meet(ps[i], ps[j], cur); if (x.m < 4) continue;
     let run = 0, ch = 0, sg = 0; x.seq.forEach(v => { run += v; const s2 = Math.sign(run); if (s2 && sg && s2 !== sg) ch++; if (s2) sg = s2; });
     const sc = x.m * (1 - Math.abs(x.w - x.l) / x.m) + ch * 1.5; if (!best || sc > best.sc) best = { a: ps[i], b: ps[j], ...x, ch, sc };
-    const al = meet(ps[i], ps[j], ORC_TL); if (al.m >= 8) { const d = Math.abs(al.w - al.l) / al.m; if (!one || d > one.d || (d === one.d && al.m > one.m)) one = { a: al.w >= al.l ? ps[i] : ps[j], b: al.w >= al.l ? ps[j] : ps[i], w: Math.max(al.w, al.l), l: Math.min(al.w, al.l), m: al.m, d }; } }
+    const al = meet(ps[i], ps[j], RV_TL); if (al.m >= 8) { const d = Math.abs(al.w - al.l) / al.m; if (!one || d > one.d || (d === one.d && al.m > one.m)) one = { a: al.w >= al.l ? ps[i] : ps[j], b: al.w >= al.l ? ps[j] : ps[i], w: Math.max(al.w, al.l), l: Math.min(al.w, al.l), m: al.m, d }; } }
   let feat = '';
   if (best) { const { a, b, w, l, m, seq, ch } = best, ld = w === l ? null : w > l ? a : b, lw = Math.max(w, l), ll = Math.min(w, l);
     let k = 0; const lastV = seq[seq.length - 1]; for (let i = seq.length - 1; i >= 0 && seq[i] === lastV; i--) k++;
@@ -3151,10 +2685,6 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => { const m = e.target.closest('[data-cmpm]'); if (!m) return; S.met = m.dataset.cmpm === 'met'; render(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.rvl-g i[data-rv-a]')) { e.preventDefault(); e.target.click(); } });
-
-/* ---------- Baddy Power: is betting on? (the page is bp_page.js) ---------- */
-const betOn = () => !(N && N >= (L.total || 99));
-
 
 function histHTML(h, fin) {
   const medal = i => i < 3 ? `<span class="hm hm${i + 1}">${i + 1}</span>` : `<span class="hm">${i + 1}</span>`;
@@ -3218,7 +2748,7 @@ let PLP_FROM = '';
 addEventListener('hashchange', e => { try { const o = new URL(e.oldURL).hash || '#home'; if (!/^#player\//.test(o)) PLP_FROM = o; } catch (_) {} });
 function plpBack() {
   const h = PLP_FROM || '#deck', k = h.replace(/^#/, '').split(/[\/-]/)[0];
-  const nm = { home: 'Home', '': 'Home', nights: 'Results', week: 'Results', deck: 'The Deck', bp: 'BP', rules: 'Rules', archive: 'Archive', compare: 'Compare', wrapped: 'Season wrapped' }[k] || 'Back';
+  const nm = { home: 'Home', '': 'Home', nights: 'Results', week: 'Results', deck: 'The Deck', rules: 'Rules', archive: 'Archive', compare: 'Compare', wrapped: 'Season wrapped' }[k] || 'Back';
   return `<a class="plp-back" href="${esc(h)}">← ${nm}</a>`;
 }
 /* ---------- player pages: #player/NAME (owner request 5 Dec 2026) ---------- */
@@ -3242,7 +2772,7 @@ function playerPage() {
   if (!allPlayerNames().includes(p)) return `<div class="plp">${plpBack()}<h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${typeof punterLine === 'function' ? punterLine(p) : ''}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3257,7 +2787,7 @@ window.addEventListener('hashchange', () => {
    Phone: a snap rail, the centred card big, the rest small and dimmed; starts on the logged-in player. */
 function handHTML() {
   if (typeof standings === 'undefined' || !standings.length) return '';
-  let me = null; try { me = (JSON.parse(localStorage.getItem('bdc_punter') || 'null') || {}).player || null; } catch (_) {}
+  let me = null; try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
   const ph = innerWidth <= 760, n = standings.length;
   // podium in the middle (2 1 3), the rest dealt outwards
   const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right
@@ -3442,36 +2972,13 @@ const BDC_HOOK = (() => { const fns = []; let t = 0;
   addEventListener('hashchange', go); addEventListener('resize', go);
   return { on: f => { fns.push(f); go(); }, go }; })();
 
-/* ---------- Results: week picker, bookie lines; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
+/* ---------- Results: week picker; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
   const chips = Array.from({ length: tot }, (_, i) => i < N
     ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" title="${esc(L.nights[i].head || '')}" aria-label="Week ${L.nights[i].n}: ${esc(L.nights[i].head || '')}">${L.nights[i].n}</button>`
     : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
-}
-const BKFAV = {};
-const BK_LS = () => `bdc_bk2:${String(L.season || SEASON)}:${N}`;
-try { Object.assign(BKFAV, JSON.parse(localStorage.getItem(BK_LS()) || '{}')); } catch (e) {}
-function bookieFav(wi) {
-  if (wi in BKFAV) return BKFAV[wi];
-  setTimeout(() => { try { localStorage.setItem(BK_LS(), JSON.stringify(BKFAV)); } catch (e) {} }, 0);
-  let out = null;
-  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 4000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
-    const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
-  return (BKFAV[wi] = out);
-}
-const finWord = f => f == null ? 'didn’t turn up' : f === 1 ? 'won it' : f === 2 ? 'came 2nd' : f === 3 ? 'came 3rd' : 'missed the podium';
-function bookieLine(wi) {
-  const b = wi > 1 ? bookieFav(wi) : null; if (!b) return '';
-  const ok = b.f === 1;
-  return `<div class="bkl ${ok ? 'bkl-ok' : 'bkl-no'}"><span class="bkl-t">Baddy Power</span><span>Had <b>${esc(b.p)}</b> as favourite at <b>${b.odds}</b>. ${esc(b.p)} ${finWord(b.f)}.</span><span class="bkl-s">${ok ? 'Bookie wins' : 'Bookie loses'}</span></div>`;
-}
-function bookieRecord() {
-  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
-  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
-  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
-  return `<section class="bkr"><div><h2 class="pg-t wk-t">The bookie's record</h2><div class="kick" style="margin-top:10px">How Baddy Power's favourite actually did, ${esc(SEASON)}</div></div><div class="bkr-g"><div><b>${won}<small>/${ws.length}</small></b><span>favourites won</span></div><div><b>${pct}%</b><span>strike rate</span></div><div><b>${pod}</b><span>made the podium</span></div></div><p class="bkr-v">${verdict}</p></section>`;
 }
 function rulesGraphic() {
   const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];
@@ -3521,12 +3028,6 @@ function statsTable() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' || k === 'pos' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
 
-function bookieRecordSlip() {
-  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
-  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
-  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
-  return `<div class="bsr"><div class="bsr-h"><b>The bookie's record</b></div><div class="bsr-g"><div><b>${won}<small>/${ws.length}</small></b><span>Favourites won</span></div><div><b>${pct}%</b><span>Strike rate</span></div><div><b>${pod}</b><span>Made the podium</span></div></div><p class="bsr-v">${verdict}</p></div>`;
-}
 /* ---------- folder tabs: one section, a tab per panel ---------- */
 function folder(id, tabs) {
   const on = (FOLD[id] && tabs.some(t => t[0] === FOLD[id])) ? FOLD[id] : tabs[0][0];
@@ -3638,65 +3139,9 @@ function seasonRecs() {
   window.fanScrollUpdate = update;
 })();
 
-/* ---------- Baddy Power on the rest of the site: countdown, bet of the week, badges ---------- */
-const BET_START = { season: 2, week: 1 };   /* keep in step with BET_START in the Google Script */
-const BP_OPEN = 100, BP_WEEK = 10;
-function bpLive() { const s = L.seasonNo || 1, w = N + 1; return N < (L.total || 99) && (s > BET_START.season || (s === BET_START.season && w >= BET_START.week)); }
-/* 12 noon UK on the Friday of the next week */
-function bpCloses() {
-  const p = s => { const m = String(s || '').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/); if (!m) return null; const mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase()); return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]); };
-  let d = null; const last = L.nights[N - 1];
-  if (last && p(last.date)) d = p(last.date) + 7 * 864e5; else if (!N && p(L.start)) d = p(L.start);
-  if (d == null) { const t = new Date(), add = (5 - t.getUTCDay() + 7) % 7; d = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + add); }
-  const ymd = new Date(d), off = /GMT([+-]\d+)/.exec(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', timeZoneName: 'longOffset' }).format(new Date(d + 12 * 36e5)));
-  return d + 12 * 36e5 - (off ? +off[1] : 0) * 36e5;
-}
-function bpBets() { return (L.bets || []).filter(b => b.s === (L.seasonNo || 1)); }
-function bpBalances() {
-  const s = L.seasonNo || 1, bal = {};
-  Object.keys(ST).forEach(p => { const weeks = L.nights.filter(n => (s > BET_START.season || n.n >= BET_START.week) && n.r.some(r => r.p === p)).length; bal[p] = BP_OPEN + BP_WEEK * weeks; });
-  bpBets().forEach(b => { if (!(b.p in bal)) bal[b.p] = BP_OPEN; bal[b.p] += b.ret - b.stake; });
-  return bal;
-}
-const BP_DEC = o => { o = String(o).replace(/,/g, ''); if (/^evens$/i.test(o)) return 2; const m = o.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : 0; };
-/* badges: earned from this season's bets */
-function bpBadges() {
-  const bets = bpBets(); if (!bets.length) return {};
-  const bal = bpBalances(), out = {}, add = (p, b) => (out[p] = out[p] || []).push(b), who = Object.keys(bal).filter(p => bets.some(b => b.p === p));
-  const rich = who.slice().sort((a, b) => bal[b] - bal[a])[0]; if (rich && bal[rich] > BP_OPEN) add(rich, ['top', 'Top punter']);
-  who.filter(p => bal[p] <= 10).forEach(p => add(p, ['skint', 'Skint']));
-  const lucky = {}; bets.filter(b => b.st === 'Won' && BP_DEC(b.odds) >= 11).forEach(b => lucky[b.p] = 1); Object.keys(lucky).forEach(p => add(p, ['lucky', 'Lucky punter']));
-  const lost = {}; bets.filter(b => b.st === 'Lost').forEach(b => lost[b.p] = (lost[b.p] || 0) + b.stake);
-  const friend = Object.keys(lost).sort((a, b) => lost[b] - lost[a])[0]; if (friend && lost[friend] >= 30) add(friend, ['friend', "Bookie's best friend"]);
-  return out;
-}
-const bpBadgeHTML = p => (bpBadges()[p] || []).map(([k, t]) => `<span class="bpb bpb-${k}">${esc(t)}</span>`).join('');
-function punterLine(p) { if (!bpBets().length || !ST[p]) return ''; const v = bpBalances()[p]; return `<div class="bp-line"><span>Baddy Power</span><b>${Math.ceil(v)} BB</b>${bpBadgeHTML(p)}</div>`; }
-/* bet of the week: the best win from the last week settled, otherwise the boldest open bet */
-function betOfWeek() {
-  const bets = bpBets(); if (!bets.length) return null;
-  const won = bets.filter(b => b.st === 'Won' && b.w === N).sort((a, b) => (b.ret - b.stake) - (a.ret - a.stake))[0];
-  if (won) return { k: `Week ${won.w} bet of the week`, t: `${won.p} turned ${won.stake} BB into ${Math.ceil(won.ret)} on “${won.bet}” (${won.odds})` };
-  const open = bets.filter(b => b.st === 'Open' && b.w === N + 1).sort((a, b) => b.stake * BP_DEC(b.odds) - a.stake * BP_DEC(a.odds))[0];
-  if (open) return { k: 'Boldest bet this week', t: `${open.p} has ${open.stake} BB on “${open.bet}” at ${open.odds}` };
-  return null;
-}
-const bpLeft = ms => { if (ms <= 0) return ''; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3); return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`; };
-/* the Home strip: countdown to 12 noon on Friday + bet of the week; tap to open the slip */
-BDC_HOOK.on(() => {
-  const hero = document.querySelector('#app .hero'); if (!hero || document.querySelector('#app .bp-strip') || typeof N === 'undefined' || !N || !bpLive()) return;
-  const bow = betOfWeek(), el = document.createElement('button'); el.type = 'button'; el.className = 'bp-strip';
-  el.innerHTML = `<span class="bps-l"><small>Baddy Power</small><b class="bps-t"></b></span>${bow ? `<span class="bps-r"><small>${esc(bow.k)}</small><span>${esc(bow.t)}</span></span>` : '<span class="bps-r"><small>Bet of the week</small><span>Nobody brave enough yet. Be the first.</span></span>'}`;
-  el.onclick = () => { location.hash = '#bp'; };
-  hero.after(el);
-  const end = bpCloses(), tick = () => { const t = el.querySelector('.bps-t'); if (!t.isConnected) return clearInterval(iv); const left = end - Date.now(); t.textContent = left > 0 ? `Betting closes in ${bpLeft(left)}` : `Betting's closed. Good luck tonight.`; el.classList.toggle('shut', left <= 0); };
-  const iv = setInterval(tick, 1000); tick();
-});
+/* ---------- small site-wide bits: page fade, Compare inside the Deck, hand-awarded trophies, test unlocks ---------- */
 /* soft fade between pages on phones */
 addEventListener('hashchange', () => { if (innerWidth > 760 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const a = document.getElementById('app'); if (!a) return; a.classList.remove('pg-in'); void a.offsetWidth; a.classList.add('pg-in'); });
-/* the tick: a little confirmation pop (and a tap of vibration where phones allow it) */
-function bdcTick(el) { if (!el) return; const t = document.createElement('i'); t.className = 'bdc-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; el.appendChild(t); setTimeout(() => t.remove(), 1100); try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
-
 /* Compare lives as a tab inside the Deck */
 BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), isD = /^#deck(\/|$)/.test(h);
   if (isC) document.querySelectorAll('#nav a[href="#deck"]:not(.on), #tabbar a[href="#deck"]:not(.on)').forEach(a => a.classList.add('on'));
@@ -3705,18 +3150,6 @@ BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), is
   const d = document.createElement('div'); d.className = 'dk-sw'; d.dataset.k = isC ? 'c' : 'd'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Deck or Compare');
   d.innerHTML = `<a href="#deck"${isD ? ' class="on" aria-current="page"' : ''}>The Deck</a><a href="#compare"${isC ? ' class="on" aria-current="page"' : ''}>Compare</a>`;
   app.prepend(d); });
-
-/* the Baddy trophy: top of the Baddy Power table when a betting season finishes (one per season) */
-function baddyWinners() {
-  if (baddyWinners.memo) return baddyWinners.memo;
-  const H = Object.assign({}, typeof HISTORY !== 'undefined' ? HISTORY || {} : {}, L.history || {}), out = [];
-  Object.keys(H).forEach(k => { const h = H[k], s = h.seasonNo; if (h.status === 'in progress' || !s || s < BET_START.season) return;
-    const bets = (L.bets || []).filter(b => b.s === s); if (!bets.length) return; const bal = {};
-    (h.nights || []).forEach(n => n.r.forEach(r => { if (s > BET_START.season || n.n >= BET_START.week) bal[r.p] = (bal[r.p] || 100) + 10; }));
-    bets.forEach(b => { bal[b.p] = (bal[b.p] == null ? 100 : bal[b.p]) + (+b.ret || 0) - (+b.stake || 0); });
-    const top = Object.keys(bal).sort((a, b) => bal[b] - bal[a])[0]; if (top) out.push({ s, p: top, when: `${k} · Baddy Power` }); });
-  return (baddyWinners.memo = out);
-}
 
 /* trophies awarded by hand (happened, but never made it onto the sheet) */
 const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
@@ -3727,6 +3160,7 @@ const BDC_TEST_UNLOCKS = {};
 /* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
 (function () {
   if (window.__editPin) return; window.__editPin = 1;
+  try { localStorage.removeItem('bdc_punter'); } catch (_) {}   // old Baddy Power login kept the raw PIN: clear it
   const SCRIPT = 'script.google.com/macros/', ask = who => new Promise(res => {
     const o = document.createElement('div'); o.className = 'pin-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
     o.innerHTML = `<form class="pin-b"><b>${esc(who)}'s PIN</b><p>Only ${esc(who)} (or the boss) can change this card.</p><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" required><div><button type="button" class="pin-x">Cancel</button><button type="submit">OK</button></div></form>`;
@@ -3743,298 +3177,19 @@ const BDC_TEST_UNLOCKS = {};
       if (String(u && u.url || u).includes(SCRIPT) && o && typeof o.body === 'string') {
         const d = JSON.parse(o.body);
         if (d && d.player && (d.nickname !== undefined || d.look || d.image) && !d.pin) {
-          let me = null; try { me = JSON.parse(localStorage.getItem('bdc_punter') || 'null'); } catch (_) {}
-          const pin = me && me.player && me.player.toLowerCase() === String(d.player).toLowerCase() ? me.pin : await ask(d.player);
+          const pin = await ask(d.player);
           if (!pin) throw new Error('No PIN, no change');
           d.pin = pin; o = Object.assign({}, o, { body: JSON.stringify(d) });
+          // the PIN is never stored; on success only the player's name is kept, so Home can put their card first
+          const r = await f0.call(this, u, o);
+          r.clone().json().then(j => { if (j && j.ok) try { localStorage.setItem('bdc_me', d.player); } catch (_) {} }).catch(() => {});
+          return r;
         }
       }
     } catch (e) { if (e && /No PIN/.test(e.message)) return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'No PIN, no change' }), { headers: { 'Content-Type': 'application/json' } })); }
     return f0.call(this, u, o);
   };
 })();
-
-/* ---------- Baddy Power: the BP page (#bp). Tabs like a real bookie, a bet slip that slides up from the bottom ---------- */
-const BPX_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
-const BPX_AK = 'bdc_punter';
-const BPX = { tab: null, bk: null, at: 0, err: '', busy: false,
-  acct: (() => { try { return JSON.parse(localStorage.getItem(BPX_AK) || 'null'); } catch (_) { return null; } })() };
-const bpxBB = v => Math.ceil((+v || 0) - 1e-9).toLocaleString('en-GB') + ' BB';
-const bpxDec = t => { t = String(t).replace(/,/g, '').trim(); if (/^evens$/i.test(t)) return 2; const m = t.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m ? +m[1] / +m[2] + 1 : null; };
-const bpxSave = a => { BPX.acct = a; try { a ? localStorage.setItem(BPX_AK, JSON.stringify(a)) : localStorage.removeItem(BPX_AK); } catch (_) {} };
-
-
-/* the prices come from the bookie model (oracle.js); read them out of its markup */
-function bpxMarkets() {
-  const h = typeof bookieHTML === 'function' && typeof betOn === 'function' && betOn() ? bookieHTML() : ''; if (!h) return null;
-  const t = document.createElement('template'); t.innerHTML = h; const q = s => [...t.content.querySelectorAll(s)];
-  const win = q('.bet-l > .bet-r').map(r => { const n = r.querySelector('.bet-n'), m = r.querySelector('.bet-in, .bet-out');
-    return { name: (n.firstChild || {}).textContent.trim(), fav: r.classList.contains('fav'), mv: m ? { up: m.classList.contains('bet-in'), t: m.textContent } : null, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk }; });
-  const rd = r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; };
-  const jk = q('.bet-jl .bet-s').map(rd);
-  const sp = q('.bet-sl .bet-s').map(r => { const s = r.querySelector('small'); return { scope: s.textContent, season: s.classList.contains('sc-s'), t: r.querySelector('span').textContent, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk || 'joke', warn: r.dataset.warn || '' }; });
-  const groups = q('.bet-grp').map(g => ({ h: g.dataset.h, sub: g.dataset.sub, rows: [...g.querySelectorAll('.bet-r')].map(r => ({ name: r.querySelector('.bet-n').textContent.trim(), lbl: r.dataset.lbl, odds: r.querySelector('.bet-o').textContent, mk: r.dataset.mk })) }));
-  return { win, sp, groups, jk };
-}
-/* one shape for bets, from the script (live) or the sheet (instant) */
-function bpxBets() {
-  if (BPX.bk && BPX.bk.bets) return BPX.bk.bets.map(b => ({ p: b.player, bet: b.bet, odds: b.odds, stake: +b.stake, st: b.status, ret: +b.ret || 0, mk: b.market || '', w: +b.week, row: b.row, placed: +b.placed || 0 }));
-  return (typeof bpBets === 'function' ? bpBets() : []).map(b => ({ p: b.p, bet: b.bet, odds: b.odds, stake: +b.stake, st: b.st, ret: +b.ret || 0, mk: b.mk || '', w: +b.w }));
-}
-const bpxBal = () => BPX.bk && BPX.bk.balances ? BPX.bk.balances : (typeof bpBalances === 'function' ? bpBalances() : {});
-const bpxLive = () => BPX.bk ? !!BPX.bk.live : (typeof bpLive === 'function' && bpLive());
-const bpxCloses = () => BPX.bk && BPX.bk.closes ? +BPX.bk.closes : (typeof bpCloses === 'function' ? bpCloses() : 0);
-
-function bpPage() {
-  const M = bpxMarkets(), wk = N + 1;
-  const tabs = (M ? [['wk', `Week ${wk}`], ['sp', 'Specials'], ['jk', 'Off the board']] : []).concat([['book', 'The book'], ['lb', 'Table'], ['my', 'My bets']]);
-  if (!tabs.some(t => t[0] === BPX.tab)) BPX.tab = tabs[0][0];
-  const row = (grp, mk, lbl, odds, warn, inner, cls) => `<button type="button" class="bpx-r${cls ? ' ' + cls : ''}" data-grp="${esc(grp)}" data-mk="${esc(mk)}" data-lbl="${esc(lbl)}" data-odds="${esc(odds)}"${warn ? ` data-warn="${esc(warn)}"` : ''} aria-pressed="false">${inner}<b class="bpx-o">${esc(odds)}</b></button>`;
-  const winP = M ? `<div class="bpx-mh"><h2>To win week ${wk}</h2><span>Odds</span></div><div class="bpx-l">${M.win.map(r => row('win', r.mk, `${r.name} to win week ${wk}`, r.odds, '',
-    `<span class="bpx-n"><b>${esc(r.name)}</b>${r.fav ? '<small class="bpx-fav">Favourite</small>' : ''}${r.mv ? `<em class="${r.mv.up ? 'up' : 'dn'}">${esc(r.mv.t)}</em>` : ''}</span>`, r.fav ? 'fav' : '')).join('')}</div>${M.groups.map(g => `<div class="bpx-mh"><h2>${esc(g.h)}</h2><span>Odds</span></div>${g.sub ? `<p class="bpx-sub">${esc(g.sub)}</p>` : ''}<div class="bpx-l">${g.rows.map(r => row(r.mk.split(':')[0], r.mk, r.lbl, r.odds, '', `<span class="bpx-n"><b>${esc(r.name)}</b></span>`)).join('')}</div>`).join('')}` : '';
-  const spP = M ? `<div class="bpx-mh"><h2>Specials</h2><span>Odds</span></div><div class="bpx-l">${M.sp.map(r => row(r.mk === 'joke' ? 'joke:' + r.t : r.mk, r.mk, r.t, r.odds, r.warn,
-    `<span class="bpx-n"><small class="bpx-sc ${r.season ? 's' : 'w'}">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`, 'sp')).join('')}</div>` : '';
-  const jkP = M ? `<div class="bpx-mh"><h2>Off the board</h2><span>Odds</span></div><p class="bpx-sub">Things that definitely, probably, maybe happen on a darts week. Singles only (no accas), and the bookie decides what came in once he's heard the gossip.</p><div class="bpx-l">${M.jk.map(r => row('joke:' + r.t, 'joke', r.t, r.odds, '', `<span class="bpx-n"><small class="bpx-sc w">${esc(r.scope)}</small><span>${esc(r.t)}</span></span>`, 'sp')).join('')}</div>` : '';
-  const shut = !M ? `<p class="bpx-shut">${N >= (L.total || 99) ? `The season's over, so the bookie's shut. Prices are back when the next season starts. The final standings are in the Table.` : 'No prices this week.'}</p>` : '';
-  const pane = (k, html) => `<section class="bpx-p" id="bpx-p-${k}" role="tabpanel" aria-labelledby="bpx-t-${k}" data-bpx-p="${k}"${BPX.tab === k ? '' : ' hidden'}>${html}</section>`;
-  return `<div class="bpx" id="bpx">
-<div class="bpx-hd"><div class="bpx-brand"><h1>BADDY POWER.</h1><p>The Bad Darts Club's unofficial, unlicensed, unhinged bookmaker</p></div><div class="bpx-hr"><div class="bpx-clock" data-bpx-clock aria-live="off"></div><button type="button" class="bpx-how" data-bpx-how>How it works</button></div></div>
-<div class="bpx-acct" data-bpx-acct></div>
-<div class="bpx-tabs" role="tablist" aria-label="Baddy Power">${tabs.map(([k, l]) => `<button type="button" role="tab" id="bpx-t-${k}" aria-controls="bpx-p-${k}" aria-selected="${k === BPX.tab}" data-bpx-t="${k}">${l}</button>`).join('')}</div>
-${shut}${M ? pane('wk', winP) + pane('sp', spP) + pane('jk', jkP) : ''}${pane('book', '<div data-bpx-book></div>')}${pane('lb', `<div data-bpx-lb></div>${typeof bookieRecordSlip === 'function' ? bookieRecordSlip() : ''}`)}${pane('my', '<div data-bpx-my></div>')}
-<p class="bpx-fine">For entertainment only. No money changes hands. Please throw responsibly. Our accountant is shit: payouts come anywhere from 1 to 72 hours after the results.</p>
-</div>`;
-}
-
-/* ---------- drawing the live bits ---------- */
-const bpxWho = () => BPX.acct ? BPX.acct.player : '';
-const bpxBails = p => bpxBets().filter(b => b.p === p && b.mk === 'bailout').length;
-const bpxStatus = (b, wkNow) => b.mk === 'bailout' ? `<b class="won">+${bpxBB(b.ret)}</b>` : b.st === 'Won' ? `<b class="won">+${bpxBB(b.ret)}</b>` : b.st === 'Lost' ? '<b class="lost">Lost</b>' : b.st === 'Void' ? '<b>Void</b>' : b.st === 'Cancelled' ? '<b>Cancelled</b>' : `<b class="open">${String(b.mk).startsWith('joke') && b.w < wkNow ? 'With the accountant' : 'Open'}</b>`;
-const bpxBetTxt = b => b.mk === 'bailout' ? 'Took a bailout from the bookie' : `${esc(b.bet)} <em>@ ${esc(b.odds)}</em>`;
-function bpxDraw() {
-  const p = document.getElementById('bpx'); if (!p) return;
-  const a = BPX.acct, bal = bpxBal(), live = bpxLive(), wkNow = BPX.bk ? BPX.bk.week : N + 1, all = bpxBets();
-  /* account bar, with the bailout button for the skint */
-  const ac = p.querySelector('[data-bpx-acct]'), mine = a ? bal[a.player] || 0 : 0, left = a ? 3 - bpxBails(a.player) : 0;
-  ac.innerHTML = a ? `<span class="bpx-who">Betting as <b>${esc(a.player)}</b></span><b class="bpx-bal">${bpxBB(mine)}</b>${BPX.bk && live && mine < 10 && left > 0 ? `<button type="button" class="bpx-btn bpx-beg" data-bpx-bail>Beg the bookie: +20 BB <small>(${left} left)</small></button>` : ''}<button type="button" class="bpx-link" data-bpx-out>Not you?</button>`
-    : `<span class="bpx-who">${BPX.err ? esc(BPX.err) : live ? 'Log in with your PIN to bet and see your Baddy Bucks' : 'Log in to see your bets'}</span><button type="button" class="bpx-btn" data-bpx-in>Log in</button>`;
-  /* the book: everyone's bets */
-  const shown = all.slice().reverse().filter(b => b.st !== 'Cancelled').slice(0, 40);
-  p.querySelector('[data-bpx-book]').innerHTML = `<div class="bpx-mh"><h2>The book</h2><span>Everyone's bets</span></div>
-${shown.length ? `<ul class="bpx-my bpx-feed">${shown.map(b => `<li class="${String(b.st).toLowerCase()}${a && b.p === a.player ? ' me' : ''}"><span><small>${esc(b.p)} · Week ${b.w}</small>${bpxBetTxt(b)}</span><span class="bpx-stk">${b.mk === 'bailout' ? '' : bpxBB(b.stake)}</span>${bpxStatus(b, wkNow)}</li>`).join('')}</ul>` : `<p class="bpx-note">Nobody's had a bet yet. ${live ? 'Be the first.' : ''}</p>`}`;
-  /* table */
-  const rows = Object.entries(bal).sort((x, y) => y[1] - x[1]), final = BPX.bk ? BPX.bk.final : N >= (L.total || 99);
-  p.querySelector('[data-bpx-lb]').innerHTML = `<div class="bpx-mh"><h2>Table</h2><span>${final ? 'Final standings' : 'Baddy Bucks'}</span></div>
-${final ? '<p class="bpx-note">Final standings. The top punter wins this season\'s Baddy card style. Everyone starts the new season on 100.</p>' : ''}
-${rows.length ? `<ol class="bpx-lb">${rows.map(([n, v], i) => `<li class="${a && a.player === n ? 'me' : ''}"><i>${i + 1}</i><span>${esc(n)}${typeof bpBadgeHTML === 'function' ? bpBadgeHTML(n) : ''}</span><b>${bpxBB(v)}</b></li>`).join('')}</ol>` : '<p class="bpx-note">Nobody on the books yet.</p>'}`;
-  /* my bets, with Cancel for the first hour */
-  const my = p.querySelector('[data-bpx-my]');
-  if (!a) my.innerHTML = `<div class="bpx-mh"><h2>My bets</h2></div><div class="bpx-empty"><p>Log in with your 4-digit PIN to see your bets.</p><button type="button" class="bpx-btn" data-bpx-in>Log in</button></div>`;
-  else { const mb = all.filter(b => b.p === a.player).reverse(), real = mb.filter(b => b.mk !== 'bailout' && b.st !== 'Cancelled');
-    const staked = real.reduce((s, b) => s + b.stake, 0), won = real.filter(b => b.st === 'Won').reduce((s, b) => s + b.ret, 0), closes = bpxCloses();
-    const canX = b => BPX.bk && b.row && b.st === 'Open' && b.mk !== 'bailout' && b.placed && Date.now() - b.placed < 36e5 && (!closes || Date.now() < closes);
-    my.innerHTML = `<div class="bpx-mh"><h2>My bets</h2><span>${real.length} this season</span></div>
-<div class="bpx-sum"><div><small>Balance</small><b>${bpxBB(mine)}</b></div><div><small>Staked</small><b>${bpxBB(staked)}</b></div><div><small>Won back</small><b>${bpxBB(won)}</b></div></div>
-${mb.length ? `<ul class="bpx-my">${mb.map(b => `<li class="${String(b.st).toLowerCase()}"><span><small>Week ${b.w}</small>${bpxBetTxt(b)}${canX(b) ? `<button type="button" class="bpx-x" data-bpx-cancel="${b.row}">Cancel <small>(${Math.max(1, Math.ceil((36e5 - (Date.now() - b.placed)) / 6e4))} min left)</small></button>` : ''}</span><span class="bpx-stk">${b.mk === 'bailout' ? '' : bpxBB(b.stake)}</span>${bpxStatus(b, wkNow)}</li>`).join('')}</ul>` : '<p class="bpx-note">No bets yet. The bookie is disappointed in you.</p>'}
-<p class="bpx-note">Changed your mind? You can cancel a bet within an hour of placing it, before Friday 12 noon.</p>`; }
-  bpxSlipGate();
-}
-function bpxClock() {
-  const c = document.querySelector('[data-bpx-clock]'); if (!c) return false;
-  const live = bpxLive(), end = bpxCloses(), left = end - Date.now(), wk = BPX.bk ? BPX.bk.week : N + 1;
-  c.innerHTML = N >= (L.total || 99) ? '<small>Season</small><b>Finished</b>' : !live ? `<small>Betting opens</small><b>Season ${(BPX.bk && BPX.bk.start && BPX.bk.start.season) || (typeof BET_START !== 'undefined' ? BET_START.season : '')}</b>`
-    : left > 0 ? `<small>Week ${wk} closes Fri 12 noon</small><b>${typeof bpLeft === 'function' ? bpLeft(left) : ''}</b>` : `<small>Week ${wk}</small><b>Closed</b>`;
-  return true;
-}
-function bpxLoad(force) {
-  if (BPX.busy || (!force && BPX.bk && Date.now() - BPX.at < 60000)) return Promise.resolve();
-  BPX.busy = true;
-  return fetch(BPX_URL + '?bets=1').then(r => r.json()).then(j => { if (j && j.ok && j.balances) { BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; } else BPX.err = 'The bookie is still setting up.'; })
-    .catch(() => { BPX.err = "Couldn't reach the bookie. Try again in a minute."; })
-    .finally(() => { BPX.busy = false; bpxDraw(); bpxClock(); bpxNews(); });
-}
-const bpxPost = d => fetch(BPX_URL, { method: 'POST', body: JSON.stringify(d) }).then(r => r.json());
-
-/* ---------- PIN login, inline wherever it was asked for ---------- */
-function bpxLogin(host) {
-  return new Promise(res => {
-    const old = document.querySelector('.bpx-pin'); if (old) old.remove();
-    const f = document.createElement('form'); f.className = 'bpx-pin';
-    f.innerHTML = `<label><span>Your PIN</span><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Your 4-digit PIN" required></label><button type="button" class="bpx-link" data-x>Cancel</button><p aria-live="polite"></p>`;
-    host.after(f); const pi = f.querySelector('input'), say = f.querySelector('p'); pi.focus();
-    f.querySelector('[data-x]').onclick = () => { f.remove(); res(null); };
-    const send = () => { const pin = pi.value.trim(); if (!/^\d{4}$/.test(pin)) return; say.textContent = 'Checking…';
-      bpxPost({ betLogin: { pin } }).then(j => {
-        if (!j.ok) { say.textContent = j.error || 'Nope.'; pi.value = ''; pi.focus(); return; }
-        BPX.bk = j; BPX.at = Date.now(); BPX.err = ''; bpxSave({ player: j.player, pin });
-        f.classList.add('hi'); f.innerHTML = `<b>Hi ${esc(j.player)}</b><span>${bpxBB(j.balances[j.player] || 0)} to play with</span>`;
-        setTimeout(() => { f.remove(); bpxDraw(); bpxNews(); res(BPX.acct); }, 1100); })
-        .catch(() => { say.textContent = "Couldn't reach the bookie."; }); };
-    pi.addEventListener('input', () => { pi.value = pi.value.replace(/\D/g, '').slice(0, 4); if (pi.value.length === 4) send(); });
-    f.onsubmit = e => { e.preventDefault(); send(); };
-  });
-}
-
-/* ---------- the bet slip: slides up from the bottom ---------- */
-
-/* ---------- the bet slip: tap prices to add them; 2 or more makes an accumulator ---------- */
-BPX.picks = [];
-const bpxFrac = d => { const n = d - 1; if (n >= 10) return Math.floor(n) + '/1'; const q = Math.floor(n * 4 + 1e-9); if (q < 1) return '1/4'; const g = (a, b) => b ? g(b, a % b) : a, k = g(q, 4); return q / k === 4 / k ? 'Evens' : `${q / k}/${4 / k}`; };
-const bpxPlayers = mk => { const k = mk.split(':')[0], a = mk.slice(mk.indexOf(':') + 1); if (!mk.includes(':') || k === 'joke' || k === 'att' || k === 'attu' || k === 'beat') return []; return k === 'exa' ? a.split('>') : [a]; };
-const BPX_FOLD = ['', 'Single', 'Double', 'Treble', '4-fold acca', '5-fold acca', '6-fold acca'];
-function bpxSlip() {
-  let s = document.getElementById('bpx-slip'); if (s) return s;
-  s = document.createElement('div'); s.id = 'bpx-slip'; s.className = 'bpx-slip'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Bet slip'); s.hidden = true;
-  s.innerHTML = `<div class="bps-hd"><b>Bet slip</b><span class="bps-kind"></span><button type="button" class="bps-x" aria-label="Clear the bet slip">✕</button></div>
-<ul class="bps-legs"></ul>
-<div class="bps-row"><label class="bps-in"><small>Stake</small><span><input type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="Stake in Baddy Bucks"><i>BB</i></span></label>
-<div class="bps-q" role="group" aria-label="Add to stake"><button type="button" data-q="5">+5</button><button type="button" data-q="10">+10</button><button type="button" data-q="25">+25</button></div>
-<div class="bps-ret"><small>Returns</small><b></b></div></div>
-<button type="button" class="bps-go">Place bet</button><p class="bps-msg" aria-live="polite"></p>`;
-  document.body.appendChild(s);
-  const inp = s.querySelector('input');
-  inp.addEventListener('keydown', e => { if (e.key === '.' || e.key === ',') e.preventDefault(); });
-  inp.addEventListener('input', bpxSlipGate);
-  s.querySelector('.bps-q').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; inp.value = Math.max(0, Math.floor(+inp.value || 0)) + +b.dataset.q; bpxSlipGate(); });
-  s.querySelector('.bps-x').addEventListener('click', () => { BPX.picks = []; bpxSlipShow(); });
-  s.querySelector('.bps-legs').addEventListener('click', e => { const x = e.target.closest('[data-rm]'); if (!x) return; BPX.picks.splice(+x.dataset.rm, 1); bpxSlipShow(); });
-  s.querySelector('.bps-go').addEventListener('click', bpxPlace);
-  s.querySelector('.bps-hd').addEventListener('click', e => { if (!e.target.closest('.bps-x')) s.classList.remove('tuck'); });
-  return s;
-}
-function bpxPick(r) {
-  const P = { grp: r.dataset.grp || r.dataset.mk, mk: r.dataset.mk, lbl: r.dataset.lbl, odds: r.dataset.odds, warn: r.dataset.warn || '' };
-  const i = BPX.picks.findIndex(x => x.mk === P.mk && x.lbl === P.lbl);
-  if (i > -1) BPX.picks.splice(i, 1);
-  else { /* one pick per market and per player: a new one replaces the clash, like a real slip */
-    const who = bpxPlayers(P.mk); BPX.picks = BPX.picks.filter(x => x.grp !== P.grp && !bpxPlayers(x.mk).some(n => who.includes(n)));
-    if (BPX.picks.length >= 6) BPX.picks.shift(); BPX.picks.push(P); }
-  bpxSlipShow();
-}
-function bpxSlipShow() {
-  const s = bpxSlip(), on = BPX.picks.length > 0;
-  document.querySelectorAll('.bpx-r').forEach(x => { const sel = BPX.picks.some(p => p.mk === x.dataset.mk && p.lbl === x.dataset.lbl); x.classList.toggle('sel', sel); x.setAttribute('aria-pressed', sel); });
-  if (!on) { s.classList.remove('in'); document.body.classList.remove('bpx-slipping'); setTimeout(() => { if (!BPX.picks.length) s.hidden = true; }, 300); return; }
-  s.querySelector('.bps-legs').innerHTML = BPX.picks.map((p, i) => `<li><span>${esc(p.lbl)}</span><b>${esc(p.odds)}</b><button type="button" data-rm="${i}" aria-label="Remove ${esc(p.lbl)}">✕</button></li>`).join('');
-  s.querySelector('.bps-kind').textContent = BPX_FOLD[BPX.picks.length] + (BPX.picks.length > 1 ? ' · ' + bpxFrac(BPX.picks.reduce((d, p) => d * (bpxDec(p.odds) || 1), 1)) : '');
-  s.querySelector('.bps-msg').textContent = ''; const old = s.querySelector('.bpx-pin'); if (old) old.remove();
-  if (s.hidden) { s.hidden = false; void s.offsetWidth; } s.classList.add('in'); document.body.classList.add('bpx-slipping');
-  bpxSlipGate();
-}
-function bpxCombo() {
-  const ps = BPX.picks; if (ps.length === 1) return { mk: ps[0].mk, lbl: ps[0].lbl, odds: ps[0].odds, warn: ps[0].warn };
-  const d = ps.reduce((a, p) => a * (bpxDec(p.odds) || 1), 1);
-  return { mk: 'acca:' + ps.map(p => p.mk).join('|'), lbl: `${BPX_FOLD[ps.length]}: ${ps.map(p => p.lbl).join(' + ')}`, odds: bpxFrac(d), warn: ps.map(p => p.warn).find(Boolean) || '' };
-}
-function bpxSlipGate() {
-  const s = document.getElementById('bpx-slip'); if (!s || s.hidden || !BPX.picks.length) return;
-  const inp = s.querySelector('input'), go = s.querySelector('.bps-go'), msg = s.querySelector('.bps-msg'), C = bpxCombo();
-  const d = bpxDec(C.odds), st = Math.max(0, Math.floor(+inp.value || 0));
-  s.querySelector('.bps-ret b').textContent = d ? bpxBB(st * d) : '—';
-  const set = (dis, label, m, calm) => { go.disabled = dis; go.textContent = label; msg.textContent = m || ''; msg.classList.toggle('calm', !!calm); };
-  const bk = BPX.bk, a = BPX.acct, acca = BPX.picks.length > 1;
-  if (acca && BPX.picks.some(p => p.mk.startsWith('joke'))) return set(true, 'Place bet', "Off the board bets are singles only: the accountant can't cope. Take it out or bet it on its own.");
-  if (!bk) return set(true, 'Place bet', BPX.err || 'Checking the bookie…', true);
-  if (!bk.live) return set(true, 'Place bet', `Betting opens in Season ${bk.start.season}. Until then it's just maths.`, true);
-  if (bk.closes && Date.now() > bk.closes) return set(true, 'Closed', `Betting closed at 12 noon for week ${bk.week}.`, true);
-  if (!a) return set(false, 'Log in to bet', '');
-  const me = x => String(x).trim().toLowerCase() === a.player.toLowerCase();
-  if (BPX.picks.some(p => { const k = p.mk.split(':')[0], arg = p.mk.slice(p.mk.indexOf(':') + 1); return (['show', 'miss3', 'onept'].includes(k) && me(arg)) || (k === 'exa' && me(arg.split('>')[1] || '')); })) return set(true, 'Place bet', "You can't bet against yourself. Nice try.");
-  const have = bk.balances[a.player] || 0, note = !acca && C.mk === 'joke' ? 'The accountant decides this one once he hears what happened.' : acca ? 'Every pick has to come in.' : '';
-  if (st > have) return set(true, C.warn ? 'Bet anyway' : 'Place bet', `You've only got ${bpxBB(have)}.`);
-  set(!(st >= 1), C.warn ? 'Bet anyway' : acca ? `Place ${BPX_FOLD[BPX.picks.length].toLowerCase()}` : 'Place bet', C.warn || note, !C.warn && !!note);
-}
-async function bpxPlace() {
-  const s = document.getElementById('bpx-slip'), go = s.querySelector('.bps-go'), msg = s.querySelector('.bps-msg');
-  if (!BPX.acct) { if (s.querySelector('.bpx-pin')) return; if (!(await bpxLogin(s.querySelector('.bps-row')))) return; bpxSlipGate(); if (go.disabled) return; }
-  const C = bpxCombo(), d = { player: BPX.acct.player, pin: BPX.acct.pin, market: C.mk, label: C.lbl, odds: C.odds, stake: Math.floor(+s.querySelector('input').value || 0) };
-  go.disabled = true; go.textContent = 'Placing…';
-  bpxPost({ bet: d }).then(j => {
-    if (!j.ok) { if (/PIN/.test(j.error || '')) bpxSave(null); bpxDraw(); msg.classList.remove('calm'); msg.textContent = j.error || 'The bookie said no.'; go.disabled = false; go.textContent = 'Place bet'; return; }
-    BPX.bk = j; BPX.at = Date.now(); bpxDraw(); if (typeof bdcTick === 'function') bdcTick(go);
-    go.disabled = true; go.textContent = 'Placed ✓'; msg.classList.remove('calm'); msg.textContent = `Bet placed. ${bpxBB(d.stake)} on, good luck (you'll need it). Changed your mind? Cancel it in My bets within the hour.`;
-    setTimeout(() => { BPX.picks = []; bpxSlipShow(); }, 2600); })
-    .catch(() => { msg.textContent = "Couldn't reach the bookie."; go.disabled = false; go.textContent = 'Place bet'; });
-}
-
-/* ---------- pop-ups: How it works, and "your bet came in" ---------- */
-function bpxModal(cls, html, label) {
-  const old = document.querySelector('.bpx-mod'); if (old) old.remove();
-  const m = document.createElement('div'); m.className = 'bpx-mod ' + cls; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', label);
-  m.innerHTML = `<div class="bpm-box">${html}<button type="button" class="bpm-x" aria-label="Close">✕</button></div>`;
-  document.body.appendChild(m); requestAnimationFrame(() => m.classList.add('in'));
-  const close = () => { m.classList.remove('in'); removeEventListener('keydown', k); setTimeout(() => m.remove(), 250); };
-  const k = e => { if (e.key === 'Escape') close(); }; addEventListener('keydown', k);
-  m.addEventListener('click', e => { if (e.target === m || e.target.closest('.bpm-x, [data-bpm-ok]')) close(); });
-  m.querySelector('.bpm-x').focus({ preventScroll: true }); return m;
-}
-function bpxHow() {
-  bpxModal('bpm-how', `<h2>How Baddy Power works</h2><ul>
-<li><b>Baddy Bucks.</b> Everyone gets 100 BB at the start of each season, plus 10 BB for every week you play. No real money, ever.</li>
-<li><b>Logging in.</b> Your 4-digit PIN is all you need. The site remembers you on that phone.</li>
-<li><b>Betting.</b> Tap a price to add it to your slip, pick a stake and place it. Bets close at 12 noon on Friday.</li>
-<li><b>Accas.</b> Add 2 to 6 picks and they become one accumulator: the odds multiply, but every pick has to come in. One pick per market and per player. Off the board bets are singles only.</li>
-<li><b>Changed your mind?</b> Cancel a bet in My bets within an hour of placing it (before the Friday deadline) and get your stake back.</li>
-<li><b>No throwing.</b> You can't bet against yourself: your own no-show, missing the top 3, scoring one point, or finishing 2nd in a forecast.</li>
-<li><b>Payouts.</b> Week, Specials and accas settle from the results. Off the board bets go to the accountant, who asks what happened. He's shit, so it takes 1 to 72 hours.</li>
-<li><b>Skint?</b> Under 10 BB you can beg the bookie for 20 BB, three times a season.</li>
-<li><b>The prize.</b> The top punter when the season ends wins that season's Baddy card style: neon green dollars on your card.</li>
-</ul><button type="button" class="bpx-btn" data-bpm-ok>Got it</button>`, 'How Baddy Power works');
-}
-/* settled bets you haven't seen yet: shown once, on any page, when you're logged in */
-function bpxNews() {
-  const a = BPX.acct, bk = BPX.bk; if (!a || !bk || !bk.bets || document.querySelector('.bpx-mod')) return;
-  const key = 'bdc_seen:' + a.player, settled = bk.bets.filter(b => b.player === a.player && (b.status === 'Won' || b.status === 'Lost') && String(b.market) !== 'bailout');
-  let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
-  const id = b => b.row + ':' + b.status;
-  if (!seen) { const lastW = Math.max(0, ...settled.map(b => b.week)); seen = settled.filter(b => b.week < lastW).map(id); }
-  const fresh = settled.filter(b => !seen.includes(id(b))); if (!fresh.length) { try { localStorage.setItem(key, JSON.stringify(seen)); } catch (_) {} return; }
-  try { localStorage.setItem(key, JSON.stringify(seen.concat(fresh.map(id)))); } catch (_) {}
-  const won = fresh.filter(b => b.status === 'Won'), lost = fresh.filter(b => b.status === 'Lost'), tot = won.reduce((s, b) => s + b.ret, 0);
-  const rain = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 7.3 + 3) % 100}%;animation-delay:${(i * .17).toFixed(2)}s">$</i>`).join('');
-  bpxModal('bpm-news' + (won.length ? ' won' : ''), `${won.length ? `<div class="bpm-rain" aria-hidden="true">${rain}</div>` : ''}<small>Baddy Power</small><h2>${won.length ? (won.length > 1 ? 'Your bets came in!' : 'Your bet came in!') : 'The bookie thanks you'}</h2>
-${won.length ? `<p class="bpm-big">+${bpxBB(tot)}</p><ul>${won.map(b => `<li><span>${esc(b.bet)} <em>@ ${esc(b.odds)}</em></span><b>+${bpxBB(b.ret)}</b></li>`).join('')}</ul>` : ''}
-${lost.length ? `<p class="bpm-lost">${lost.length === 1 ? `“${esc(lost[0].bet)}” lost.` : `${lost.length} bets lost.`} ${won.length ? 'Swings and roundabouts.' : 'Your donation keeps the lights on.'}</p>` : ''}
-<p class="bpm-bal">Balance: <b>${bpxBB((bk.balances || {})[a.player] || 0)}</b></p><a class="bpx-btn" href="#bp" data-bpm-ok>To the bookie</a>`, 'Baddy Power results');
-}
-
-/* ---------- wiring ---------- */
-document.addEventListener('click', e => {
-  if (e.target.closest('[data-bpx-how]')) { bpxHow(); return; }
-  const p = e.target.closest('#bpx'); if (!p) return;
-  const t = e.target.closest('[data-bpx-t]'); if (t) { BPX.tab = t.dataset.bpxT;
-    p.querySelectorAll('[data-bpx-t]').forEach(b => b.setAttribute('aria-selected', b === t)); p.querySelectorAll('[data-bpx-p]').forEach(s => s.hidden = s.dataset.bpxP !== BPX.tab);
-    const sl = document.getElementById('bpx-slip'); if (sl) { const tb = document.getElementById('tabbar'); sl.style.setProperty('--tbh', (tb && tb.getClientRects().length && getComputedStyle(tb).position === 'fixed' ? tb.offsetHeight : 0) + 'px'); sl.classList.toggle('tuck', !['wk', 'sp', 'jk'].includes(BPX.tab)); } return; }
-  const r = e.target.closest('.bpx-r'); if (r) { bpxPick(r); return; }
-  const li = e.target.closest('[data-bpx-in]'); if (li) { const ac = p.querySelector('[data-bpx-acct]'); ac.scrollIntoView({ block: 'nearest' }); bpxLogin(ac); return; }
-  if (e.target.closest('[data-bpx-out]')) { bpxSave(null); bpxDraw(); return; }
-  const x = e.target.closest('[data-bpx-cancel]'); if (x && BPX.acct) { x.disabled = true; x.textContent = 'Cancelling…';
-    bpxPost({ cancel: { pin: BPX.acct.pin, row: +x.dataset.bpxCancel } }).then(j => { if (!j.ok) { x.textContent = j.error || "Couldn't cancel"; return; } BPX.bk = j; BPX.at = Date.now(); bpxDraw(); })
-      .catch(() => { x.disabled = false; x.textContent = "Couldn't reach the bookie"; }); return; }
-  const bl = e.target.closest('[data-bpx-bail]'); if (bl && BPX.acct) { bl.disabled = true; bl.textContent = 'Begging…';
-    bpxPost({ bailout: { pin: BPX.acct.pin } }).then(j => { if (!j.ok) { bl.textContent = j.error || 'The bookie said no'; return; } BPX.bk = j; BPX.at = Date.now(); bpxDraw(); if (typeof bdcTick === 'function') bdcTick(p.querySelector('.bpx-bal')); })
-      .catch(() => { bl.disabled = false; bl.textContent = "Couldn't reach the bookie"; }); }
-});
-document.addEventListener('keydown', e => {
-  const t = e.target.closest && e.target.closest('[data-bpx-t]'); if (!t || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const all = [...t.parentElement.children], i = all.indexOf(t), n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); n.click();
-});
-addEventListener('keydown', e => { if (e.key === 'Escape' && BPX.picks.length && !document.querySelector('.bpx-mod')) { BPX.picks = []; bpxSlipShow(); } });
-BDC_HOOK.on(() => {
-  const p = document.getElementById('bpx'), s = document.getElementById('bpx-slip');
-  if (!p) { if (s) { s.remove(); BPX.picks = []; document.body.classList.remove('bpx-slipping'); } return; }
-  if (p.dataset.init) return; p.dataset.init = 1; BPX.picks = []; if (s) { s.hidden = true; s.classList.remove('in', 'tuck'); }
-  bpxDraw(); bpxClock(); bpxLoad();
-  const iv = setInterval(() => { if (!bpxClock()) clearInterval(iv); }, 1000);
-});
-/* logged in and away from the BP page: check for settled bets now and then (at most every 10 minutes) */
-BDC_HOOK.on(() => {
-  if (bpxNews.checked || typeof N === 'undefined' || !N || !BPX.acct) return; bpxNews.checked = 1;
-  let at = 0; try { at = +localStorage.getItem('bdc_bk_at') || 0; } catch (_) {}
-  if (Date.now() - at < 6e5 && !document.getElementById('bpx')) return;
-  try { localStorage.setItem('bdc_bk_at', String(Date.now())); } catch (_) {}
-  if (!document.getElementById('bpx')) bpxLoad(true);
-});
 
 function pkRise() { if (typeof PWR_WEEKS === 'undefined' || N < 2 || typeof standings === 'undefined') return '';
   const k = Math.min(4, N - 1), key = p => PWR_AKA[p] || p, at = (i, p) => { const o = PWR_WEEKS[i] || {}; return o[key(p)] == null ? 1000 : o[key(p)]; };
@@ -4057,12 +3212,11 @@ function wrappedData(p) {
   const h2h = {}; L.nights.forEach(n => { const a = n.r.find(x => x.p === p); if (!a) return; n.r.forEach(b => { if (b.p === p) return; const o = h2h[b.p] || (h2h[b.p] = { w: 0, l: 0 }); if (a.f < b.f) o.w++; else if (a.f > b.f) o.l++; }); });
   const hl = Object.entries(h2h).map(([q, o]) => ({ q, ...o }));
   const nem = hl.filter(x => x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w) || b.l - a.l)[0], own = hl.filter(x => x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w)[0];
-  const favs = []; L.nights.forEach((n, i) => { if (i < 2) return; const b = bookieFav(i); if (b && b.p === p) favs.push(b); });
   const pw = PWR[p] || null, hs = pw ? pw.h.slice(-(mine.length + 1)) : [], jumps = hs.slice(1).map((v, i) => v - hs[i]), bigJump = jumps.length ? Math.max(...jumps) : 0;
   let run = 0, streak = 0; rs.forEach(x => { if (x.r) { run++; streak = Math.max(streak, run); } else run = 0; });
   const fin = (finishedSeason() || {}), V = Object.assign({}, fin.verdicts || {}, L.verdicts || {});
   const lastVd = mine.slice().reverse().find(x => x.r.vd);
-  return { p, NW, pos, of: tab.length, pts: me.pts, played: mine.length, wins: mine.filter(x => x.r.f === 1).length, pod: mine.filter(x => x.r.f <= 3).length, best, nem, own, favs, pw, bigJump, streak,
+  return { p, NW, pos, of: tab.length, pts: me.pts, played: mine.length, wins: mine.filter(x => x.r.f === 1).length, pod: mine.filter(x => x.r.f <= 3).length, best, nem, own, pw, bigJump, streak,
     verdict: V[p] || (lastVd ? lastVd.r.vd : ''), nick: (L.nicks || {})[p] || '' };
 }
 const ordw = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -4070,18 +3224,16 @@ function wrappedSlides(d) {
   const S = String(L.season || SEASON), pct = Math.round(d.played / Math.max(1, d.NW) * 100), img = IMAGES[d.p] && IMAGES[d.p].img;
   const turn = pct >= 90 ? 'Basically lives at the oche.' : pct >= 70 ? 'Reliable. Like a cold pint.' : pct >= 45 ? 'Part-timer, full-time excuses.' : 'Rarer than a nine-darter.';
   const posLine = d.pos === 1 ? 'Champion. Unbearable from here on.' : d.pos <= 3 ? 'On the podium. Not the top of it.' : d.pos === d.of ? 'Dead last. Someone had to be.' : d.pos <= Math.ceil(d.of / 2) ? 'Respectable. Forgettable, but respectable.' : 'Somewhere in the bottom half, quietly.';
-  const fw = d.favs.filter(b => b.f === 1).length;
-  const bk = !d.favs.length ? ['The bookie never fancied you once.', 'Not one week as favourite. Baddy Power knows.'] : [`Favourite ${d.favs.length} time${d.favs.length > 1 ? 's' : ''}. Won ${fw}.`, fw === d.favs.length ? 'The one sure thing in this league.' : fw ? 'Paid out sometimes. Lost the bookie a fortune the rest.' : 'Every single time, you bottled it.'];
   return [
     { cls: 'swr-acc', html: `<small>${esc(S)} wrapped</small>${img ? `<div class="swr-ph" style="background-image:url('${img}')"></div>` : ''}<h2>${esc(d.p)}</h2>${d.nick ? `<p class="swr-k">${esc(d.nick)}</p>` : ''}<p class="swr-tip">Tap to see how bad it got</p>` },
     { cls: '', html: `<small>You finished</small><b class="swr-big">${ordw(d.pos)}</b><p>out of ${d.of}, on <b>${d.pts}</b> points.</p><p class="swr-r">${posLine}</p>` },
     { cls: 'swr-lt', html: `<small>You turned up</small><b class="swr-big">${d.played}<span>/${d.NW}</span></b><p>weeks. That's ${pct}%. Longest run: ${d.streak} in a row.</p><p class="swr-r">${turn}</p>` },
     { cls: '', html: `<small>Your best week</small><b class="swr-big">Week ${d.best.n.n}</b><p><b>+${d.best.r.tot}</b> points. ${esc(d.best.n.head || '')}.</p>${d.best.r.vd ? `<blockquote>${esc(d.best.r.vd)}</blockquote>` : ''}` },
     { cls: 'swr-red', html: `<small>Your nemesis</small><b class="swr-big">${d.nem ? esc(d.nem.q) : 'Nobody'}</b><p>${d.nem ? `Finished above you ${d.nem.l} times. You beat them ${d.nem.w}.` : 'Nobody had your number. Suspicious.'}</p>${d.own ? `<p class="swr-r">You owned <b>${esc(d.own.q)}</b>: ${d.own.w}–${d.own.l}.</p>` : ''}` },
-    { cls: 'swr-wh', html: `<small class="swr-bp">Baddy Power</small><b class="swr-mid">${bk[0]}</b><p class="swr-r">${bk[1]}</p>${d.pw ? `<p>Power rating: <b>${d.pw.r}</b>. Peak <b>${d.pw.pk.v}</b>. Best single week: <b>+${d.bigJump}</b>.</p>` : ''}` },
+    d.pw ? { cls: 'swr-wh', html: `<small>Your power</small><b class="swr-big">${d.pw.r}</b><p>Peak <b>${d.pw.pk.v}</b>. Best single week: <b>+${d.bigJump}</b>.</p><p class="swr-r">${d.pw.r >= d.pw.pk.v ? 'Finished the season at your best. Suspicious.' : d.pw.pk.v - d.pw.r > 40 ? 'Peaked early. Then gravity happened.' : 'Hovering near your best. Annoyingly consistent.'}</p>` } : null,
     { cls: 'swr-acc', html: `<small>The verdict</small><blockquote class="swr-v">${esc(d.verdict || 'No comment. Which says plenty.')}</blockquote>` },
     { cls: '', html: `<small>That's a wrap</small><h2 class="swr-sh">${esc(d.p)}'s ${esc(S)}</h2><p>Make the card, post it, take the abuse.</p><div class="swr-act"><button type="button" class="btn share-wk" data-wrap-share="${esc(d.p)}">Share my wrapped</button><a class="btn" href="${playerHref(d.p)}">Full career</a></div>` }
-  ];
+  ].filter(Boolean);
 }
 function openWrapped(p) {
   if (document.querySelector('.swr')) return;
@@ -4174,7 +3326,7 @@ window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
     e.preventDefault();
     const ry = clamp(dx * .35, 40), rx = clamp(-dy * .3, 28);
     g.t.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-    g.t.style.setProperty('--cg-rx', rx); g.t.style.setProperty('--cg-ry', ry); g.t.style.setProperty('--cg-x', (50 + ry * 1.1) + '%'); g.t.style.setProperty('--cg-y', (50 - rx * 1.4) + '%');
+    g.t.style.setProperty('--cg-x', (50 + ry * 1.1) + '%'); g.t.style.setProperty('--cg-y', (50 - rx * 1.4) + '%');
     g.t.classList.add('cg-on');
     /* drive the card's own foil, border shine, light and depth the way a mouse hover does on desktop */
     if (typeof applyCard === 'function') { const lx = Math.max(0, Math.min(100, 50 + ry / 40 * 60)), ly = Math.max(0, Math.min(100, 50 - rx / 28 * 60));
@@ -4184,7 +3336,7 @@ window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
     if (!g) return; const t = g.t;
     if (g.moved) swallow = true;                 // a drag is not a tap: don't flip or close
     if (g.moved && typeof applyCard === 'function') t.querySelectorAll('.pcard').forEach(pc => applyCard(pc, 50, 50, false));
-    t.style.transition = 'transform .7s cubic-bezier(.2,1.4,.4,1)'; t.style.transform = ''; t.style.setProperty('--cg-rx', 0); t.style.setProperty('--cg-ry', 0); t.classList.remove('cg-on');
+    t.style.transition = 'transform .7s cubic-bezier(.2,1.4,.4,1)'; t.style.transform = ''; t.classList.remove('cg-on');
     g = null; setTimeout(() => { swallow = false; }, 60);
   };
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
@@ -4262,8 +3414,8 @@ const ACH = [
   ['ton', 'Ton up', 'Hit a 100+ visit', 't:100'], ['ton40', 'Ton-forty', 'Hit a 140+ visit', 't:140'], ['max', 'Maximum', 'Hit a 180', 't:180'],
   ['topsc', 'Top scorer', 'Have the top score of the week 3 times', 'star'], ['tonclub', 'Ton club', 'Three 100+ visits in one week', 'stack'], ['bullseye', 'Bullseye', 'Finish on the bull', 'dot'], ['bigco', 'Ton-up finish', 'Check out over 100', 'gem'],
   ['fifty', 'Half century', 'Average 50+ in a week', 't:50'], ['flair', 'Showman', 'Win a flair point', 'spark'], ['comeback', 'Comeback kid', 'Win a week straight after finishing last', 'up'],
-  ['spoon', 'Spoon survivor', 'Get the wooden spoon, then a podium next time out', 'spoon'], ['iron5', 'Iron man', 'Play 5 weeks in a row', 'iron'], ['iron10', 'Iron man II', 'Play 10 weeks in a row', 'iron'], ['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron'], ['baddy', 'Baddy', 'Top of the Baddy Power table when a season ends', 'baddy'], ['debut', 'Debut', 'Play your first week', 'dart'], ['reg3', 'Regular', 'Play 3 weeks in a season', 'iron'], ['ten', 'Ten points', 'Score 10 points in your career', 'dart'], ['pod1', 'First podium', 'Finish top 3 for the first time', 'dart']];
-const AICON = { baddy: 'M12 3v18M16.5 7.5c-.9-1.5-2.6-2.2-4.5-2.2-2.5 0-4.3 1.3-4.3 3.2 0 2 1.9 2.7 4.3 3.2 2.5.5 4.5 1.3 4.5 3.4 0 2-1.9 3.3-4.5 3.3-2.1 0-3.8-.9-4.7-2.4', iron: 'M7 3v3M17 3v3M4 7h16M5 5h14v15H5zM9 13.5l2 2 4-4', dart: 'M5 19 15 9M15 9l1.5-5L20 7.5 15 9M5 19l-1 1M7 17l-3-1 2-2', trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4', crown: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z', sweep: 'M3 12l4 4 7-8M10 16l1 1 9-10', medal: 'M8 3l4 6 4-6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', giant: 'M6 18 18 6M9 6h9v9', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', dice: 'M5 4h14v16H5zM9 8h.01M15 8h.01M9 16h.01M15 16h.01M12 12h.01', jack: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', bolt: 'M13 2 4 14h6l-1 8 9-12h-6z', bull: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', flag: 'M5 21V4h12l-2.5 4L17 12H5', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', stack: 'M4 7h16M4 12h16M4 17h16', dot: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z', spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6', up: 'M12 20V5M5 12l7-7 7 7', spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z', gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16' };
+  ['spoon', 'Spoon survivor', 'Get the wooden spoon, then a podium next time out', 'spoon'], ['iron5', 'Iron man', 'Play 5 weeks in a row', 'iron'], ['iron10', 'Iron man II', 'Play 10 weeks in a row', 'iron'], ['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron'], ['debut', 'Debut', 'Play your first week', 'dart'], ['reg3', 'Regular', 'Play 3 weeks in a season', 'iron'], ['ten', 'Ten points', 'Score 10 points in your career', 'dart'], ['pod1', 'First podium', 'Finish top 3 for the first time', 'dart']];
+const AICON = { iron: 'M7 3v3M17 3v3M4 7h16M5 5h14v15H5zM9 13.5l2 2 4-4', dart: 'M5 19 15 9M15 9l1.5-5L20 7.5 15 9M5 19l-1 1M7 17l-3-1 2-2', trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4', flame: 'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4', crown: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z', sweep: 'M3 12l4 4 7-8M10 16l1 1 9-10', medal: 'M8 3l4 6 4-6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', giant: 'M6 18 18 6M9 6h9v9', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', dice: 'M5 4h14v16H5zM9 8h.01M15 8h.01M9 16h.01M15 16h.01M12 12h.01', jack: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', bolt: 'M13 2 4 14h6l-1 8 9-12h-6z', bull: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', flag: 'M5 21V4h12l-2.5 4L17 12H5', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', stack: 'M4 7h16M4 12h16M4 17h16', dot: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z', spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6', up: 'M12 20V5M5 12l7-7 7 7', spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z', gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16' };
 const aIcon = k => k.indexOf('t:') === 0 ? `<em>${k.slice(2)}</em>` : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AICON[k]}"/></svg>`;
 function seasonsForMedals() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
@@ -4297,7 +3449,6 @@ function lifetimeMedals() {
       Object.keys(att).forEach(q => { if (!n.r.some(x => x.p === q)) att[q] = 0; });
     });
   });
-  if (typeof baddyWinners === 'function') baddyWinners().forEach(w => { const s = gp(w.p); if (!s.got.baddy) s.got.baddy = w.when; });
   if (typeof BDC_MANUAL_TROPHIES !== 'undefined') BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p); if (!s.got[m.id]) s.got[m.id] = m.when; });
   Object.keys(st).forEach(p => { const s = st[p], pr = { double: `Best run so far: ${s.best}`, hat: `Best run so far: ${s.best}`, podium: `${s.pods} of 5`, main: `${s.mw} of 3`, side: `${s.sw} of 3`, jack: `${['Follow the leader', 'Halve it', 'Killer'].filter(x => s.sides.has(x)).length} of 3 side games`, ice: `${s.tw} of 3`, ton: `Best visit so far: ${s.bv}`, ton40: `Best visit so far: ${s.bv}`, max: `Best visit so far: ${s.bv}`, topsc: `${s.tops} of 3`, fifty: `Best average so far: ${s.ba}`, bigco: `Best checkout so far: ${s.bc || 0}`, iron5: `Best run so far: ${s.iron || 0} weeks`, iron10: `Best run so far: ${s.iron || 0} weeks`, iron15: `Best run so far: ${s.iron || 0} weeks` };
     out[p] = ACH.map(a => ({ id: a[0], name: a[1], desc: a[2], icon: a[3], got: !!s.got[a[0]], when: s.got[a[0]] || '', prog: pr[a[0]] || '' })); });
@@ -4363,7 +3514,7 @@ ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">All-time rivals <span>weeks finished above · below</span></div><div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l} all time</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l} all time</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div></div><div class="ph-row"><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>New photo<small>Goes on the card once it's approved</small></span></button><button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Nickname<small>Goes on the card straight away</small></span></button><button class="ph-big cz-big" data-cz="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Card style<small>Backgrounds you've unlocked</small></span></button></div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) { S.cp = b.dataset.cp; render(); return; } const c = e.target.closest('[data-career]'); if (c) { e.preventDefault(); S.cp = c.dataset.career; closeCard(); document.querySelectorAll('.pull').forEach(x => x.remove()); if (location.hash === '#career') render(); else location.hash = 'career'; } });
-const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage, bp: bpPage };
+const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };
 
 function wrapStats(h, p) {
   const nights = (h.nights || []).slice().sort((a, b) => a.n - b.n), N = nights.length, row = h.table.find(x => x.name === p) || {};
@@ -4607,14 +3758,6 @@ addEventListener('resize', () => { const m = document.body.classList.contains('m
 function fold() { const p = document.querySelector('#app .hero-x>p'); if (!p || (p.nextElementSibling && p.nextElementSibling.classList.contains('rmore'))) return;
   p.classList.add('rc'); const b = document.createElement('button'); b.className = 'rmore'; b.type = 'button'; b.textContent = 'Full report'; b.setAttribute('aria-expanded', 'false');
   b.onclick = () => { const c = p.classList.toggle('rc'); b.classList.toggle('open', !c); b.textContent = c ? 'Full report' : 'Less'; b.setAttribute('aria-expanded', String(!c)); }; p.after(b); }
-function fromTv() { let f = null; try { f = sessionStorage.getItem('bdc_from_tv'); sessionStorage.removeItem('bdc_from_tv'); } catch (e) {}
-  if (!f) { document.documentElement.classList.remove('from-tv'); return; }
-  const o = document.createElement('div'); o.className = 'tvback'; o.innerHTML = '<i></i>'; document.body.appendChild(o); document.documentElement.classList.remove('from-tv');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => o.remove(); return; }
-  o.firstChild.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: .9, offset: .45 }, { transform: 'scaleX(1) scaleY(40)', opacity: 0 }], { duration: 350, delay: 175, easing: 'ease-out', fill: 'both' });
-  o.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();
-  const m = document.querySelector('main'); if (m) m.animate([{ filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)' }, { filter: 'brightness(1.5) saturate(.5) blur(2px)', transform: 'scale(.985)', offset: .45 }, { filter: 'none', transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
-addEventListener('pageshow', fromTv);
 let PK = null;
 function afterRender(key) {
   ticker(); if (key === 'home') fold(); document.body.classList.remove('mini'); hdMeasure(); requestAnimationFrame(hdMeasure);
@@ -4659,7 +3802,7 @@ function render() {
   const FIN = key === 'home' ? finishedSeason() : null;
   document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();
   if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }
-  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = (a.classList.contains('nav-tv') || ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1) ? '' : 'none'; });
+  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none'; });
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
@@ -4671,7 +3814,6 @@ function render() {
   if (key === 'nights') { const on = document.querySelector('.wk-strip .wk-b.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   if (key === 'nights') { const _aw = document.getElementById('allw'); if (_aw) _aw.onclick = () => { S.all = !S.all; render(); }; document.getElementById('prevw').onclick = () => { S.night = Math.max(0, S.night - 1); render(); }; document.getElementById('nextw').onclick = () => { S.night = Math.min(N - 1, S.night + 1); render(); }; }
 }
-document.addEventListener('click', e => { const t = e.target.closest('.nav-tv'); if (!t) return; try { sessionStorage.setItem('bdc_tv_from', location.hash || '#home'); sessionStorage.setItem('bdc_tv_back', '1'); } catch (x) {} t.setAttribute('href', 'tv.html' + location.search); });
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o) { if (o.closest('.sts, .pwr, .pk-under, .wkbox')) location.hash = playerHref(o.dataset.open); else openCard(o.dataset.open); return; }
   const n = e.target.closest('[data-night]'); if (n) { S.night = +n.dataset.night; render(); return; }
@@ -4729,7 +3871,7 @@ boot();
 })();</script>
 <div class="phm" id="nkm" hidden role="dialog" aria-modal="true" aria-labelledby="nkm-t"><div class="phm-b">
 <div class="phm-k">Change nickname</div><div class="phm-t" id="nkm-t"></div>
-<p class="phm-p">This goes on the card and the TV straight away. Keep it friendly, and only change your own.</p>
+<p class="phm-p">This goes on your card straight away. Keep it friendly, and only change your own.</p>
 <input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
 <div class="phm-a"><button type="button" id="nkm-x">Cancel</button><button type="button" class="go" id="nkm-go" disabled>Save</button></div>
 <div class="phm-m" id="nkm-m" role="status"></div></div></div>
@@ -4766,7 +3908,7 @@ boot();
 <script>(function () {
   var URL_ = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
   var m = document.getElementById('czm'), go = document.getElementById('czm-go'), msg = document.getElementById('czm-m'), how = document.getElementById('czm-how'), who = '', sel = {}, was = '';
-  var SW = { slate: 'linear-gradient(180deg,#4a5057,#25292e)', mat: 'radial-gradient(circle,#c89a6c,#8a5e36)', tint: 'radial-gradient(circle,#d29a78,#6b4430)', baddy: 'radial-gradient(circle,#7dff4f,#0f3d12)', forge: 'linear-gradient(135deg,#2a2e34,#9aa1ab 40%,#3a3f47 55%,#6b717a 75%,#c2410c)', molten: 'radial-gradient(circle at 50% 65%,#fff2a8,#ff7a18 25%,#5a1606 55%,#1a1210)', holo: 'conic-gradient(#ff7ad1,#ffe27a,#7dffc9,#76cfff,#c792ff,#ff7ad1)', board: 'radial-gradient(circle,#fff36b,#ffb21a 55%,#ff4b1f)', flames: 'linear-gradient(0deg,#ffe066,#ff7a1a 45%,#b3160b)', chalk: 'linear-gradient(135deg,#20242b,#e9eef5 35%,#7c8593 50%,#fff 65%,#3a414c)', rocky: 'radial-gradient(circle at 35% 30%,#bdb8ae,#5b5954)', diamond: 'linear-gradient(135deg,#ffffff,#9fc9e6 50%,#e8f6ff)', glitter: 'radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#e98bd0,#8f7bf0,#5fd0e8)', wood: 'radial-gradient(circle,#1f5f6b 0 22%,transparent 24%) 0 0/8px 8px,repeating-conic-gradient(#7a1a2c 0 25%,#5a0f1e 0 50%) 0 0/8px 8px', ton: 'linear-gradient(110deg,#9aa1ab,#fff 50%,#9aa1ab)', ice: 'linear-gradient(135deg,#ffd6f2,#bff0ff,#e2ffd0)', prism: 'conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d)', sig: '#f8fbff', streak: '#3BE37A', tb: '#8FDFFF', neon: 'conic-gradient(#ff3d7f,#ffd23d,#3dff8b,#3dd2ff,#b13dff,#ff3d7f)', void: 'radial-gradient(circle,#08020f 45%,#6b2cff)', white: '#fff', gold: 'radial-gradient(circle at 35% 30%,#fff3c4,#F5C542 45%,#a87412)', arena: 'radial-gradient(circle at 50% 0,#fff 0 10%,#4a5ba8 40%,#0b1330)', disco: 'radial-gradient(circle at 40% 35%,#fff,#b9a6ff 30%,#3a1460 70%)', phoenix: 'radial-gradient(circle at 50% 70%,#fff,#6fd8ff 35%,#123a6b 75%)', frozen: 'linear-gradient(180deg,#eaf8ff,#5aa9d6)', hypno: 'repeating-radial-gradient(circle,#c8102e 0 2px,#141414 2px 4px,#0a8a3c 4px 6px,#eadcb8 6px 8px)', storm: 'linear-gradient(160deg,#1c2030 40%,#cfe0ff 50%,#1c2030 60%)', neon: 'radial-gradient(circle,#ff3dbe 0 30%,#1a0f0d 60%)', wanted: 'radial-gradient(circle,#e9d3a4 50%,#9c7440)' };
+  var SW = { slate: 'linear-gradient(180deg,#4a5057,#25292e)', mat: 'radial-gradient(circle,#c89a6c,#8a5e36)', tint: 'radial-gradient(circle,#d29a78,#6b4430)', forge: 'linear-gradient(135deg,#2a2e34,#9aa1ab 40%,#3a3f47 55%,#6b717a 75%,#c2410c)', molten: 'radial-gradient(circle at 50% 65%,#fff2a8,#ff7a18 25%,#5a1606 55%,#1a1210)', holo: 'conic-gradient(#ff7ad1,#ffe27a,#7dffc9,#76cfff,#c792ff,#ff7ad1)', board: 'radial-gradient(circle,#fff36b,#ffb21a 55%,#ff4b1f)', flames: 'linear-gradient(0deg,#ffe066,#ff7a1a 45%,#b3160b)', chalk: 'linear-gradient(135deg,#20242b,#e9eef5 35%,#7c8593 50%,#fff 65%,#3a414c)', rocky: 'radial-gradient(circle at 35% 30%,#bdb8ae,#5b5954)', diamond: 'linear-gradient(135deg,#ffffff,#9fc9e6 50%,#e8f6ff)', glitter: 'radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 9%),linear-gradient(135deg,#e98bd0,#8f7bf0,#5fd0e8)', wood: 'radial-gradient(circle,#1f5f6b 0 22%,transparent 24%) 0 0/8px 8px,repeating-conic-gradient(#7a1a2c 0 25%,#5a0f1e 0 50%) 0 0/8px 8px', ton: 'linear-gradient(110deg,#9aa1ab,#fff 50%,#9aa1ab)', ice: 'linear-gradient(135deg,#ffd6f2,#bff0ff,#e2ffd0)', prism: 'conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d)', sig: '#f8fbff', streak: '#3BE37A', tb: '#8FDFFF', neon: 'conic-gradient(#ff3d7f,#ffd23d,#3dff8b,#3dd2ff,#b13dff,#ff3d7f)', void: 'radial-gradient(circle,#08020f 45%,#6b2cff)', white: '#fff', gold: 'radial-gradient(circle at 35% 30%,#fff3c4,#F5C542 45%,#a87412)', arena: 'radial-gradient(circle at 50% 0,#fff 0 10%,#4a5ba8 40%,#0b1330)', disco: 'radial-gradient(circle at 40% 35%,#fff,#b9a6ff 30%,#3a1460 70%)', phoenix: 'radial-gradient(circle at 50% 70%,#fff,#6fd8ff 35%,#123a6b 75%)', frozen: 'linear-gradient(180deg,#eaf8ff,#5aa9d6)', hypno: 'repeating-radial-gradient(circle,#c8102e 0 2px,#141414 2px 4px,#0a8a3c 4px 6px,#eadcb8 6px 8px)', storm: 'linear-gradient(160deg,#1c2030 40%,#cfe0ff 50%,#1c2030 60%)', neon: 'radial-gradient(circle,#ff3dbe 0 30%,#1a0f0d 60%)', wanted: 'radial-gradient(circle,#e9d3a4 50%,#9c7440)' };
   var SLOTS = [['bg', 'Card style']];
   function key(id) { return (id || '').split(':')[1] || ''; }
   function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -5006,6 +4148,6 @@ div:has(> #prevw){margin-bottom:56px!important}
 @media (max-width:760px){.fld[data-fld="power"] .fld-tabs{display:none}.fld[data-fld="power"] .fld-body{border-radius:18px!important;margin-top:8px}}
 
 </style>
-<script>(function(){var B='94b7221d56';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='93b8429a44';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

@@ -12,11 +12,9 @@ picker = """<style>.scn{position:fixed;left:14px;top:118px;z-index:9999;backgrou
 </body>"""
 i = s.rindex('</body>'); s = s[:i] + picker + s[i + 7:]
 open(p, 'w').write(s)
-subprocess.run(['python3', '/home/claude/build/tv_build.py', p, out, '--site'], check=True, stdout=subprocess.DEVNULL)
-subprocess.run(['python3', '/home/claude/build/remote.py', '--tv', out + '/tv.html'], check=True, stdout=subprocess.DEVNULL)
 # previews can't load outside images: use local copies of the GitHub folder
 B = 'https://eddiecreates.github.io/bdc-assets/'
 for sub in ('players', 'seasons'): shutil.copytree('/home/claude/bdc-assets/' + sub, out + '/assets/' + sub, dirs_exist_ok=True)
 shutil.copy('/home/claude/bdc-assets/players.json', out + '/assets/players.json')
-for f in ('index.html', 'tv.html'):
+for f in ('index.html',):
     t = open(out + '/' + f).read().replace(B, 'assets/'); open(out + '/' + f, 'w').write(t)
