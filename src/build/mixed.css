@@ -181,3 +181,7 @@ div:has(> #prevw){margin-bottom:56px!important}
 @media (max-width:600px){.pkp-3 .pkp-rise{order:3}}
 
 .hp-track>.ws,.hp-track>.ws *{animation:none!important}.hp-track>.ws{opacity:1!important;transform:rotate(var(--r))!important}
+/* title race bar: the three spread evenly, names in medal colours (owner, 6 Dec) */
+.hp-rn{flex:1;display:flex!important;flex-wrap:nowrap!important;justify-content:space-around;gap:6px!important}
+.hp-rn>span{white-space:nowrap}
+.hp-rn .hp-p1 b{color:#E2BF55}.hp-rn .hp-p2 b{color:#CDD3DC}.hp-rn .hp-p3 b{color:#C98A5C}

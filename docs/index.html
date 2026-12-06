@@ -3315,7 +3315,7 @@ function heroPhone() {
 <div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div></div>
 <div class="hp-k">Week ${last.n} · ${esc(SEASON)}</div>
 ${heroTitle([winner])}
-<button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map(s => `<span><b>${esc(s.name)}</b> ${s.pts}</span>`).join('<i>·</i>')}</span></button>
+<button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map((s, i) => `<span class="hp-p${i + 1}"><b>${esc(s.name)}</b> ${s.pts}</span>`).join('')}</span></button>
 <div class="hp-strip" aria-label="This week's stickers"><div class="tks wst hp-track">${weekStickers(last, 12)}</div></div>
 <div class="hp-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="hp-read" href="#week-${last.n}">Read the full week →</a></div>
 </section>`;
@@ -4998,8 +4998,12 @@ div:has(> #prevw){margin-bottom:56px!important}
 @media (max-width:600px){.pkp-3 .pkp-rise{order:3}}
 
 .hp-track>.ws,.hp-track>.ws *{animation:none!important}.hp-track>.ws{opacity:1!important;transform:rotate(var(--r))!important}
+/* title race bar: the three spread evenly, names in medal colours (owner, 6 Dec) */
+.hp-rn{flex:1;display:flex!important;flex-wrap:nowrap!important;justify-content:space-around;gap:6px!important}
+.hp-rn>span{white-space:nowrap}
+.hp-rn .hp-p1 b{color:#E2BF55}.hp-rn .hp-p2 b{color:#CDD3DC}.hp-rn .hp-p3 b{color:#C98A5C}
 
 </style>
-<script>(function(){var B='ddb2574233';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='840daf30fe';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

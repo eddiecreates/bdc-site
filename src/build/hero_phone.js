@@ -11,7 +11,7 @@ function heroPhone() {
 <div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div></div>
 <div class="hp-k">Week ${last.n} · ${esc(SEASON)}</div>
 ${heroTitle([winner])}
-<button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map(s => `<span><b>${esc(s.name)}</b> ${s.pts}</span>`).join('<i>·</i>')}</span></button>
+<button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map((s, i) => `<span class="hp-p${i + 1}"><b>${esc(s.name)}</b> ${s.pts}</span>`).join('')}</span></button>
 <div class="hp-strip" aria-label="This week's stickers"><div class="tks wst hp-track">${weekStickers(last, 12)}</div></div>
 <div class="hp-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="hp-read" href="#week-${last.n}">Read the full week →</a></div>
 </section>`;
