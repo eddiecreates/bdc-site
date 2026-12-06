@@ -9,8 +9,11 @@
 .hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
 .hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px calc(50% - 81px) 18px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hand.hd-rail::-webkit-scrollbar{display:none}
-.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 6px;scroll-snap-align:center;transform:scale(.94);opacity:.8;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .3s;z-index:1}
-.hand.hd-rail .hd-c.hd-on{transform:scale(1);opacity:1;z-index:5}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 2px;scroll-snap-align:center;transform:scale(var(--k,.86));opacity:var(--o,.7);will-change:transform}
+/* the size follows the finger: the scroll position drives a transform + opacity animation on the graphics chip (Safari 26+, Chrome).
+   No z-index or filters in it (those made it janky); the cards don't overlap, so stacking never changes. Older browsers: per-frame script */
+@keyframes hdScale{0%,22%{transform:scale(.86);opacity:.7}50%{transform:scale(1);opacity:1}78%,100%{transform:scale(.86);opacity:.7}}
+@supports (animation-timeline: view()){.hand.hd-rail .hd-c{animation:hdScale linear both;animation-timeline:view(inline)}}
 /* phone rail (owner, 6 Dec): plain native scrolling with nothing restyled mid-swipe (the per-frame scaling was janky on iPhone);
    the middle card eases up a touch once it settles; a hint underneath says to swipe */
 .hd-hint{margin:-10px 0 22px;text-align:center;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}

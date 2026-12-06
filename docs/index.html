@@ -1460,8 +1460,11 @@ body .tabbar a.on{transform:scale(1.2)}
 .hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
 .hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px calc(50% - 81px) 18px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hand.hd-rail::-webkit-scrollbar{display:none}
-.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 6px;scroll-snap-align:center;transform:scale(.94);opacity:.8;transition:transform .3s cubic-bezier(.2,.9,.2,1),opacity .3s;z-index:1}
-.hand.hd-rail .hd-c.hd-on{transform:scale(1);opacity:1;z-index:5}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 2px;scroll-snap-align:center;transform:scale(var(--k,.86));opacity:var(--o,.7);will-change:transform}
+/* the size follows the finger: the scroll position drives a transform + opacity animation on the graphics chip (Safari 26+, Chrome).
+   No z-index or filters in it (those made it janky); the cards don't overlap, so stacking never changes. Older browsers: per-frame script */
+@keyframes hdScale{0%,22%{transform:scale(.86);opacity:.7}50%{transform:scale(1);opacity:1}78%,100%{transform:scale(.86);opacity:.7}}
+@supports (animation-timeline: view()){.hand.hd-rail .hd-c{animation:hdScale linear both;animation-timeline:view(inline)}}
 /* phone rail (owner, 6 Dec): plain native scrolling with nothing restyled mid-swipe (the per-frame scaling was janky on iPhone);
    the middle card eases up a touch once it settles; a hint underneath says to swipe */
 .hd-hint{margin:-10px 0 22px;text-align:center;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
@@ -3275,6 +3278,7 @@ function handHTML() {
       c.style.setProperty('--x', x.toFixed(1) + 'px'); c.style.setProperty('--y', (f * f * 30 - (+c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px'); c.style.setProperty('--r', (f * 9).toFixed(2) + 'deg'); c.style.zIndex = 50 - Math.abs(d) * 2 + (d < 0 ? 0 : -1); }); };
   const rail = h => { const r = h.getBoundingClientRect(), cx = r.left + r.width / 2;
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
+      if (!SDA) { c.style.setProperty('--k', (1 - d * .14).toFixed(3)); c.style.setProperty('--o', (1 - d * .3).toFixed(3)); }
       c.classList.toggle('hd-on', d < .5); }); };
   // infinite rail: once a swipe settles on a card in the first or last copy, jump one copy's width so it sits on the same card in the middle copy (identical, so the jump can't be seen)
   const loop = h => { const a = h.querySelector('[data-set="3"]'), b = h.querySelector('[data-set="4"]'); if (!a || !b) return;
@@ -3286,7 +3290,7 @@ function handHTML() {
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
       // scale: CSS scroll timeline where supported, otherwise every frame; the middle card's own animations switch on once it settles
       let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { loop(h); rail(h); }, 120);
-      }, { passive: true }); }
+        if (!SDA && !raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
   // a tap on a hand card goes straight to that player's page (owner, 6 Dec)
@@ -5001,6 +5005,6 @@ div:has(> #prevw){margin-bottom:56px!important}
 .hp-rn .hp-p1 b{color:#E2BF55}.hp-rn .hp-p2 b{color:#CDD3DC}.hp-rn .hp-p3 b{color:#C98A5C}
 
 </style>
-<script>(function(){var B='c7cfd6e1ee';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='071decb234';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
