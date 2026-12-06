@@ -3347,7 +3347,7 @@ function statRows() {
     return Object.assign({}, s, { pos: pi + 1, mv: pi < 0 || N < 2 ? 0 : bi < 0 ? 'new' : bi - pi, pod: s.rs.filter(r => r.f <= 3).length, tvb: s.rs.filter(r => r.tv).length, fpb: s.rs.filter(r => r.fp).length, run: mx, ppn: +s.ppn, avg: +s.avg }); });
 }
 function statsInner() {
-  const rows0 = statRows(), cols = statCols().filter(([k, , n]) => !n || rows0.some(r => +r[k] > 0)), rows = rows0.sort((a, b) => { const x = a[STS.k], y = b[STS.k]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x - y)) * STS.d || b.pts - a.pts; });
+  const rows0 = statRows(), cols0 = statCols().filter(([k, , n]) => !n || rows0.some(r => +r[k] > 0)), cols = innerWidth <= 760 ? cols0.filter(c => c[0] !== 'pts').slice(0, 2).concat(cols0.filter(c => c[0] === 'pts'), cols0.filter(c => c[0] !== 'pts').slice(2)) : cols0, rows = rows0.sort((a, b) => { const x = a[STS.k], y = b[STS.k]; return (typeof x === 'string' ? String(x).localeCompare(y) : (x - y)) * STS.d || b.pts - a.pts; });
   const max = {}; cols.forEach(([k, , n]) => { if (n) max[k] = Math.max(...rows.map(r => +r[k] || 0)); });
   return `<table class="sts-t"><thead><tr>${cols.map(([k, l, n]) => `<th class="${n === 1 ? 'r' : ''}"><button type="button" data-sts="${k}" class="${STS.k === k ? 'on' : ''}">${l}${STS.k === k ? (STS.d < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k, , n]) => k === 'name' ? `<td>${nameBtn(r.name, 'font-weight:600')}</td>` : k === 'pos' ? `<td class="sts-pos"><b>${r.pos}</b>${r.mv === 'new' ? '<i class="sts-mv nw">New</i>' : r.mv > 0 ? `<i class="sts-mv up" aria-label="up ${r.mv}">▲${r.mv}</i>` : r.mv < 0 ? `<i class="sts-mv dn" aria-label="down ${-r.mv}">▼${-r.mv}</i>` : '<i class="sts-mv">–</i>'}</td>` : `<td class="r${n === 1 && max[k] && +r[k] === max[k] ? ' top' : ''}">${k === 'ppn' ? (+r[k]).toFixed(2) : k === 'avg' ? (+r[k]).toFixed(1) : (r[k] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -4682,7 +4682,29 @@ header{border-bottom:2px solid var(--acc)!important}
   .lt-t::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-126px;z-index:-1;background:#171A20;border:1px solid #252A33;border-radius:12px}
 }
 
+/* ===== Season stats on phones: compact, one surface, pos + movement inline, sticky name (6 Dec) ===== */
+@media (max-width:760px){
+  #sts.sts-w{background:#171A20!important;border:1px solid #252A33!important;border-radius:14px!important;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  #sts .sts-t{min-width:0!important;width:max-content!important;font-size:14px!important}
+  #sts .sts-t th,#sts .sts-t td{background:#171A20!important;border-bottom:1px solid #20242c!important;box-shadow:none!important}
+  #sts .sts-t tbody tr:nth-child(even) td{background:#1b1f26!important}
+  #sts .sts-t th button{padding:11px 10px!important;font-size:12px!important;letter-spacing:.03em!important}
+  #sts .sts-t td{padding:9px 10px!important;font-size:16px!important;line-height:1.1!important;height:auto!important}
+  #sts .sts-t th:nth-child(1),#sts .sts-t td:nth-child(1){position:sticky!important;left:0;z-index:2;width:46px!important;min-width:46px!important;max-width:46px!important;padding-left:12px!important;padding-right:0!important}
+  #sts .sts-t th:nth-child(2),#sts .sts-t td:nth-child(2){position:sticky!important;left:46px;z-index:2;min-width:92px;padding-right:14px!important;box-shadow:8px 0 10px -8px rgba(0,0,0,.9)!important}
+  #sts .sts-pos{white-space:nowrap!important}
+  #sts .sts-pos b{min-width:0!important;font:700 16px/1 'Barlow Condensed',sans-serif!important;color:var(--ink)!important}
+  #sts .sts-pos .sts-mv{display:inline!important;margin:0 0 0 3px!important;font-size:10px!important;vertical-align:2px}
+  #sts .sts-pos .sts-mv:not(.up):not(.dn):not(.nw){display:none!important}
+  #sts .sts-t td:nth-child(2) :is(a,button,span){text-decoration:none!important;border:0!important;box-shadow:none!important;font:600 16px/1.1 Inter,sans-serif!important;color:var(--ink)!important;padding:0!important;background:none!important}
+  #sts .sts-t td.r{min-width:40px}
+  #sts .sts-t td.top{color:var(--acc)!important}
+  #sts .sts-t tr:hover td{filter:none!important}
+  .fld-p #sts.sts-w{border:0!important;border-radius:0!important;margin:0 -2px}
+  #sts{scrollbar-width:none}#sts::-webkit-scrollbar{display:none}
+}
+
 </style>
-<script>(function(){var B='6f9ad2e0e9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='45674f1371';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
