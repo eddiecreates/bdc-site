@@ -23,12 +23,12 @@ function handHTML() {
       c.style.setProperty('--x', x.toFixed(1) + 'px'); c.style.setProperty('--y', (f * f * 30 - (+c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px'); c.style.setProperty('--r', (f * 9).toFixed(2) + 'deg'); c.style.zIndex = 50 - Math.abs(d) * 2 + (d < 0 ? 0 : -1); }); };
   const rail = h => { const r = h.getBoundingClientRect(), cx = r.left + r.width / 2;
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
-      c.style.setProperty('--k', (1 - d * .28).toFixed(3)); c.style.setProperty('--o', (1 - d * .5).toFixed(3)); c.classList.toggle('hd-on', d < .25); }); };
+      c.classList.toggle('hd-on', d < .5); }); };
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
     if (h.classList.contains('hd-rail')) { const me = h.querySelector('.hd-me') || h.querySelector('[data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
-      let raf = 0, idle = 0; h.addEventListener('scroll', () => { h.classList.add('hd-moving'); clearTimeout(idle); idle = setTimeout(() => h.classList.remove('hd-moving'), 180);
-        if (!raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
+      // nothing changes while the finger moves (native scroll stays smooth); the middle card grows once it settles
+      let idle = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => rail(h), 120); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
   // a tap on a hand card goes straight to that player's page (owner, 6 Dec)
