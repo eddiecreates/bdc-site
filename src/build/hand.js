@@ -4,7 +4,7 @@
    Phone: a snap rail, the centred card big, the rest small and dimmed; starts on the logged-in player. */
 function handHTML() {
   if (typeof standings === 'undefined' || !standings.length) return '';
-  let me = null; try { me = (JSON.parse(localStorage.getItem('bdc_punter') || 'null') || {}).player || null; } catch (_) {}
+  let me = null; try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
   const ph = innerWidth <= 760, n = standings.length;
   // podium in the middle (2 1 3), the rest dealt outwards
   const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right

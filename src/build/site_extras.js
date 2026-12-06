@@ -6,36 +6,13 @@ const BDC_HOOK = (() => { const fns = []; let t = 0;
   addEventListener('hashchange', go); addEventListener('resize', go);
   return { on: f => { fns.push(f); go(); }, go }; })();
 
-/* ---------- Results: week picker, bookie lines; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
+/* ---------- Results: week picker; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
 function weekPicker(sel) {
   const tot = Math.max(L.total || 0, N);
   const chips = Array.from({ length: tot }, (_, i) => i < N
     ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" title="${esc(L.nights[i].head || '')}" aria-label="Week ${L.nights[i].n}: ${esc(L.nights[i].head || '')}">${L.nights[i].n}</button>`
     : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
   return `<div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
-}
-const BKFAV = {};
-const BK_LS = () => `bdc_bk2:${String(L.season || SEASON)}:${N}`;
-try { Object.assign(BKFAV, JSON.parse(localStorage.getItem(BK_LS()) || '{}')); } catch (e) {}
-function bookieFav(wi) {
-  if (wi in BKFAV) return BKFAV[wi];
-  setTimeout(() => { try { localStorage.setItem(BK_LS(), JSON.stringify(BKFAV)); } catch (e) {} }, 0);
-  let out = null;
-  try { const M = orcModel(wi); if (M && M.ps && M.ps.length > 1) { const R = orcRun(M, 1, null, 4000, 104729 * (wi + 1) + 3), i = R.win1.indexOf(Math.max(...R.win1)), p = M.ps[i];
-    const r = (L.nights[wi].r || []).find(x => x.p === p); out = { p, odds: orcOf(orcOdds(R.win1[i])), f: r ? r.f : null }; } } catch (e) {}
-  return (BKFAV[wi] = out);
-}
-const finWord = f => f == null ? 'didn’t turn up' : f === 1 ? 'won it' : f === 2 ? 'came 2nd' : f === 3 ? 'came 3rd' : 'missed the podium';
-function bookieLine(wi) {
-  const b = wi > 1 ? bookieFav(wi) : null; if (!b) return '';
-  const ok = b.f === 1;
-  return `<div class="bkl ${ok ? 'bkl-ok' : 'bkl-no'}"><span class="bkl-t">Baddy Power</span><span>Had <b>${esc(b.p)}</b> as favourite at <b>${b.odds}</b>. ${esc(b.p)} ${finWord(b.f)}.</span><span class="bkl-s">${ok ? 'Bookie wins' : 'Bookie loses'}</span></div>`;
-}
-function bookieRecord() {
-  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
-  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
-  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
-  return `<section class="bkr"><div><h2 class="pg-t wk-t">The bookie's record</h2><div class="kick" style="margin-top:10px">How Baddy Power's favourite actually did, ${esc(SEASON)}</div></div><div class="bkr-g"><div><b>${won}<small>/${ws.length}</small></b><span>favourites won</span></div><div><b>${pct}%</b><span>strike rate</span></div><div><b>${pod}</b><span>made the podium</span></div></div><p class="bkr-v">${verdict}</p></section>`;
 }
 function rulesGraphic() {
   const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];
@@ -85,12 +62,6 @@ function statsTable() {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sts]'); if (!b) return; const k = b.dataset.sts; STS = { k, d: STS.k === k ? -STS.d : (k === 'name' || k === 'pos' ? 1 : -1) }; const w = document.getElementById('sts'); if (w) w.innerHTML = statsInner(); });
 
-function bookieRecordSlip() {
-  const ws = L.nights.map((n, i) => i).filter(i => i > 1).map(i => bookieFav(i)).filter(Boolean); if (ws.length < 3) return '';
-  const won = ws.filter(b => b.f === 1).length, pod = ws.filter(b => b.f && b.f <= 3).length, pct = Math.round(won / ws.length * 100);
-  const verdict = pct >= 40 ? 'Annoyingly good at this.' : pct >= 25 ? 'Better than a coin toss. Just.' : 'Would be cheaper to pick names out of a hat.';
-  return `<div class="bsr"><div class="bsr-h"><b>The bookie's record</b></div><div class="bsr-g"><div><b>${won}<small>/${ws.length}</small></b><span>Favourites won</span></div><div><b>${pct}%</b><span>Strike rate</span></div><div><b>${pod}</b><span>Made the podium</span></div></div><p class="bsr-v">${verdict}</p></div>`;
-}
 /* ---------- folder tabs: one section, a tab per panel ---------- */
 function folder(id, tabs) {
   const on = (FOLD[id] && tabs.some(t => t[0] === FOLD[id])) ? FOLD[id] : tabs[0][0];

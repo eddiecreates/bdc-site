@@ -1,5 +1,5 @@
 .rvl{display:flex;flex-direction:column;gap:18px}.rvl h3{margin:0;font:700 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.orc-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
+.rvl-ws{margin:-6px 0 0;font:500 13px/1.45 Inter,sans-serif;color:#8d94a1}
 
 .rvl{max-width:980px;width:100%;margin:12px auto 0}
 .rvl-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}

@@ -30,7 +30,6 @@
 .swr-red small{color:#ffb4b4!important}
 .swr-wh{background:#fff!important;color:#15161a!important}
 .swr-wh p{color:#3b3f47!important}.swr-wh p b{color:#15161a!important}.swr-wh .swr-r{color:#15161a!important}
-.swr-bp{display:inline-block;align-self:flex-start;padding:6px 10px;border-radius:4px;background:#4E9F0E;color:#fff!important}
 .swr-sh{font-size:clamp(46px,12vw,72px)!important}
 .swr-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .swr-act .btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}

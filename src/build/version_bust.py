@@ -5,7 +5,7 @@ into view, and every 10 minutes it fetches version.json (never cached); if the s
 was loaded, it reloads once with ?v=id, which skips every cache."""
 import sys, hashlib, json, os
 d = sys.argv[1]
-pages = [p for p in ('index.html', 'week.html', 'tv.html') if os.path.exists(f'{d}/{p}')]
+pages = [p for p in ('index.html', 'week.html') if os.path.exists(f'{d}/{p}')]
 h = hashlib.sha1()
 for p in pages: h.update(open(f'{d}/{p}', 'rb').read())
 v = h.hexdigest()[:10]
