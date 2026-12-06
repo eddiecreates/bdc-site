@@ -77,3 +77,6 @@ function baddyWinners() {
     const top = Object.keys(bal).sort((a, b) => bal[b] - bal[a])[0]; if (top) out.push({ s, p: top, when: `${k} · Baddy Power` }); });
   return (baddyWinners.memo = out);
 }
+
+/* trophies awarded by hand (happened, but never made it onto the sheet) */
+const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
