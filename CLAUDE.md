@@ -53,7 +53,7 @@ Then commit `src/` and `docs/` together and push.
 - **Player links (owner 6 Dec):** names in Season stats, the Power table / Peak power, the Results mini cards and the hand go straight to `#player/NAME` (no pop-up). The player page's back link returns to the page you came from (`plpBack()` in player_page.js; the Deck if opened directly).
 - **Results rows:** each row's photo is a mini card (`.wr-res`: frame gold/silver/bronze for the season's top 3, cream otherwise, name along the bottom; hover grows it). From 761px the name, place and verdict sit to the right of the card (grid at the end of mixed.css).
 - **Home stickers (`week_stickers.js`):** 20 kinds. Always first, in order, when they happen: 180, Bullseye finish, Flair point, Top visit, Highest average, Best moment, Shared points (two or more level on the week's top points). The rest are a seeded shuffle. No Shared win or Split week. Podium sticker names shrink to fit their bar (CSS container units, `--len`).
-- **761–1150px Home hero:** same as desktop, scaled down: text left, the big card beside it, stickers under the text (4, or 3 below 980px). The old card-in-the-sticker-row layout is overridden at the end of mixed.css.
+- **761–1150px Home hero:** same as desktop, scaled down: text left, the big card beside it, stickers under the text; below 980px the four stickers run full width under the text and the card (grid on `.hero`). The old card-in-the-sticker-row layout is overridden at the end of mixed.css. Desktop (1151px+): the winner's card is `min(440, max(264, 29% of the window))` wide and vertically centred beside the text.
 - **The Deck:** Full career sits inline under each card (#N, Full career, pts); the pulled-out card is 50% bigger and uses the full-res `KEY-card.jpg`.
 
 ### Previews

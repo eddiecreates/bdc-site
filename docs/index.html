@@ -2726,7 +2726,7 @@ ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last
 ${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="btn hx-read" href="#week-${last.n}">Read the full week</a></div>
 <div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
 </div>
-<div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(384, Math.max(264, innerWidth * .248))), { delay: 150, pop: true })}</div>
+<div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(440, Math.max(264, innerWidth * .29))), { delay: 150, pop: true })}</div>
 </section>
 ${sinceHTML()}${leadTable()}${seasonPanels()}
 
@@ -4869,12 +4869,20 @@ div:has(> #prevw){margin-bottom:56px!important}
   #app .hero-x .tks.wst{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;width:100%;margin:0!important;justify-content:start!important;justify-items:stretch!important}
 }
 @media (min-width:761px) and (max-width:980px){
+  /* the stickers run full width under the text and the card: 4 of them, no gap under the card */
+  #app .hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:16px;align-items:center}
+  #app .hero-x{display:contents!important}
+  #app .hero-x>*{grid-column:1;margin:0!important}
+  #app .hero .hero-c.hero-big.d-only{grid-column:2;grid-row:1 / span 3;align-self:center!important;margin:0!important}
   #app .hero .hero-c.hero-big .pcard{zoom:.72}
-  #app .hero-x .tks.wst{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #app .hero-x .tks.wst>.ws:nth-child(n+5){display:none!important}
+  #app .hero-x>.tks.wst{grid-column:1 / -1;grid-row:4;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:8px!important}
+}
+/* desktop: the winner's card bigger and centred in the space beside the text, not stuck top right */
+@media (min-width:1151px){
+  #app .hero .hero-c.hero-big{align-self:center!important;margin-top:0!important;flex:1 1 auto!important}
 }
 
 </style>
-<script>(function(){var B='7fe1628206';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='bd82617d62';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
