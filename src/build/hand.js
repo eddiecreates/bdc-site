@@ -25,7 +25,7 @@ function handHTML() {
       c.style.setProperty('--x', x.toFixed(1) + 'px'); c.style.setProperty('--y', (f * f * 30 - (+c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px'); c.style.setProperty('--r', (f * 9).toFixed(2) + 'deg'); c.style.zIndex = 50 - Math.abs(d) * 2 + (d < 0 ? 0 : -1); }); };
   const rail = h => { const r = h.getBoundingClientRect(), cx = r.left + r.width / 2;
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
-      if (!SDA) { c.style.setProperty('--k', (1 - d * .28).toFixed(3)); c.style.setProperty('--o', (1 - d * .5).toFixed(3)); }
+      if (!SDA) { c.style.setProperty('--k', (1 - d * .2).toFixed(3)); c.style.setProperty('--o', (1 - d * .28).toFixed(3)); c.style.zIndex = Math.round(10 - d * 6); }
       c.classList.toggle('hd-on', d < .5); }); };
   // infinite rail: once a swipe settles on a card in the first or last copy, jump one copy's width so it sits on the same card in the middle copy (identical, so the jump can't be seen)
   const loop = h => { const a = h.querySelector('[data-set="3"]'), b = h.querySelector('[data-set="4"]'); if (!a || !b) return;
