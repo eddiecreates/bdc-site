@@ -1476,6 +1476,10 @@ assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* lessai */\n' + _css + '\n</style>', 1)
 
 rep('compare, archive, rules, player: playerPage };', 'compare, archive, rules, player: playerPage, bp: bpPage };')
+# ---------- The Baddy trophy (top punter when a betting season ends) in the Trophy room (6 Dec) ----------
+rep("['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron']];", "['iron15', 'Iron man III', 'Play 15 weeks in a row', 'iron'], ['baddy', 'Baddy', 'Top of the Baddy Power table when a season ends', 'baddy']];")
+rep("const AICON = { iron:", "const AICON = { baddy: 'M12 3v18M16.5 7.5c-.9-1.5-2.6-2.2-4.5-2.2-2.5 0-4.3 1.3-4.3 3.2 0 2 1.9 2.7 4.3 3.2 2.5.5 4.5 1.3 4.5 3.4 0 2-1.9 3.3-4.5 3.3-2.1 0-3.8-.9-4.7-2.4', iron:")
+rep("  Object.keys(st).forEach(p => { const s = st[p], pr = {", "  if (typeof baddyWinners === 'function') baddyWinners().forEach(w => { const s = gp(w.p); if (!s.got.baddy) s.got.baddy = w.when; });\n  Object.keys(st).forEach(p => { const s = st[p], pr = {")
 # ---------- Home: graph, stats and power panels replace Everyone's week (verdicts live on Results via Read the full week) (5 Dec) ----------
 rep("${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}${seasonPanels()}")
 rep("if (key === 'nights' && N && document.getElementById('race')) drawRace()", "if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace()")

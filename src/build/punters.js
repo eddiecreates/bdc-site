@@ -65,3 +65,15 @@ BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), is
   const d = document.createElement('div'); d.className = 'dk-sw'; d.dataset.k = isC ? 'c' : 'd'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Deck or Compare');
   d.innerHTML = `<a href="#deck"${isD ? ' class="on" aria-current="page"' : ''}>The Deck</a><a href="#compare"${isC ? ' class="on" aria-current="page"' : ''}>Compare</a>`;
   app.prepend(d); });
+
+/* the Baddy trophy: top of the Baddy Power table when a betting season finishes (one per season) */
+function baddyWinners() {
+  if (baddyWinners.memo) return baddyWinners.memo;
+  const H = Object.assign({}, typeof HISTORY !== 'undefined' ? HISTORY || {} : {}, L.history || {}), out = [];
+  Object.keys(H).forEach(k => { const h = H[k], s = h.seasonNo; if (h.status === 'in progress' || !s || s < BET_START.season) return;
+    const bets = (L.bets || []).filter(b => b.s === s); if (!bets.length) return; const bal = {};
+    (h.nights || []).forEach(n => n.r.forEach(r => { if (s > BET_START.season || n.n >= BET_START.week) bal[r.p] = (bal[r.p] || 100) + 10; }));
+    bets.forEach(b => { bal[b.p] = (bal[b.p] == null ? 100 : bal[b.p]) + (+b.ret || 0) - (+b.stake || 0); });
+    const top = Object.keys(bal).sort((a, b) => bal[b] - bal[a])[0]; if (top) out.push({ s, p: top, when: `${k} · Baddy Power` }); });
+  return (baddyWinners.memo = out);
+}
