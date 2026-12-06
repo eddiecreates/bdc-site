@@ -9,8 +9,10 @@ function handHTML() {
   // podium in the middle (2 1 3), the rest dealt outwards
   const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right
   const order = L0.reverse().concat([[standings[0], 0]], R0), mid = L0.length;
-  const cards = order.map(([s, i], j) => { const pod = i < 3, w = ph ? 168 : (pod ? 140 : 132);
-    return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`; }).join('');
+  const one = set => order.map(([s, i], j) => { const pod = i < 3, w = ph ? 168 : (pod ? 140 : 132);
+    return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="${set}"${set === 1 ? '' : ' aria-hidden="true"'}>${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`; }).join('');
+  // phone: three copies of the hand side by side, so the rail loops forever (it hops back to the middle copy when it settles)
+  const cards = ph && n > 1 ? one(0) + one(1) + one(2) : one(1);
   return `<div class="hand${ph ? ' hd-rail' : ''}" aria-label="Everyone's card this season">${cards}</div>`;
 }
 (() => {
@@ -25,12 +27,16 @@ function handHTML() {
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
       if (!SDA) { c.style.setProperty('--k', (1 - d * .28).toFixed(3)); c.style.setProperty('--o', (1 - d * .5).toFixed(3)); }
       c.classList.toggle('hd-on', d < .5); }); };
+  // infinite rail: once a swipe settles on a card in the first or last copy, jump one copy's width so it sits on the same card in the middle copy (identical, so the jump can't be seen)
+  const loop = h => { const a = h.querySelector('[data-set="1"]'), b = h.querySelector('[data-set="2"]'); if (!a || !b) return;
+    const W = b.offsetLeft - a.offsetLeft, x = h.scrollLeft + h.clientWidth / 2, s0 = a.offsetLeft, s1 = b.offsetLeft;
+    if (x < s0) h.scrollLeft += W; else if (x >= s1) h.scrollLeft -= W; };
   const SDA = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
-    if (h.classList.contains('hd-rail')) { const me = h.querySelector('.hd-me') || h.querySelector('[data-rank="1"]') || h.children[0];
+    if (h.classList.contains('hd-rail')) { const me = h.querySelector('[data-set="1"].hd-me') || h.querySelector('[data-set="1"][data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
       // scale: CSS scroll timeline where supported, otherwise every frame; the middle card's own animations switch on once it settles
-      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => rail(h), 120);
+      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { loop(h); rail(h); }, 120);
         if (!SDA && !raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
