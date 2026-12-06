@@ -9,10 +9,10 @@
 .hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
 .hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 84px) 22px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hand.hd-rail::-webkit-scrollbar{display:none}
-.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72));opacity:var(--o,.5);z-index:1}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -44px;scroll-snap-align:center;transform:scale(var(--k,.8));filter:brightness(var(--o,.72));z-index:1}
 /* phone rail scaling (owner, 6 Dec): the cards grow and shrink as you swipe. Where the browser can (Safari 26+, Chrome), the scroll position drives
    it directly on the graphics chip, so it can't lag behind the finger; older browsers fall back to the frame-by-frame script */
-@keyframes hdScale{0%,24%{transform:scale(.72);opacity:.5}50%{transform:scale(1);opacity:1}76%,100%{transform:scale(.72);opacity:.5}}
+@keyframes hdScale{0%{transform:scale(.8);filter:brightness(.62);z-index:1}36%{transform:scale(.8);filter:brightness(.72);z-index:4}50%{transform:scale(1);filter:none;z-index:9}64%{transform:scale(.8);filter:brightness(.72);z-index:4}100%{transform:scale(.8);filter:brightness(.62);z-index:1}}
 @supports (animation-timeline: view()){
   .hand.hd-rail .hd-c{animation:hdScale linear both;animation-timeline:view(inline);transform:none;opacity:1}
 }
