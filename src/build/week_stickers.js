@@ -1,7 +1,7 @@
 /* ---------- week stickers: about the week just played, a fresh random mix each week ----------
    Priority (always first when they happen): 180, bullseye finish, flair, top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
    Same mix for everyone that week. Phone shows 3, desktop 4. */
-function weekStickers(w) {
+function weekStickers(w, max) {
   const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
   const by = f => r.filter(f), names = a => a.map(x => x.p).joinAnd(), top = (k) => r.reduce((b, x) => (x[k] || 0) > ((b && b[k]) || 0) ? x : b, null);
   const win = by(x => x.f === 1), w1 = win[0] || r[0] || { p: '', tot: 0 }, P = [], N = [];
@@ -65,7 +65,7 @@ function weekStickers(w) {
   /* --- seeded shuffle, priority first --- */
   let sd = ((L.seasonNo || 1) * 1009 + (w.n || 0) * 7919) % 2147483647 || 1; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   for (let i = N.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [N[i], N[j]] = [N[j], N[i]]; }
-  const pick = P.concat(N).slice(0, 4);
+  const pick = P.concat(N).slice(0, max || 4);
   return pick.map((x, k) => wsHTML(x, k, Math.round((rnd() * 2 - 1) * 4))).join('');
 }
 function wsHTML(x, k, rot) {

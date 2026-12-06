@@ -2716,7 +2716,7 @@ function heroTitle(P, w) { w = w || last;
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
   return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
-function home() {
+function home0() {
   const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p, prev = N > 1 ? tableAt(N - 1) : [];
   const t1 = L.full && byAvg.length ? ['Highest average', `${byAvg[byAvg.length - 1].avg} · ${byAvg[byAvg.length - 1].p}`] : (last.top ? ['Top score', `${last.top.p} · ${last.top.v}`] : ['Top of the table', `${(standings[0] || {}).name || ''} · ${(standings[0] || {}).pts || 0}`]);
   const t2 = L.full && byAvg.length ? ['Wooden spoon', `${spoon.p} · ${spoon.avg}`] : ['Players', last.r.length];
@@ -2839,7 +2839,7 @@ function writeUps(h) {
 /* ---------- week stickers: about the week just played, a fresh random mix each week ----------
    Priority (always first when they happen): 180, bullseye finish, flair, top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
    Same mix for everyone that week. Phone shows 3, desktop 4. */
-function weekStickers(w) {
+function weekStickers(w, max) {
   const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
   const by = f => r.filter(f), names = a => a.map(x => x.p).joinAnd(), top = (k) => r.reduce((b, x) => (x[k] || 0) > ((b && b[k]) || 0) ? x : b, null);
   const win = by(x => x.f === 1), w1 = win[0] || r[0] || { p: '', tot: 0 }, P = [], N = [];
@@ -2903,7 +2903,7 @@ function weekStickers(w) {
   /* --- seeded shuffle, priority first --- */
   let sd = ((L.seasonNo || 1) * 1009 + (w.n || 0) * 7919) % 2147483647 || 1; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
   for (let i = N.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [N[i], N[j]] = [N[j], N[i]]; }
-  const pick = P.concat(N).slice(0, 4);
+  const pick = P.concat(N).slice(0, max || 4);
   return pick.map((x, k) => wsHTML(x, k, Math.round((rnd() * 2 - 1) * 4))).join('');
 }
 function wsHTML(x, k, rot) {
@@ -3300,6 +3300,45 @@ function handHTML() {
     cs.forEach((o, i) => { o.classList.toggle('hd-on', o === c); o.style.setProperty('--push', i === k ? '0px' : (i < k ? -1 : 1) * Math.max(0, 46 - Math.abs(i - k) * 8) + 'px'); }); });
   document.addEventListener('pointerout', e => { const h = e.target.closest && e.target.closest('.hand:not(.hd-rail)'); if (!h || (e.relatedTarget && h.contains(e.relatedTarget))) return;
     [...h.children].forEach(o => { o.classList.remove('hd-on'); o.style.setProperty('--push', '0px'); }); });
+})();
+
+/* ---------- Phone Home hero: "Poster" (owner picked A, 6 Dec) ----------
+   The winner's card big and tilted over a giant outline week number, then the kicker and "NAME WINS IT",
+   a slim title race bar (top 3, weeks left, taps to the table), every sticker the week earned in a sideways
+   strip that drifts slowly on its own, and a compact Share button with Read the full week as a link.
+   Desktop and tablet keep the old hero (home0). */
+function heroPhone() {
+  const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p, left = (L.total || N) - N, top3 = standings.slice(0, 3);
+  const cw = Math.min(270, Math.round(innerWidth * .68));
+  const wk = left > 0 ? `${left} week${left > 1 ? 's' : ''} left` : (L.total && N >= L.total ? 'final standings' : 'final week');
+  return `<section class="hero hp">
+<div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div></div>
+<div class="hp-k">Week ${last.n} · ${esc(SEASON)}</div>
+${heroTitle([winner])}
+<button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map(s => `<span><b>${esc(s.name)}</b> ${s.pts}</span>`).join('<i>·</i>')}</span></button>
+<div class="hp-strip" aria-label="This week's stickers"><div class="tks wst hp-track">${weekStickers(last, 12)}</div></div>
+<div class="hp-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="hp-read" href="#week-${last.n}">Read the full week →</a></div>
+</section>`;
+}
+function home() { const h = home0(); return innerWidth <= 760 && typeof last !== 'undefined' && last ? h.replace(/<section class="hero"[\s\S]*?<\/section>/, heroPhone()) : h; }
+(() => {
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-to-table]'); if (!b) return;
+    const t = document.querySelector('.ltr, .lt-wrap, #lt'); const sec = t && (t.closest('section') || t); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  // the sticker strip: sideways only, drifts slowly; a copy of the set follows so it loops; any touch pauses it for a few seconds
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const arm = st => { if (st.dataset.hp) return; st.dataset.hp = 1; const tr = st.firstElementChild; if (!tr || tr.children.length < 2) return;
+    if (st.scrollWidth <= st.clientWidth + 4) return;
+    const n = tr.children.length; [...tr.children].forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); tr.appendChild(k); });
+    let hold = 0, x = st.scrollLeft, last = 0;
+    const half = () => tr.children[n].offsetLeft - tr.children[0].offsetLeft;
+    const pause = () => { hold = performance.now() + 3500; };
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => st.addEventListener(ev, pause, { passive: true }));
+    st.addEventListener('scroll', () => { if (performance.now() < hold) { const H = half(); if (st.scrollLeft >= H) st.scrollLeft -= H; x = st.scrollLeft; } }, { passive: true });
+    const step = t => { if (!st.isConnected) return; const dt = last ? Math.min(50, t - last) : 0; last = t;
+      if (!RM && t > hold && !document.hidden) { x += dt * .012; const H = half(); if (x >= H) x -= H; st.scrollLeft = x; }
+      requestAnimationFrame(step); };
+    requestAnimationFrame(step); };
+  new MutationObserver(() => document.querySelectorAll('.hp-strip:not([data-hp])').forEach(st => setTimeout(() => arm(st), 900))).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
 /* ---------- weekly share image (owner request 5 Dec 2026) ----------
@@ -4922,7 +4961,34 @@ div:has(> #prevw){margin-bottom:56px!important}
 @media (max-width:1000px){.pkp-g.pkp-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.pkp-3 .pkp-top{grid-column:1 / -1}}
 @media (max-width:600px){.pkp-g.pkp-3{grid-template-columns:minmax(0,1fr)!important}.pkp-card .pcard{zoom:.85}}
 
+/* ---------- phone Home hero: Poster (owner, 6 Dec) ---------- */
+@media (max-width:760px){
+#app .hero.hp{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;text-align:center!important;padding-top:4px}
+.hp-stage{position:relative;display:flex;justify-content:center;padding:8px 0 2px}
+.hp-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:900 italic 300px/1 Kanit,sans-serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--acc) 45%,transparent);pointer-events:none;letter-spacing:-.04em;white-space:nowrap}
+.hp-card{position:relative;transform:rotate(-3deg);filter:drop-shadow(0 24px 30px #0009)}
+.hp-k{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hp .hero-w{justify-content:center!important;margin:-4px 0 0!important}
+.hp .hero-w .hw-n,.hp .hero-w .hw-l{display:none!important}
+.hp .hero-w .hero-t{font-size:clamp(46px,14.5vw,66px)!important;line-height:.9!important;text-align:center}
+.hp-race{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:#171a21;border:1px solid #262b34;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.hp-rl{display:flex;flex-direction:column;gap:3px;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);flex:none}
+.hp-rl em{font:600 11px/1 Inter,sans-serif;letter-spacing:0;text-transform:none;font-style:normal;color:var(--muted)}
+.hp-rn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:700 15px/1.1 'Barlow Condensed',sans-serif;color:#cfd4dd}
+.hp-rn b{color:#fff;font-weight:800}.hp-rn i{color:#4a505c;font-style:normal}
+.hp-strip{margin:0 -16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.hp-strip::-webkit-scrollbar{display:none}
+.hp-track{display:flex!important;flex-wrap:nowrap!important;gap:12px!important;width:max-content!important;max-width:none!important;margin:0!important;padding:8px 16px 12px!important;position:static!important;grid-template-columns:none!important}
+.hp-track>.ws{flex:0 0 128px!important;width:128px!important;height:128px!important;position:relative!important;inset:auto!important;display:flex!important;margin:0!important}
+.hp-act{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.hp-act .share-wk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:none!important;width:auto!important;height:auto!important;padding:12px 18px!important;font-weight:700;text-decoration:none}
+.hp-act .share-wk svg{width:17px!important;height:17px!important;flex:none}
+.hp-read{font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#cfd4dd;text-decoration:none;white-space:nowrap}
+}
+.hp .hero-w .hw-it{display:inline!important}
+@media (max-width:600px){.pkp-3 .pkp-rise{order:3}}
+
 </style>
-<script>(function(){var B='8b43642d94';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='c7546a1b80';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
