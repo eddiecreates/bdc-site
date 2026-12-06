@@ -27,7 +27,8 @@ function handHTML() {
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
     if (h.classList.contains('hd-rail')) { const me = h.querySelector('.hd-me') || h.querySelector('[data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
-      h.addEventListener('scroll', () => requestAnimationFrame(() => rail(h)), { passive: true }); }
+      let raf = 0, idle = 0; h.addEventListener('scroll', () => { h.classList.add('hd-moving'); clearTimeout(idle); idle = setTimeout(() => h.classList.remove('hd-moving'), 180);
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
   // a tap on a hand card goes straight to that player's page (owner, 6 Dec)

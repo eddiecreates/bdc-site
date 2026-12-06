@@ -9,6 +9,8 @@
 .hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
 .hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 84px) 22px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hand.hd-rail::-webkit-scrollbar{display:none}
-.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72));opacity:var(--o,.5);transition:transform .15s linear,opacity .15s linear;z-index:1}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72)) translateZ(0);opacity:var(--o,.5);will-change:transform,opacity;z-index:1}
+/* phone rail (owner, 6 Dec: jittery): the scale follows the scroll each frame with no easing, and every card animation pauses while it moves and on cards not in the middle */
+.hand.hd-rail .hd-c:not(.hd-on) *,.hand.hd-rail.hd-moving .hd-c *,.hand.hd-rail .hd-c:not(.hd-on) *::before,.hand.hd-rail.hd-moving .hd-c *::before,.hand.hd-rail .hd-c:not(.hd-on) *::after,.hand.hd-rail.hd-moving .hd-c *::after{animation-play-state:paused!important}
 .hand.hd-rail .hd-c.hd-on{z-index:5}
 @media (prefers-reduced-motion:reduce){.hand .hd-c{transition:none}}

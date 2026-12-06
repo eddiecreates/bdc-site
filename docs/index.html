@@ -1460,7 +1460,9 @@ body .tabbar a.on{transform:scale(1.2)}
 .hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
 .hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 84px) 22px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hand.hd-rail::-webkit-scrollbar{display:none}
-.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72));opacity:var(--o,.5);transition:transform .15s linear,opacity .15s linear;z-index:1}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72)) translateZ(0);opacity:var(--o,.5);will-change:transform,opacity;z-index:1}
+/* phone rail (owner, 6 Dec: jittery): the scale follows the scroll each frame with no easing, and every card animation pauses while it moves and on cards not in the middle */
+.hand.hd-rail .hd-c:not(.hd-on) *,.hand.hd-rail.hd-moving .hd-c *,.hand.hd-rail .hd-c:not(.hd-on) *::before,.hand.hd-rail.hd-moving .hd-c *::before,.hand.hd-rail .hd-c:not(.hd-on) *::after,.hand.hd-rail.hd-moving .hd-c *::after{animation-play-state:paused!important}
 .hand.hd-rail .hd-c.hd-on{z-index:5}
 @media (prefers-reduced-motion:reduce){.hand .hd-c{transition:none}}
 
@@ -3270,7 +3272,8 @@ function handHTML() {
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
     if (h.classList.contains('hd-rail')) { const me = h.querySelector('.hd-me') || h.querySelector('[data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
-      h.addEventListener('scroll', () => requestAnimationFrame(() => rail(h)), { passive: true }); }
+      let raf = 0, idle = 0; h.addEventListener('scroll', () => { h.classList.add('hd-moving'); clearTimeout(idle); idle = setTimeout(() => h.classList.remove('hd-moving'), 180);
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
   // a tap on a hand card goes straight to that player's page (owner, 6 Dec)
@@ -4883,6 +4886,6 @@ div:has(> #prevw){margin-bottom:56px!important}
 }
 
 </style>
-<script>(function(){var B='bd82617d62';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='5518b30f0c';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
