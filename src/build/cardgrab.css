@@ -6,6 +6,6 @@ html.cg-open,html.cg-open body{overflow:hidden!important;overscroll-behavior:non
 .cg-t{position:relative;touch-action:none;transform-style:preserve-3d;will-change:transform;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cg-t:active{cursor:grabbing}
 .cg-t img{-webkit-user-drag:none;pointer-events:none}
-.cg-t::after{content:"";position:absolute;inset:0;border-radius:6%;pointer-events:none;opacity:0;transition:opacity .4s;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--cg-x,50%) var(--cg-y,50%),rgba(255,255,255,.65),transparent 55%)}
+.cg-t::after{content:"";position:absolute;inset:0;border-radius:6%;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--cg-x,50%) var(--cg-y,50%),rgba(255,255,255,.22),transparent 55%)}   /* normal blending: soft-light drew pale boxes round animated layers on iPhone */
 .cg-t.cg-on::after{opacity:1;transition:none}
 .pull-c,.mcard{perspective:1100px}
