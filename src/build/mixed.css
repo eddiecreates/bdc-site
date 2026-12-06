@@ -168,9 +168,9 @@ div:has(> #prevw){margin-bottom:56px!important}
 .hp-rl em{font:600 11px/1 Inter,sans-serif;letter-spacing:0;text-transform:none;font-style:normal;color:var(--muted)}
 .hp-rn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font:700 15px/1.1 'Barlow Condensed',sans-serif;color:#cfd4dd}
 .hp-rn b{color:#fff;font-weight:800}.hp-rn i{color:#4a505c;font-style:normal}
-.hp-strip{margin:0 -16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.hp-strip{margin:0 -16px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 .hp-strip::-webkit-scrollbar{display:none}
-.hp-track{display:flex!important;flex-wrap:nowrap!important;gap:12px!important;width:max-content!important;max-width:none!important;margin:0!important;padding:8px 16px 12px!important;position:static!important;grid-template-columns:none!important}
+.hp-track{will-change:transform;display:flex!important;flex-wrap:nowrap!important;gap:12px!important;width:max-content!important;max-width:none!important;margin:0!important;padding:8px 16px 12px!important;position:static!important;grid-template-columns:none!important}
 .hp-track>.ws{flex:0 0 128px!important;width:128px!important;height:128px!important;position:relative!important;inset:auto!important;display:flex!important;margin:0!important}
 .hp-act{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
 .hp-act .share-wk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:none!important;width:auto!important;height:auto!important;padding:12px 18px!important;font-weight:700;text-decoration:none}
@@ -179,3 +179,5 @@ div:has(> #prevw){margin-bottom:56px!important}
 }
 .hp .hero-w .hw-it{display:inline!important}
 @media (max-width:600px){.pkp-3 .pkp-rise{order:3}}
+
+.hp-track>.ws,.hp-track>.ws *{animation:none!important}.hp-track>.ws{opacity:1!important;transform:rotate(var(--r))!important}
