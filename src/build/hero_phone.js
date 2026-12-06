@@ -20,19 +20,28 @@ function home() { const h = home0(); return innerWidth <= 760 && typeof last !==
 (() => {
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-to-table]'); if (!b) return;
     const t = document.querySelector('.ltr, .lt-wrap, #lt'); const sec = t && (t.closest('section') || t); if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  // the sticker strip: sideways only, drifts slowly; a copy of the set follows so it loops; any touch pauses it for a few seconds
+  // the sticker strip (owner, 6 Dec: smooth, loops both ways): moved with a transform, not scrolling, so it glides at sub-pixel speed.
+  // Copies of the set follow it so it never runs out; a sideways drag moves it (with a little momentum), up/down still scrolls the page;
+  // after a touch it waits 2.5s, then drifts left again
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const arm = st => { if (st.dataset.hp) return; st.dataset.hp = 1; const tr = st.firstElementChild; if (!tr || tr.children.length < 2) return;
-    if (st.scrollWidth <= st.clientWidth + 4) return;
-    const n = tr.children.length; [...tr.children].forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); tr.appendChild(k); });
-    let hold = 0, x = st.scrollLeft, last = 0;
-    const half = () => tr.children[n].offsetLeft - tr.children[0].offsetLeft;
-    const pause = () => { hold = performance.now() + 3500; };
-    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => st.addEventListener(ev, pause, { passive: true }));
-    st.addEventListener('scroll', () => { if (performance.now() < hold) { const H = half(); if (st.scrollLeft >= H) st.scrollLeft -= H; x = st.scrollLeft; } }, { passive: true });
-    const step = t => { if (!st.isConnected) return; const dt = last ? Math.min(50, t - last) : 0; last = t;
-      if (!RM && t > hold && !document.hidden) { x += dt * .012; const H = half(); if (x >= H) x -= H; st.scrollLeft = x; }
+  const arm = st => { if (st.dataset.hp) return; st.dataset.hp = 1; const tr = st.firstElementChild; if (!tr || !tr.children.length) return;
+    const orig = [...tr.children], n = orig.length;
+    const W = () => tr.children[n] ? tr.children[n].offsetLeft - tr.children[0].offsetLeft : 0;
+    const fill = () => { let k = 0; while ((!tr.children[n] || tr.scrollWidth < W() + st.clientWidth + 40) && k++ < 6) orig.forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); tr.appendChild(d); }); };
+    fill();
+    let x = 0, v = 0, drag = null, hold = 0, prev = 0;
+    const put = () => { const w = W(); if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; } tr.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`; };
+    st.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, lt: e.timeStamp, on: false }; v = 0; hold = performance.now() + 2500; });
+    st.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.on) { if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { drag.on = true; try { st.setPointerCapture(e.pointerId); } catch (_) {} } else return; }
+      const ddx = e.clientX - drag.lx, dt = Math.max(1, e.timeStamp - drag.lt); x += ddx; v = ddx / dt; drag.lx = e.clientX; drag.lt = e.timeStamp; put(); hold = performance.now() + 2500; });
+    const end = e => { if (!drag || (e && e.pointerId !== drag.id)) return; drag = null; hold = performance.now() + 2500; };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => st.addEventListener(ev, end));
+    const step = t => { if (!st.isConnected) return; const dt = prev ? Math.min(50, t - prev) : 0; prev = t;
+      if (!drag && !document.hidden) {
+        if (Math.abs(v) > .02) { x += v * dt; v *= Math.pow(.94, dt / 16); put(); }
+        else if (!RM && t > hold) { v = 0; x -= dt * .015; put(); } }
       requestAnimationFrame(step); };
-    requestAnimationFrame(step); };
-  new MutationObserver(() => document.querySelectorAll('.hp-strip:not([data-hp])').forEach(st => setTimeout(() => arm(st), 900))).observe(document.documentElement, { childList: true, subtree: true });
+    put(); requestAnimationFrame(step); };
+  new MutationObserver(() => document.querySelectorAll('.hp-strip:not([data-hp])').forEach(st => setTimeout(() => arm(st), 300))).observe(document.documentElement, { childList: true, subtree: true });
 })();
