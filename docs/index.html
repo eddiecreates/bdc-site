@@ -3291,7 +3291,7 @@ function seasonPanels() {
   if (!N) return '';
   const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="race-w"><div id="race"></div><div class="rz-h" role="slider" tabindex="0" aria-label="Graph size: drag the corner to resize" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" title="Drag to resize, double-click to reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 6L6 15M15 11l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
   return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
-${folder('power', [['power', 'Power table', pwrTable()], ['peak', 'Peak power', peakPowerHTML()]])}`;
+${folder('power', [['power', 'Power table', pwrTable() + '<div class="pk-under">' + peakPowerHTML() + '</div>']])}`;
 }
 /* Results keeps the season records; the graph, stats and power panels live on Home (5 Dec) */
 function seasonExtras() {
@@ -3433,9 +3433,9 @@ BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-sc])'); if 
   BDC_HOOK.on(() => { const w = document.querySelector('.wkp:not([data-bal])'); if (w) { w.dataset.bal = 1; go(); } });
 })();
 
-/* season records: always 9 plaques (owner, 5 Dec) */
+/* season records: always 10 plaques (owner, 5 Dec) */
 function seasonRecs() {
-  const recs = seasonRecs0().slice(0, 9), have = new Set(recs.map(r => r[0]));
+  const recs = seasonRecs0().slice(0, 10), have = new Set(recs.map(r => r[0]));
   const all = []; L.nights.forEach(n => n.r.forEach(r => all.push(Object.assign({ n: n.n }, r))));
   const cnt = f => { const c = {}; all.forEach(r => { if (f(r)) c[r.p] = (c[r.p] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); return { mx, who: Object.keys(c).filter(p => c[p] === mx) }; };
   const hn = all.slice().sort((a, b) => b.tot - a.tot || a.n - b.n)[0], tops = hn ? all.filter(r => r.tot === hn.tot) : [];
@@ -3448,7 +3448,7 @@ function seasonRecs() {
     turn && ['Biggest turnout', turn.c, `Week ${turn.n} · players at the oche`],
     ones.mx && ['Just happy to be here', ones.mx, `${ones.who.joinAnd()} · weeks off the podium`]
   ].filter(Boolean);
-  for (const r of pool) { if (recs.length >= 9) break; if (!have.has(r[0])) { recs.push(r); have.add(r[0]); } }
+  for (const r of pool) { if (recs.length >= 10) break; if (!have.has(r[0])) { recs.push(r); have.add(r[0]); } }
   const F = ['Best points per week', 'Most weeks won'];
   return recs.filter(r => F.includes(r[0])).sort((a, b) => F.indexOf(a[0]) - F.indexOf(b[0])).concat(recs.filter(r => !F.includes(r[0])));
 }
@@ -4758,8 +4758,9 @@ header{border-bottom:2px solid var(--acc)!important}
 /* space under the Previous / Next week buttons before the next section */
 div:has(> #prevw){margin-bottom:56px!important}
 .pq .pq-n{white-space:nowrap!important}
+.pk-under{margin-top:36px;padding-top:28px;border-top:1px solid #262b34}
 
 </style>
-<script>(function(){var B='e45147cc43';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='faa221c991';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

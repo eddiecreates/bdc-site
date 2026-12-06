@@ -79,3 +79,4 @@ header{border-bottom:2px solid var(--acc)!important}
 /* space under the Previous / Next week buttons before the next section */
 div:has(> #prevw){margin-bottom:56px!important}
 .pq .pq-n{white-space:nowrap!important}
+.pk-under{margin-top:36px;padding-top:28px;border-top:1px solid #262b34}
