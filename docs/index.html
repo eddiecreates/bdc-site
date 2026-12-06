@@ -1002,7 +1002,7 @@ button.ph-big.cz-big{margin-top:10px}
 .czb-baddy .bd-h{transform-box:fill-box;transform-origin:center;animation:czBdHalo 5s ease-in-out infinite alternate}
 @keyframes czBdHalo{from{opacity:.35;scale:.85}to{opacity:.85;scale:1.1}}
 .czb-baddy .bd-sh{animation:czBdShine 7s ease-in-out infinite}
-@keyframes czBdShine{0%,55%{transform:translateX(-60px)}85%,100%{transform:translateX(160px)}}
+@keyframes czBdShine{0%,55%{transform:translateX(-40px)}85%,100%{transform:translateX(170px)}}
 @media (prefers-reduced-motion:reduce){.czb-baddy *{animation:none!important;transition:none!important}}
 
 button.ph-big.ph-big{display:inline-flex;width:auto;margin:0;padding:7px 13px 7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);gap:7px;vertical-align:middle}
@@ -2472,12 +2472,12 @@ function czBgInner(k, name) { const n = ++CZ_N, R = czRng(czHash(name + k));
       return `<g class="bd-p ${cls}"><g class="bd-m">${d}</g></g>`; };
     return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="czbd${n}" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#11481a"/><stop offset=".55" stop-color="#05210b"/><stop offset="1" stop-color="#010803"/></radialGradient>
 <radialGradient id="czbh${n}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#39FF14" stop-opacity=".55"/><stop offset="1" stop-color="#39FF14" stop-opacity="0"/></radialGradient>
-<linearGradient id="czbs${n}" x1="0" y1="0" x2="1" y2="1"><stop offset=".42" stop-color="#d9ffd0" stop-opacity="0"/><stop offset=".5" stop-color="#d9ffd0" stop-opacity=".22"/><stop offset=".58" stop-color="#d9ffd0" stop-opacity="0"/></linearGradient>
+<linearGradient id="czbs${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9ffd0" stop-opacity="0"/><stop offset=".5" stop-color="#d9ffd0" stop-opacity=".28"/><stop offset="1" stop-color="#d9ffd0" stop-opacity="0"/></linearGradient>
 <filter id="czbg${n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="czbb${n}"><feGaussianBlur stdDeviation=".7"/></filter></defs>
 <rect width="100" height="140" fill="url(#czbd${n})"/><ellipse class="bd-h" cx="50" cy="62" rx="62" ry="58" fill="url(#czbh${n})"/>
 <g fill="#39FF14" font-family="Kanit,sans-serif" font-weight="900" text-anchor="middle"><g class="bd-1" filter="url(#czbb${n})" opacity=".35">${layer('bd-l1', 22, 7)}</g><g class="bd-2" filter="url(#czbg${n})" opacity=".7">${layer('bd-l2', 12, 12)}</g><g class="bd-3" filter="url(#czbg${n})">${layer('bd-l3', 6, 21, 1)}</g></g>
-<rect class="bd-sh" x="-100" y="0" width="200" height="140" fill="url(#czbs${n})"/></svg>`; }
+<g transform="skewX(-18)"><rect class="bd-sh" x="0" y="-10" width="26" height="160" fill="url(#czbs${n})"/></g></svg>`; }
   if (k === 'wood') { return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><defs><pattern id="czp${n}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#5a0f1e"/><path d="M10 0L20 10L10 20L0 10Z" fill="#7a1a2c"/><path d="M10 3L17 10L10 17L3 10Z" fill="none" stroke="#e08a2a" stroke-width=".8"/><circle cx="10" cy="10" r="2.6" fill="#1f5f6b"/><circle cx="10" cy="10" r="1.1" fill="#e08a2a"/><path d="M0 0q3 3 0 6M20 0q-3 3 0 6M0 20q3-3 0-6M20 20q-3-3 0-6" fill="none" stroke="#2a8a8f" stroke-width=".9"/><circle cx="0" cy="10" r="1.2" fill="#c94a2a"/><circle cx="20" cy="10" r="1.2" fill="#c94a2a"/><circle cx="10" cy="0" r="1.2" fill="#c94a2a"/><circle cx="10" cy="20" r="1.2" fill="#c94a2a"/></pattern><filter id="czpf${n}"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0"/></filter></defs><rect width="100" height="140" fill="url(#czp${n})"/><rect width="100" height="140" filter="url(#czpf${n})"/></svg><i class="czv"></i>`; }
   if (k === 'diamond') { let g = ''; for (let y = -1; y < 9; y++) for (let x = -1; x < 6; x++) { const cx = x * 20 + (y % 2 ? 10 : 0), cy = y * 17; const tri = [[cx, cy - 10, cx + 10, cy, cx, cy], [cx + 10, cy, cx, cy + 10, cx, cy], [cx, cy + 10, cx - 10, cy, cx, cy], [cx - 10, cy, cx, cy - 10, cx, cy]]; tri.forEach(p => { const l = 70 + Math.floor(R() * 30); g += `<polygon points="${p.join(' ')}" fill="hsl(${200 + R() * 30} ${30 + R() * 40}% ${l}%)"/>`; if (R() < .22) g += `<polygon class="cf" style="animation-delay:-${(R() * 4).toFixed(2)}s;animation-duration:${(2 + R() * 2.5).toFixed(1)}s" points="${p.join(' ')}" fill="${R() < .7 ? '#fff' : ['#ffd1f0', '#c9f0ff', '#e6ffd1'][Math.floor(R() * 3)]}"/>`; }); }
     return `<svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><rect width="100" height="140" fill="#cfe6f7"/>${g}${Array.from({ length: 9 }, (_, i) => `<path class="dsp" style="animation-delay:-${(R() * 3).toFixed(1)}s" d="M${(R() * 96 + 2).toFixed(1)} ${(R() * 136 + 2).toFixed(1)}m0-3l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#fff"/>`).join('')}</svg><i class="czsh"></i>`; }
@@ -3552,6 +3552,9 @@ function baddyWinners() {
   return (baddyWinners.memo = out);
 }
 
+/* trophies awarded by hand (happened, but never made it onto the sheet) */
+const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
+
 /* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
 (function () {
   if (window.__editPin) return; window.__editPin = 1;
@@ -4119,6 +4122,7 @@ function lifetimeMedals() {
     });
   });
   if (typeof baddyWinners === 'function') baddyWinners().forEach(w => { const s = gp(w.p); if (!s.got.baddy) s.got.baddy = w.when; });
+  if (typeof BDC_MANUAL_TROPHIES !== 'undefined') BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p); if (!s.got[m.id]) s.got[m.id] = m.when; });
   Object.keys(st).forEach(p => { const s = st[p], pr = { double: `Best run so far: ${s.best}`, hat: `Best run so far: ${s.best}`, podium: `${s.pods} of 5`, main: `${s.mw} of 3`, side: `${s.sw} of 3`, jack: `${['Follow the leader', 'Halve it', 'Killer'].filter(x => s.sides.has(x)).length} of 3 side games`, ice: `${s.tw} of 3`, ton: `Best visit so far: ${s.bv}`, ton40: `Best visit so far: ${s.bv}`, max: `Best visit so far: ${s.bv}`, topsc: `${s.tops} of 3`, fifty: `Best average so far: ${s.ba}`, bigco: `Best checkout so far: ${s.bc || 0}`, iron5: `Best run so far: ${s.iron || 0} weeks`, iron10: `Best run so far: ${s.iron || 0} weeks`, iron15: `Best run so far: ${s.iron || 0} weeks` };
     out[p] = ACH.map(a => ({ id: a[0], name: a[1], desc: a[2], icon: a[3], got: !!s.got[a[0]], when: s.got[a[0]] || '', prog: pr[a[0]] || '' })); });
   return (MEDALS = out);
@@ -4691,13 +4695,13 @@ header{border-bottom:2px solid var(--acc)!important}
   #sts .sts-t th button{padding:11px 10px!important;font-size:12px!important;letter-spacing:.03em!important}
   #sts .sts-t td{padding:9px 10px!important;font-size:16px!important;line-height:1.1!important;height:auto!important}
   #sts .sts-t th:nth-child(1),#sts .sts-t td:nth-child(1){position:sticky!important;left:0;z-index:2;width:46px!important;min-width:46px!important;max-width:46px!important;padding-left:12px!important;padding-right:0!important}
-  #sts .sts-t th:nth-child(2),#sts .sts-t td:nth-child(2){position:sticky!important;left:46px;z-index:2;min-width:92px;padding-right:14px!important;box-shadow:8px 0 10px -8px rgba(0,0,0,.9)!important}
+  #sts .sts-t th:nth-child(2),#sts .sts-t td:nth-child(2){position:sticky!important;left:46px;z-index:2;width:1%;min-width:0;white-space:nowrap!important;padding-right:12px!important;box-shadow:8px 0 10px -8px rgba(0,0,0,.9)!important}
   #sts .sts-pos{white-space:nowrap!important}
   #sts .sts-pos b{min-width:0!important;font:700 16px/1 'Barlow Condensed',sans-serif!important;color:var(--ink)!important}
   #sts .sts-pos .sts-mv{display:inline!important;margin:0 0 0 3px!important;font-size:10px!important;vertical-align:2px}
   #sts .sts-pos .sts-mv:not(.up):not(.dn):not(.nw){display:none!important}
   #sts .sts-t td:nth-child(2) :is(a,button,span){text-decoration:none!important;border:0!important;box-shadow:none!important;font:600 16px/1.1 Inter,sans-serif!important;color:var(--ink)!important;padding:0!important;background:none!important}
-  #sts .sts-t td.r{min-width:40px}
+  #sts .sts-t td.r,#sts .sts-t th.r{min-width:34px}
   #sts .sts-t td.top{color:var(--acc)!important}
   #sts .sts-t tr:hover td{filter:none!important}
   .fld-p #sts.sts-w{border:0!important;border-radius:0!important;margin:0 -2px}
@@ -4705,6 +4709,6 @@ header{border-bottom:2px solid var(--acc)!important}
 }
 
 </style>
-<script>(function(){var B='45674f1371';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='8003c3d0b6';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

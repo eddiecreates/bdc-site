@@ -125,5 +125,5 @@ button.ph-big.cz-big{margin-top:10px}
 .czb-baddy .bd-h{transform-box:fill-box;transform-origin:center;animation:czBdHalo 5s ease-in-out infinite alternate}
 @keyframes czBdHalo{from{opacity:.35;scale:.85}to{opacity:.85;scale:1.1}}
 .czb-baddy .bd-sh{animation:czBdShine 7s ease-in-out infinite}
-@keyframes czBdShine{0%,55%{transform:translateX(-60px)}85%,100%{transform:translateX(160px)}}
+@keyframes czBdShine{0%,55%{transform:translateX(-40px)}85%,100%{transform:translateX(170px)}}
 @media (prefers-reduced-motion:reduce){.czb-baddy *{animation:none!important;transition:none!important}}
