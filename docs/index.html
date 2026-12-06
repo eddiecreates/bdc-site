@@ -3987,9 +3987,15 @@ BDC_HOOK.on(() => {
   if (!document.getElementById('bpx')) bpxLoad(true);
 });
 
+function pkRise() { if (typeof PWR_WEEKS === 'undefined' || N < 2 || typeof standings === 'undefined') return '';
+  const k = Math.min(4, N - 1), key = p => PWR_AKA[p] || p, at = (i, p) => { const o = PWR_WEEKS[i] || {}; return o[key(p)] == null ? 1000 : o[key(p)]; };
+  const played = p => L.nights.slice(N - k).some(n => n.r.some(r => r.p === p));
+  const ups = standings.map(s => s.name).filter(played).map(p => ({ p, d: Math.round(at(N - 1, p) - at(N - 1 - k, p)), now: Math.round(at(N - 1, p)) })).filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 3);
+  if (!ups.length) return '';
+  return `<div class="pkp-rise"><small>On the rise</small><em>Power gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`; }
 function peakPowerHTML() { const seen = new Set(), pk = Object.keys(PWR).filter(p => !PWR_AKA[p]).map(p => ({ p, ...PWR[p].pk })).filter(x => x.w).sort((a, b) => b.v - a.v).slice(0, 6); if (!pk.length) return ''; const t = pk[0];
   return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
-<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>
+<div class="pkp-g pkp-3"><div class="pkp-top" data-open="${esc(t.p)}"><div class="pkp-tx"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>${ST[t.p] || IMAGES[t.p] ? `<div class="pkp-card">${cardHTML(cardOf(t.p), 132, { compact: true })}</div>` : ''}</div>${pkRise()}
 <div class="pkp-l">${pk.slice(1).map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`).join('')}</div></div></section>`; }
 /* ---------- Season Wrapped (owner list item 21, full roast, shareable) ----------
    #wrapped/NAME opens a story for that player over the current page. Shown on the finished-season Home and on
@@ -4900,8 +4906,23 @@ div:has(> #prevw){margin-bottom:56px!important}
 @media (min-width:1151px){
   #app .hero .hero-c.hero-big{align-self:center!important;margin-top:0!important;flex:1 1 auto!important}
 }
+/* Peak power: card in the big panel + On the rise column (owner, 6 Dec) */
+.pkp-g.pkp-3{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1fr)!important;align-items:stretch}
+.pkp-3 .pkp-top{flex-direction:row!important;align-items:center;justify-content:space-between;gap:16px}
+.pkp-3 .pkp-tx{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pkp-card{flex:none;transform:rotate(4deg);pointer-events:none;margin:-6px 4px -6px 0}
+.pkp-rise{display:flex;flex-direction:column;gap:6px;padding:18px 16px;border-radius:16px;background:#12151b;border:1px solid #232833}
+.pkp-rise>small{font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pkp-rise>em{font:500 12px/1.2 Inter,sans-serif;font-style:normal;color:#7E8593;margin-bottom:6px}
+.pkp-rise>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:46px;padding:0 12px 0 8px;border-radius:10px;background:#161a21;cursor:pointer}
+.pkp-rise>div i{font:800 16px/1 'Barlow Condensed',sans-serif;font-style:normal;color:var(--muted)}
+.pkp-rise>div span{font:800 19px/1 'Barlow Condensed',sans-serif;color:#fff;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pkp-rise>div span em{font:500 11px/1 Inter,sans-serif;font-style:normal;color:#7E8593}
+.pkp-rise>div b{font:800 20px/1 'Barlow Condensed',sans-serif;color:#3DDC84}
+@media (max-width:1000px){.pkp-g.pkp-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.pkp-3 .pkp-top{grid-column:1 / -1}}
+@media (max-width:600px){.pkp-g.pkp-3{grid-template-columns:minmax(0,1fr)!important}.pkp-card .pcard{zoom:.85}}
 
 </style>
-<script>(function(){var B='fc748ab596';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='8b43642d94';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

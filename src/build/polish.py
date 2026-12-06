@@ -1517,5 +1517,16 @@ rep('aria-label="Open ${esc(r.p)}\'s card">${IMAGES[r.p]', 'aria-label="${esc(r.
 # desktop winner's card a size up (owner, 6 Dec)
 rep("Math.round(Math.min(384, Math.max(264, innerWidth * .248)))", "Math.round(Math.min(440, Math.max(264, innerWidth * .29)))")
 
+# ---------- Peak power (owner, 6 Dec): the record holder's card fills the big panel, and an On the rise column sits in the middle
+rep("""<div class="pkp-g"><div class="pkp-top" data-open="${esc(t.p)}"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>""",
+    """<div class="pkp-g pkp-3"><div class="pkp-top" data-open="${esc(t.p)}"><div class="pkp-tx"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>${ST[t.p] || IMAGES[t.p] ? `<div class="pkp-card">${cardHTML(cardOf(t.p), 132, { compact: true })}</div>` : ''}</div>${pkRise()}""")
+rep('function peakPowerHTML() {', """function pkRise() { if (typeof PWR_WEEKS === 'undefined' || N < 2 || typeof standings === 'undefined') return '';
+  const k = Math.min(4, N - 1), key = p => PWR_AKA[p] || p, at = (i, p) => { const o = PWR_WEEKS[i] || {}; return o[key(p)] == null ? 1000 : o[key(p)]; };
+  const played = p => L.nights.slice(N - k).some(n => n.r.some(r => r.p === p));
+  const ups = standings.map(s => s.name).filter(played).map(p => ({ p, d: Math.round(at(N - 1, p) - at(N - 1 - k, p)), now: Math.round(at(N - 1, p)) })).filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 3);
+  if (!ups.length) return '';
+  return `<div class="pkp-rise"><small>On the rise</small><em>Power gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`; }
+function peakPowerHTML() {""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
