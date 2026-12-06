@@ -1449,6 +1449,21 @@ body .tabbar a.on{transform:scale(1.2)}
 .hx-act .btn svg{width:17px;height:17px}
 @media (max-width:560px){.hx-lede{font-size:16px}.hx-act .btn{flex:1 1 0;justify-content:center}}
 
+.hand{position:relative;height:236px;margin:-8px 0 26px}
+.hand + .sts > div:first-child{display:none}
+.hand .hd-c{position:absolute;left:50%;bottom:20px;transform:translateX(-50%) translate(calc(var(--x,0px) + var(--push,0px)),var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 120%;transition:transform .35s cubic-bezier(.2,.9,.2,1)}
+.hand .hd-c.hd-on{z-index:99!important;transform:translateX(-50%) translate(var(--x),-46px) rotate(0deg) scale(1.55)}
+.hand .hd-pod .pcard{transform:scale(1)}
+/* podium cards keep their animation; everyone else is still until hovered; no sparkles in the hand */
+.hand .hd-c:not(.hd-on):not(.hd-pod) *,.hand .hd-c:not(.hd-on):not(.hd-pod) *::before,.hand .hd-c:not(.hd-on):not(.hd-pod) *::after{animation-play-state:paused!important}
+.hand .spk,.hand .fairy{display:none!important}
+.hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
+.hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 84px) 22px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hand.hd-rail::-webkit-scrollbar{display:none}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72));opacity:var(--o,.5);transition:transform .15s linear,opacity .15s linear;z-index:1}
+.hand.hd-rail .hd-c.hd-on{z-index:5}
+@media (prefers-reduced-motion:reduce){.hand .hd-c{transition:none}}
+
 /* ===== Baddy Power page (#bp): a Paddy Power parody in the site's dark skin. Green is the bookie's colour; no white panels ===== */
 .bpx,.bpx-slip,.bp-strip{--bp:#4E9F0E;--bp-hi:#7ED321;--bp-ink:#0B1606;--bp-pan:#12181A;--bp-pan2:#172024;--bp-line:#26313A;--bp-red:#FF7A7A;--bp-mut:#9BA4AE;--bp-txt:#F2F4F6}
 .bpx{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:24px;color:var(--bp-txt)}
@@ -2680,7 +2695,7 @@ function weekBox(n, isLast, title) {
     const st = isLast ? stickersFor(r.p).filter(x => ['holo', 'champ', 'flame', 'paper'].indexOf(x.kind) < 0 || x.label === 'FLAIR' || /^180/.test(x.label)) : [];
     const tags = (isLast ? st.slice(0, 2).map(x => `<span class="wr-t k-${x.kind}">${esc(x.label)}</span>`) : (r.tv ? ['<span class="wr-t">TOP SCORE</span>'] : []).concat(r.fp ? ['<span class="wr-t">FLAIR</span>'] : [])).join('');
     const rk = ST[r.p] ? ST[r.p].rank : 9, tier = rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : '';
-    const img = `<button class="wr-mini ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="Open ${esc(r.p)}'s card">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
+    const img = `<button class="wr-mini wr-res ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="${esc(r.p)}: full career">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
     const sub = L.full ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${r.v}` : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
     return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small></span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\u2019s week"}</h2>${title ? '' : `<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>`}</div><div class="wk">${rows}</div></div>`;
@@ -2813,7 +2828,7 @@ function writeUps(h) {
   const one = n => `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`;
   return `<div class="lbl" style="letter-spacing:.1em;font-weight:700;margin-top:8px">THE WRITE-UPS</div><div class="wus">${ws.map(one).join('')}</div>`; }
 /* ---------- week stickers: about the week just played, a fresh random mix each week ----------
-   Priority (always first when they happen): 180, bullseye finish, flair, best moment. Then a seeded shuffle of the rest.
+   Priority (always first when they happen): 180, bullseye finish, flair, top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
    Same mix for everyone that week. Phone shows 3, desktop 4. */
 function weekStickers(w) {
   const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
@@ -2827,23 +2842,24 @@ function weekStickers(w) {
   if (bull.length) add(1, 'board', { l: 'Bullseye finish', t: names(bull), n: 'out on the bull' });
   const fl = w.flair || (by(x => x.fp > 0)[0] || {}).p;
   if (fl) add(1, 'glitter', { l: 'Flair point', t: fl, n: w.flairWhy || 'bonus point' });
+  const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
+  if (tv && tv.v) add(1, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
+  const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
+  if (ha && ha.v) add(1, 'lcd', { l: 'Highest average', v: ha.v, n: ha.p });
   if (w.moment) add(1, 'bubble', { l: 'Best moment', q: w.moment });
   /* --- the result --- */
   const second = by(x => x.f === 2), third = by(x => x.f === 3);
-  if (win.length > 1) add(0, 'ticket', { l: 'Shared win', t: names(win), n: `level on ${w1.tot} pts` });
+  const hiPts = Math.max(0, ...r.map(x => x.tot || 0)), level = by(x => x.tot === hiPts);
+  if (level.length > 1) add(1, 'ticket', { l: 'Shared points', t: names(level), n: `level on ${hiPts} pts` });
   else if (second.length) { const d = w1.tot - second[0].tot; add(0, 'ticket', d <= 1 ? { l: 'Winning margin', t: 'By a whisker', n: `${w1.p} by ${d} pt` } : { l: 'Winning margin', v: d, u: 'pts', n: `${w1.p} over ${second[0].p}` }); }
   if (second.length) add(0, 'silver', { l: 'Runner-up', t: names(second), n: `${second[0].tot} pts this week` });
   if (win.length && second.length && third.length) add(0, 'pod', { pod: [second[0].p, win[0].p, third[0].p] });
   const gs = (w.games || []).filter(g => g.w && !/tie/i.test(g.t || ''));
   if (gs.length > 1) { const one = gs.every(g => g.w === gs[0].w);
-    add(0, 'split', one ? { l: 'Clean sweep', t: gs[0].w, n: gs.length === 2 ? 'won both games' : `won all ${gs.length}` } : { l: 'Split week', rows: gs.slice(0, 3).map(g => [g.g || g.t, g.w]) }); }
+    if (one) add(0, 'split', { l: 'Clean sweep', t: gs[0].w, n: gs.length === 2 ? 'won both games' : `won all ${gs.length}` }); }
   const tb = (w.games || []).filter(g => g.w && (/tie/i.test(g.t || '') || g.tb));
   if (tb.length) add(0, 'zap', { l: 'Tiebreak', t: tb[0].w, n: tb[0].tb ? `took ${String(tb[0].tb).toLowerCase()}` : 'held their nerve' });
   /* --- the throwing --- */
-  const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
-  if (tv && tv.v) add(0, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
-  const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
-  if (ha && ha.v) add(0, 'lcd', { l: 'Highest average', v: ha.v, n: ha.p });
   const co = top('co');
   if (co && co.co) add(0, 'check', { l: 'Best checkout', v: co.co, u: 'out', n: co.p });
   const tons = r.reduce((a, x) => a + (x.ton || 0), 0), tt = top('ton');
@@ -2882,7 +2898,7 @@ function weekStickers(w) {
   return pick.map((x, k) => wsHTML(x, k, Math.round((rnd() * 2 - 1) * 4))).join('');
 }
 function wsHTML(x, k, rot) {
-  const inner = x.pod ? `<div class="ws-pd">${x.pod.map((p, i) => `<span class="pd${[2, 1, 3][i]}"><b>${esc(p)}</b><i>${[2, 1, 3][i]}</i></span>`).join('')}</div>`
+  const inner = x.pod ? `<div class="ws-pd">${x.pod.map((p, i) => `<span class="pd${[2, 1, 3][i]}"><b style="--len:${Math.max(3, String(p).length)}">${esc(p)}</b><i>${[2, 1, 3][i]}</i></span>`).join('')}</div>`
     : x.rows ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-rows">${x.rows.map(([g, p]) => `<span><i>${esc(g)}</i><b>${esc(p)}</b></span>`).join('')}</div>`
     : x.q ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-q">“${esc(x.q)}”</div>`
     : `<div class="tk-l">${esc(x.l)}</div>${x.k ? `<div class="ws-k">${esc(x.k)}</div>` : ''}${x.v != null ? `<div class="tk-v">${esc(String(x.v))}${x.u ? `<small>${esc(x.u)}</small>` : ''}</div>` : `<div class="ws-t">${esc(x.t || '')}</div>`}${x.n ? `<div class="tk-n">${esc(x.n)}</div>` : ''}`;
@@ -2897,7 +2913,6 @@ function wsFit(root) {
     const rest = el => [...st.children].filter(c => c !== el && !c.classList.contains('tk-b') && getComputedStyle(c).position !== 'absolute').reduce((a, c) => a + c.offsetHeight, 0);
     if (big) { big.style.setProperty('font-size', '100px', 'important'); const w = big.scrollWidth || 1, h = big.offsetHeight || 1, room = Math.max(20, H - rest(big) - 4);
       big.style.setProperty('font-size', Math.max(14, Math.min(100 * W / w, 100 * room / h, 140)) + 'px', 'important'); }
-    st.querySelectorAll('.ws-pd b').forEach(b => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (f > 7 && b.scrollWidth > b.clientWidth) { f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); } });
     if (q) { let f = 26; q.style.setProperty('font-size', f + 'px', 'important'); const room = H - rest(q); while (f > 10 && (q.scrollHeight > room || q.scrollWidth > W)) { f -= 1; q.style.setProperty('font-size', f + 'px', 'important'); } }
   });
 }
@@ -3188,6 +3203,14 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-install]'
   if (INSTALL_EVT) { INSTALL_EVT.prompt(); INSTALL_EVT = null; return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   toast(ios ? 'Tap the Share button, then “Add to Home Screen”.' : 'Open your browser menu (⋮), then “Add to Home screen” or “Install app”.'); });
+/* back link: the page you came from (owner, 6 Dec), not always the Deck */
+let PLP_FROM = '';
+addEventListener('hashchange', e => { try { const o = new URL(e.oldURL).hash || '#home'; if (!/^#player\//.test(o)) PLP_FROM = o; } catch (_) {} });
+function plpBack() {
+  const h = PLP_FROM || '#deck', k = h.replace(/^#/, '').split(/[\/-]/)[0];
+  const nm = { home: 'Home', '': 'Home', nights: 'Results', week: 'Results', deck: 'The Deck', bp: 'BP', rules: 'Rules', archive: 'Archive', compare: 'Compare', wrapped: 'Season wrapped' }[k] || 'Back';
+  return `<a class="plp-back" href="${esc(h)}">← ${nm}</a>`;
+}
 /* ---------- player pages: #player/NAME (owner request 5 Dec 2026) ---------- */
 function allPlayerNames() {
   const out = new Set(Object.keys(ST || {}));
@@ -3206,10 +3229,10 @@ function playerWeeks(p) {
 }
 function playerPage() {
   const p = decodeURIComponent(location.hash.slice(8));
-  if (!allPlayerNames().includes(p)) return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
+  if (!allPlayerNames().includes(p)) return `<div class="plp">${plpBack()}<h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp"><a class="plp-back" href="#deck">← The Deck</a><div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${typeof punterLine === 'function' ? punterLine(p) : ''}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${typeof punterLine === 'function' ? punterLine(p) : ''}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3217,6 +3240,48 @@ window.addEventListener('hashchange', () => {
   document.querySelectorAll('.sl.out').forEach(x => x.classList.remove('out'));
   const m = document.getElementById('modal'); if (m && m.innerHTML) m.innerHTML = '';
 });
+
+/* ---------- The Hand (owner, 6 Dec): every current-season card on Home, top of Season stats ----------
+   Desktop: an overlapping arc of cards in table order; the podium sits bigger and higher. Hover lifts one
+   card out (the only one with its effects running); click opens the usual pop-up.
+   Phone: a snap rail, the centred card big, the rest small and dimmed; starts on the logged-in player. */
+function handHTML() {
+  if (typeof standings === 'undefined' || !standings.length) return '';
+  let me = null; try { me = (JSON.parse(localStorage.getItem('bdc_punter') || 'null') || {}).player || null; } catch (_) {}
+  const ph = innerWidth <= 760, n = standings.length;
+  // podium in the middle (2 1 3), the rest dealt outwards
+  const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right
+  const order = L0.reverse().concat([[standings[0], 0]], R0), mid = L0.length;
+  const cards = order.map(([s, i], j) => { const pod = i < 3, w = ph ? 168 : (pod ? 140 : 132);
+    return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`; }).join('');
+  return `<div class="hand${ph ? ' hd-rail' : ''}" aria-label="Everyone's card this season">${cards}</div>`;
+}
+(() => {
+  const lay = h => { if (h.classList.contains('hd-rail')) return; const cs = [...h.children], n = cs.length, W = h.clientWidth; if (!n || !W) return;
+    const cw = 132, mi = Math.max(0, cs.findIndex(c => c.dataset.rank === '1')), l = mi, r = n - 1 - mi, half = (W - 170) / 2;
+    // 1st dead centre; both wings reach the same distance, so the shorter wing spreads wider
+    const E = Math.min(half, cw * .74 * Math.max(l, r, 1), cw * .95 * Math.max(Math.min(l, r), 1));
+    const sl = l ? E / l : 0, sr = r ? E / r : 0;
+    cs.forEach((c, i) => { const d = i - mi, f = d < 0 ? d / Math.max(l, 1) : d / Math.max(r, 1), x = d < 0 ? d * sl : d * sr;
+      c.style.setProperty('--x', x.toFixed(1) + 'px'); c.style.setProperty('--y', (f * f * 30 - (+c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px'); c.style.setProperty('--r', (f * 9).toFixed(2) + 'deg'); c.style.zIndex = 50 - Math.abs(d) * 2 + (d < 0 ? 0 : -1); }); };
+  const rail = h => { const r = h.getBoundingClientRect(), cx = r.left + r.width / 2;
+    [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
+      c.style.setProperty('--k', (1 - d * .28).toFixed(3)); c.style.setProperty('--o', (1 - d * .5).toFixed(3)); c.classList.toggle('hd-on', d < .25); }); };
+  const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
+    if (h.classList.contains('hd-rail')) { const me = h.querySelector('.hd-me') || h.querySelector('[data-rank="1"]') || h.children[0];
+      requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
+      h.addEventListener('scroll', () => requestAnimationFrame(() => rail(h)), { passive: true }); }
+    else lay(h); });
+  new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
+  // a tap on a hand card goes straight to that player's page (owner, 6 Dec)
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.hand .hd-c'); if (!c) return; e.preventDefault(); e.stopPropagation(); location.hash = playerHref(c.dataset.hd); }, true);
+  addEventListener('resize', () => document.querySelectorAll('.hand:not(.hd-rail)').forEach(lay));
+  document.addEventListener('pointerover', e => { const c = e.target.closest && e.target.closest('.hand:not(.hd-rail) .hd-c'); if (!c || c.classList.contains('hd-on')) return;
+    const h = c.parentNode, cs = [...h.children], k = cs.indexOf(c);
+    cs.forEach((o, i) => { o.classList.toggle('hd-on', o === c); o.style.setProperty('--push', i === k ? '0px' : (i < k ? -1 : 1) * Math.max(0, 46 - Math.abs(i - k) * 8) + 'px'); }); });
+  document.addEventListener('pointerout', e => { const h = e.target.closest && e.target.closest('.hand:not(.hd-rail)'); if (!h || (e.relatedTarget && h.contains(e.relatedTarget))) return;
+    [...h.children].forEach(o => { o.classList.remove('hd-on'); o.style.setProperty('--push', '0px'); }); });
+})();
 
 /* ---------- weekly share image (owner request 5 Dec 2026) ----------
    drawWeek(n, fmt): fmt 'story' = 1080x1350 for the group chat, 'og' = 1200x630 link preview.
@@ -3290,7 +3355,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonPanels() {
   if (!N) return '';
   const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="race-w"><div id="race"></div><div class="rz-h" role="slider" tabindex="0" aria-label="Graph size: drag the corner to resize" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" title="Drag to resize, double-click to reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 6L6 15M15 11l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
-  return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
+  return `${folder('season', [['stats', 'Season stats', handHTML() + statsTable()], ['graph', 'Season graph', graph]])}
 ${folder('power', [['power', 'Power table', pwrTable() + '<div class="pk-under">' + peakPowerHTML() + '</div>']])}`;
 }
 /* Results keeps the season records; the graph, stats and power panels live on Home (5 Dec) */
@@ -4484,7 +4549,7 @@ function afterRender(key) {
   if (fresh) { seen.push(key); try { sessionStorage.setItem('bdc_seen_pages', JSON.stringify(seen)); } catch (e) {} }
   PK = key;
 }
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); if (r.classList.contains('pwr')) location.hash = playerHref(r.dataset.open); else openCard(r.dataset.open); } });
 /* the podium trio, fanned out like a hand of cards */
 function podFan() { const sm = innerWidth < 560, top = [standings[1], standings[0], standings[2]];
   return `<div class="lt-fan">${top.map((x, i) => x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? .62 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '').join('')}</div>`; }
@@ -4534,7 +4599,7 @@ function render() {
 }
 document.addEventListener('click', e => { const t = e.target.closest('.nav-tv'); if (!t) return; try { sessionStorage.setItem('bdc_tv_from', location.hash || '#home'); sessionStorage.setItem('bdc_tv_back', '1'); } catch (x) {} t.setAttribute('href', 'tv.html' + location.search); });
 document.addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o) { openCard(o.dataset.open); return; }
+  const o = e.target.closest('[data-open]'); if (o) { if (o.closest('.sts, .pwr, .pk-under, .wkbox')) location.hash = playerHref(o.dataset.open); else openCard(o.dataset.open); return; }
   const n = e.target.closest('[data-night]'); if (n) { S.night = +n.dataset.night; render(); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { S.rm = rm.dataset.rm; drawRace(); return; }
   const rb = e.target.closest('[data-race]'); if (rb) { S.race = rb.dataset.race; S.focus = null; drawRace(); return; }
@@ -4759,8 +4824,57 @@ header{border-bottom:2px solid var(--acc)!important}
 div:has(> #prevw){margin-bottom:56px!important}
 .pq .pq-n{white-space:nowrap!important}
 .pk-under{margin-top:36px;padding-top:28px;border-top:1px solid #262b34}
+/* Results: mini cards in the week's rows (owner, 6 Dec) */
+.wr-mini.wr-res{width:62px;height:87px;padding:3px;border-radius:7px;transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s;transform-origin:50% 60%;z-index:1}
+.wr-mini.wr-res img,.wr-mini.wr-res span{border-radius:5px}
+.wr-mini.wr-res i{display:block;left:3px;right:3px;bottom:3px;padding:12px 4px 4px;border-radius:0 0 5px 5px;font-size:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.wr-mini.wr-res:hover,.wr-mini.wr-res:focus-visible{transform:scale(1.7) rotate(-3deg)!important;z-index:30;box-shadow:0 18px 34px rgba(0,0,0,.6)}
+@media (max-width:760px){.wr-mini.wr-res{width:50px;height:70px}.wr-mini.wr-res i{font-size:8px;padding-top:8px}}
+.wr-mini.wr-res{background:#E4DDCB!important;padding:3px}
+.wr-mini.wr-res.mt-g{background:#E2BF55!important}.wr-mini.wr-res.mt-s{background:#CDD3DC!important}.wr-mini.wr-res.mt-b{background:#C08458!important}
+/* Results rows: card on the left, name and verdict both to its right (owner, 6 Dec) */
+@media (min-width:761px){
+.wr:has(.wr-res){display:grid;grid-template-columns:28px 62px minmax(0,1fr) auto auto auto;column-gap:14px;row-gap:6px;align-items:center}
+.wr:has(.wr-res) > .wr-sm{display:contents}
+.wr:has(.wr-res) > .wr-sm > .pos{grid-column:1;grid-row:1 / span 2;align-self:start;margin-top:29px}
+.wr:has(.wr-res) .wr-res{grid-column:2;grid-row:1 / span 2;align-self:start}
+.wr:has(.wr-res) .wr-n{grid-column:3;grid-row:1}
+.wr:has(.wr-res) .wr-p{grid-column:6;grid-row:1}
+.wr:has(.wr-res) > .wr-b{grid-column:3 / -1;grid-row:2;align-self:start;margin:0!important;padding:0!important}
+}
+@media (min-width:761px){.wr:has(.wr-res){padding-top:12px;padding-bottom:12px}}
+/* podium sticker (owner, 6 Dec): bars sit inside the sticker on a baseline; names shrink to fit their column, never cut off */
+.ws-pod{padding:10px 12px 12px!important}
+.ws-pd{gap:6px!important}
+.ws-pd span{container-type:inline-size}
+.ws-pd b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;width:100%;text-align:center;font-size:min(16px,calc(100cqw / (var(--len) * .6)))!important}
+.ws-pd i{border-radius:5px!important}
+.hero-x>.tks .ws-pd b{font-size:min(13px,calc(100cqw / (var(--len) * .6)))!important}
+.ws-ticket .ws-t{padding:0 10px}
+/* podium sticker: taller bars, less empty space on top */
+.ws-pod{padding-top:6px!important}
+.ws-pd .pd1 i{height:76%!important}.ws-pd .pd2 i{height:58%!important}.ws-pd .pd3 i{height:44%!important}
+/* 761–1150px (owner, 6 Dec): keep the desktop hero, scaled down: text left, the big card beside it, stickers under the text */
+@media (min-width:761px) and (max-width:1150px){
+  #app .hero{flex-direction:row!important;align-items:center!important;gap:clamp(20px,3vw,40px)!important}
+  #app .hero-x{flex:1 1 0!important;min-width:0;align-items:flex-start!important;text-align:left!important}
+  #app .hero-x>p,#app .hero-x .hx-lede{margin-left:0!important;margin-right:0!important;text-align:left!important}
+  #app .hero-w{justify-content:flex-start!important}
+  #app .hero-w .hw-n b{font-size:clamp(84px,11vw,150px)!important}
+  #app .hero-w .hero-t{font-size:clamp(40px,5.6vw,76px)!important}
+  #app .hero-x .hx-act{justify-content:flex-start!important}
+  #app .hero .hero-c.hero-big.d-only{display:flex!important;flex:0 0 auto!important;justify-content:center}
+  #app .hero .hero-c.hero-big .pcard{zoom:var(--hbz,.86)}
+  .wst-card{display:none!important}
+  #app .hero-x .tks.wst{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;width:100%;margin:0!important;justify-content:start!important;justify-items:stretch!important}
+}
+@media (min-width:761px) and (max-width:980px){
+  #app .hero .hero-c.hero-big .pcard{zoom:.72}
+  #app .hero-x .tks.wst{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #app .hero-x .tks.wst>.ws:nth-child(n+5){display:none!important}
+}
 
 </style>
-<script>(function(){var B='faa221c991';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='7fe1628206';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

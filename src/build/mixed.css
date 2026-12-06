@@ -80,3 +80,52 @@ header{border-bottom:2px solid var(--acc)!important}
 div:has(> #prevw){margin-bottom:56px!important}
 .pq .pq-n{white-space:nowrap!important}
 .pk-under{margin-top:36px;padding-top:28px;border-top:1px solid #262b34}
+/* Results: mini cards in the week's rows (owner, 6 Dec) */
+.wr-mini.wr-res{width:62px;height:87px;padding:3px;border-radius:7px;transition:transform .25s cubic-bezier(.2,.9,.2,1),box-shadow .25s;transform-origin:50% 60%;z-index:1}
+.wr-mini.wr-res img,.wr-mini.wr-res span{border-radius:5px}
+.wr-mini.wr-res i{display:block;left:3px;right:3px;bottom:3px;padding:12px 4px 4px;border-radius:0 0 5px 5px;font-size:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.wr-mini.wr-res:hover,.wr-mini.wr-res:focus-visible{transform:scale(1.7) rotate(-3deg)!important;z-index:30;box-shadow:0 18px 34px rgba(0,0,0,.6)}
+@media (max-width:760px){.wr-mini.wr-res{width:50px;height:70px}.wr-mini.wr-res i{font-size:8px;padding-top:8px}}
+.wr-mini.wr-res{background:#E4DDCB!important;padding:3px}
+.wr-mini.wr-res.mt-g{background:#E2BF55!important}.wr-mini.wr-res.mt-s{background:#CDD3DC!important}.wr-mini.wr-res.mt-b{background:#C08458!important}
+/* Results rows: card on the left, name and verdict both to its right (owner, 6 Dec) */
+@media (min-width:761px){
+.wr:has(.wr-res){display:grid;grid-template-columns:28px 62px minmax(0,1fr) auto auto auto;column-gap:14px;row-gap:6px;align-items:center}
+.wr:has(.wr-res) > .wr-sm{display:contents}
+.wr:has(.wr-res) > .wr-sm > .pos{grid-column:1;grid-row:1 / span 2;align-self:start;margin-top:29px}
+.wr:has(.wr-res) .wr-res{grid-column:2;grid-row:1 / span 2;align-self:start}
+.wr:has(.wr-res) .wr-n{grid-column:3;grid-row:1}
+.wr:has(.wr-res) .wr-p{grid-column:6;grid-row:1}
+.wr:has(.wr-res) > .wr-b{grid-column:3 / -1;grid-row:2;align-self:start;margin:0!important;padding:0!important}
+}
+@media (min-width:761px){.wr:has(.wr-res){padding-top:12px;padding-bottom:12px}}
+/* podium sticker (owner, 6 Dec): bars sit inside the sticker on a baseline; names shrink to fit their column, never cut off */
+.ws-pod{padding:10px 12px 12px!important}
+.ws-pd{gap:6px!important}
+.ws-pd span{container-type:inline-size}
+.ws-pd b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;width:100%;text-align:center;font-size:min(16px,calc(100cqw / (var(--len) * .6)))!important}
+.ws-pd i{border-radius:5px!important}
+.hero-x>.tks .ws-pd b{font-size:min(13px,calc(100cqw / (var(--len) * .6)))!important}
+.ws-ticket .ws-t{padding:0 10px}
+/* podium sticker: taller bars, less empty space on top */
+.ws-pod{padding-top:6px!important}
+.ws-pd .pd1 i{height:76%!important}.ws-pd .pd2 i{height:58%!important}.ws-pd .pd3 i{height:44%!important}
+/* 761–1150px (owner, 6 Dec): keep the desktop hero, scaled down: text left, the big card beside it, stickers under the text */
+@media (min-width:761px) and (max-width:1150px){
+  #app .hero{flex-direction:row!important;align-items:center!important;gap:clamp(20px,3vw,40px)!important}
+  #app .hero-x{flex:1 1 0!important;min-width:0;align-items:flex-start!important;text-align:left!important}
+  #app .hero-x>p,#app .hero-x .hx-lede{margin-left:0!important;margin-right:0!important;text-align:left!important}
+  #app .hero-w{justify-content:flex-start!important}
+  #app .hero-w .hw-n b{font-size:clamp(84px,11vw,150px)!important}
+  #app .hero-w .hero-t{font-size:clamp(40px,5.6vw,76px)!important}
+  #app .hero-x .hx-act{justify-content:flex-start!important}
+  #app .hero .hero-c.hero-big.d-only{display:flex!important;flex:0 0 auto!important;justify-content:center}
+  #app .hero .hero-c.hero-big .pcard{zoom:var(--hbz,.86)}
+  .wst-card{display:none!important}
+  #app .hero-x .tks.wst{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;width:100%;margin:0!important;justify-content:start!important;justify-items:stretch!important}
+}
+@media (min-width:761px) and (max-width:980px){
+  #app .hero .hero-c.hero-big .pcard{zoom:.72}
+  #app .hero-x .tks.wst{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #app .hero-x .tks.wst>.ws:nth-child(n+5){display:none!important}
+}
