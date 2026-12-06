@@ -65,3 +65,17 @@ header{border-bottom:2px solid var(--acc)!important}
   .fld-p #sts.sts-w{border:0!important;border-radius:0!important;margin:0 -2px}
   #sts{scrollbar-width:none}#sts::-webkit-scrollbar{display:none}
 }
+
+/* ===== Season records: 2 featured plaques (photos), the rest small tiles at about half the size (6 Dec) ===== */
+.plaques{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;padding-top:48px!important}
+.pq.pq-f{grid-column:span 2}
+.pq.pq-sm .pq-in{min-height:0!important;padding:14px 16px!important}
+.pq.pq-sm .pq-l{max-width:none!important;font-size:10px!important}
+.pq.pq-sm .pq-n{font-size:34px!important;margin:4px 0 2px}
+.pq.pq-sm .pq-s{max-width:none!important;font-size:12px!important;text-shadow:none!important}
+.pq.pq-sm .pq-screw{display:none}
+@media (max-width:900px){.plaques{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:560px){.pq.pq-f .pq-n{font-size:48px!important}.pq.pq-f .pq-in{min-height:140px!important}}
+/* space under the Previous / Next week buttons before the next section */
+div:has(> #prevw){margin-bottom:56px!important}
+.pq .pq-n{white-space:nowrap!important}
