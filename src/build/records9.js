@@ -14,5 +14,6 @@ function seasonRecs() {
     ones.mx && ['Just happy to be here', ones.mx, `${ones.who.joinAnd()} · weeks off the podium`]
   ].filter(Boolean);
   for (const r of pool) { if (recs.length >= 9) break; if (!have.has(r[0])) { recs.push(r); have.add(r[0]); } }
-  return recs;
+  const F = ['Best points per week', 'Most weeks won'];
+  return recs.filter(r => F.includes(r[0])).sort((a, b) => F.indexOf(a[0]) - F.indexOf(b[0])).concat(recs.filter(r => !F.includes(r[0])));
 }

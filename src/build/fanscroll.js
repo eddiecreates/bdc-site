@@ -37,7 +37,8 @@
       /* 1: an even spread that fits inside the panel and beside the table */
       fit(() => box.getBoundingClientRect().left + 2, (rr, lr) => { const tr = besideT(rr, lr); return Math.min(tr ? tr.left + parseFloat(getComputedStyle(t).paddingLeft || 0) - 2 : Infinity, box.getBoundingClientRect().right - 2); }, true);
       /* 2: then 2nd and 3rd step out another 20% of a card each: out of the panel is fine, but not off the screen or onto the table's numbers */
-      { xl += w * .2 * k; xr += w * .2 * k; place(xl, xr);
+      { const cap = w * .86 * k;   /* side cards always overlap the middle one a little */
+        xl = Math.min(cap, xl + w * .2 * k); xr = Math.min(cap, xr + w * .2 * k); place(xl, xr);
         fit(() => 4, (rr, lr) => { const tr = besideT(rr, lr), num = tr ? t.querySelector('.ltr:not(.ltr-h) .p') : null; return Math.min(num ? num.getBoundingClientRect().left - 6 : Infinity, innerWidth - 4); }, false); }
     });
   }

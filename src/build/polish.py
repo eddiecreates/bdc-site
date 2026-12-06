@@ -1356,7 +1356,6 @@ rep('/* ---------- router ---------- */', open(os.path.join(_D, 'fanscroll.js'),
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'punters.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'edits.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'bp_page.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
-rep('/* ---------- router ---------- */', open(os.path.join(_D, 'v2_preview.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('</style>', open(os.path.join(_D, 'bp_page.css'), encoding='utf-8').read() + '\n</style>')
 rep('<div class="tks wst">${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-', '<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>\n</div>\n<div class="hero-c hero-')
 rep("cw = innerWidth < 560 ? 92 : 120;", "cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;")
@@ -1488,6 +1487,10 @@ rep("var SW = { forge:", "var SW = { slate: 'linear-gradient(180deg,#4a5057,#252
 # ---------- Home: graph, stats and power panels replace Everyone's week (verdicts live on Results via Read the full week) (5 Dec) ----------
 rep("${sinceHTML()}${leadTable()}<section>${weekBox(last, true)}</section>", "${sinceHTML()}${leadTable()}${seasonPanels()}")
 rep("if (key === 'nights' && N && document.getElementById('race')) drawRace()", "if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace()")
+# ---------- Season records: two featured plaques with photos, the rest as small tiles; no repeated faces (6 Dec) ----------
+rep("  const pics = who.map((p, j) =>", "  const feat = /^(Best points per week|Most weeks won)$/.test(r[0]);\n  const pics = !feat ? '' : who.map((p, j) =>")
+rep("  const board = who.length ? '' :", "  const board = !feat || who.length ? '' :")
+rep('return `<div class="pq rise" style="animation-delay:${300 + i * 70}ms">', 'return `<div class="pq rise${feat ? \' pq-f\' : \' pq-sm\'}" style="animation-delay:${300 + i * 70}ms">')
 # ---------- BP in the header and tab bar (opens the Baddy Power slip); Compare moves inside the Deck (5 Dec) ----------
 rep('<a href="#compare">Compare</a>', '<a href="#bp" class="nav-bp" aria-label="Baddy Power: bets and standings">BP</a>')
 _m = _re.search(r'<a href="#compare"><svg.*?</svg>Compare</a>', s, _re.S)
