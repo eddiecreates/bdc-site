@@ -135,4 +135,4 @@ button.ph-big.cz-big{margin-top:10px}
 .czb-baddy .bd-3 text{stroke-opacity:.35;stroke-width:3.4px}
 /* easy styles: plain on purpose */
 .czb-slate{background:radial-gradient(60% 35% at 30% 30%,rgba(255,255,255,.07),transparent 70%),radial-gradient(50% 30% at 70% 65%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#3a3f45,#25292e)}
-.czb-tint{background:radial-gradient(110% 80% at 50% 30%,#c99272 0%,#9a6447 45%,#4a2e20 100%)}
+.czb-tint{background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.06) 1px 2px,rgba(255,255,255,.03) 2px 3px,transparent 3px 5px),linear-gradient(115deg,transparent 30%,rgba(255,235,215,.32) 45%,transparent 58%),linear-gradient(180deg,#d29a78 0%,#a86f50 35%,#7c4c33 70%,#4a2e20 100%)}
