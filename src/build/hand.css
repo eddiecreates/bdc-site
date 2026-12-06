@@ -1,0 +1,14 @@
+.hand{position:relative;height:236px;margin:-8px 0 26px}
+.hand + .sts > div:first-child{display:none}
+.hand .hd-c{position:absolute;left:50%;bottom:20px;transform:translateX(-50%) translate(calc(var(--x,0px) + var(--push,0px)),var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 120%;transition:transform .35s cubic-bezier(.2,.9,.2,1)}
+.hand .hd-c.hd-on{z-index:99!important;transform:translateX(-50%) translate(var(--x),-46px) rotate(0deg) scale(1.55)}
+.hand .hd-pod .pcard{transform:scale(1)}
+/* podium cards keep their animation; everyone else is still until hovered; no sparkles in the hand */
+.hand .hd-c:not(.hd-on):not(.hd-pod) *,.hand .hd-c:not(.hd-on):not(.hd-pod) *::before,.hand .hd-c:not(.hd-on):not(.hd-pod) *::after{animation-play-state:paused!important}
+.hand .spk,.hand .fairy{display:none!important}
+.hd-you{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc);color:#111;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px;pointer-events:none}
+.hand.hd-rail{height:auto;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 84px) 22px;margin:0 -16px 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hand.hd-rail::-webkit-scrollbar{display:none}
+.hand.hd-rail .hd-c{position:relative;left:auto;bottom:auto;flex:0 0 auto;margin:0 -14px;scroll-snap-align:center;transform:scale(var(--k,.72));opacity:var(--o,.5);transition:transform .15s linear,opacity .15s linear;z-index:1}
+.hand.hd-rail .hd-c.hd-on{z-index:5}
+@media (prefers-reduced-motion:reduce){.hand .hd-c{transition:none}}

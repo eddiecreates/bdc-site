@@ -70,7 +70,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-shar
 function seasonPanels() {
   if (!N) return '';
   const graph = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline"><div class="kick" id="rck">Points by week</div><div class="legend" id="legend"></div></div><div class="race-w"><div id="race"></div><div class="rz-h" role="slider" tabindex="0" aria-label="Graph size: drag the corner to resize" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" title="Drag to resize, double-click to reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 6L6 15M15 11l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div><div class="num" id="readout" style="min-height:22px;margin-top:6px;font-size:13px;color:var(--soft)"></div>`;
-  return `${folder('season', [['graph', 'Season graph', graph], ['stats', 'Season stats', statsTable()]])}
+  return `${folder('season', [['stats', 'Season stats', handHTML() + statsTable()], ['graph', 'Season graph', graph]])}
 ${folder('power', [['power', 'Power table', pwrTable() + '<div class="pk-under">' + peakPowerHTML() + '</div>']])}`;
 }
 /* Results keeps the season records; the graph, stats and power panels live on Home (5 Dec) */

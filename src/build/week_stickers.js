@@ -1,5 +1,5 @@
 /* ---------- week stickers: about the week just played, a fresh random mix each week ----------
-   Priority (always first when they happen): 180, bullseye finish, flair, best moment. Then a seeded shuffle of the rest.
+   Priority (always first when they happen): 180, bullseye finish, flair, top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
    Same mix for everyone that week. Phone shows 3, desktop 4. */
 function weekStickers(w) {
   const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
@@ -13,23 +13,24 @@ function weekStickers(w) {
   if (bull.length) add(1, 'board', { l: 'Bullseye finish', t: names(bull), n: 'out on the bull' });
   const fl = w.flair || (by(x => x.fp > 0)[0] || {}).p;
   if (fl) add(1, 'glitter', { l: 'Flair point', t: fl, n: w.flairWhy || 'bonus point' });
+  const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
+  if (tv && tv.v) add(1, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
+  const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
+  if (ha && ha.v) add(1, 'lcd', { l: 'Highest average', v: ha.v, n: ha.p });
   if (w.moment) add(1, 'bubble', { l: 'Best moment', q: w.moment });
   /* --- the result --- */
   const second = by(x => x.f === 2), third = by(x => x.f === 3);
-  if (win.length > 1) add(0, 'ticket', { l: 'Shared win', t: names(win), n: `level on ${w1.tot} pts` });
+  const hiPts = Math.max(0, ...r.map(x => x.tot || 0)), level = by(x => x.tot === hiPts);
+  if (level.length > 1) add(1, 'ticket', { l: 'Shared points', t: names(level), n: `level on ${hiPts} pts` });
   else if (second.length) { const d = w1.tot - second[0].tot; add(0, 'ticket', d <= 1 ? { l: 'Winning margin', t: 'By a whisker', n: `${w1.p} by ${d} pt` } : { l: 'Winning margin', v: d, u: 'pts', n: `${w1.p} over ${second[0].p}` }); }
   if (second.length) add(0, 'silver', { l: 'Runner-up', t: names(second), n: `${second[0].tot} pts this week` });
   if (win.length && second.length && third.length) add(0, 'pod', { pod: [second[0].p, win[0].p, third[0].p] });
   const gs = (w.games || []).filter(g => g.w && !/tie/i.test(g.t || ''));
   if (gs.length > 1) { const one = gs.every(g => g.w === gs[0].w);
-    add(0, 'split', one ? { l: 'Clean sweep', t: gs[0].w, n: gs.length === 2 ? 'won both games' : `won all ${gs.length}` } : { l: 'Split week', rows: gs.slice(0, 3).map(g => [g.g || g.t, g.w]) }); }
+    if (one) add(0, 'split', { l: 'Clean sweep', t: gs[0].w, n: gs.length === 2 ? 'won both games' : `won all ${gs.length}` }); }
   const tb = (w.games || []).filter(g => g.w && (/tie/i.test(g.t || '') || g.tb));
   if (tb.length) add(0, 'zap', { l: 'Tiebreak', t: tb[0].w, n: tb[0].tb ? `took ${String(tb[0].tb).toLowerCase()}` : 'held their nerve' });
   /* --- the throwing --- */
-  const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
-  if (tv && tv.v) add(0, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
-  const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
-  if (ha && ha.v) add(0, 'lcd', { l: 'Highest average', v: ha.v, n: ha.p });
   const co = top('co');
   if (co && co.co) add(0, 'check', { l: 'Best checkout', v: co.co, u: 'out', n: co.p });
   const tons = r.reduce((a, x) => a + (x.ton || 0), 0), tt = top('ton');
@@ -68,7 +69,7 @@ function weekStickers(w) {
   return pick.map((x, k) => wsHTML(x, k, Math.round((rnd() * 2 - 1) * 4))).join('');
 }
 function wsHTML(x, k, rot) {
-  const inner = x.pod ? `<div class="ws-pd">${x.pod.map((p, i) => `<span class="pd${[2, 1, 3][i]}"><b>${esc(p)}</b><i>${[2, 1, 3][i]}</i></span>`).join('')}</div>`
+  const inner = x.pod ? `<div class="ws-pd">${x.pod.map((p, i) => `<span class="pd${[2, 1, 3][i]}"><b style="--len:${Math.max(3, String(p).length)}">${esc(p)}</b><i>${[2, 1, 3][i]}</i></span>`).join('')}</div>`
     : x.rows ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-rows">${x.rows.map(([g, p]) => `<span><i>${esc(g)}</i><b>${esc(p)}</b></span>`).join('')}</div>`
     : x.q ? `<div class="tk-l">${esc(x.l)}</div><div class="ws-q">“${esc(x.q)}”</div>`
     : `<div class="tk-l">${esc(x.l)}</div>${x.k ? `<div class="ws-k">${esc(x.k)}</div>` : ''}${x.v != null ? `<div class="tk-v">${esc(String(x.v))}${x.u ? `<small>${esc(x.u)}</small>` : ''}</div>` : `<div class="ws-t">${esc(x.t || '')}</div>`}${x.n ? `<div class="tk-n">${esc(x.n)}</div>` : ''}`;
@@ -83,7 +84,6 @@ function wsFit(root) {
     const rest = el => [...st.children].filter(c => c !== el && !c.classList.contains('tk-b') && getComputedStyle(c).position !== 'absolute').reduce((a, c) => a + c.offsetHeight, 0);
     if (big) { big.style.setProperty('font-size', '100px', 'important'); const w = big.scrollWidth || 1, h = big.offsetHeight || 1, room = Math.max(20, H - rest(big) - 4);
       big.style.setProperty('font-size', Math.max(14, Math.min(100 * W / w, 100 * room / h, 140)) + 'px', 'important'); }
-    st.querySelectorAll('.ws-pd b').forEach(b => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (f > 7 && b.scrollWidth > b.clientWidth) { f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); } });
     if (q) { let f = 26; q.style.setProperty('font-size', f + 'px', 'important'); const room = H - rest(q); while (f > 10 && (q.scrollHeight > room || q.scrollWidth > W)) { f -= 1; q.style.setProperty('font-size', f + 'px', 'important'); } }
   });
 }

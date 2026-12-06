@@ -1322,7 +1322,8 @@ rep("""<button class="btn" id="mclose" style="background:#14161C">Close</button>
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* player pages */\n' + _pcss + '\n</style>', 1)
 
-_sjs = open(os.path.join(_D, 'share_week.js'), encoding='utf-8').read()
+_sjs = open(os.path.join(_D, 'hand.js'), encoding='utf-8').read() + '\n' + open(os.path.join(_D, 'share_week.js'), encoding='utf-8').read()
+_scss_hand = open(os.path.join(_D, 'hand.css'), encoding='utf-8').read()
 _scss = open(os.path.join(_D, 'share_week.css'), encoding='utf-8').read()
 rep('/* ---------- router ---------- */', _sjs + '\n/* ---------- router ---------- */')
 rep('const PAGES = { home, deck, nights, compare, archive, rules, player: playerPage };', 'const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };')
@@ -1335,7 +1336,7 @@ _a = s.index('<section class="box" style="padding:24px"><div style="display:flex
 _b = s.index('</section>', s.index('Season records', _a)) + len('</section>')
 s = s[:_a] + s[_b:]
 rep("if (key === 'home' && N && !FIN) { drawRace(); countUp(); } else if (FIN) countUp();", "if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if (key === 'nights' && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }")
-s = s.replace('</style>', '\n/* share + home */\n' + _scss + '\n</style>', 1)
+s = s.replace('</style>', '\n/* share + home */\n' + _scss + '\n' + _scss_hand + '\n</style>', 1)
 
 _xjs = open(os.path.join(_D, 'site_extras.js'), encoding='utf-8').read()
 _xcss = open(os.path.join(_D, 'site_extras.css'), encoding='utf-8').read()
@@ -1502,6 +1503,16 @@ import re as _re
 _m = _re.search(r'https://fonts\.googleapis\.com/css2\?[^"]+', s)
 assert _m, 'font link missing'
 s = s.replace(_m.group(0), 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:ital,wght@0,600;0,800;0,900;1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap')
+
+# ---------- Results: the week's rows get mini cards (owner, 6 Dec): hover grows them, click opens the card
+rep('<button class="wr-mini ${tier ? \'mt-\' + tier : \'\'}" data-open', '<button class="wr-mini wr-res ${tier ? \'mt-\' + tier : \'\'}" data-open')
+
+# ---------- names in Season stats, the Power table and Results go straight to the player page (owner, 6 Dec)
+rep("const o = e.target.closest('[data-open]'); if (o) { openCard(o.dataset.open); return; }",
+    "const o = e.target.closest('[data-open]'); if (o) { if (o.closest('.sts, .pwr, .pk-under, .wkbox')) location.hash = playerHref(o.dataset.open); else openCard(o.dataset.open); return; }")
+rep("const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); openCard(r.dataset.open); } });",
+    "const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); if (r.classList.contains('pwr')) location.hash = playerHref(r.dataset.open); else openCard(r.dataset.open); } });")
+rep('aria-label="Open ${esc(r.p)}\'s card">${IMAGES[r.p]', 'aria-label="${esc(r.p)}: full career">${IMAGES[r.p]')
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
