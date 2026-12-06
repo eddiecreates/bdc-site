@@ -125,7 +125,15 @@ div:has(> #prevw){margin-bottom:56px!important}
   #app .hero-x .tks.wst{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:none!important;width:100%;margin:0!important;justify-content:start!important;justify-items:stretch!important}
 }
 @media (min-width:761px) and (max-width:980px){
+  /* the stickers run full width under the text and the card: 4 of them, no gap under the card */
+  #app .hero{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:16px;align-items:center}
+  #app .hero-x{display:contents!important}
+  #app .hero-x>*{grid-column:1;margin:0!important}
+  #app .hero .hero-c.hero-big.d-only{grid-column:2;grid-row:1 / span 3;align-self:center!important;margin:0!important}
   #app .hero .hero-c.hero-big .pcard{zoom:.72}
-  #app .hero-x .tks.wst{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #app .hero-x .tks.wst>.ws:nth-child(n+5){display:none!important}
+  #app .hero-x>.tks.wst{grid-column:1 / -1;grid-row:4;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:8px!important}
+}
+/* desktop: the winner's card bigger and centred in the space beside the text, not stuck top right */
+@media (min-width:1151px){
+  #app .hero .hero-c.hero-big{align-self:center!important;margin-top:0!important;flex:1 1 auto!important}
 }

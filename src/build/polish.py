@@ -1514,5 +1514,8 @@ rep("const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-o
     "const r = e.target.closest && e.target.closest('.ltr[data-open],.pwr[data-open]'); if (r) { e.preventDefault(); if (r.classList.contains('pwr')) location.hash = playerHref(r.dataset.open); else openCard(r.dataset.open); } });")
 rep('aria-label="Open ${esc(r.p)}\'s card">${IMAGES[r.p]', 'aria-label="${esc(r.p)}: full career">${IMAGES[r.p]')
 
+# desktop winner's card a size up (owner, 6 Dec)
+rep("Math.round(Math.min(384, Math.max(264, innerWidth * .248)))", "Math.round(Math.min(440, Math.max(264, innerWidth * .29)))")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
