@@ -1322,7 +1322,7 @@ rep("""<button class="btn" id="mclose" style="background:#14161C">Close</button>
 assert s.count('</style>') == 1
 s = s.replace('</style>', '\n/* player pages */\n' + _pcss + '\n</style>', 1)
 
-_sjs = open(os.path.join(_D, 'hand.js'), encoding='utf-8').read() + '\n' + open(os.path.join(_D, 'share_week.js'), encoding='utf-8').read()
+_sjs = open(os.path.join(_D, 'hand.js'), encoding='utf-8').read() + '\n' + open(os.path.join(_D, 'hero_phone.js'), encoding='utf-8').read() + '\n' + open(os.path.join(_D, 'share_week.js'), encoding='utf-8').read()
 _scss_hand = open(os.path.join(_D, 'hand.css'), encoding='utf-8').read()
 _scss = open(os.path.join(_D, 'share_week.css'), encoding='utf-8').read()
 rep('/* ---------- router ---------- */', _sjs + '\n/* ---------- router ---------- */')
@@ -1527,6 +1527,9 @@ rep('function peakPowerHTML() {', """function pkRise() { if (typeof PWR_WEEKS ==
   if (!ups.length) return '';
   return `<div class="pkp-rise"><small>On the rise</small><em>Power gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`; }
 function peakPowerHTML() {""")
+
+# phone Home hero "Poster" (owner, 6 Dec): the old home() becomes home0(); hero_phone.js wraps it
+rep('function home() {\n  const winner = last.r.slice()', 'function home0() {\n  const winner = last.r.slice()')
 
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
