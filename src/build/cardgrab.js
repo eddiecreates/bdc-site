@@ -29,10 +29,14 @@
     g.t.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     g.t.style.setProperty('--cg-rx', rx); g.t.style.setProperty('--cg-ry', ry); g.t.style.setProperty('--cg-x', (50 + ry * 1.1) + '%'); g.t.style.setProperty('--cg-y', (50 - rx * 1.4) + '%');
     g.t.classList.add('cg-on');
+    /* drive the card's own foil, border shine, light and depth the way a mouse hover does on desktop */
+    if (typeof applyCard === 'function') { const lx = Math.max(0, Math.min(100, 50 + ry / 40 * 60)), ly = Math.max(0, Math.min(100, 50 - rx / 28 * 60));
+      g.t.querySelectorAll('.pcard').forEach(pc => { applyCard(pc, lx, ly, true); const c = pc.querySelector('.pc-card'); if (c) c.style.transform = ''; }); }
   }, { passive: false });
   const end = () => {
     if (!g) return; const t = g.t;
     if (g.moved) swallow = true;                 // a drag is not a tap: don't flip or close
+    if (g.moved && typeof applyCard === 'function') t.querySelectorAll('.pcard').forEach(pc => applyCard(pc, 50, 50, false));
     t.style.transition = 'transform .7s cubic-bezier(.2,1.4,.4,1)'; t.style.transform = ''; t.style.setProperty('--cg-rx', 0); t.style.setProperty('--cg-ry', 0); t.classList.remove('cg-on');
     g = null; setTimeout(() => { swallow = false; }, 60);
   };
