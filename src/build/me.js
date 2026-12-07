@@ -110,7 +110,7 @@ ${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button 
 }
 /* between seasons: how your last season went, with your Wrapped */
 function mePrevSeason() {
-  const F = typeof finishedSeason === 'function' ? finishedSeason() : null;
+  const F = typeof lastSeasonF === 'function' ? lastSeasonF() : null;
   if (F && F.table) return { key: F.key, no: F.no, table: F.table, nights: F.nights || [], verdicts: F.verdicts || L.verdicts || {}, cur: F.cur };
   return null;
 }
@@ -144,5 +144,5 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-me-card') && me) openCard(me);
   else if (t.hasAttribute('data-me-wrap') && me && typeof openWrapped === 'function') openWrapped(me);
   else if (t.hasAttribute('data-me-signin')) meSignIn();
-  else if (t.hasAttribute('data-me-banx')) { try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
+  else if (t.hasAttribute('data-me-banx')) { if (window.BDC_TEST_ME === undefined) try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
 });
