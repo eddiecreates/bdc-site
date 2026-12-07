@@ -38,3 +38,6 @@ span.me-nav{display:inline-flex}
 .me-err{min-height:1em;color:#FF7A85!important}
 .me-err:empty{display:none}
 .me-forgot{text-align:center;font-size:13px!important}
+
+/* profile menu: Sign out set apart */
+.me-menu .me-out{border-top:1px solid #252A33;border-radius:0 0 9px 9px;margin-top:4px}
