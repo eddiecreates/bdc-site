@@ -51,6 +51,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
 - Shows as: the **Bed & Breakfast** week sticker (priority, most 26s that week; `06`), a 26s column in Season stats (`15`), a 26s career tile beside 180s (`careerPanel`, `29`), a ticker line (`30`). Not on card backs (owner).
+- The week sheet (`week.html`) has a 26s counter per player under Scores; its message adds a `26s:` line. It also reads the site's last saved results (`darts_cache`) for the roster (new players), the season's name, week number, colour and side games.
 - Trophy **Full English** (`fulleng`): three 26s in one week. It unlocks the **Fry-up** card style (`eggs` in `04`: fried eggs on greasy-spoon blue).
 
 ## Test page

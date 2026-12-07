@@ -59,6 +59,14 @@ textarea.t{min-height:90px;resize:vertical}
 .more{margin-top:12px;background:none;border:0;padding:0;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer}
 .tb{margin-top:12px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
 .tb .x{float:right;width:30px;height:30px;border-radius:99px;border:1px solid var(--line);background:none;cursor:pointer}
+.b26{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.b26 div{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+.b26 div.on{border-color:var(--acc)}
+.b26 span{flex:1;font:700 16px/1 var(--bc);letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b26 b{min-width:22px;text-align:center;font:800 20px/1 var(--bc)}
+.b26 button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:800 20px/1 var(--bc);cursor:pointer}
+.b26 button:disabled{opacity:.3;cursor:default}
+.ssn{margin:6px 0 0;color:var(--acc);font:700 14px/1.2 var(--bc);letter-spacing:.12em;text-transform:uppercase}
 .opt{color:var(--dim);font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;font-family:Inter,sans-serif}
 .rec{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;padding:14px;border-radius:12px;border:1.5px dashed var(--line);background:var(--card2);cursor:pointer;text-align:center;color:var(--muted);font-size:14px}
 .rec b{color:var(--ink);font:800 17px/1 var(--bc);letter-spacing:.08em;text-transform:uppercase}
@@ -90,6 +98,7 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <div class="top"><div class="top-in"><a class="brand" href="./" aria-label="Bad Darts Club home"><span class="bad">BAD</span><span class="dc">Darts Club</span></a><a class="back" href="./">Back to the site</a></div></div>
 <div class="wrap">
 <h1>Week sheet</h1>
+<div class="ssn" id="ssn" hidden></div>
 <div class="when"><span id="whenTxt"></span><button type="button" id="chg">Change</button><input type="date" id="dt" hidden aria-label="Date played"></div>
 
 <section class="step" id="s1"><div class="sh"><i>1</i><h2>Who played</h2></div>
@@ -101,7 +110,7 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <div class="seg" id="mainType"><button class="c" type="button" data-v="501">501</button><button class="c" type="button" data-v="301">301</button></div>
 <span class="lbl">Won by</span><div class="chips" id="mainW"></div>
 <span class="lbl">Side game</span>
-<div class="seg" id="sideType"><button class="c" type="button" data-v="Follow the leader">Follow the leader</button><button class="c" type="button" data-v="Halve it">Halve it</button><button class="c" type="button" data-v="Killer">Killer</button><button class="c" type="button" data-v="__other">Other</button></div>
+<div class="seg" id="sideType"></div>
 <input class="t" id="sideOther" placeholder="Name of the side game" hidden style="margin-top:8px">
 <span class="lbl">Won by</span><div class="chips" id="sideW"></div>
 <div id="extras"></div>
@@ -114,9 +123,11 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <div id="tbs"></div>
 <button class="more" type="button" id="addtb">+ A place needed a bull-off or play-off</button></section>
 
-<section class="step" id="s4"><div class="sh"><i>4</i><h2>Top score</h2></div>
+<section class="step" id="s4"><div class="sh"><i>4</i><h2>Scores</h2></div>
+<span class="lbl">Top score</span>
 <input class="t" id="ts" type="number" inputmode="numeric" placeholder="Highest 3-dart visit, e.g. 125">
-<span class="lbl">Hit by</span><div class="chips" id="tsBy"></div></section>
+<span class="lbl">Hit by</span><div class="chips" id="tsBy"></div>
+<span class="lbl">26s <span class="opt">· bed and breakfast, every game tonight: main, side and play-offs</span></span><div class="b26" id="b26"></div></section>
 
 <section class="step" id="s5"><div class="sh"><i>5</i><h2>Extras</h2><small>Optional</small></div>
 <span class="lbl">Flair point</span><div class="chips" id="fl"></div>
@@ -136,10 +147,19 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 
 <script>
 {
-const DEFAULT = ['Eddie', 'Mike', 'Willy', 'Darren', 'Barry', 'Jai', 'Ed', 'Dunky', 'Anj', 'Alan'];
+const SITE = (() => { try { return JSON.parse(localStorage.getItem('darts_cache') || 'null') || {}; } catch (e) { return {}; } })();
+const DEFAULT = [...new Set((Array.isArray(SITE.players) ? SITE.players : []).concat(['Eddie', 'Mike', 'Willy', 'Darren', 'Barry', 'Jai', 'Ed', 'Dunky', 'Anj', 'Alan']))];
+/* which season and week this is: the next week of the current season, or week 1 of the next one once it's finished */
+const SEA = (() => { const played = (SITE.nights || []).length, done = SITE.total && played >= SITE.total, nx = SITE.next;
+  const sea = done && nx ? { name: nx.name, acc: nx.acc, wk: 1 } : SITE.season ? { name: SITE.season, acc: SITE.acc, wk: played + 1 } : null; if (!sea) return null;
+  const el = document.getElementById('ssn'); el.textContent = `${sea.name} · Week ${sea.wk}`; el.hidden = false;
+  if (/^#[0-9a-f]{6}$/i.test(sea.acc || '')) { const h = sea.acc, rgb = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)), lum = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+    document.documentElement.style.setProperty('--acc', h); document.documentElement.style.setProperty('--acc-ink', lum > .3 ? '#0b0e14' : '#fff'); }
+  return sea; })();
 const KEY = 'darts_week_sheet';
-const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '', extra: [] });
-const GAMES = ['501', '301', 'Follow the leader', 'Halve it', 'Killer', 'Other'];
+const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '', extra: [], b26: {} });
+const SIDES = (String(SITE.sideGames || '').split(',').map(x => x.trim()).filter(Boolean).length ? String(SITE.sideGames).split(',').map(x => x.trim()).filter(Boolean) : ['Follow the leader', 'Halve it', 'Killer']);
+const GAMES = ['501', '301', ...SIDES, 'Other'];
 let S = fresh(DEFAULT.slice());
 const $ = id => document.getElementById(id);
 const fields = ['sideOther', 'ts', 'flWhy', 'notes'];
@@ -148,6 +168,7 @@ function save() { try { const v = {}; fields.forEach(f => v[f] = $(f).value); lo
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S = Object.assign(fresh(DEFAULT.slice()), d); if (!Array.isArray(S.places)) S.places = [d.v && d.v.p1, d.v && d.v.p2, d.v && d.v.p3].filter(Boolean); return d; } } catch (e) {} return {}; }
 const pl = () => S.played.length ? S.played : S.roster;
 const chip = (attr, p, on, extra) => `<button class="c" type="button" ${attr}="${esc(p)}" aria-pressed="${!!on}">${esc(p)}${extra || ''}</button>`;
+document.getElementById('sideType').innerHTML = SIDES.concat(['__other']).map(v => `<button class="c" type="button" data-v="${esc(v)}">${v === '__other' ? 'Other' : esc(v)}</button>`).join('');
 function render() {
   $('players').innerHTML = S.roster.map(p => chip('data-p', p, S.played.includes(p))).join('') + `<button class="c add" type="button" id="newBtn">+ New player</button>`;
   const L = pl();
@@ -158,10 +179,12 @@ function render() {
   $('places').innerHTML = L.map(p => { const i = S.places.indexOf(p); return chip('data-pl', p, i > -1, i > -1 ? `<em>${['1st', '2nd', '3rd'][i]}</em>` : ''); }).join('');
   [1, 2, 3].forEach(n => { const p = S.places[n - 1]; $('pl' + n).classList.toggle('on', !!p); $('pl' + n).querySelector('b').textContent = p || ''; });
   $('tsBy').innerHTML = L.map(p => chip('data-ts', p, S.tsBy.includes(p))).join('');
+  S.b26 = S.b26 || {}; Object.keys(S.b26).forEach(p => { if (!L.includes(p) || !S.b26[p]) delete S.b26[p]; });
+  $('b26').innerHTML = L.map(p => { const n = S.b26[p] || 0; return `<div class="${n ? 'on' : ''}"><span>${esc(p)}</span><button type="button" data-b26="${esc(p)}" data-d="-1" aria-label="One less 26 for ${esc(p)}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button type="button" data-b26="${esc(p)}" data-d="1" aria-label="One more 26 for ${esc(p)}">+</button></div>`; }).join('');
   $('fl').innerHTML = chip('data-fl', 'Nobody', !S.fl) + L.map(p => chip('data-fl', p, S.fl === p)).join('');
   $('flWhy').hidden = !S.fl;
   document.querySelectorAll('#mainType .c').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.main));
-  const other = S.side && !['Follow the leader', 'Halve it', 'Killer'].includes(S.side) || S.side === '__other';
+  const other = S.side && !SIDES.includes(S.side) || S.side === '__other';
   document.querySelectorAll('#sideType .c').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '__other' ? other : b.dataset.v === S.side));
   $('sideOther').hidden = !other;
   renderExtras(); renderTbs(); build();
@@ -183,11 +206,12 @@ function renderTbs() { const L = pl();
 const nice = dv => { const d = dv ? new Date(dv + 'T12:00') : null; return d ? d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '?'; };
 function build() {
   const v = id => $(id).value.trim(), L = [], w = [];
-  const side = S.side === '__other' || (S.side && !['Follow the leader', 'Halve it', 'Killer'].includes(S.side)) ? v('sideOther') : S.side;
+  const side = S.side === '__other' || (S.side && !SIDES.includes(S.side)) ? v('sideOther') : S.side;
   const dv = $('dt').value, dd = dv ? new Date(dv + 'T12:00') : null, isT = dv === todayStr();
   $('whenTxt').innerHTML = `${isT ? 'Today, ' : ''}<b>${esc(nice(dv))}</b>${dd && dd.getDay() !== 5 ? ' <span class="warnd">· not a Friday</span>' : ''}`;
   L.push('DARTS WEEK SHEET');
   L.push(`Date: ${nice(dv)}`);
+  if (SEA) L.push(`Season: ${SEA.name} · Week ${SEA.wk}`);
   L.push(`Played: ${S.played.join(', ') || '?'}`);
   L.push(`Main: ${S.main} – ${S.mainW || '?'}`);
   L.push(`Side: ${side || '?'} – ${S.sideW || '?'}`);
@@ -196,6 +220,8 @@ function build() {
   S.tbs.forEach(t => { if (t.w) L.push(`Tiebreak for ${t.place}: ${t.type} – ${t.w} beat ${(t.l || []).filter(p => p !== t.w).join(' & ') || '?'}`); });
   if (!S.tbs.length) L.push('Tiebreaks: none');
   L.push(`Top score: ${v('ts') || '?'} – ${S.tsBy.length ? S.tsBy.join(' & ') : '?'}`);
+  const b26 = Object.keys(S.b26 || {}).filter(p => S.b26[p] > 0 && S.played.includes(p));
+  L.push(`26s: ${b26.length ? b26.map(p => `${p} ${S.b26[p]}`).join(', ') : 'none'}`);
   L.push(`Flair: ${S.fl ? S.fl + (v('flWhy') ? ' – ' + v('flWhy') : '') : 'none'}`);
   if (v('notes')) L.push(`Stories: ${v('notes')}`);
   if (PHOTO) L.push(`Attached: ${PHOTO_KIND}`);
@@ -229,6 +255,7 @@ document.addEventListener('click', e => { const t = e.target.closest('button'); 
   if (d.sw != null) { S.sideW = S.sideW === d.sw ? '' : d.sw; render(); return; }
   if (d.pl != null) { const i = S.places.indexOf(d.pl); if (i > -1) S.places.splice(i, 1); else if (S.places.length < 3) S.places.push(d.pl); render(); return; }
   if (d.ts != null) { const i = S.tsBy.indexOf(d.ts); i > -1 ? S.tsBy.splice(i, 1) : S.tsBy.push(d.ts); render(); return; }
+  if (d.b26 != null) { S.b26 = S.b26 || {}; S.b26[d.b26] = Math.max(0, (S.b26[d.b26] || 0) + (+d.d)); render(); return; }
   if (d.fl != null) { S.fl = d.fl === 'Nobody' ? '' : d.fl; render(); return; }
   if (t.closest('#mainType')) { S.main = d.v; render(); return; }
   if (t.closest('#sideType')) { S.side = S.side === d.v ? '' : d.v; render(); if (d.v === '__other' && S.side) $('sideOther').focus(); return; }
