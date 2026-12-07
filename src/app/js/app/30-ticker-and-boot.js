@@ -82,7 +82,6 @@ function render() {
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
     document.getElementById('pa').onchange = e => { S.a = e.target.value; S.b = S.b || standings[1].name; keep(); render(); }; document.getElementById('pb').onchange = e => { S.b = e.target.value; S.a = S.a || standings[0].name; keep(); render(); }; }
   if (key === 'nights') { const on = document.querySelector('.wk-strip .wk-b.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-  if (key === 'nights') { const _aw = document.getElementById('allw'); if (_aw) _aw.onclick = () => { S.all = !S.all; render(); }; document.getElementById('prevw').onclick = () => { S.night = Math.max(0, S.night - 1); render(); }; document.getElementById('nextw').onclick = () => { S.night = Math.min(N - 1, S.night + 1); render(); }; }
 }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o) { if (o.closest('.sts, .pwr, .pk-under, .wkbox')) location.hash = playerHref(o.dataset.open); else openCard(o.dataset.open); return; }
@@ -93,7 +92,18 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-focus]'); if (f) { S.focus = S.focus === f.dataset.focus ? null : f.dataset.focus; drawRace(); return; }
 });
 document.getElementById('menu').onclick = () => document.getElementById('nav').classList.toggle('open');
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+/* scroll memory: going back (browser back, or a page's back link) returns to where you were on that page;
+   anything else, including a tab in the menu, opens at the top (owner, 7 Dec) */
+(() => { try { history.scrollRestoration = 'manual'; } catch (e) {}
+  const SCR = {}, VIS = [location.hash || '#home']; let cur = VIS[0], fresh = false, busy = 0;
+  addEventListener('scroll', () => { if (!busy) SCR[cur] = scrollY; }, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tabbar a, #nav a')) fresh = true; }, true);
+  window.addEventListener('hashchange', () => { const h = location.hash || '#home', back = !fresh && VIS.length > 1 && VIS[VIS.length - 2] === h;
+    fresh = false; if (back) VIS.pop(); else VIS.push(h); if (VIS.length > 40) VIS.splice(0, VIS.length - 40);
+    cur = h; busy++; render(); const y = back ? SCR[h] || 0 : 0; scrollTo(0, y);
+    if (back && y) { requestAnimationFrame(() => scrollTo(0, y)); setTimeout(() => scrollTo(0, y), 350); }   // again once cards and images have taken their space
+    setTimeout(() => { busy--; SCR[cur] = scrollY; }, back && y ? 400 : 60); });
+})();
 render();
 if (LIVE && packDue()) setTimeout(fridayPack, 900);
 try { if (!LIVE && sessionStorage.getItem('bdc_open_pack')) { sessionStorage.removeItem('bdc_open_pack'); setTimeout(fridayPack, 700); } } catch (e) {}

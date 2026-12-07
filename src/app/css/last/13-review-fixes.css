@@ -21,7 +21,7 @@
 /* Results: All weeks drop-down, points breakdown, Share on the report, card-back note */
 .wkp-all{display:flex;justify-content:center}
 .wkp-all label{display:flex;align-items:center;gap:10px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.wkp-all select{min-height:42px;max-width:min(360px,70vw);padding:0 12px;border-radius:10px;border:1.5px solid #3A404B;background:#171A20;color:var(--ink);font:600 14px/1 Inter,sans-serif}
+.wkp-all select{min-height:42px;max-width:min(420px,92vw);padding:0 12px;border-radius:10px;border:1.5px solid #3A404B;background:#171A20;color:var(--ink);font:600 14px/1 Inter,sans-serif}
 .wkp-all select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wr-why{display:block;margin-top:2px;font:500 12px/1.3 Inter,sans-serif;color:var(--acc)!important}
 .rs-share{display:flex;margin:4px 0 14px}.rs-share .share-wk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:none!important;width:auto!important;height:auto!important;min-height:42px;padding:10px 16px!important;font-size:14px}.rs-share .share-wk svg{width:16px!important;height:16px!important;flex:none}
@@ -29,7 +29,7 @@
 /* Deck and player pages: flip cue, Full career easy to spot, links to the week it happened */
 .flip-cue{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 Inter,sans-serif;color:var(--muted)}
 .flip-cue::before{content:"↻";font-size:15px;color:var(--acc)}
-.sl-full{display:inline-flex!important;align-items:center;min-height:30px;padding:0 12px!important;border-radius:999px;border:1.5px solid var(--acc)!important;color:var(--ink)!important;font-weight:700!important;text-decoration:none!important}
+.sl-full{display:inline-flex!important;align-items:center;justify-content:center;text-align:center;min-height:30px;padding:0 12px!important;border-radius:999px;border:1.5px solid var(--acc)!important;color:var(--ink)!important;font-weight:700!important;text-decoration:none!important}
 .sl-full:hover{background:var(--acc)!important;color:var(--acc-ink)!important}
 .plw-all{align-self:center;margin-top:12px;min-height:42px}
 .wk-go{display:inline-block;margin-top:2px;font:600 12px/1.3 Inter,sans-serif;color:var(--acc);text-decoration:none}
@@ -77,3 +77,21 @@ a.tp-chip{text-decoration:none}
 .ws-egg .tk-v small{color:#b07200}
 /* career tiles: the 180s and 26s pair fills the last row */
 @media (min-width:821px){.cp-tiles>div:nth-child(n+9){grid-column:span 2}}
+/* trophies on player pages: an even grid of equal pills, name over week (owner, 7 Dec) */
+.tp-won{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
+.tp-won .tp-chip{display:grid!important;align-content:center;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:2px;align-items:center;justify-items:start;min-height:46px;padding:6px 12px 6px 6px;border-radius:14px;text-align:left;line-height:1.15}
+.tp-won .tp-chip .tr-i{grid-row:1 / span 2}
+.tp-won .tp-chip em{margin:0;font-size:11.5px}
+@media (max-width:760px){.tp-won{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tp-won .tp-chip b{font-weight:600}
+/* the table on phones: W and Pts sit on faint bands so the columns don't run together (owner, 7 Dec) */
+@media (max-width:640px){
+  .ltr>span:nth-child(4),.ltr>span:nth-child(7){align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.045)}
+  .ltr>span:nth-child(7){border-radius:0 var(--r2) var(--r2) 0}
+  .ltr.ltr-h>span:nth-child(4),.ltr.ltr-h>span:nth-child(7){background:rgba(255,255,255,.03);border-radius:6px 6px 0 0}
+  .ltr>span.f{padding:0 6px}
+}
+/* Compare: weekly finishes sit under the win odds; rivalries get their own box (owner, 7 Dec) */
+.box.tp .wfin{background:transparent;border:0;padding:0}
+.cmp-rv{padding:28px;display:flex;flex-direction:column;gap:28px}
+@media (max-width:760px){.cmp-rv{padding:18px}}
