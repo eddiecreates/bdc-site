@@ -4,6 +4,7 @@
 function curNo() { return +(L.seasonNo || 1); }
 function wkHash(n, no) { return '#season-' + (no || curNo()) + '/week-' + n; }
 function wkNorm(h) {
+  if (h === 'club') { if (!window.__clubSeen) { window.__clubSeen = 1; S.av = 'trophy'; } return 'archive'; }   // Club = the Trophy room / Hall of fame page
   let m = /^season-(\d+)\/week-(\d+)$/.exec(h);
   if (m) return +m[1] === curNo() ? 'week-' + m[2] : 'past/' + m[1] + '/' + m[2];
   m = /^week-(\d+)$/.exec(h);
@@ -39,3 +40,17 @@ function lastSeasonF() {
   const a = (L.archive || []).filter(x => x.champion && H[x.season] && H[x.season].table).sort((x, y) => no(y) - no(x))[0]; if (!a) return null;
   const h = H[a.season]; return { key: a.season, no: h.seasonNo || 1, table: h.table, nights: h.nights || [], verdicts: a.verdicts || {}, champion: a.champion, cur: false };
 }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#club"]'); if (a) S.av = 'trophy'; }, true);   // the Club menu opens on the Trophy room
+
+/* live countdown to the first week of the new season (Home, countdown screen): first Friday at 7pm UK time */
+const CD_T0 = Date.now();
+function cdTarget() { const st = startDate(L.start); return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 19, 0, 0) : null; }
+function cdHTML() { return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : ''; }
+function cdTick() {
+  const el = document.getElementById('cd'), t = cdTarget(); if (!el || !t) return;
+  const now = bdcNow().getTime() + (window.BDC_TEST_NOW ? Date.now() - CD_T0 : 0), ms = Math.max(0, t - now);
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sc = Math.floor(ms / 1e3) % 60;
+  const u = (v, l) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`;
+  el.innerHTML = ms ? u(d, d === 1 ? 'day' : 'days') + u(h, 'hours') + u(m, 'mins') + u(sc, 'secs') : '<p>Week 1 is on. Results land here tonight.</p>';
+}
+setInterval(cdTick, 1000);

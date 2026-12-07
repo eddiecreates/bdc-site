@@ -1759,9 +1759,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 <div class="brand"><a href="#home" class="bdc" id="stitle" aria-label="Bad Darts Club home"><span class="bdc-bad" aria-hidden="true">BAD</span><span class="bdc-r"><span class="bdc-dc">Darts Club</span><span class="bdc-sub" id="ssub"></span></span></a></div>
 <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav id="nav" aria-label="Main">
-<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#rules">Club</a>
+<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#club">Club</a>
 </nav>
-</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg>Club</a></div>
+</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#club"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg>Club</a></div>
 <main><div class="wrap" id="app"><div class="sk" aria-busy="true" aria-label="Loading the latest results"><div class="sk-hero"><div class="sk-l"><i class="sk-b sk-k"></i><i class="sk-b sk-big"></i><i class="sk-b sk-h"></i><i class="sk-b sk-h2"></i><div class="sk-tks"><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i></div></div><i class="sk-b sk-card"></i></div><div class="sk-pan"><i class="sk-b sk-pt2"></i><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div></div></div></div></main>
 <div id="modal"></div>
 <script>
@@ -1852,7 +1852,12 @@ async function loadSheet(S) {
   const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
     const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); t.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100); return t; };
   /* current season = the first one not finished yet (the next season takes over as soon as the last one ends) */
-  const cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  let cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  /* ...but a season that has just finished stays on (its colours, table, Deck, Results) until the 1st of the month the next
+     season starts, or until the next season's first results go in, whichever comes first (owner, 7 Dec 2026) */
+  { const prev = seasons.filter(s => s.no < cur.no && s.done).pop(), now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date();
+    const st = new Date(String(cur.start || '').replace(/^[A-Za-z]{3,}\s+/, '')), flip = isNaN(st) ? null : new Date(st.getFullYear(), st.getMonth(), 1);
+    if (prev && !cur.nights.length && flip && now < flip) cur = prev; }
   const champOf = s => { if (s.champion) return s.champion; if (!s.done) return null; const t = tableOf(s.nights); return t[0] ? t[0].name : null; };
   const lineOf = (s, c) => { if (s.line) return s.line; const t = tableOf(s.nights), a = t.find(x => x.name === c), b = t.find(x => x.name !== c); if (!a || !b) return ''; const m = a.pts - b.pts; return m > 0 ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${b.name}.` : `Level on points with ${b.name}, settled on the tiebreak.`; };
   const archive = [], titles = {}, history = {};
@@ -1876,7 +1881,7 @@ async function loadSheet(S) {
   const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
-  return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
+  return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, next: (n => n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null)(seasons.find(s => s.no > cur.no)), finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
     points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
@@ -2505,9 +2510,11 @@ function deck() {
   const ghosts = [...new Set((L.players || []).concat(L.veterans || [], Object.keys(IMAGES)))].filter(p => order.indexOf(p) < 0);
   const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`)
     .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div><a class="sl-full" href="${playerHref(p)}">Full career</a></div>`));
+  const over = !!(L.total && N >= L.total), podium = over ? [1, 0, 2].filter(i => order[i]).map(i => `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}"><div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * .76)) : (i === 0 ? Math.round(cw * 1.25) : cw))}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ST[order[i]].pts} pts</b></div></div>`).join('') : '';
+  if (over) sleeves.splice(0, Math.min(3, order.length));
   const pad = (3 - sleeves.length % 3) % 3;
   
-  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>
+  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
 <div class="binder" style="--cw:${cw}px"><div class="bd-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="bd-grid">${sleeves.join('')}</div></div></div>`;
 }
 function nights() {
@@ -2561,7 +2568,7 @@ ${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r =
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}</section></div>`;
 }
 
-function writeUps(h) {
+function writeUps0(h) {
   const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
   if (!ws.length) return '';
   const one = n => `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`;
@@ -2787,8 +2794,8 @@ function playerPage() {
   const p = decodeURIComponent(location.hash.slice(8));
   if (!allPlayerNames().includes(p)) return `<div class="plp">${plpBack()}<h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
-  const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? 'Not played this season' : ''}</div>${attLine(p)}${!ghost && seasonDone() ? `<a class="btn share-wk wrap-btn" href="#wrapped/${encodeURIComponent(p)}">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
+  const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${N ? posterHTML(p) : posterHTML(p).replace('class="ghc"', 'class="ghc ghc-soon"').replace('Player missing', 'Ready for week 1')}</div>` : cardHTML(cardOf(p), W);
+  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? (N ? 'Not played this season' : (L.start ? 'New season starts ' + esc(L.start) : '')) : ''}</div>${attLine(p)}</div><div class="plp-r">${plpBetween(p)}${careerPanel(p)}</div></div>${ghost || !N ? '' : playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {
@@ -3399,6 +3406,18 @@ function meChrome() {
   b.classList.toggle('me-in', !!me);
   b.setAttribute('aria-label', me ? `Signed in as ${me}. Open your menu` : 'Sign in');
   b.innerHTML = me ? meAv(me) : ME_ICON;
+  /* phones: a You tab at the end of the bottom bar (owner, 7 Dec) instead of the round button */
+  const tb = document.getElementById('tabbar');
+  if (tb) {
+    let t = document.getElementById('tb-me');
+    if (!t) { t = document.createElement('a'); t.id = 'tb-me'; tb.appendChild(t); t.addEventListener('click', e => { if (!meName()) { e.preventDefault(); meSignIn(); } }); }
+    t.href = me ? playerHref(me) : '#home';
+    t.setAttribute('aria-label', me ? `You: ${me}` : 'Sign in');
+    t.innerHTML = (me ? `<span class="tb-av">${meAv(me)}</span>` : ME_ICON.replace('<svg ', '<svg width="22" height="22" ')) + (me ? 'You' : 'Sign in');
+    const mine = !!me && decodeURIComponent(location.hash) === playerHref(me);
+    t.classList.toggle('on', mine);
+    if (mine) tb.querySelectorAll('a:not(#tb-me)').forEach(a => a.classList.remove('on'));
+  }
 }
 
 function meMenu() {
@@ -3489,9 +3508,9 @@ function mePrevSeason() {
   return null;
 }
 function mePrevSummary(me) {
-  const P = mePrevSeason(), next = !N && L.start ? L.start : '';
+  const P = mePrevSeason(), next = !N ? (L.start || '') : (L.next && L.next.start) || '', nextName = !N ? SEASON : (L.next && L.next.name) || SEASON;
   const row = P && P.table.find(t => t.name === me);
-  if (!row) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Welcome${P ? '' : ' back'}</small><b class="me-pos">${esc(SEASON)}</b><span>${next ? `Starts ${esc(next)}.` : 'Starts soon.'} Every week counts.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+  if (!row) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Welcome</small><b class="me-pos">${esc(nextName)}</b><span>${next ? `Starts ${esc(next)}.` : 'Starts soon.'} Every week counts.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
   const rank = P.table.indexOf(row) + 1, mine = P.nights.map(n => ({ n, r: (n.r || []).find(r => r.p === me) })).filter(x => x.r);
   const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0], vd = P.verdicts[me] || '';
   const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
@@ -3521,12 +3540,34 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-me-banx')) { if (window.BDC_TEST_ME === undefined) try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
 });
 
+/* ---------- My page between seasons (owner, 7 Dec): always reachable; leads with how your last season ended,
+   what carries over and what resets, with links to your history. During a season the page is as before. ---------- */
+function plpBetween(p) {
+  const over = !!(N && typeof seasonDone === 'function' && seasonDone()), countdown = !N;
+  if (!over && !countdown) return '';
+  const F = lastSeasonF(), row = F && F.table.find(t => t.name === p), label = F ? (F.no === 1 ? 'GGPWDC' : F.key) : '';
+  const nx = countdown ? { name: SEASON, start: L.start } : L.next, starts = nx && nx.start ? `on ${esc(nx.start)}` : 'when the new season starts';
+  let top = '';
+  if (row) {
+    const rank = F.table.indexOf(row) + 1, best = (F.nights || []).map(n => ({ n, r: (n.r || []).find(r => r.p === p) })).filter(x => x.r).sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0], vd = (F.verdicts || {})[p] || '';
+    top = `<div class="pb-h"><small>Your ${esc(label)}</small><b>${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${row.pts} pts · ${row.played} week${row.played === 1 ? '' : 's'} · ${row.wins || 0} win${row.wins === 1 ? '' : 's'}${best ? ` · best week +${best.r.tot} (wk ${best.n.n})` : ''}</span></div>${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<a class="btn me-go pb-w" href="#wrapped/${encodeURIComponent(p)}">Your ${esc(label)} wrapped</a>`;
+  } else if (F) top = `<div class="pb-h"><small>${esc(label)}</small><b>Sat it out</b><span>Didn't play last season.</span></div>`;
+  const H = Object.assign({}, HISTORY || {}, L.history || {}), mine = Object.values(H).filter(h => h && (h.table || []).some(t => t.name === p) && h.nights && h.nights.length).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  const hist = mine.map(h => `<a class="pb-s" href="${wkHash(h.nights[h.nights.length - 1].n, h.seasonNo || 1)}" style="--sc:${/^#[0-9a-f]{6}$/i.test(h.acc || '') ? h.acc : '#888'}">${esc((h.seasonNo || 1) === 1 ? 'GGPWDC' : h.season)}</a>`).join('');
+  return `<section class="pb">${top}
+<div class="pb-c"><b>Carries over</b><span>Power rating, trophies, unlocked card styles, career stats and rivals: all below.</span></div>
+<div class="pb-c pb-r"><b>Starts again</b><span>Points and the table reset ${starts}.</span></div>
+<div class="pb-l">${hist ? `<span>Week by week:</span>${hist}` : ''}<a class="pb-s pb-x" href="#club">Trophy room</a><a class="pb-s pb-x" href="#archive" data-rv-hof>Hall of fame</a></div></section>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-hof]'); if (t) S.av = 'champs'; });
+
 /* ---------- Week links carry the season (owner, 7 Dec 2026) ----------
    #season-2/week-8 opens that week. In the current season it is the Results page; an earlier season gets a
    simple read-only page of that week. Old links (#week-8) always meant Season 1, so once Season 2 is on they open Season 1. */
 function curNo() { return +(L.seasonNo || 1); }
 function wkHash(n, no) { return '#season-' + (no || curNo()) + '/week-' + n; }
 function wkNorm(h) {
+  if (h === 'club') { if (!window.__clubSeen) { window.__clubSeen = 1; S.av = 'trophy'; } return 'archive'; }   // Club = the Trophy room / Hall of fame page
   let m = /^season-(\d+)\/week-(\d+)$/.exec(h);
   if (m) return +m[1] === curNo() ? 'week-' + m[2] : 'past/' + m[1] + '/' + m[2];
   m = /^week-(\d+)$/.exec(h);
@@ -3562,6 +3603,20 @@ function lastSeasonF() {
   const a = (L.archive || []).filter(x => x.champion && H[x.season] && H[x.season].table).sort((x, y) => no(y) - no(x))[0]; if (!a) return null;
   const h = H[a.season]; return { key: a.season, no: h.seasonNo || 1, table: h.table, nights: h.nights || [], verdicts: a.verdicts || {}, champion: a.champion, cur: false };
 }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#club"]'); if (a) S.av = 'trophy'; }, true);   // the Club menu opens on the Trophy room
+
+/* live countdown to the first week of the new season (Home, countdown screen): first Friday at 7pm UK time */
+const CD_T0 = Date.now();
+function cdTarget() { const st = startDate(L.start); return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 19, 0, 0) : null; }
+function cdHTML() { return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : ''; }
+function cdTick() {
+  const el = document.getElementById('cd'), t = cdTarget(); if (!el || !t) return;
+  const now = bdcNow().getTime() + (window.BDC_TEST_NOW ? Date.now() - CD_T0 : 0), ms = Math.max(0, t - now);
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sc = Math.floor(ms / 1e3) % 60;
+  const u = (v, l) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`;
+  el.innerHTML = ms ? u(d, d === 1 ? 'day' : 'days') + u(h, 'hours') + u(m, 'mins') + u(sc, 'secs') : '<p>Week 1 is on. Results land here tonight.</p>';
+}
+setInterval(cdTick, 1000);
 
 /* ---------- Club tab (owner, 7 Dec 2026): Rules, Trophy room and Hall of fame live together ----------
    The header and phone tab bar say Club (still #rules). Results is just this season now.
@@ -3569,7 +3624,7 @@ function lastSeasonF() {
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('rules', 'Rules')}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}</div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('rules', 'Rules')}</div></div>`;
 }
 function rvSeg(key) { return key === 'nights' ? '' : clubSeg(S.av === 'trophy' ? 'trophy' : 'hof'); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rv="rules"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); location.hash = 'rules'; scrollTo(0, 0); }, true);
@@ -3609,6 +3664,16 @@ ${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${nea
   return `<div class="tp-bar"><div><b>${esc(o.x.name)}${st ? ` <em>+ ${esc(st)} card style</em>` : ''}</b><span>${fmt(o)}</span></div><i role="progressbar" aria-label="${esc(o.x.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><u style="width:${pc}%"></u></i></div>`; }).join('')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-trophy]'); if (!t) return; S.av = 'trophy'; });
+
+/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row per week with that week's winner; tap a week for the write-up */
+function writeUps(h) {
+  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
+  if (!ws.length) return '';
+  const seen = new Set(), list = ws.filter(n => !seen.has(n.n) && seen.add(n.n));
+  const one = n => { const w = (n.r || []).filter(r => r.f === 1);
+    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${w.length ? w.map(r => `${IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(r.p)}</b>`).join(' & ') + (w.length > 1 ? ' share it' : ' wins') : esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.head ? `<p class="wu-hd">${esc(n.head)}</p>` : ''}${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`; };
+  return `<details class="wu-all"><summary><span>The write-ups</span><small>${list.length} week${list.length === 1 ? '' : 's'}</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
+}
 
 /* ---------- router ---------- */
 
@@ -3911,7 +3976,7 @@ ${seasonReview(F, tb.map(x => x.name))}${plaques}${story}${next}</div>`;
 }
 function preseason() {
   const H = Object.assign({}, HISTORY || {}, L.history || {}), prev = Object.keys(H);
-  return `<section style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1><p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600">Look back at ${esc((s => s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')(lastSeasonF()))}</a>` : ''}</section>`;
+  return `<section style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600">Look back at ${esc((s => s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')(lastSeasonF()))}</a>` : ''}</section>`;
 }
 
 function fpTear(PW) { const raw = []; let x = 0;
@@ -4065,15 +4130,15 @@ function render() {
   if (window.__hk !== HK) { window.__hk = HK; if (/^week-\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }
   if (/^compare\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } } }
   if (!N && key === 'nights') key = 'archive';
-  if (!N && key !== 'archive' && key !== 'rules' && key !== 'past') key = 'home';
+  if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player') key = 'home';
   const FIN = key === 'home' ? finishedSeason() : null;
   document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();
   if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }
-  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none'; });
-  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'rules' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
+  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#club'].indexOf(a.getAttribute('href')) > -1 || a.id === 'tb-me' ? '' : 'none'; });
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' || key === 'rules' ? 'club' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
-  watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();
+  watchCards(); afterRender(key); meChrome(); cdTick(); if (key === 'home') meHome();
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
@@ -4423,7 +4488,11 @@ div:has(> #prevw){margin-bottom:56px!important}
 .me-btn:hover{transform:scale(1.06)}
 .me-btn:focus-visible,.me-menu :focus-visible,.me-names button:focus-visible,.me-sum :focus-visible,.me-ban :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .me-ini{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2A2F38;color:var(--ink);font:800 15px/1 'Barlow Condensed',sans-serif}
+#tb-me .tb-av{width:24px;height:24px;border-radius:50%;overflow:hidden;display:block;border:1.5px solid currentColor}
+#tb-me .tb-av img,#tb-me .tb-av .me-ini{width:100%;height:100%;object-fit:cover;object-position:50% 12%;font-size:11px}
+#tb-me.on .tb-av{border-color:var(--acc)}
 @media (max-width:760px){
+  .me-btn{display:none!important}   /* phones use the You tab */
   header .hd{position:relative}
   .me-btn{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;margin:0;width:36px;height:36px;z-index:5}
   .me-btn{transition:opacity .2s,transform .15s}
@@ -4553,8 +4622,56 @@ span.me-ph{display:flex;font-size:26px}
 .ws-elec .tk-n{opacity:1!important}
 .pwr-out,.plw-off{opacity:1!important}
 .pwr-out>*:not(.pwo),.plw-off>*:not(.plw-n){opacity:.55}
+/* the Deck when the season is over: podium above the binder */
+.dk-pod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,36px);padding:8px 0 4px}
+.dk-pc{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.dk-p1{order:2}.dk-p2{order:1;margin-bottom:28px}.dk-p3{order:3;margin-bottom:8px}
+.dk-pm{font:italic 900 22px/1 Kanit,sans-serif;text-transform:uppercase;color:#F2C14E}
+.dk-p2 .dk-pm{color:#D7DCE4}.dk-p3 .dk-pm{color:#D69A62}
+@media (max-width:620px){.dk-pod{gap:6px}.dk-pc .sl-tag a{display:none}.dk-p2{margin-bottom:16px}.dk-p3{margin-bottom:4px}}
+/* My page between seasons (me.js plpBetween) */
+.pb{background:#171A20;border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.pb-h small{display:block;font:600 12px/1.3 Inter,sans-serif;color:var(--muted)}
+.pb-h b{display:block;font:italic 900 34px/1.05 Kanit,sans-serif;text-transform:uppercase;color:var(--ink)}
+.pb-h span{font:500 14px/1.4 Inter,sans-serif;color:var(--soft)}
+.pb-w{align-self:flex-start;min-height:44px}
+.pb-c{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:#1E2229}
+.pb-c b{flex:none;width:96px;font:700 13px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.pb-r b{color:var(--muted)}
+.pb-c span{font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
+.pb-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pb-l>span{font:600 12px/1 Inter,sans-serif;color:var(--muted);margin-right:2px}
+.pb-s{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--sc,#3A404B);color:var(--ink);font:600 13px/1 Inter,sans-serif;text-decoration:none}
+.pb-x{--sc:#3A404B;color:var(--soft)}
+/* countdown clock */
+.cd{display:flex;gap:10px;justify-content:center}
+.cd>div{min-width:74px;padding:12px 8px 10px;border-radius:14px;background:#171A20;border:1px solid #2A2F38;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cd b{font:italic 900 40px/1 Kanit,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cd small{font:600 12px/1 Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.cd p{margin:0;font:600 16px/1.4 Inter,sans-serif;color:var(--acc)}
+@media (max-width:420px){.cd{gap:6px}.cd>div{min-width:0;flex:1}.cd b{font-size:32px}}
+/* past season write-ups: one drop-down, a row per week with the winner */
+.wu-all{margin-top:10px;border-radius:14px;border:1px solid #252A33;background:#14171C}
+.wu-all>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;cursor:pointer;list-style:none;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.wu-all>summary::-webkit-details-marker{display:none}
+.wu-all>summary small{font:500 13px/1 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.wu-all>summary .wu-x{margin-left:auto}
+.wu-all[open]>summary .wu-x,.wu[open]>summary .wu-x{transform:rotate(45deg)}
+.wu-in{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+.wu-h{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wu-f{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 12%}
+.wu-hd{margin:0 0 6px;font:700 15px/1.3 Inter,sans-serif;color:var(--ink)}
+.wu-all>summary:focus-visible,.wu>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Hall of fame: the old heading was invisible and left a gap; the Club tab already says Hall of fame */
+.hoc-t{display:none!important}
+.hoc:has(.hoc-t){min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+/* countdown: player pages show the photo ready for week 1, not "Player missing" */
+.ghc-soon img{filter:none!important;opacity:1!important}
+.ghc-soon .gh-stamp{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+/* phone table: never cut a name off (badges can drop under it) */
+@media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}
 
 </style>
-<script>(function(){var B='49c24a5d69';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='b4fa1e98d9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

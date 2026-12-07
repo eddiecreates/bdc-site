@@ -4,7 +4,7 @@
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('rules', 'Rules')}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}</div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('rules', 'Rules')}</div></div>`;
 }
 function rvSeg(key) { return key === 'nights' ? '' : clubSeg(S.av === 'trophy' ? 'trophy' : 'hof'); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rv="rules"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); location.hash = 'rules'; scrollTo(0, 0); }, true);
@@ -44,3 +44,13 @@ ${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${nea
   return `<div class="tp-bar"><div><b>${esc(o.x.name)}${st ? ` <em>+ ${esc(st)} card style</em>` : ''}</b><span>${fmt(o)}</span></div><i role="progressbar" aria-label="${esc(o.x.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><u style="width:${pc}%"></u></i></div>`; }).join('')}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-trophy]'); if (!t) return; S.av = 'trophy'; });
+
+/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row per week with that week's winner; tap a week for the write-up */
+function writeUps(h) {
+  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
+  if (!ws.length) return '';
+  const seen = new Set(), list = ws.filter(n => !seen.has(n.n) && seen.add(n.n));
+  const one = n => { const w = (n.r || []).filter(r => r.f === 1);
+    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${w.length ? w.map(r => `${IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(r.p)}</b>`).join(' & ') + (w.length > 1 ? ' share it' : ' wins') : esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.head ? `<p class="wu-hd">${esc(n.head)}</p>` : ''}${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`; };
+  return `<details class="wu-all"><summary><span>The write-ups</span><small>${list.length} week${list.length === 1 ? '' : 's'}</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
+}
