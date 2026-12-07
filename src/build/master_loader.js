@@ -59,6 +59,7 @@ async function loadSheet(S) {
   seasons.forEach(s => { s.nights = nightsOf(s);
     if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) { const have = new Set(s.nights.map(n => n.n)); grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r))); s.nights.sort((a, b) => a.n - b.n); }
     s.nights.forEach(n => { if (!n.head || n.head === `Week ${n.n}`) { const w = n.r.filter(r => r.f === 1).map(r => r.p); n.head = w.length ? (w.length > 1 ? `${jn(w)} share week ${n.n}` : `${w[0]} wins week ${n.n}`) : `Week ${n.n}`; } });
+    { const by = new Map(); s.nights.forEach(n => { const o = by.get(n.n); if (!o || (!o.report && n.report) || (!o.date && n.date && !o.report)) by.set(n.n, n); }); s.nights = [...by.values()].sort((a, b) => a.n - b.n); }  // a week entered twice counts once
     s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total); });
   const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
     const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); t.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100); return t; };

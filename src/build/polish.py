@@ -1569,5 +1569,18 @@ rep("function writeUps(h) {\n  const ws = (h.nights || []).filter(n => n.report 
 rep("const card = ghost ? `<div class=\"gh-card\" style=\"width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px\">${posterHTML(p)}</div>`",
     "const card = ghost ? `<div class=\"gh-card\" style=\"width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px\">${N ? posterHTML(p) : posterHTML(p).replace('class=\"ghc\"', 'class=\"ghc ghc-soon\"').replace('Player missing', 'Ready for week 1')}</div>`")
 
+# ---------- 7 Dec (2): YOU won it, Look back opens that season, Deck "You" tag, the season logo on the champion's case
+rep("  watchCards(); afterRender(key); meChrome(); cdTick();", "  watchCards(); afterRender(key); meChrome(); cdTick(); youWon(); psOpen();")
+rep("""<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600">Look back at ${esc((s => s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')(lastSeasonF()))}</a>""",
+    """${(s => `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600" data-look="${esc(s ? s.key : '')}">Look back at ${esc(s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')}</a>`)(lastSeasonF())}""")
+rep("""const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">""",
+    """const ME_ = typeof meName === 'function' ? meName() : null, youT = p => p === ME_ ? '<span class="hd-you sl-you">You</span>' : '';
+  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${youT(p)}""")
+rep("""`<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}"><div class="dk-pm">""", """`<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}">${youT(order[i])}<div class="dk-pm">""")
+rep("""<div class="slab slab-f"><div class="slab-lab"><i></i><span>${esc(F.champion)} · ${esc(F.key)}""", """<div class="slab slab-f"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>${esc(F.champion)} · ${esc(F.key)}""")
+rep("""<div class="slab slab-b"><div class="slab-lab"><i></i><span>Season ${F.no} Champion</span>""", """<div class="slab slab-b"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>Season ${F.no} Champion</span>""")
+rep("""const lab = (a, back) => back ? `<div class="slab-lab"><i></i>""", """const lab = (a, back) => back ? `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i>""")
+rep("""` : `<div class="slab-lab"><i></i><span>${esc(a.champion)} · ${esc(a.season)}</span>""", """` : `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>${esc(a.champion)} · ${esc(a.season)}</span>""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

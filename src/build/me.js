@@ -179,3 +179,17 @@ function plpBetween(p) {
 <div class="pb-l">${hist ? `<span>Week by week:</span>${hist}` : ''}<a class="pb-s pb-x" href="#club">Trophy room</a><a class="pb-s pb-x" href="#archive" data-rv-hof>Hall of fame</a></div></section>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-hof]'); if (t) S.av = 'champs'; });
+
+/* "YOU won it!": wherever a headline says the signed-in player won, it says YOU instead (owner, 7 Dec). Only on their own device. */
+function youWon() {
+  const me = meName(); if (!me) return;
+  const q = me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?:wins|won|takes|took)', S2 = '(?:share|shares|shared)';
+  const solo = new RegExp('^\\s*(?:Week \\d+:\\s*)?' + q + '\\s*' + W + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
+  const pair = new RegExp('^\\s*(?:Week \\d+:\\s*)?(?:' + q + '\\s+(?:and|&)\\s+(.+?)|(.+?)\\s+(?:and|&)\\s+' + q + ')\\s+' + S2 + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
+  document.querySelectorAll('#app h1, #app h2, #app h3, #app .pw-t, #app .hp-t').forEach(el => {
+    if (el.dataset.you) return; const t = el.textContent.replace(/\s+/g, ' ').trim(); let m;
+    const sr = el.querySelector('.sr-o'), keep = sr ? sr.outerHTML : '';
+    if ((m = solo.exec(t))) { el.innerHTML = `${keep}<span class="hl you-w">YOU</span> won ${esc(m[1] || 'it')}!`; el.dataset.you = 1; }
+    else if ((m = pair.exec(t))) { el.innerHTML = `${keep}<span class="hl you-w">YOU</span> and ${esc(m[1] || m[2])} share ${esc(m[3] || 'it')}!`; el.dataset.you = 1; }
+  });
+}

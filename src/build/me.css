@@ -188,3 +188,27 @@ span.me-ph{display:flex;font-size:26px}
 .ghc-soon .gh-stamp{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
 /* phone table: never cut a name off (badges can drop under it) */
 @media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}
+/* write-ups (7 Dec, 2): the past-season card's own summary styles no longer leak in */
+.ps .wu-all>summary,.wu-all>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:10px!important;padding:0 16px!important;min-height:52px}
+.ps .wu>summary,.wu>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:12px!important;padding:10px 14px!important;min-height:52px}
+.ps .wu-all>summary::after,.ps .wu>summary::after{display:none!important}
+.wu{border-radius:12px;background:#1A1E25;border:1px solid #262B34}
+.wu-n{flex:none;min-width:64px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.wu-h{flex:1;min-width:0;font:500 15px/1.3 Inter,sans-serif;color:var(--soft)}.wu-h b{color:var(--ink);font-weight:700}
+.wu-x{flex:none;font:600 18px/1 Inter,sans-serif;color:var(--muted);transition:transform .15s}
+.wu-b{padding:0 14px 14px 90px;display:flex;flex-direction:column;gap:10px}
+.wu-r{margin:0;font:500 15px/1.6 Inter,sans-serif;color:var(--soft);white-space:pre-line}
+.wu-top{display:flex;flex-wrap:wrap;gap:6px}
+.wu-top span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#22262E;font:600 13px/1 Inter,sans-serif;color:var(--ink)}
+.wu-top em{font-style:normal;color:var(--muted)}.wu-top i{font-style:normal;color:var(--acc)}
+.wu-none{margin:0;font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
+.wu-t{font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:620px){.wu-b{padding-left:14px}.wu-n{min-width:54px}}
+.you-w{color:var(--acc)!important}
+/* the champion's case: the season logo sits in the little circle on the label */
+.slab-lab i{background:#fff8e1 var(--lg,none) center/86% no-repeat!important}
+/* the Deck: "You" on your own card */
+.sl,.dk-pc{position:relative}
+.sl-you{top:-10px!important}
+.dk-pc .sl-you{top:30px!important}
+.ps .wu-n,.ps .you-w,.ps .wu-top i{color:var(--sc,var(--acc))!important}
