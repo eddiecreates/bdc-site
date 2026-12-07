@@ -1525,5 +1525,17 @@ rep("const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { hist
     "const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); }")
 rep('<a class="btn hx-read" href="#week-${last.n}">', '<a class="btn hx-read" href="${wkHash(last.n)}">')
 
+# ---------- Club tab: Rules, Trophy room, Hall of fame; trophy list; player Trophies panel (owner, 7 Dec) -- club.js
+rep('function rvSeg(key) {', 'function rvSeg0(key) {')
+rep('function trophyRoom() {', 'function trophyRoom0() {')
+rep('function medalStrip(p) {', 'function medalStrip0(p) {')
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'club.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}', '${clubSeg(\'rules\')}<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}')
+rep("a.getAttribute('href') === '#' + (key === 'archive' || key === 'past' ? 'nights'", "a.getAttribute('href') === '#' + (key === 'archive' ? 'rules' : key === 'past' ? 'nights'")
+rep('<a href="#rules">Rules</a>', '<a href="#rules">Club</a>')
+_m = _re.search(r'<a href="#rules"><svg.*?</svg>Rules</a>', s, _re.S)
+assert _m, 'tabbar rules'
+s = s[:_m.start()] + '<a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg>Club</a>' + s[_m.end():]
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

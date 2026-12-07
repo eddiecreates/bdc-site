@@ -1759,9 +1759,9 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 <div class="brand"><a href="#home" class="bdc" id="stitle" aria-label="Bad Darts Club home"><span class="bdc-bad" aria-hidden="true">BAD</span><span class="bdc-r"><span class="bdc-dc">Darts Club</span><span class="bdc-sub" id="ssub"></span></span></a></div>
 <button class="menu" id="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <nav id="nav" aria-label="Main">
-<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#rules">Rules</a>
+<a href="#home">Home</a><a href="#nights">Results</a><a href="#deck">The Deck</a><a href="#rules">Club</a>
 </nav>
-</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a></div>
+</div></header><div class="tabbar" id="tabbar" role="navigation" aria-label="Main"><a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="#nights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a><a href="#deck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg>Deck</a><a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></svg>Club</a></div>
 <main><div class="wrap" id="app"><div class="sk" aria-busy="true" aria-label="Loading the latest results"><div class="sk-hero"><div class="sk-l"><i class="sk-b sk-k"></i><i class="sk-b sk-big"></i><i class="sk-b sk-h"></i><i class="sk-b sk-h2"></i><div class="sk-tks"><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i><i class="sk-b sk-tk"></i></div></div><i class="sk-b sk-card"></i></div><div class="sk-pan"><i class="sk-b sk-pt2"></i><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div><div class="sk-row"><i class="sk-b sk-n"></i><i class="sk-b sk-av"></i><i class="sk-b sk-nm"></i><i class="sk-b sk-pt"></i></div></div></div></div></main>
 <div id="modal"></div>
 <script>
@@ -2739,7 +2739,7 @@ ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);
 function rules() {
   const row = (l, v, d) => `<div class="rl-r"><b>${l}</b><span>${d}</span><i>${v}</i></div>`;
   const st = (x, d) => `<div class="rl-s"><span class="rl-c">${chipHTML(x, 'rules')}</span><span>${d}</span></div>`;
-  return `<div class="rl"><h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}
+  return `<div class="rl">${clubSeg('rules')}<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${attRules()}
 ${(() => { const R = (L.rules && L.rules.length) ? L.rules : [['How a week works', 'We warm up with a side game (Follow the leader, Halve it or Killer), then play the main game: 301 or 501, double out. Your place for the week comes from how many games you win.'], ['Ties', 'You have to win at least one game to finish 1st. Ties for 1st, 2nd or 3rd are settled on the spot with a bull-off or a play-off. No draws, no excuses.'], ['The season', 'Three seasons a year, and everyone starts on zero. Play any week you can and join any time. Whoever is top of the table after the last week wins. There’s no final, so nobody loses out for missing one week. The champion gets the trophy and the season logo on their card for good.']];
   const pt = (L.points || []).map((v, i) => v == null ? [5, 3, 2, 1, 1, 1][i] : v);
   const pts = `<section><h2>Points</h2><div class="rl-t">${row('1st', pt[0] ?? 5, 'Plus the weekly trophy')}${row('2nd', pt[1] ?? 3, 'So close')}${row('3rd', pt[2] ?? 2, 'On the podium')}${row('Everyone else', pt[3] ?? 1, 'Turn up, throw one dart, get a point.')}</div>
@@ -3542,6 +3542,53 @@ function pastWeek() {
 <div class="pw-nav">${nav(ns[i - 1], '← Week ' + (ns[i - 1] || {}).n)}${nav(ns[i + 1], 'Week ' + (ns[i + 1] || {}).n + ' →')}</div></section>`;
 }
 
+/* ---------- Club tab (owner, 7 Dec 2026): Rules, Trophy room and Hall of fame live together ----------
+   The header and phone tab bar say Club (still #rules). Results is just this season now.
+   Trophy room: one row per trophy, rarest first, with the faces of everyone who has it (tap a row for names and dates).
+   Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
+function clubSeg(on) {
+  const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('rules', 'Rules')}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}</div></div>`;
+}
+function rvSeg(key) { return key === 'nights' ? '' : clubSeg(S.av === 'trophy' ? 'trophy' : 'hof'); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rv="rules"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); location.hash = 'rules'; scrollTo(0, 0); }, true);
+
+/* how close a player is to a trophy: [have, need] or null */
+function trProg(p, x) {
+  const n = s => { const m = /(-?\d+(?:\.\d+)?)/.exec(s || ''); return m ? +m[1] : 0; };
+  const T = { double: 2, hat: 3, iron5: 5, iron10: 10, iron15: 15, ton: 100, ton40: 140, max: 180, fifty: 50, bigco: 100 };
+  const of = /(\d+) of (\d+)/.exec(x.prog || '');
+  if (of) return [+of[1], +of[2]];
+  if (T[x.id]) return [n(x.prog), T[x.id]];
+  if (x.id === 'ten') { let t = 0; Object.values(Object.assign({}, HISTORY || {}, L.history || {})).forEach(h => (h.nights || []).forEach(nn => (nn.r || []).forEach(r => { if (r.p === p) t += r.tot || 0; }))); return [t, 10]; }
+  if (x.id === 'reg3') { const w = L.nights.slice(0, N).filter(nn => nn.r.some(r => r.p === p)).length; return [w, 3]; }
+  return null;
+}
+const trStyle = id => { const k = Object.keys(typeof CZ_TROPHY !== 'undefined' ? CZ_TROPHY : {}).find(s => CZ_TROPHY[s] === id); if (!k) return ''; const d = (CZ_DEF.bg || []).find(b => b[0] === k); return d ? d[1] : ''; };
+const trFace = p => `<a class="tr-f" href="${playerHref(p)}" title="${esc(p)}">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" alt="${esc(p)}" loading="lazy" decoding="async">` : `<span>${esc(p[0])}</span>`}</a>`;
+
+function trophyRoom() {
+  const M = lifetimeMedals(), ps = Object.keys(M).filter(p => !PWR_AKA[p]); if (!ps.length) return '';
+  const rows = ACH.map((a, k) => { const who = ps.map(p => ({ p, m: M[p].find(x => x.id === a[0]) })).filter(x => x.m && x.m.got);
+    return { a, k, who }; }).sort((x, y) => (x.who.length || 999) - (y.who.length || 999) || x.k - y.k);
+  const me = typeof meName === 'function' ? meName() : null;
+  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p><div class="tr-l">${rows.map(({ a, who }) => {
+    const st = trStyle(a[0]), mine = me && who.some(x => x.p === me), rare = who.length === 1 ? `Only ${esc(who[0].p)}` : who.length ? `${who.length} of ${ps.length}` : 'Nobody yet';
+    return `<details class="tr-r${who.length ? '' : ' tr-none'}${mine ? ' tr-mine' : ''}"><summary><span class="tr-i${who.length ? ' on' : ''}" aria-hidden="true">${aIcon(a[3])}</span><span class="tr-n"><b>${esc(a[1])}</b><small>${esc(a[2])}${st ? ` · unlocks the ${esc(st)} card style` : ''}</small></span><span class="tr-w">${who.slice(0, 5).map(x => trFace(x.p)).join('')}${who.length > 5 ? `<i>+${who.length - 5}</i>` : ''}</span><span class="tr-c${who.length === 1 ? ' one' : ''}">${rare}</span></summary>
+<div class="tr-d">${who.length ? who.map(x => `<a href="${playerHref(x.p)}"><span class="tr-f">${IMAGES[x.p] ? `<img src="${IMAGES[x.p].sm}" alt="" loading="lazy" decoding="async">` : esc(x.p[0])}</span><b>${esc(x.p)}</b><small>${esc(x.m.when || '')}</small></a>`).join('') : '<p>Nobody has this one yet. First to do it gets it.</p>'}</div></details>`; }).join('')}</div></section>`;
+}
+
+function medalStrip(p) {
+  const a = lifetimeMedals()[p] || [], got = a.filter(x => x.got);
+  const near = a.filter(x => !x.got).map(x => ({ x, pr: trProg(p, x) })).filter(o => o.pr && o.pr[0] > 0 && o.pr[0] < o.pr[1]).sort((u, v) => v.pr[0] / v.pr[1] - u.pr[0] / u.pr[1]).slice(0, 4);
+  const fmt = o => /^(ton|ton40|max|fifty|bigco)$/.test(o.x.id) ? `best ${o.pr[0]}, needs ${o.pr[1]}` : `${o.pr[0]} of ${o.pr[1]}`;
+  return `<div class="pp-sec tp"><div class="pp-l">Trophies <span>${got.length} of ${ACH.length} · all seasons<a href="#archive" data-rv-trophy>Trophy room →</a></span></div>
+<div class="tp-won">${got.length ? got.map(x => `<button class="tp-chip" data-ach="${esc(x.name)}|${esc(x.desc)}|1|${esc(p)}|${esc(x.when)}"><span class="tr-i on" aria-hidden="true">${aIcon(x.icon)}</span>${esc(x.name)}</button>`).join('') : '<span class="tp-none">None yet</span>'}</div>
+${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${near.map(o => { const st = trStyle(o.x.id), pc = Math.round(o.pr[0] / o.pr[1] * 100);
+  return `<div class="tp-bar"><div><b>${esc(o.x.name)}${st ? ` <em>+ ${esc(st)} card style</em>` : ''}</b><span>${fmt(o)}</span></div><i role="progressbar" aria-label="${esc(o.x.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><u style="width:${pc}%"></u></i></div>`; }).join('')}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-trophy]'); if (!t) return; S.av = 'trophy'; });
+
 /* ---------- router ---------- */
 
 function pullCard(p, src) {
@@ -3653,14 +3700,14 @@ function lifetimeMedals() {
     out[p] = ACH.map(a => ({ id: a[0], name: a[1], desc: a[2], icon: a[3], got: !!s.got[a[0]], when: s.got[a[0]] || '', prog: pr[a[0]] || '' })); });
   return (MEDALS = out);
 }
-function trophyRoom() {
+function trophyRoom0() {
   const M = lifetimeMedals(), ps = Object.keys(M).sort((a, b) => M[b].filter(x => x.got).length - M[a].filter(x => x.got).length || a.localeCompare(b)), cw = innerWidth < 560 ? 84 : innerWidth >= 1100 ? 98 : 108;
   if (!ps.length) return '';
   const rows = ps.map(p => { const a = M[p], n = a.filter(x => x.got).length, card = ST[p] ? cardHTML(cardOf(p), cw, { compact: true }) : `<span class="wr-mini" style="width:${cw}px;height:${Math.round(cw * 1.4)}px">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}<i>${esc(p)}</i></span>`;
     return `<div class="al-r" data-trp="${esc(p)}"><div class="al-c">${card}<div class="al-n"><b>${n}</b>/${ACH.length}</div></div><div class="al-g">${a.map(x => `<button class="al-m ${x.got ? 'on' : ''}" data-ach="${esc(x.name)}|${esc(x.desc)}|${x.got ? 1 : 0}|${esc(p)}|${esc(x.got ? x.when : x.prog)}" aria-label="${esc(x.name)}${x.got ? '' : ', locked'}"><span class="al-i">${aIcon(x.icon)}</span><span class="al-l">${esc(x.name)}</span></button>`).join('')}</div></div>`; }).join('');
   return `<section style="display:flex;flex-direction:column;gap:14px"><div class="al">${rows}</div></section>`;
 }
-function medalStrip(p) {
+function medalStrip0(p) {
   const a = (lifetimeMedals()[p] || []), got = a.filter(x => x.got);
   return `<div class="pp-sec"><div class="pp-l">Medals <span>${got.length} of ${ACH.length} · all seasons<a href="#archive" data-trophy="${esc(p)}">Trophy room →</a></span></div><div class="pp-md">${got.map(x => `<button class="pp-mi" data-ach="${esc(x.name)}|${esc(x.desc)}|1|${esc(p)}|${esc(x.when)}" aria-label="${esc(x.name)}">${aIcon(x.icon)}</button>`).join('') || '<span style="font-size:13px;color:var(--muted)">None yet</span>'}</div></div>`;
 }
@@ -3986,7 +4033,7 @@ function watchCards() {
   CARD_IO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '120px' });
   document.querySelectorAll('#app .pcard').forEach(c => CARD_IO.observe(c));
 }
-function rvSeg(key) { const on = key === 'nights' ? 'season' : S.av === 'trophy' ? 'trophy' : 'hof';
+function rvSeg0(key) { const on = key === 'nights' ? 'season' : S.av === 'trophy' ? 'trophy' : 'hof';
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
   return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist">${N ? b('season', 'This season') : ''}${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}</div></div>`; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; const k = b.dataset.rv;
@@ -4002,7 +4049,7 @@ function render() {
   document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();
   if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }
   if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none'; });
-  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' || key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'rules' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
   watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();
@@ -4429,8 +4476,64 @@ span.me-ph{display:flex;font-size:26px}
 .pw-n p{margin:4px 0 0;font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
 .pw-p{font:800 20px/1 'Barlow Condensed',sans-serif;color:var(--ink)}
 .pw-nav{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+/* Trophy room: one row per trophy (club.js) */
+.tr{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto;width:100%}
+.tr-sub{margin:-4px 0 4px;color:var(--muted);font:500 14px/1.4 Inter,sans-serif}
+.tr-l{display:flex;flex-direction:column;gap:6px}
+.tr-r{border-radius:14px;background:#171A20;border:1px solid #252A33}
+.tr-r[open]{border-color:#3A404B}
+.tr-r.tr-mine{border-color:color-mix(in srgb,var(--acc) 55%,#252A33)}
+.tr-r summary{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px;cursor:pointer;list-style:none}
+.tr-r summary::-webkit-details-marker{display:none}
+.tr-r summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:14px}
+.tr-i{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#20242C;color:#5E6470;border:1px dashed #3A404B}
+.tr-i.on{background:#3A2E12;color:#F2C14E;border:1px solid #B88A1E}
+.tr-i svg{width:18px;height:18px}
+.tr-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tr-n b{font:800 17px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
+.tr-n small{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
+.tr-none .tr-n b{color:var(--soft)}
+.tr-w{display:flex;align-items:center;padding-left:8px;flex:none}
+.tr-f{width:28px;height:28px;border-radius:50%;overflow:hidden;margin-left:-8px;border:2px solid #171A20;background:#2A2F38;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font:700 12px/1 Inter,sans-serif;text-decoration:none}
+.tr-f img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.tr-w i{margin-left:4px;font:600 12px/1 Inter,sans-serif;font-style:normal;color:var(--muted)}
+.tr-c{flex:none;min-width:74px;text-align:right;font:700 14px/1.1 'Barlow Condensed',sans-serif;color:var(--muted)}
+.tr-c.one{color:#F2C14E}
+.tr-d{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 62px}
+.tr-d a{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#20242C;color:var(--ink);text-decoration:none}
+.tr-d a .tr-f{margin:0;border:0;width:26px;height:26px}
+.tr-d b{font:600 14px/1 Inter,sans-serif}.tr-d small{font:500 12px/1 Inter,sans-serif;color:var(--muted)}
+.tr-d p{margin:0;color:var(--muted);font:500 14px/1.4 Inter,sans-serif}
+@media (max-width:620px){
+  .tr-r summary{flex-wrap:wrap;row-gap:6px;padding:10px 12px}
+  .tr-n{flex-basis:calc(100% - 50px)}
+  .tr-w{margin-left:48px;padding-left:8px}
+  .tr-c{margin-left:auto}
+  .tr-d{padding-left:14px}
+}
+/* player page Trophies panel */
+.tp .pp-l span a{margin-left:10px}
+.tp-won{display:flex;flex-wrap:wrap;gap:6px}
+.tp-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:3px 12px 3px 4px;border-radius:999px;border:1px solid #3A2E12;background:#1A1712;color:var(--ink);font:600 13px/1 Inter,sans-serif;cursor:pointer}
+.tp-chip .tr-i{width:28px;height:28px}.tp-chip .tr-i svg{width:15px;height:15px}
+.tp-none{font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
+.tp-l2{margin-top:12px;font:700 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tp-near{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.tp-bar>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tp-bar b{font:600 14px/1.3 Inter,sans-serif;color:var(--ink)}
+.tp-bar em{font-style:normal;font-weight:500;color:var(--acc)}
+.tp-bar span{flex:none;font:500 13px/1 Inter,sans-serif;color:var(--muted)}
+.tp-bar i{display:block;height:6px;margin-top:6px;border-radius:3px;background:#262B34;overflow:hidden}
+.tp-bar u{display:block;height:100%;background:var(--acc);border-radius:3px}
+/* accessibility (owner list, 7 Dec): small grey labels lifted to readable contrast, darker green behind white text */
+.pwr-h span,.pkp-l em,.plp .dn>em,.dn>em,#app span>em:not(.up):not(.dn),.pw-ax span,.pp-l>span,.pwo,.plw-off .plw-n{color:#8E95A1!important}
+.ws-elec .tk-b{background:#0E8550!important}
+.ws-elec .tk-n{color:#fff!important}
+.ws-elec .tk-n{opacity:1!important}
+.pwr-out,.plw-off{opacity:1!important}
+.pwr-out>*:not(.pwo),.plw-off>*:not(.plw-n){opacity:.55}
 
 </style>
-<script>(function(){var B='241ec71bc5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='9bd40b3c23';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
