@@ -59,10 +59,13 @@ async function drawMyCard(p) {
 /* Share my card opens a preview: your real card (style, foil, stickers) in the story layout. Share or Save photographs
    exactly that with modern-screenshot (assets/vendor, loaded only when needed). If that fails, the plain drawn version is used. */
 function msLoad() { return window.modernScreenshot ? Promise.resolve(window.modernScreenshot) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/vendor/modern-screenshot.js'; s.onload = () => ok(window.modernScreenshot); s.onerror = no; document.head.appendChild(s); }); }
+/* the photo tool can't read Google's font files on its own: fetch their CSS once and hand it over, so the image uses the site's fonts */
+let FONT_CSS = null;
+async function fontCss() { if (FONT_CSS !== null) return FONT_CSS; const l = document.querySelector('link[href*="fonts.googleapis.com/css"]'); try { FONT_CSS = l ? await (await fetch(l.href)).text() : ''; } catch (e) { FONT_CSS = ''; } return FONT_CSS; }
 function shareStoryHTML(p) {
   const d = myCardStats(p), real = !!(ST && ST[p]);
   return `<div class="shs" id="shs"><i class="shs-strip"></i><div class="shs-k">${esc(String(d.label).toUpperCase())} · ${d.week}</div>
-<div class="shs-card">${real ? cardHTML(cardOf(p), 620, { nowear: 1 }) : `<div class="gh-card" style="width:620px;height:868px;font-size:29.5px">${posterHTML(p).replace('class="ghc"', 'class="ghc ghc-soon"').replace('Player missing', esc(d.label))}</div>`}</div>
+<div class="shs-card">${real ? cardHTML(cardOf(p), 580, { nowear: 1 }) : `<div class="gh-card" style="width:580px;height:812px;font-size:27.6px">${posterHTML(p).replace('class="ghc"', 'class="ghc ghc-soon"').replace('Player missing', esc(d.label))}</div>`}</div>
 <div class="shs-g">${d.stats.map(st => `<div><small>${esc(st[0])}</small><b>${esc(st[1])}</b></div>`).join('')}</div>
 <div class="shs-m"><span class="shs-bad">BAD</span><span>DARTS CLUB</span><small>BADDARTS.CLUB</small></div></div>`;
 }
@@ -82,7 +85,8 @@ async function shareMyCard(p) {
     o.querySelectorAll('.shp-go').forEach(x => x.disabled = true); msg.textContent = 'Making your image…';
     let blob = null;
     try { const ms = await msLoad(), node = o.querySelector('#shs'); node.classList.add('shs-snap'); await document.fonts.ready;
-      blob = await ms.domToBlob(node, { width: 1080, height: 1920, scale: 1, backgroundColor: '#0E1014', style: { transform: 'none' }, timeout: 15000 }); node.classList.remove('shs-snap');
+      const fc = await fontCss();
+      blob = await ms.domToBlob(node, { width: 1080, height: 1920, scale: 1, backgroundColor: '#0E1014', style: { transform: 'none' }, timeout: 20000, font: fc ? { cssText: fc, preferredFormat: 'woff2' } : undefined }); node.classList.remove('shs-snap');
     } catch (e) { blob = null; }
     if (!blob) { try { const c = await drawMyCard(p); blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) {} }
     o.querySelectorAll('.shp-go').forEach(x => x.disabled = false);
