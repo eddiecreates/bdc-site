@@ -11,7 +11,7 @@ function meLiveSummary(me) {
   const left = L.total ? Math.max(0, L.total - N) : null;
   return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${s.pts} pts${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
 <div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${mine.tot} pts` : 'Didn\'t play'}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
-${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-card>My card</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a></div></section>`;
 }
 /* between seasons: how your last season went, with your Wrapped */
 function mePrevSeason() {

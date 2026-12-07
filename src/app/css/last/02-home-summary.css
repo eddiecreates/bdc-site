@@ -15,6 +15,7 @@ span.me-ph{display:flex;font-size:26px}
 .me-vd{margin:0;font:500 15px/1.5 Inter,sans-serif;color:var(--soft);font-style:italic}
 .me-act{display:flex;gap:8px}
 .me-act .btn{flex:1;justify-content:center;text-align:center;min-height:44px}
+.me-act .me-page:only-child{min-height:38px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:center}   /* one slim full-width button; your photo opens your card (owner, 7 Dec) */
 .me-go{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink,#0b0e14)!important}
 /* banner for people not signed in */
 .me-ban{display:flex;align-items:center;gap:12px;max-width:640px;padding:10px 10px 10px 14px;border-radius:14px;background:#171A20;border:1px solid #2E333D}
