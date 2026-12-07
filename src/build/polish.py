@@ -1499,5 +1499,31 @@ rep('function home() {\n  const winner = last.r.slice()', 'function home0() {\n 
 rep('/* ---------- router ---------- */', open(os.path.join(_D, 'me.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
 rep('  watchCards(); afterRender(key);', "  watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();")
 
+# ---------- stats (owner, 7 Dec): every 180 counts (two in one week = two); season averages say what they are
+rep("t180 = all.filter(r => r.t180 > 0);", "t180 = all.flatMap(r => Array.from({ length: r.t180 || 0 }, () => r));")
+rep("const stats = L.full ? [['Season average', s.avg],", "const stats = L.full ? [['Weekly average', s.avg],")
+rep("rows = rows.concat([['Season average', p => +XS[p].avg],", "rows = rows.concat([['Average of weekly averages', p => +XS[p].avg],")
+rep("return P.length && Math.random() < 1 / 50 ?", "return P.length && Math.random() < 1 / 100 ?")  # shiny: really 1 in 100 per visit; the toast still says 1 in 1000 (owner)
+# ---------- ties (owner, 7 Dec): points, then wins, then weeks played (fewer is better, as before), then the higher power rating at that week
+rep("return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); };",
+    "return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played || (window.__pwrAt ? window.__pwrAt(k, b.name) - window.__pwrAt(k, a.name) : 0)); };")
+rep("  Object.keys(PWR_AKA).forEach(a => { if (out[PWR_AKA[a]]) out[a] = out[PWR_AKA[a]]; });\n  return out; })();",
+    "  Object.keys(PWR_AKA).forEach(a => { if (out[PWR_AKA[a]]) out[a] = out[PWR_AKA[a]]; });\n  return out; })();\n"
+    "window.__pwrAt = (k, p) => { const o = PWR_WEEKS[k - 1] || {}, v = o[PWR_AKA[p] || p]; return v == null ? 1000 : v; };\n"
+    "{ const tb = tableAt(N), ord = new Map(tb.map((t, i) => [t.name, i])); standings.sort((a, b) => ord.get(a.name) - ord.get(b.name)); standings.forEach((x, i) => x.rank = i + 1); }  /* the table was made before the ratings existed: settle exact ties now */")
+
+# ---------- week links carry the season: #season-2/week-8; old #week-8 links mean Season 1 (owner, 7 Dec) -- links.js
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'links.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep("const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\\//.test(HK) ? 'player' :",
+    "const HK = wkNorm(decodeURIComponent(location.hash.slice(1))); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\\//.test(HK) ? 'player' : /^past\\/\\d+\\/\\d+$/.test(HK) ? 'past' :")
+rep("if (!N && key !== 'archive' && key !== 'rules') key = 'home';", "if (!N && key !== 'archive' && key !== 'rules' && key !== 'past') key = 'home';")
+rep("const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };",
+    "const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage, past: pastWeek };")
+rep("a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)",
+    "a.getAttribute('href') === '#' + (key === 'archive' || key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)")
+rep("const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); }",
+    "const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); }")
+rep('<a class="btn hx-read" href="#week-${last.n}">', '<a class="btn hx-read" href="${wkHash(last.n)}">')
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

@@ -4,15 +4,15 @@
    Phone: a snap rail, the centred card big, the rest small and dimmed; starts on the logged-in player. */
 function handHTML() {
   if (typeof standings === 'undefined' || !standings.length) return '';
-  let me = null; try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
+  let me = typeof meName === 'function' ? meName() : null; if (!me) try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
   const ph = innerWidth <= 760, n = standings.length;
   // podium in the middle (2 1 3), the rest dealt outwards
   const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right
   const order = L0.reverse().concat([[standings[0], 0]], R0), mid = L0.length;
   const one = set => order.map(([s, i], j) => { const pod = i < 3, w = ph ? 150 : (pod ? 140 : 132);
     return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="${set}"${set === 3 ? '' : ' aria-hidden="true"'}>${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`; }).join('');
-  // phone: seven copies of the hand side by side (70 cards for 10 players), so even a hard fling never reaches an end; it hops back to the middle copy when it settles
-  const cards = ph && n > 1 ? [0, 1, 2, 3, 4, 5, 6].map(one).join('') : one(3); // seven copies: a hard fling never reaches an end
+  // phone (owner, 7 Dec): one clean row in table order, 1st on the left; no copies, no endless loop
+  const cards = ph ? standings.map((s, i) => `<div class="hd-c${i < 3 ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${i}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="3">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), 150, { compact: true })}</div>`).join('') : one(3);
   return `<div class="hand${ph ? ' hd-rail' : ''}" aria-label="Everyone's card this season">${cards}</div>${ph ? `<div class="hd-hint">← Swipe to find ${me ? 'your card' : 'everyone\'s card'} →</div>` : ''}`;
 }
 (() => {
@@ -27,16 +27,12 @@ function handHTML() {
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
       if (!SDA) { c.style.setProperty('--k', (1 - d * .14).toFixed(3)); c.style.setProperty('--o', (1 - d * .3).toFixed(3)); }
       c.classList.toggle('hd-on', d < .5); }); };
-  // infinite rail: once a swipe settles on a card in the first or last copy, jump one copy's width so it sits on the same card in the middle copy (identical, so the jump can't be seen)
-  const loop = h => { const a = h.querySelector('[data-set="3"]'), b = h.querySelector('[data-set="4"]'); if (!a || !b) return;
-    const W = b.offsetLeft - a.offsetLeft, x = h.scrollLeft + h.clientWidth / 2, k = Math.floor((x - a.offsetLeft) / W);
-    if (k) h.scrollLeft -= k * W; };
   const SDA = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
     if (h.classList.contains('hd-rail')) { const me = h.querySelector('[data-set="3"].hd-me') || h.querySelector('[data-set="3"][data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
       // scale: CSS scroll timeline where supported, otherwise every frame; the middle card's own animations switch on once it settles
-      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { loop(h); rail(h); }, 120);
+      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => rail(h), 120);
         if (!SDA && !raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
