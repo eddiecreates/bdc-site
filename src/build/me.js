@@ -25,6 +25,18 @@ function meChrome() {
   b.classList.toggle('me-in', !!me);
   b.setAttribute('aria-label', me ? `Signed in as ${me}. Open your menu` : 'Sign in');
   b.innerHTML = me ? meAv(me) : ME_ICON;
+  /* phones: a You tab at the end of the bottom bar (owner, 7 Dec) instead of the round button */
+  const tb = document.getElementById('tabbar');
+  if (tb) {
+    let t = document.getElementById('tb-me');
+    if (!t) { t = document.createElement('a'); t.id = 'tb-me'; tb.appendChild(t); t.addEventListener('click', e => { if (!meName()) { e.preventDefault(); meSignIn(); } }); }
+    t.href = me ? playerHref(me) : '#home';
+    t.setAttribute('aria-label', me ? `You: ${me}` : 'Sign in');
+    t.innerHTML = (me ? `<span class="tb-av">${meAv(me)}</span>` : ME_ICON.replace('<svg ', '<svg width="22" height="22" ')) + (me ? 'You' : 'Sign in');
+    const mine = !!me && decodeURIComponent(location.hash) === playerHref(me);
+    t.classList.toggle('on', mine);
+    if (mine) tb.querySelectorAll('a:not(#tb-me)').forEach(a => a.classList.remove('on'));
+  }
 }
 
 function meMenu() {
@@ -115,9 +127,9 @@ function mePrevSeason() {
   return null;
 }
 function mePrevSummary(me) {
-  const P = mePrevSeason(), next = !N && L.start ? L.start : '';
+  const P = mePrevSeason(), next = !N ? (L.start || '') : (L.next && L.next.start) || '', nextName = !N ? SEASON : (L.next && L.next.name) || SEASON;
   const row = P && P.table.find(t => t.name === me);
-  if (!row) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Welcome${P ? '' : ' back'}</small><b class="me-pos">${esc(SEASON)}</b><span>${next ? `Starts ${esc(next)}.` : 'Starts soon.'} Every week counts.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+  if (!row) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Welcome</small><b class="me-pos">${esc(nextName)}</b><span>${next ? `Starts ${esc(next)}.` : 'Starts soon.'} Every week counts.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
   const rank = P.table.indexOf(row) + 1, mine = P.nights.map(n => ({ n, r: (n.r || []).find(r => r.p === me) })).filter(x => x.r);
   const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0], vd = P.verdicts[me] || '';
   const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
@@ -146,3 +158,24 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-me-signin')) meSignIn();
   else if (t.hasAttribute('data-me-banx')) { if (window.BDC_TEST_ME === undefined) try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
 });
+
+/* ---------- My page between seasons (owner, 7 Dec): always reachable; leads with how your last season ended,
+   what carries over and what resets, with links to your history. During a season the page is as before. ---------- */
+function plpBetween(p) {
+  const over = !!(N && typeof seasonDone === 'function' && seasonDone()), countdown = !N;
+  if (!over && !countdown) return '';
+  const F = lastSeasonF(), row = F && F.table.find(t => t.name === p), label = F ? (F.no === 1 ? 'GGPWDC' : F.key) : '';
+  const nx = countdown ? { name: SEASON, start: L.start } : L.next, starts = nx && nx.start ? `on ${esc(nx.start)}` : 'when the new season starts';
+  let top = '';
+  if (row) {
+    const rank = F.table.indexOf(row) + 1, best = (F.nights || []).map(n => ({ n, r: (n.r || []).find(r => r.p === p) })).filter(x => x.r).sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0], vd = (F.verdicts || {})[p] || '';
+    top = `<div class="pb-h"><small>Your ${esc(label)}</small><b>${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${row.pts} pts · ${row.played} week${row.played === 1 ? '' : 's'} · ${row.wins || 0} win${row.wins === 1 ? '' : 's'}${best ? ` · best week +${best.r.tot} (wk ${best.n.n})` : ''}</span></div>${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<a class="btn me-go pb-w" href="#wrapped/${encodeURIComponent(p)}">Your ${esc(label)} wrapped</a>`;
+  } else if (F) top = `<div class="pb-h"><small>${esc(label)}</small><b>Sat it out</b><span>Didn't play last season.</span></div>`;
+  const H = Object.assign({}, HISTORY || {}, L.history || {}), mine = Object.values(H).filter(h => h && (h.table || []).some(t => t.name === p) && h.nights && h.nights.length).sort((a, b) => (a.seasonNo || 0) - (b.seasonNo || 0));
+  const hist = mine.map(h => `<a class="pb-s" href="${wkHash(h.nights[h.nights.length - 1].n, h.seasonNo || 1)}" style="--sc:${/^#[0-9a-f]{6}$/i.test(h.acc || '') ? h.acc : '#888'}">${esc((h.seasonNo || 1) === 1 ? 'GGPWDC' : h.season)}</a>`).join('');
+  return `<section class="pb">${top}
+<div class="pb-c"><b>Carries over</b><span>Power rating, trophies, unlocked card styles, career stats and rivals: all below.</span></div>
+<div class="pb-c pb-r"><b>Starts again</b><span>Points and the table reset ${starts}.</span></div>
+<div class="pb-l">${hist ? `<span>Week by week:</span>${hist}` : ''}<a class="pb-s pb-x" href="#club">Trophy room</a><a class="pb-s pb-x" href="#archive" data-rv-hof>Hall of fame</a></div></section>`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-hof]'); if (t) S.av = 'champs'; });

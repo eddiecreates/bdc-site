@@ -37,7 +37,8 @@ const SC = [
   ['s2soon', 'Season 2 countdown (after 1 Jan)', [1, 32], review(1, S1_REVIEW, S1_VERDICTS), '2027-01-03T12:00:00'],
   ['s2mid', 'Mid Season 2 (week 8)', [2, 8], review(1, S1_REVIEW, S1_VERDICTS), '2027-02-27T12:00:00'],
   ['s2end', 'Season 2 ended', [2, 17], both(review(1, S1_REVIEW, S1_VERDICTS), review(2, S2_REVIEW, S2_VERDICTS)), '2027-04-30T22:00:00']];
+global.window = {};
 (async () => { const out = { live: { label: 'Live now', d: REAL, now: '' } };
-  for (const [k, label, cut, tw, now] of SC) { CUT = cut; TWEAK = tw || null; const d = await loadSheet(SHEET); d.cz = REAL.cz; out[k] = { label, d, now };
+  for (const [k, label, cut, tw, now] of SC) { CUT = cut; TWEAK = tw || null; global.window.BDC_TEST_NOW = now; const d = await loadSheet(SHEET); d.cz = REAL.cz; { const seen = new Set(); d.nights = d.nights.filter(n => !seen.has(n.n) && seen.add(n.n)); } out[k] = { label, d, now };
     console.log(k, '|', d.season, 'w', d.nights.length, '| champ', d.champion, '| archive', d.archive.map(a => a.season + ':' + a.champion).join(', ')); }
   fs.writeFileSync(path.join(__dirname, 'test_scen.json'), JSON.stringify(out)); })();

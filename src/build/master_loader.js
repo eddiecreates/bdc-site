@@ -63,7 +63,12 @@ async function loadSheet(S) {
   const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
     const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); t.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100); return t; };
   /* current season = the first one not finished yet (the next season takes over as soon as the last one ends) */
-  const cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  let cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  /* ...but a season that has just finished stays on (its colours, table, Deck, Results) until the 1st of the month the next
+     season starts, or until the next season's first results go in, whichever comes first (owner, 7 Dec 2026) */
+  { const prev = seasons.filter(s => s.no < cur.no && s.done).pop(), now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date();
+    const st = new Date(String(cur.start || '').replace(/^[A-Za-z]{3,}\s+/, '')), flip = isNaN(st) ? null : new Date(st.getFullYear(), st.getMonth(), 1);
+    if (prev && !cur.nights.length && flip && now < flip) cur = prev; }
   const champOf = s => { if (s.champion) return s.champion; if (!s.done) return null; const t = tableOf(s.nights); return t[0] ? t[0].name : null; };
   const lineOf = (s, c) => { if (s.line) return s.line; const t = tableOf(s.nights), a = t.find(x => x.name === c), b = t.find(x => x.name !== c); if (!a || !b) return ''; const m = a.pts - b.pts; return m > 0 ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${b.name}.` : `Level on points with ${b.name}, settled on the tiebreak.`; };
   const archive = [], titles = {}, history = {};
@@ -87,7 +92,7 @@ async function loadSheet(S) {
   const flairCounts = {}; cur.nights.forEach(n => { if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1; });
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
-  return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, finaleLabel: fin ? 'Last week ' + fin : '',
+  return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, next: (n => n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null)(seasons.find(s => s.no > cur.no)), finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
     points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }

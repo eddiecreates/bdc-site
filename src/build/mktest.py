@@ -3,7 +3,7 @@
 usage: mktest.py SITE_DIR SCENARIOS_JSON   (run by release.sh; writes SITE_DIR/test.html)
 The page is the real site, fed dummy data (sim/test_scen.json, made by sim/testscen.js) instead of the sheet.
 A bar at the bottom switches the moment (Live now, Season 1 ended, Season 2 countdown, Mid Season 2, Season 2 ended)
-and who is signed in (Eddie, signed out, a new player). Nothing on it can change the real sheet: every call to the
+and who is signed in (Eddie, Darren, signed out, a new player). Nothing on it can change the real sheet: every call to the
 sheet script is answered locally with "Test page: nothing is saved"."""
 import sys, os, json
 d, scen = sys.argv[1], sys.argv[2]
@@ -34,7 +34,7 @@ bar = """<style>.tst{position:fixed;left:50%;transform:translateX(-50%);bottom:1
 <script>(function () { var T = globalThis.__TS; if (!T) return; var me = 'Eddie'; try { me = localStorage.getItem('bdc_test_me') || 'Eddie'; } catch (e) {}
   var d = document.createElement('div'); d.className = 'tst'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Test page controls');
   d.innerHTML = '<b>Test page</b><select aria-label="Moment">' + T[0].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === T[1] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'
-    + '<select aria-label="Signed in as">' + [['Eddie', 'Signed in: Eddie'], ['out', 'Signed out'], ['Tom', 'New player (Tom)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
+    + '<select aria-label="Signed in as">' + [['Eddie', 'Signed in: Eddie'], ['Darren', 'Signed in: Darren'], ['out', 'Signed out'], ['Tom', 'New player (Tom)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
   var ss = d.querySelectorAll('select');
   ss[0].onchange = function (e) { try { localStorage.setItem('bdc_test_scn', e.target.value); } catch (x) {} location.hash = '#home'; location.reload(); };
   ss[1].onchange = function (e) { try { localStorage.setItem('bdc_test_me', e.target.value); } catch (x) {} location.reload(); };

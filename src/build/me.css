@@ -6,7 +6,11 @@
 .me-btn:hover{transform:scale(1.06)}
 .me-btn:focus-visible,.me-menu :focus-visible,.me-names button:focus-visible,.me-sum :focus-visible,.me-ban :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .me-ini{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2A2F38;color:var(--ink);font:800 15px/1 'Barlow Condensed',sans-serif}
+#tb-me .tb-av{width:24px;height:24px;border-radius:50%;overflow:hidden;display:block;border:1.5px solid currentColor}
+#tb-me .tb-av img,#tb-me .tb-av .me-ini{width:100%;height:100%;object-fit:cover;object-position:50% 12%;font-size:11px}
+#tb-me.on .tb-av{border-color:var(--acc)}
 @media (max-width:760px){
+  .me-btn{display:none!important}   /* phones use the You tab */
   header .hd{position:relative}
   .me-btn{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;margin:0;width:36px;height:36px;z-index:5}
   .me-btn{transition:opacity .2s,transform .15s}
@@ -136,3 +140,51 @@ span.me-ph{display:flex;font-size:26px}
 .ws-elec .tk-n{opacity:1!important}
 .pwr-out,.plw-off{opacity:1!important}
 .pwr-out>*:not(.pwo),.plw-off>*:not(.plw-n){opacity:.55}
+/* the Deck when the season is over: podium above the binder */
+.dk-pod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,36px);padding:8px 0 4px}
+.dk-pc{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.dk-p1{order:2}.dk-p2{order:1;margin-bottom:28px}.dk-p3{order:3;margin-bottom:8px}
+.dk-pm{font:italic 900 22px/1 Kanit,sans-serif;text-transform:uppercase;color:#F2C14E}
+.dk-p2 .dk-pm{color:#D7DCE4}.dk-p3 .dk-pm{color:#D69A62}
+@media (max-width:620px){.dk-pod{gap:6px}.dk-pc .sl-tag a{display:none}.dk-p2{margin-bottom:16px}.dk-p3{margin-bottom:4px}}
+/* My page between seasons (me.js plpBetween) */
+.pb{background:#171A20;border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.pb-h small{display:block;font:600 12px/1.3 Inter,sans-serif;color:var(--muted)}
+.pb-h b{display:block;font:italic 900 34px/1.05 Kanit,sans-serif;text-transform:uppercase;color:var(--ink)}
+.pb-h span{font:500 14px/1.4 Inter,sans-serif;color:var(--soft)}
+.pb-w{align-self:flex-start;min-height:44px}
+.pb-c{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:#1E2229}
+.pb-c b{flex:none;width:96px;font:700 13px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.pb-r b{color:var(--muted)}
+.pb-c span{font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
+.pb-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pb-l>span{font:600 12px/1 Inter,sans-serif;color:var(--muted);margin-right:2px}
+.pb-s{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--sc,#3A404B);color:var(--ink);font:600 13px/1 Inter,sans-serif;text-decoration:none}
+.pb-x{--sc:#3A404B;color:var(--soft)}
+/* countdown clock */
+.cd{display:flex;gap:10px;justify-content:center}
+.cd>div{min-width:74px;padding:12px 8px 10px;border-radius:14px;background:#171A20;border:1px solid #2A2F38;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cd b{font:italic 900 40px/1 Kanit,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cd small{font:600 12px/1 Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.cd p{margin:0;font:600 16px/1.4 Inter,sans-serif;color:var(--acc)}
+@media (max-width:420px){.cd{gap:6px}.cd>div{min-width:0;flex:1}.cd b{font-size:32px}}
+/* past season write-ups: one drop-down, a row per week with the winner */
+.wu-all{margin-top:10px;border-radius:14px;border:1px solid #252A33;background:#14171C}
+.wu-all>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;cursor:pointer;list-style:none;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.wu-all>summary::-webkit-details-marker{display:none}
+.wu-all>summary small{font:500 13px/1 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.wu-all>summary .wu-x{margin-left:auto}
+.wu-all[open]>summary .wu-x,.wu[open]>summary .wu-x{transform:rotate(45deg)}
+.wu-in{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+.wu-h{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wu-f{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 12%}
+.wu-hd{margin:0 0 6px;font:700 15px/1.3 Inter,sans-serif;color:var(--ink)}
+.wu-all>summary:focus-visible,.wu>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Hall of fame: the old heading was invisible and left a gap; the Club tab already says Hall of fame */
+.hoc-t{display:none!important}
+.hoc:has(.hoc-t){min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+/* countdown: player pages show the photo ready for week 1, not "Player missing" */
+.ghc-soon img{filter:none!important;opacity:1!important}
+.ghc-soon .gh-stamp{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+/* phone table: never cut a name off (badges can drop under it) */
+@media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}

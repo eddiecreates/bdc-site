@@ -1540,5 +1540,34 @@ rep("  if (!N) { const a = (L.archive || []).slice()", "  if (!N && !preseasonTi
 rep("""<a href="#archive" class="btn" style="margin-top:10px;background:var(--acc);color:var(--acc-ink);border:0;font-weight:600">Look back at ${esc(prev[0] || 'past seasons')}</a>""",
     """<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600">Look back at ${esc((s => s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')(lastSeasonF()))}</a>""")  # countdown: look back at the season that just finished
 
+# ---------- season over: the Deck puts the top 3 on a podium above the binder (2 1 3), everyone else stays inside (owner, 7 Dec)
+rep("""  const pad = (3 - sleeves.length % 3) % 3;""", """  const over = !!(L.total && N >= L.total), podium = over ? [1, 0, 2].filter(i => order[i]).map(i => `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}"><div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * .76)) : (i === 0 ? Math.round(cw * 1.25) : cw))}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ST[order[i]].pts} pts</b></div></div>`).join('') : '';
+  if (over) sleeves.splice(0, Math.min(3, order.length));
+  const pad = (3 - sleeves.length % 3) % 3;""")
+rep("""<h1 class="pg-t pg-deck">The Deck</h1>
+<div class="binder" """, """<h1 class="pg-t pg-deck">The Deck</h1>${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
+<div class="binder" """)
+
+# ---------- Club opens on the Trophy room (#club); order Trophy room, Hall of fame, Rules; countdown menus: Home, Club, You (owner, 7 Dec)
+rep('<a href="#rules">Club</a>', '<a href="#club">Club</a>')
+rep('<a href="#rules"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5', '<a href="#club"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5')
+rep("a.getAttribute('href') === '#' + (key === 'archive' ? 'rules' : key === 'past' ? 'nights'", "a.getAttribute('href') === '#' + (key === 'archive' || key === 'rules' ? 'club' : key === 'past' ? 'nights'")
+rep("a.style.display = ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none';", "a.style.display = ['#home', '#club'].indexOf(a.getAttribute('href')) > -1 || a.id === 'tb-me' ? '' : 'none';")
+rep("if (!N && key !== 'archive' && key !== 'rules' && key !== 'past') key = 'home';", "if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player') key = 'home';")
+
+# ---------- My page always works; between seasons it leads with your last season and what carries over (owner, 7 Dec) -- me.js plpBetween
+rep("<div class=\"plp-c\">${card}</div><div class=\"pull-h\">${ghost ? 'Not played this season' : ''}</div>", "<div class=\"plp-c\">${card}</div><div class=\"pull-h\">${ghost ? (N ? 'Not played this season' : (L.start ? 'New season starts ' + esc(L.start) : '')) : ''}</div>")
+rep("${!ghost && seasonDone() ? `<a class=\"btn share-wk wrap-btn\" href=\"#wrapped/${encodeURIComponent(p)}\">Season wrapped</a>` : ''}</div>${careerPanel(p)}</div>",
+    "</div><div class=\"plp-r\">${plpBetween(p)}${careerPanel(p)}</div></div>")
+
+# ---------- countdown screen: a live days / hours / mins / secs clock (owner, 7 Dec) -- links.js cdHTML/cdTick
+rep("""Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>""", """Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}""")
+rep("  watchCards(); afterRender(key); meChrome();", "  watchCards(); afterRender(key); meChrome(); cdTick();")
+
+# ---------- write-ups as one drop-down (club.js writeUps); countdown player pages: "Ready for week 1" instead of Player missing
+rep("function writeUps(h) {\n  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);\n  if (!ws.length) return '';\n  const one = n => `<details class=\"wu\">", "function writeUps0(h) {\n  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);\n  if (!ws.length) return '';\n  const one = n => `<details class=\"wu\">")
+rep("const card = ghost ? `<div class=\"gh-card\" style=\"width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px\">${posterHTML(p)}</div>`",
+    "const card = ghost ? `<div class=\"gh-card\" style=\"width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px\">${N ? posterHTML(p) : posterHTML(p).replace('class=\"ghc\"', 'class=\"ghc ghc-soon\"').replace('Player missing', 'Ready for week 1')}</div>`")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
