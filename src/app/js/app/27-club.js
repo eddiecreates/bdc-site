@@ -24,7 +24,7 @@ const trStyle = id => { const k = Object.keys(typeof CZ_TROPHY !== 'undefined' ?
 const trFace = p => `<a class="tr-f" href="${playerHref(p)}" title="${esc(p)}">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" alt="${esc(p)}" loading="lazy" decoding="async">` : `<span>${esc(p[0])}</span>`}</a>`;
 
 /* trophies that need visit/checkout/average stats, which GGPWDC (Season 1) didn't record */
-const TR_STATS = ['ton', 'ton40', 'max', 'tonclub', 'bullseye', 'bigco', 'fifty'];
+const TR_STATS = ['ton', 'ton40', 'max', 'tonclub', 'bullseye', 'bigco', 'fifty', 'fulleng'];
 function trophyRoom() {
   const M = lifetimeMedals(), ps = Object.keys(M).filter(p => !PWR_AKA[p]); if (!ps.length) return '';
   const rows = ACH.map((a, k) => { const who = ps.map(p => ({ p, m: M[p].find(x => x.id === a[0]) })).filter(x => x.m && x.m.got);

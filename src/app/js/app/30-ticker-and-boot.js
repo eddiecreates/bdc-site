@@ -10,6 +10,7 @@ function ticker(key) {
   const items = [`<span><b>Week ${last.n}</b>${esc(last.head)}</span>`,
     `<span><b>Table</b>${top.map((s, i) => `${i + 1}. ${esc(s.name)} ${s.pts}`).join('<span class="sep">/</span>')}</span>`,
     ...wk.filter(r => r.vd).map(r => `<span><b>${esc(r.p)}</b>${esc(r.vd.split(/(?<=[.!?])\s/)[0])}</span>`),
+    (b => b ? `<span><b>Bed &amp; Breakfast</b>${esc(b.p)} · ${b.b26 > 1 ? b.b26 + ' breakfasts served' : 'one 26, toast on the side'}</span>` : '')(wk.filter(r => r.b26 > 0).sort((a, b) => b.b26 - a.b26)[0]),
     last.tv ? `<span><b>Top score</b>${last.tv} · ${esc((last.by || []).joinAnd())}</span>` : '',
     standings[1] ? `<span><b>Gap at the top</b>${esc(standings[0].name)} leads ${esc(standings[1].name)} by ${standings[0].pts - standings[1].pts}</span>` : ''];
   const html = items.filter(Boolean).join('');

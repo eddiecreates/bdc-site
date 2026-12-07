@@ -1,5 +1,5 @@
 /* ---------- week stickers: about the week just played, a fresh random mix each week ----------
-   Priority (always first when they happen): 180, bullseye finish, flair, top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
+   Priority (always first when they happen): 180, bullseye finish, flair, Bed & Breakfast (most 26s), top visit, highest average, best moment, shared points (two or more level on the week's top points). Then a seeded shuffle of the rest.
    Same mix for everyone that week. Phone shows 3, desktop 4. */
 function weekStickers(w, max) {
   const r = (w && w.r) || [], ix = L.nights.findIndex(n => n.n === w.n), prev = ix > 0 ? L.nights.slice(0, ix) : [];
@@ -13,6 +13,9 @@ function weekStickers(w, max) {
   if (bull.length) add(1, 'board', { l: 'Bullseye finish', t: names(bull), n: 'out on the bull' });
   const fl = w.flair || (by(x => x.fp > 0)[0] || {}).p;
   if (fl) add(1, 'glitter', { l: 'Flair point', t: fl, n: w.flairWhy || 'bonus point' });
+  const b26 = by(x => x.b26 > 0);
+  if (b26.length) { const hi = Math.max(...b26.map(x => x.b26)), most = b26.filter(x => x.b26 === hi), tot = b26.reduce((a, x) => a + x.b26, 0);
+    add(1, 'egg', { l: 'Bed & Breakfast', v: hi, u: '×26', n: most.length > 1 ? `${names(most)}, level` : tot > hi ? `${most[0].p} · ${tot} served in all` : most[0].p }); }
   const tv = w.top ? w.top : (top('v') ? { v: top('v').v, p: top('v').p } : null);
   if (tv && tv.v) add(1, 'neon', { l: 'Top visit', v: tv.v, n: tv.p });
   const ha = w.hiAvg ? w.hiAvg : (() => { const a = r.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg)[0]; return a ? { v: a.avg, p: a.p } : null; })();
