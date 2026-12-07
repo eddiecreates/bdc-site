@@ -5,7 +5,7 @@ function allPlayerNames() {
   return [...out];
 }
 function playerHref(p) { return '#player/' + encodeURIComponent(p); }
-/* Week by week, for any season you played: a small season switch top right (pills; a drop-down past four seasons).
+/* Week by week, for any season you played: a season drop-down top right, each season with its own colour dot.
    Opens on the current season, or the last one you played. The career tiles above stay all-time. (owner, 7 Dec) */
 function plwSeasons(p) {
   const H = Object.assign({}, HISTORY || {}, L.history || {}), name = (no, k) => +no === 1 ? 'GGPWDC' : k, out = [];
@@ -23,14 +23,12 @@ function playerWeeks(p) {
     const fin = r.f === 1 ? '1st' : r.f === 2 ? '2nd' : r.f === 3 ? '3rd' : 'Played';
     return `<div class="plw-r${r.f === 1 ? ' plw-win' : ''}"><span class="plw-n">Week ${n.n}</span><span class="plw-f">${fin}</span><span class="plw-p num">+${r.tot}</span>${r.vd ? `<p class="plw-v">${esc(r.vd)}</p>` : ''}</div>`;
   }).join('');
-  const sw = ss.length < 2 ? '' : ss.length <= 4
-    ? `<div class="plw-sw" role="group" aria-label="Season">${ss.map(x => `<button type="button" data-plws="${esc(x.key)}" aria-pressed="${x === pick}" style="--sc:${col(x.acc)}">${esc(x.label)}</button>`).join('')}</div>`
-    : `<label class="plw-sw plw-sel"><span>Season</span><select data-plws-sel aria-label="Season">${ss.map(x => `<option value="${esc(x.key)}"${x === pick ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>`;
+  const sw = ss.length < 2 ? '' : `<details class="plw-dd"><summary aria-label="Season: ${esc(pick.label)}. Change season"><i style="--sc:${col(pick.acc)}"></i><span>${esc(pick.label)}</span></summary><div class="plw-m" role="menu">${ss.slice().reverse().map(x => `<button type="button" role="menuitemradio" aria-checked="${x === pick}" data-plws="${esc(x.key)}"><i style="--sc:${col(x.acc)}"></i>${esc(x.label)}</button>`).join('')}</div></details>`;
   return `<section class="plw" id="plw" data-p="${esc(p)}" style="--sc:${col(pick.acc)}"><div class="plw-hd"><div><h2 class="pg-t plw-t">Week by week</h2><div class="kick">${esc(pick.label)} · every week and every verdict</div></div>${sw}</div><div class="plw-l">${rows}</div></section>`;
 }
 function plwSwap(k) { const el = document.getElementById('plw'); if (!el) return; const p = el.dataset.p; S.plws = { p, k }; el.outerHTML = playerWeeks(p); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-plws]'); if (b) plwSwap(b.dataset.plws); });
-document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-plws-sel]')) plwSwap(e.target.value); });
+document.addEventListener('click', e => { document.querySelectorAll('.plw-dd[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 function playerPage() {
   const p = decodeURIComponent(location.hash.slice(8));
   if (!allPlayerNames().includes(p)) return `<div class="plp">${plpBack()}<h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
