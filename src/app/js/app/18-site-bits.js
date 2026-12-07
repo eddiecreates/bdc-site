@@ -14,3 +14,7 @@ BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), is
 /* TEMPORARY (owner testing, 6 Dec): unlock styles for a player. Remove when he says he's done. */
 const BDC_TEST_UNLOCKS = {};
 
+/* tapping the tab you're already on scrolls back to the top of that page (owner, 7 Dec) */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#tabbar a[href^="#"], #nav a[href^="#"]'); if (!a) return;
+  const h = a.getAttribute('href'), cur = location.hash || '#home'; if (h !== cur) return;
+  e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
