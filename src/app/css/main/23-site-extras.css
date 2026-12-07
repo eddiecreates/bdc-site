@@ -56,7 +56,6 @@ nav a:focus-visible,.tabbar a:focus-visible,.full-btn:focus-visible,.share-wk:fo
 .fld-p .sts-t td:first-child{background:#12151B}
 .fld + .fld{margin-top:8px}
 @media (max-width:560px){.fld-t{font-size:17px;padding:12px 14px 10px}.fld-body{padding:16px;border-radius:0 14px 14px 14px}.fld-tabs{padding-left:6px}}
-.wk-full{display:flex;flex-direction:column;gap:24px;margin-top:24px}
 @media (min-width:761px){.wk-nav{align-self:stretch;min-height:0}.wk-nav .wk-strip{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}#allw{display:none!important}}
 .fld{margin-top:32px}
 .fld + section{margin-top:40px}

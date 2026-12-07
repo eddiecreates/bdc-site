@@ -2,7 +2,7 @@
 function weekPicker(sel) {
   const opt = L.nights.map((n, i) => { const w = (n.r || []).filter(r => r.f === 1).map(r => r.p).join(' & ');
     return `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>`; }).reverse().join('');
-  return `<div class="wkp-all"><label><span>All weeks</span><select data-night-sel aria-label="All weeks">${opt}</select></label></div>`;
+  return `<div class="wkp-all"><label><select data-night-sel aria-label="Pick a week">${opt}</select></label></div>`;
 }
 function rulesGraphic() {
   const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];
@@ -14,7 +14,7 @@ document.addEventListener('change', e => { if (e.target.matches && e.target.matc
 /* Rules: how ties and the Power table work, and what Season 1 counted (owner, 7 Dec). Written from the code, so it stays true. */
 function rulesSettled() {
   const it = [['Level on points', 'Most weeks won goes higher, then fewer weeks played, then the higher power rating that week. A tie for the title is settled by a play-off on the night.'],
-    ['Power table', 'To be ranked you need to have played 5 of the last 8 weeks. Card backs rank everyone who has ever played (all-time), so the two numbers can differ.'],
+    ['Power table', 'To be ranked you need to have played 5 of the last 10 weeks. Card backs rank everyone who has ever played (all-time), so the two numbers can differ.'],
     ['GGPWDC (Season 1)', 'The first season counted points only. No visits, checkouts or averages were recorded, so the trophies that need them count from Season 2.']];
   return `<section class="rl-set">${it.map(([h, t]) => `<div><b>${esc(h)}</b><p>${esc(t)}</p></div>`).join('')}</section>`;
 }

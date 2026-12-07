@@ -45,8 +45,11 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 - Deck/player pages: "Tap to flip" cue; Week by week shows weeks played, with Show all weeks (`S.plwAll`); Best week, trophy chips and Trophy room holders link to their week (`whenHref`, 27).
 - Compare: "Weekly finishes" head-to-head first; odds have a "?" explainer. Trophies that need board stats say so while `!L.full` (`TR_STATS`, 27).
 - Hall of fame: the live season links to the table; a season's **Signature moment** comes from a "Signature moment" column on the Seasons tab (add the column to use it).
-- Rules: `rulesSettled()` (13): ties, the Power rule (5 of the last 8), GGPWDC points only.
+- Rules: `rulesSettled()` (13): ties, the Power rule (5 of the last 10), GGPWDC points only.
 - `BDC_MANUAL_TROPHIES` now lives in 02 (a 180 there also gives Ton up, Ton-forty and counts in 180s). Power: the table and the standings use the same weekly change; card backs rank all-time.
+
+- Later on 7 Dec: card backs show the bare power rating; the power "?" toggles open/closed (× to close); player-page trophies are an even grid; Results has the week drop-down only (no prev/next); Compare puts Weekly finishes under the win odds and Rivalries in their own box; the race graph has no Top 4 button; phone table has faint W/Pts bands.
+- Scroll memory (`30`): going back (browser back or a page's back link) restores where you were; menu/tab taps open at the top; tapping the tab you're on scrolls up (`18`).
 
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
