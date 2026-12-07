@@ -60,7 +60,9 @@ function writeUps(h) {
     const body = (n.report ? `<p class="wu-r">${esc(n.report)}</p>` : '') + (vds.length ? vds.map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')
       : `<div class="wu-top">${top.map(r => `<span><em>${ord[r.f - 1]}</em><b>${esc(r.p)}</b><i>+${r.tot}</i></span>`).join('')}</div>${n.report ? '' : '<p class="wu-none">No write-up this week.</p>'}`);
     return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${head}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${body}</div></details>`; };
-  return `<details class="wu-all"><summary><span class="wu-t">Every week</span><small>${list.length} week${list.length === 1 ? '' : 's'}, newest first</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
+  const recent = []; list.forEach(n => (n.r || []).filter(r => r.f === 1).forEach(r => { if (recent.length < 3 && !recent.includes(r.p)) recent.push(r.p); }));
+  const faces = recent.map(p => IMAGES[p] ? `<img src="${IMAGES[p].sm}" alt="" loading="lazy" decoding="async">` : `<i>${esc(p[0])}</i>`).join('');
+  return `<section class="wu-sec"><h2 class="pg-t wk-t">Every week</h2><details class="wu-all"><summary><span class="wu-fs" aria-hidden="true">${faces}</span><span class="wu-s"><b>${list.length} week${list.length === 1 ? '' : 's'}, every winner</b><small>Newest first. Tap a week for its write-up.</small></span><span class="wu-btn"><span class="wu-o">Show all ${list.length}</span><span class="wu-c">Hide weeks</span></span></summary><div class="wu-in">${list.map(one).join('')}</div></details></section>`;
 }
 
 /* "Look back at …" opens Hall of fame with that season open and on screen */
