@@ -42,9 +42,9 @@ function lastSeasonF() {
 }
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#club"]'); if (a) S.av = 'trophy'; }, true);   // the Club menu opens on the Trophy room
 
-/* live countdown to the first week of the new season (Home, countdown screen): first Friday at 7pm UK time */
+/* live countdown to the first week of the new season (Home, countdown screen): first Friday at 1pm UK time (owner, 7 Dec) */
 const CD_T0 = Date.now();
-function cdTarget() { const st = startDate(L.start); return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 19, 0, 0) : null; }
+function cdTarget() { const st = startDate(L.start); return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 13, 0, 0) : null; }
 function cdHTML() { return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : ''; }
 function cdTick() {
   const el = document.getElementById('cd'), t = cdTarget(); if (!el || !t) return;
