@@ -1,0 +1,49 @@
+/* Trophy room: one row per trophy (club.js) */
+.tr{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto;width:100%}
+.tr-sub{margin:-4px 0 4px;color:var(--muted);font:500 14px/1.4 Inter,sans-serif}
+.tr-l{display:flex;flex-direction:column;gap:6px}
+.tr-r{border-radius:14px;background:#171A20;border:1px solid #252A33}
+.tr-r[open]{border-color:#3A404B}
+.tr-r.tr-mine{border-color:color-mix(in srgb,var(--acc) 55%,#252A33)}
+.tr-r summary{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px;cursor:pointer;list-style:none}
+.tr-r summary::-webkit-details-marker{display:none}
+.tr-r summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:14px}
+.tr-i{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#20242C;color:#5E6470;border:1px dashed #3A404B}
+.tr-i.on{background:#3A2E12;color:#F2C14E;border:1px solid #B88A1E}
+.tr-i svg{width:18px;height:18px}
+.tr-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tr-n b{font:800 17px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
+.tr-n small{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
+.tr-none .tr-n b{color:var(--soft)}
+.tr-w{display:flex;align-items:center;padding-left:8px;flex:none}
+.tr-f{width:28px;height:28px;border-radius:50%;overflow:hidden;margin-left:-8px;border:2px solid #171A20;background:#2A2F38;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);font:700 12px/1 Inter,sans-serif;text-decoration:none}
+.tr-f img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.tr-w i{margin-left:4px;font:600 12px/1 Inter,sans-serif;font-style:normal;color:var(--muted)}
+.tr-c{flex:none;min-width:74px;text-align:right;font:700 14px/1.1 'Barlow Condensed',sans-serif;color:var(--muted)}
+.tr-c.one{color:#F2C14E}
+.tr-d{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 62px}
+.tr-d a{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#20242C;color:var(--ink);text-decoration:none}
+.tr-d a .tr-f{margin:0;border:0;width:26px;height:26px}
+.tr-d b{font:600 14px/1 Inter,sans-serif}.tr-d small{font:500 12px/1 Inter,sans-serif;color:var(--muted)}
+.tr-d p{margin:0;color:var(--muted);font:500 14px/1.4 Inter,sans-serif}
+@media (max-width:620px){
+  .tr-r summary{flex-wrap:wrap;row-gap:6px;padding:10px 12px}
+  .tr-n{flex-basis:calc(100% - 50px)}
+  .tr-w{margin-left:48px;padding-left:8px}
+  .tr-c{margin-left:auto}
+  .tr-d{padding-left:14px}
+}
+/* player page Trophies panel */
+.tp .pp-l span a{margin-left:10px}
+.tp-won{display:flex;flex-wrap:wrap;gap:6px}
+.tp-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:3px 12px 3px 4px;border-radius:999px;border:1px solid #3A2E12;background:#1A1712;color:var(--ink);font:600 13px/1 Inter,sans-serif;cursor:pointer}
+.tp-chip .tr-i{width:28px;height:28px}.tp-chip .tr-i svg{width:15px;height:15px}
+.tp-none{font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
+.tp-l2{margin-top:12px;font:700 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tp-near{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.tp-bar>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tp-bar b{font:600 14px/1.3 Inter,sans-serif;color:var(--ink)}
+.tp-bar em{font-style:normal;font-weight:500;color:var(--acc)}
+.tp-bar span{flex:none;font:500 13px/1 Inter,sans-serif;color:var(--muted)}
+.tp-bar i{display:block;height:6px;margin-top:6px;border-radius:3px;background:#262B34;overflow:hidden}
+.tp-bar u{display:block;height:100%;background:var(--acc);border-radius:3px}

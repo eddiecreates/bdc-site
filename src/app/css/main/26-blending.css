@@ -1,0 +1,67 @@
+/* normal blending: soft-light drew pale boxes round animated layers on iPhone */
+.cg-t.cg-on::after{opacity:1;transition:none}
+.pull-c,.mcard{perspective:1100px}
+
+
+/* lessai */
+
+
+.ppanel{width:100%!important;max-width:420px}
+
+.go[disabled],.go:disabled{opacity:1!important;background:#1A1E25!important;color:#5D6472!important;border-color:#262B35!important;box-shadow:none!important;cursor:not-allowed!important}
+
+.al-b,.al-i{color:#646B78!important}
+
+
+
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+header{background:#0E1014!important}
+.tkr,body .tabbar,body.mini .tabbar{background:#0B0E14!important}
+.pull.in,.fp.in,.phm{background:rgba(5,7,10,.9)!important}
+
+.hero-t .hl{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
+
+nav a,.tabbar a{text-transform:none!important;letter-spacing:0!important}
+
+.wr-mini:hover{transform:translateY(-2px) rotate(-3deg)!important}
+
+h1,h2,h3,.pg-t,.wk-t{text-wrap:balance}
+
+
+.hw-n b{background:none!important;color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;animation:none!important}
+.pg-t{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important}
+
+.ws-elec .tk-b{background:linear-gradient(120deg,#0B5E44,#17B26A 55%,#0B5E44)!important;background-size:100% 100%!important;animation:none!important}
+
+.bdc-dc{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;animation:none!important;text-shadow:none!important;filter:none!important}
+.sts-t th{text-align:left}
+.sts-t th.r{text-align:right!important}
+.sts-t th button{display:inline-block!important;width:auto!important;padding:12px!important}
+#och,.och{display:none!important}
+:is(.pg-t,.hero-t,.hero-t *,.hw-n,.hw-n b,.hw-n small,.hl,.wk-t,.rs-ttl,.rs-ttl *,.plw-t,.lt-t h2,.pwr-h,.sb-n,.hoc-t,.ltr .pt,.ltr .p,.num):not(.pcard *,.stk *,.tk *,[class*="ws-"] *){text-shadow:none!important;filter:none!important}
+
+/* skeleton screen (shown until the first data arrives) */
+.boot .brand{visibility:visible!important}
+.sk{padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
+.sk-b{display:block;border-radius:10px;background:#1a1f29;background:linear-gradient(100deg,#171b24 30%,#232a37 50%,#171b24 70%) 0 0/300% 100%;animation:skw 1.3s linear infinite}
+@keyframes skw{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.sk-b{animation:none}}
+.sk-hero{display:flex;gap:32px;align-items:center}
+.sk-l{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sk-k{width:140px;height:14px}.sk-big{width:min(420px,80%);height:96px;border-radius:14px}.sk-h{width:90%;height:22px}.sk-h2{width:60%;height:22px}
+.sk-tks{display:flex;gap:14px;margin-top:10px}.sk-tk{flex:1;height:84px;border-radius:14px}
+.sk-card{flex:none;width:230px;height:322px;border-radius:16px}
+.sk-pan{border:1px solid var(--pan-b,#232833);border-radius:var(--r1,18px);padding:22px;display:flex;flex-direction:column;gap:14px}
+.sk-pt2{width:160px;height:26px;margin-bottom:6px}
+.sk-row{display:flex;align-items:center;gap:12px}.sk-n{width:22px;height:16px}.sk-av{width:34px;height:48px;border-radius:6px}.sk-nm{flex:1;height:16px;max-width:260px}.sk-pt{width:46px;height:16px;margin-left:auto}
+@media(max-width:560px){
+.sk{padding-top:14px;gap:22px}
+.sk-hero{display:grid;grid-template-columns:44% 1fr;gap:16px 14px}
+.sk-l{display:contents}.sk-k{grid-column:1/-1;width:120px}.sk-big{grid-column:1/-1;height:64px;width:85%}.sk-h,.sk-h2{display:none}
+.sk-card{grid-column:1;grid-row:3;width:100%;max-width:170px;height:auto;aspect-ratio:1/1.4}
+.sk-tks{grid-column:2;grid-row:3;flex-direction:column;margin:0;align-self:center;gap:12px}.sk-tk{flex:none;height:64px}
+.sk-pan{padding:16px 12px}
+}
+header{padding-top:env(safe-area-inset-top)}
+/* iPhone renders gradient-clipped text blurry inside the frosted header: plain sharp white on phones */
+@media(max-width:760px){.bdc-dc{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;animation:none!important}}

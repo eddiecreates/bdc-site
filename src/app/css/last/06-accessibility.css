@@ -1,0 +1,18 @@
+/* accessibility (owner list, 7 Dec): small grey labels lifted to readable contrast, darker green behind white text */
+.pwr-h span,.pkp-l em,.plp .dn>em,.dn>em,#app span>em:not(.up):not(.dn),.pw-ax span,.pp-l>span,.pwo,.plw-off .plw-n{color:#8E95A1!important}
+.ws-elec .tk-b{background:#0E8550!important}
+.ws-elec .tk-n{color:#fff!important}
+.ws-elec .tk-n{opacity:1!important}
+.pwr-out,.plw-off{opacity:1!important}
+.pwr-out>*:not(.pwo),.plw-off>*:not(.plw-n){opacity:.55}
+/* phone table: never cut a name off (badges can drop under it) */
+@media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}
+/* stress test fixes (7 Dec): names never cut off in Rivalry of the season; bigger tap areas on phones */
+@media (max-width:560px){.rvl-vs b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:18px!important;letter-spacing:0!important}}
+@media (max-width:760px){
+  .pw-q,.wbtn,.pp-l span a,.namebtn{position:relative}
+  .pw-q::before,.wbtn::before,.pp-l span a::before,.namebtn::before{content:"";position:absolute;inset:-12px -8px}
+  .hp-read{display:inline-flex!important;align-items:center;min-height:44px}
+}
+
+@media (max-width:760px){.pp-l span a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 6px}}

@@ -1,0 +1,46 @@
+/* card customisation */
+.czb{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;overflow:hidden}
+.czb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.czb-wash{background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--sc) 70%,#fff) 0%,var(--sc) 38%,color-mix(in srgb,var(--sc) 45%,#000) 100%)}
+.czb-wash::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,rgba(255,255,255,.09) 0 .5em,transparent .5em 1.4em);mix-blend-mode:overlay}
+.czb-board .mx-r{transform-origin:50px 52px;animation:czSpin 24s linear infinite}
+@keyframes czSpin{to{transform:rotate(360deg)}}
+.czb-board .mx-w{transform-box:fill-box;transform-origin:center;animation:czBoom 1.2s cubic-bezier(.3,1.6,.5,1) infinite alternate}
+@keyframes czBoom{0%{transform:scale(.92)}100%{transform:scale(1.06)}}
+.czb-board .mx-s{transform-box:fill-box;transform-origin:center;animation:czTw 1.8s ease-in-out infinite}.czb-board .mx-s.b{animation-delay:-.6s}.czb-board .mx-s.c{animation-delay:-1.2s}
+.czb .czv{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 42%,transparent 40%,rgba(0,0,0,.55) 100%)}
+.czb-flames .fl{transform-box:fill-box;transform-origin:50% 100%;animation:czFl 1.5s ease-in-out infinite alternate}
+.czb-flames .fl1{animation-duration:1.2s;animation-delay:-.5s}.czb-flames .fl2{animation-duration:1s;animation-delay:-.2s}.czb-flames .fl3{animation-duration:.85s;animation-delay:-.4s}.czb-flames .fl4{animation-duration:.7s;animation-delay:-.1s}
+.czb-flames .emb{animation:czEmb 3s linear infinite}
+@keyframes czEmb{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes czFl{0%{transform:scaleY(.93) skewX(-2deg)}100%{transform:scaleY(1.07) skewX(2deg)}}
+.czb-diamond .dsp,.czb-glitter .gtw{transform-box:fill-box;transform-origin:center;animation:czTw 2.6s ease-in-out infinite}
+@keyframes czTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.3)}}
+.czb .czsh{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:300% 100%;mix-blend-mode:soft-light;animation:czSweep 4.5s ease-in-out infinite}
+@keyframes czSweep{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.czg{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 .18em var(--g)) drop-shadow(0 0 .55em var(--g)) drop-shadow(0 0 1.1em var(--g))}
+.czg i{position:absolute;inset:0;background:var(--g);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;opacity:.95}
+.czg-streak{animation:czPulse 1.6s ease-in-out infinite}
+@keyframes czPulse{0%,100%{opacity:.7}50%{opacity:1}}
+.czg-neon{animation:czHue 4s linear infinite}
+@keyframes czHue{to{filter:drop-shadow(0 0 .18em var(--g)) drop-shadow(0 0 .55em var(--g)) drop-shadow(0 0 1.1em var(--g)) hue-rotate(360deg)}}
+.czg-neon{filter:drop-shadow(0 0 .18em var(--g)) drop-shadow(0 0 .55em var(--g)) drop-shadow(0 0 1.1em var(--g)) hue-rotate(0deg)}
+.czg-void{filter:drop-shadow(0 0 .12em #b07bff) drop-shadow(0 0 .5em #000) drop-shadow(0 0 1em #000) drop-shadow(0 0 1.6em #2a0a5e)}
+.czg-void i{background:#08020f}
+.czg-white{filter:drop-shadow(0 0 .2em #fff) drop-shadow(0 0 .7em #fff) drop-shadow(0 0 1.4em rgba(255,255,255,.8))}
+.czg-gold{filter:drop-shadow(0 0 .18em #ffe08a) drop-shadow(0 0 .6em #F5C542) drop-shadow(0 0 1.2em #d9a520)}
+.czf{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden;z-index:1}
+.czf svg{position:absolute;inset:0;width:100%;height:100%}
+.czf-ton::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 48%,rgba(200,230,255,.45) 52%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;opacity:.75;animation:czSweep 3.6s ease-in-out infinite}
+.czf-ice{mix-blend-mode:screen;animation:czIce 6s linear infinite}
+.czf-ice::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,120,220,.16),rgba(120,220,255,.2),rgba(200,255,160,.14),rgba(255,180,120,.16));mix-blend-mode:screen}
+@keyframes czIce{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(60deg)}}
+@property --czpa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.czf-prism::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:.24em;background:conic-gradient(from var(--czpa),#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4de1ff,#6d6dff,#e14dff,#ff4d6d);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:czRot 5s linear infinite}
+.czf-prism::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 0% 0%,rgba(255,120,200,.28),transparent 70%),radial-gradient(55% 40% at 100% 100%,rgba(90,200,255,.26),transparent 70%);mix-blend-mode:screen}
+@keyframes czRot{to{--czpa:360deg}}
+.czf-sig{inset:auto 6% 24% 6%;height:30%;overflow:visible;z-index:2}
+.czf-sig svg{transform:rotate(-9deg);filter:drop-shadow(0 .06em .1em rgba(0,0,0,.65))}
+.czf-sig text,.czf-sig path{fill:#f8fbff;stroke:#f8fbff}.czf-sig text{stroke-width:.4}
+.pcard.compact .czf-sig{display:none}
+@media (prefers-reduced-motion:reduce){.czb *,.czg,.czf,.czf::before,.czb .czsh{animation:none!important}}
