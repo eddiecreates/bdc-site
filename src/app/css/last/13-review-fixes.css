@@ -67,3 +67,5 @@ a.tp-chip{text-decoration:none}
 /* Deck: the #rank matches the points beside it (owner, 7 Dec) */
 .sl-tag.sl-tag3>span{font-family:var(--bc)!important;font-weight:800!important;font-size:19px!important;color:var(--ink)!important;text-transform:uppercase}
 @media (max-width:760px){.sl-tag.sl-tag3>span{font-size:16px!important}}
+/* countdown: the new season's badge above its name (owner, 7 Dec) */
+.ps-logo{width:min(220px,48vw);height:auto;margin:-24px 0 -4px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
