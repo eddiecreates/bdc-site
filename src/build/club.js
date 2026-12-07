@@ -45,12 +45,30 @@ ${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${nea
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-trophy]'); if (!t) return; S.av = 'trophy'; });
 
-/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row per week with that week's winner; tap a week for the write-up */
+/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row for EVERY week with that week's winner;
+   tap a week for its write-up (or, with none written, the top three). A week entered twice counts once. */
 function writeUps(h) {
-  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
-  if (!ws.length) return '';
-  const seen = new Set(), list = ws.filter(n => !seen.has(n.n) && seen.add(n.n));
-  const one = n => { const w = (n.r || []).filter(r => r.f === 1);
-    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${w.length ? w.map(r => `${IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(r.p)}</b>`).join(' & ') + (w.length > 1 ? ' share it' : ' wins') : esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.head ? `<p class="wu-hd">${esc(n.head)}</p>` : ''}${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`; };
-  return `<details class="wu-all"><summary><span>The write-ups</span><small>${list.length} week${list.length === 1 ? '' : 's'}</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
+  const seen = new Set(), list = (h.nights || []).slice().sort((a, b) => b.n - a.n || (b.report ? 1 : 0) - (a.report ? 1 : 0)).filter(n => !seen.has(n.n) && seen.add(n.n));
+  if (!list.length) return '';
+  const me = typeof meName === 'function' ? meName() : null, ord = ['1st', '2nd', '3rd'];
+  const one = n => { const rs = [], got = new Set(); (n.r || []).forEach(r => { if (!got.has(r.p)) { got.add(r.p); rs.push(r); } });
+    const w = rs.filter(r => r.f === 1), others = w.filter(r => r.p !== me).map(r => esc(r.p)), mine = me && w.some(r => r.p === me);
+    const face = r => IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : '';
+    const head = !w.length ? esc(n.head || 'Week ' + n.n) : mine ? `${face({ p: me })}<b class="you-w">YOU</b>${others.length ? ` and <b>${others.join(' and ')}</b> share it!` : ' won it!'}`
+      : w.map(r => `${face(r)}<b>${esc(r.p)}</b>`).join(' and ') + (w.length > 1 ? ' share it' : ' won it');
+    const vds = rs.filter(r => r.vd), top = rs.filter(r => r.f <= 3).sort((a, b) => a.f - b.f || b.tot - a.tot);
+    const body = (n.report ? `<p class="wu-r">${esc(n.report)}</p>` : '') + (vds.length ? vds.map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')
+      : `<div class="wu-top">${top.map(r => `<span><em>${ord[r.f - 1]}</em><b>${esc(r.p)}</b><i>+${r.tot}</i></span>`).join('')}</div>${n.report ? '' : '<p class="wu-none">No write-up this week.</p>'}`);
+    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${head}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${body}</div></details>`; };
+  return `<details class="wu-all"><summary><span class="wu-t">Every week</span><small>${list.length} week${list.length === 1 ? '' : 's'}, newest first</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
 }
+
+/* "Look back at …" opens Hall of fame with that season open and on screen */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-look]'); if (!a) return; S.av = 'champs'; window.__openSeason = a.getAttribute('data-look'); }, true);
+function psOpen() {
+  const k = window.__openSeason; if (!k) return; window.__openSeason = null;
+  const d = [...document.querySelectorAll('#app details.ps')].find(x => (x.querySelector('.ps-title') || {}).textContent === k); if (!d) return;
+  d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+/* the season's logo in the little circle on the champion's case label */
+function slabLogo(u) { u = u || (typeof L.logo === 'string' ? L.logo : ''); return u && /^(https?:|assets\/)[^"'()\s]+$/.test(u) ? `--lg:url('${u}')` : ''; }

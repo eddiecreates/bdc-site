@@ -1848,6 +1848,7 @@ async function loadSheet(S) {
   seasons.forEach(s => { s.nights = nightsOf(s);
     if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) { const have = new Set(s.nights.map(n => n.n)); grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r))); s.nights.sort((a, b) => a.n - b.n); }
     s.nights.forEach(n => { if (!n.head || n.head === `Week ${n.n}`) { const w = n.r.filter(r => r.f === 1).map(r => r.p); n.head = w.length ? (w.length > 1 ? `${jn(w)} share week ${n.n}` : `${w[0]} wins week ${n.n}`) : `Week ${n.n}`; } });
+    { const by = new Map(); s.nights.forEach(n => { const o = by.get(n.n); if (!o || (!o.report && n.report) || (!o.date && n.date && !o.report)) by.set(n.n, n); }); s.nights = [...by.values()].sort((a, b) => a.n - b.n); }  // a week entered twice counts once
     s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total); });
   const tableOf = ns => { const T = {}; ns.forEach(n => n.r.forEach(r => { const x = T[r.p] || (T[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, best: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.best = Math.max(x.best, r.tot); }));
     const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); t.forEach(x => x.ppn = Math.round(x.pts / x.played * 100) / 100); return t; };
@@ -2508,9 +2509,10 @@ function deck() {
   const order = standings.map(x => x.name), cw = innerWidth < 560 ? 136 : 210;
   const seg = `<div class="seg2" role="tablist"><button data-dv="cards" class="${S.dv !== 'album' ? 'on' : ''}">Cards</button><button data-dv="album" class="${S.dv === 'album' ? 'on' : ''}">Achievements</button></div>`;
   const ghosts = [...new Set((L.players || []).concat(L.veterans || [], Object.keys(IMAGES)))].filter(p => order.indexOf(p) < 0);
-  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`)
+  const ME_ = typeof meName === 'function' ? meName() : null, youT = p => p === ME_ ? '<span class="hd-you sl-you">You</span>' : '';
+  const sleeves = order.map((p, i) => `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${youT(p)}${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`)
     .concat(ghosts.map(p => `<div class="sl sl-ghost" data-p="${esc(p)}"><button class="sl-ph gh-ph" aria-label="${esc(p)}: missing. Open career">${posterHTML(p)}</button><div class="sl-tag"><span style="font-weight:600;color:var(--soft)">${esc(p)}</span><b style="color:var(--muted);font-size:12px;margin-left:8px">Not played this season</b></div><a class="sl-full" href="${playerHref(p)}">Full career</a></div>`));
-  const over = !!(L.total && N >= L.total), podium = over ? [1, 0, 2].filter(i => order[i]).map(i => `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}"><div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * .76)) : (i === 0 ? Math.round(cw * 1.25) : cw))}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ST[order[i]].pts} pts</b></div></div>`).join('') : '';
+  const over = !!(L.total && N >= L.total), podium = over ? [1, 0, 2].filter(i => order[i]).map(i => `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}">${youT(order[i])}<div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * .76)) : (i === 0 ? Math.round(cw * 1.25) : cw))}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ST[order[i]].pts} pts</b></div></div>`).join('') : '';
   if (over) sleeves.splice(0, Math.min(3, order.length));
   const pad = (3 - sleeves.length % 3) % 3;
   
@@ -2734,7 +2736,7 @@ function archive() {
   const slabBack = a => { const h = H[a.season] || {}, me = (h.table || []).find(x => x.name === a.champion) || {}, coll = ((h.collection || {})[a.champion]) || [];
     const rows = [['Points', a.pts != null ? a.pts : me.pts], ['Weeks won', me.wins], ['Weeks played', me.played], ['Best week', me.best != null ? me.best + ' pts' : null], ['Points per week', me.ppn != null ? me.ppn.toFixed(2) : null]].filter(r => r[1] != null && r[1] !== '').map(r => `<div class="sb-r"><span>${r[0]}</span><b>${esc(String(r[1]))}</b></div>`).join('');
     return `<div class="sb-card"><div class="sb-n">${esc(a.champion)}</div><div class="sb-s">${esc(a.season)} champion · Season ${sno(a)} · ${esc(String(a.year || ''))}</div>${rows}${coll.length ? `<div class="sb-l">Stickers</div><div class="sb-st">${coll.map(x => chipHTML(x, a.champion)).join('')}</div>` : ''}</div>`; };
-  const lab = (a, back) => back ? `<div class="slab-lab"><i></i><span>Season ${sno(a)} Champion</span><b>★</b></div>` : `<div class="slab-lab"><i></i><span>${esc(a.champion)} · ${esc(a.season)}</span><b>${a.pts != null ? esc(String(a.pts)) : ''}</b></div>`;
+  const lab = (a, back) => back ? `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>Season ${sno(a)} Champion</span><b>★</b></div>` : `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>${esc(a.champion)} · ${esc(a.season)}</span><b>${a.pts != null ? esc(String(a.pts)) : ''}</b></div>`;
   const champs = arch.length ? `<div class="hof">${arch.map((a, i) => `<div class="hof-i rise" style="animation-delay:${i * 90}ms"><div class="slab3d" role="button" aria-label="Flip ${esc(a.champion)}'s case"><div class="slab-in"><div class="slab slab-f">${lab(a)}${cardHTML(champCard(a), 200)}<span class="slab-glare"></span></div><div class="slab slab-b">${lab(a, true)}${slabBack(a)}<span class="slab-glare"></span></div></div></div><div class="hof-p"><div class="hof-no">Season ${sno(a)} · ${esc(String(a.year || ''))}</div><div class="hof-s" style="color:${esc((H[a.season] || {}).acc || 'var(--acc)')}">${esc(a.season)}</div><div class="hof-n">${esc(a.champion)}</div><div class="hof-y">${a.pts != null ? `${esc(String(a.pts))} pts` : ''}</div></div></div>`).join('')}</div>${arch.some(a => a.note) ? `<p style="text-align:center;color:#6c7280;font-size:12px;margin:0">${arch.filter(a => a.note).map(a => esc(a.season + ': ' + a.note)).join(' · ')}</p>` : ''}` : '';
   const pend = Object.keys(H).filter(s => !arch.some(a => a.season === s)).map(s => ({ season: s, year: H[s].year, champion: '', pending: true, line: H[s].status || '' }));
   const past = arch.filter(a => H[a.season]).concat(pend).map((a, i) => `<details class="ps" style="--sc:${esc((H[a.season] || {}).acc || 'var(--acc)')}"><summary><span class="ps-bar"></span><span class="ps-top"><span class="lbl">Season ${sno(a)} · ${esc(String(a.year || ''))}</span><span class="ps-tag">${a.pending ? 'In progress' : 'Finished'}</span></span><span class="ps-title">${esc(a.season)}</span><span class="ps-c">${a.pending ? esc(a.line || 'Champion to be decided') : `Champion: <b>${esc(a.champion)}</b>${a.line ? ` · ${esc(a.line.replace(/\s*\(Simulated\)/, ''))}` : ''}`}</span><span class="ps-x">${TOUCH ? 'Tap' : 'Click'} for the final table, every week and records</span></summary><div class="ps-b">${a.pending ? '' : seasonReview(a, ((H[a.season] || {}).table || []).map(x => x.name))}${histHTML(H[a.season], !a.pending)}</div></details>`).join('');
@@ -3561,6 +3563,20 @@ function plpBetween(p) {
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-hof]'); if (t) S.av = 'champs'; });
 
+/* "YOU won it!": wherever a headline says the signed-in player won, it says YOU instead (owner, 7 Dec). Only on their own device. */
+function youWon() {
+  const me = meName(); if (!me) return;
+  const q = me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?:wins|won|takes|took)', S2 = '(?:share|shares|shared)';
+  const solo = new RegExp('^\\s*(?:Week \\d+:\\s*)?' + q + '\\s*' + W + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
+  const pair = new RegExp('^\\s*(?:Week \\d+:\\s*)?(?:' + q + '\\s+(?:and|&)\\s+(.+?)|(.+?)\\s+(?:and|&)\\s+' + q + ')\\s+' + S2 + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
+  document.querySelectorAll('#app h1, #app h2, #app h3, #app .pw-t, #app .hp-t').forEach(el => {
+    if (el.dataset.you) return; const t = el.textContent.replace(/\s+/g, ' ').trim(); let m;
+    const sr = el.querySelector('.sr-o'), keep = sr ? sr.outerHTML : '';
+    if ((m = solo.exec(t))) { el.innerHTML = `${keep}<span class="hl you-w">YOU</span> won ${esc(m[1] || 'it')}!`; el.dataset.you = 1; }
+    else if ((m = pair.exec(t))) { el.innerHTML = `${keep}<span class="hl you-w">YOU</span> and ${esc(m[1] || m[2])} share ${esc(m[3] || 'it')}!`; el.dataset.you = 1; }
+  });
+}
+
 /* ---------- Week links carry the season (owner, 7 Dec 2026) ----------
    #season-2/week-8 opens that week. In the current season it is the Results page; an earlier season gets a
    simple read-only page of that week. Old links (#week-8) always meant Season 1, so once Season 2 is on they open Season 1. */
@@ -3665,15 +3681,33 @@ ${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${nea
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-rv-trophy]'); if (!t) return; S.av = 'trophy'; });
 
-/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row per week with that week's winner; tap a week for the write-up */
+/* past season write-ups (owner, 7 Dec): one closed drop-down; inside, a row for EVERY week with that week's winner;
+   tap a week for its write-up (or, with none written, the top three). A week entered twice counts once. */
 function writeUps(h) {
-  const ws = (h.nights || []).filter(n => n.report || (n.r || []).some(r => r.vd)).slice().sort((a, b) => b.n - a.n);
-  if (!ws.length) return '';
-  const seen = new Set(), list = ws.filter(n => !seen.has(n.n) && seen.add(n.n));
-  const one = n => { const w = (n.r || []).filter(r => r.f === 1);
-    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${w.length ? w.map(r => `${IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(r.p)}</b>`).join(' & ') + (w.length > 1 ? ' share it' : ' wins') : esc(n.head || '')}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${n.head ? `<p class="wu-hd">${esc(n.head)}</p>` : ''}${n.report ? `<p class="wu-r">${esc(n.report)}</p>` : ''}${(n.r || []).filter(r => r.vd).map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')}</div></details>`; };
-  return `<details class="wu-all"><summary><span>The write-ups</span><small>${list.length} week${list.length === 1 ? '' : 's'}</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
+  const seen = new Set(), list = (h.nights || []).slice().sort((a, b) => b.n - a.n || (b.report ? 1 : 0) - (a.report ? 1 : 0)).filter(n => !seen.has(n.n) && seen.add(n.n));
+  if (!list.length) return '';
+  const me = typeof meName === 'function' ? meName() : null, ord = ['1st', '2nd', '3rd'];
+  const one = n => { const rs = [], got = new Set(); (n.r || []).forEach(r => { if (!got.has(r.p)) { got.add(r.p); rs.push(r); } });
+    const w = rs.filter(r => r.f === 1), others = w.filter(r => r.p !== me).map(r => esc(r.p)), mine = me && w.some(r => r.p === me);
+    const face = r => IMAGES[r.p] ? `<img class="wu-f" src="${IMAGES[r.p].sm}" alt="" loading="lazy" decoding="async">` : '';
+    const head = !w.length ? esc(n.head || 'Week ' + n.n) : mine ? `${face({ p: me })}<b class="you-w">YOU</b>${others.length ? ` and <b>${others.join(' and ')}</b> share it!` : ' won it!'}`
+      : w.map(r => `${face(r)}<b>${esc(r.p)}</b>`).join(' and ') + (w.length > 1 ? ' share it' : ' won it');
+    const vds = rs.filter(r => r.vd), top = rs.filter(r => r.f <= 3).sort((a, b) => a.f - b.f || b.tot - a.tot);
+    const body = (n.report ? `<p class="wu-r">${esc(n.report)}</p>` : '') + (vds.length ? vds.map(r => `<div class="wu-v"><b>${esc(r.p)}<em>+${r.tot}</em></b><p>${esc(r.vd)}</p></div>`).join('')
+      : `<div class="wu-top">${top.map(r => `<span><em>${ord[r.f - 1]}</em><b>${esc(r.p)}</b><i>+${r.tot}</i></span>`).join('')}</div>${n.report ? '' : '<p class="wu-none">No write-up this week.</p>'}`);
+    return `<details class="wu"><summary><span class="wu-n">Week ${n.n}</span><span class="wu-h">${head}</span><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-b">${body}</div></details>`; };
+  return `<details class="wu-all"><summary><span class="wu-t">Every week</span><small>${list.length} week${list.length === 1 ? '' : 's'}, newest first</small><span class="wu-x" aria-hidden="true">+</span></summary><div class="wu-in">${list.map(one).join('')}</div></details>`;
 }
+
+/* "Look back at …" opens Hall of fame with that season open and on screen */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-look]'); if (!a) return; S.av = 'champs'; window.__openSeason = a.getAttribute('data-look'); }, true);
+function psOpen() {
+  const k = window.__openSeason; if (!k) return; window.__openSeason = null;
+  const d = [...document.querySelectorAll('#app details.ps')].find(x => (x.querySelector('.ps-title') || {}).textContent === k); if (!d) return;
+  d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+/* the season's logo in the little circle on the champion's case label */
+function slabLogo(u) { u = u || (typeof L.logo === 'string' ? L.logo : ''); return u && /^(https?:|assets\/)[^"'()\s]+$/.test(u) ? `--lg:url('${u}')` : ''; }
 
 /* ---------- router ---------- */
 
@@ -3957,7 +3991,7 @@ function finishedHome(F) {
     .map(x => `<div class="tile"><span class="lbl">${x[0]}</span><b class="num">${esc(String(x[1]))}</b></div>`).join('');
   const why = F.line || (second && !margin ? `Level on ${champA.pts} points with ${second.name}, and took the title in the play-off. Nobody can say it wasn't earned.` : second ? `${champA.pts} points from ${ch.played} weeks, ${margin} clear of ${second.name}. Everyone else can start making excuses for next season.` : `${champA.pts} points. Champion.`);
   const back = `<div class="sb-card"><div class="sb-n">${esc(F.champion)}</div><div class="sb-s">${esc(F.key)} champion · Season ${F.no} · ${esc(String(F.year || ''))}</div>${[['Points', champA.pts], ['Weeks won', ch.wins], ['Weeks played', ch.played], ['Best week', ch.best != null ? ch.best + ' pts' : null], ['Points per week', pp]].filter(r => r[1] != null && r[1] !== '').map(r => `<div class="sb-r"><span>${r[0]}</span><b>${esc(String(r[1]))}</b></div>`).join('')}</div>`;
-  const slab = `<div class="slab3d" role="button" aria-label="Flip ${esc(F.champion)}'s case"><div class="slab-in"><div class="slab slab-f"><div class="slab-lab"><i></i><span>${esc(F.champion)} · ${esc(F.key)} · ${esc(String(F.year || ''))}</span><b>${esc(String(champA.pts))}</b></div>${cardHTML(champCard(champA), innerWidth < 560 ? 210 : 250)}<span class="slab-glare"></span></div><div class="slab slab-b"><div class="slab-lab"><i></i><span>Season ${F.no} Champion</span><b>★</b></div>${back}<span class="slab-glare"></span></div></div></div>`;
+  const slab = `<div class="slab3d" role="button" aria-label="Flip ${esc(F.champion)}'s case"><div class="slab-in"><div class="slab slab-f"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>${esc(F.champion)} · ${esc(F.key)} · ${esc(String(F.year || ''))}</span><b>${esc(String(champA.pts))}</b></div>${cardHTML(champCard(champA), innerWidth < 560 ? 210 : 250)}<span class="slab-glare"></span></div><div class="slab slab-b"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>Season ${F.no} Champion</span><b>★</b></div>${back}<span class="slab-glare"></span></div></div></div>`;
   const wins = {}; (F.weeks || []).forEach(w => (w.w || []).forEach(p => wins[p] = (wins[p] || 0) + 1));
   const lead = tb.length ? tb[0].pts : 0, nW = Math.max(1, (F.weeks || []).length), elig = tb.filter(x => x.played >= Math.max(3, nW * .25)), ppw = x => x.ppn != null ? +x.ppn : x.pts / Math.max(1, x.played);
   const spoon = elig.length > 3 ? elig.slice().sort((a, b) => ppw(a) - ppw(b))[0].name : null;
@@ -3976,7 +4010,7 @@ ${seasonReview(F, tb.map(x => x.name))}${plaques}${story}${next}</div>`;
 }
 function preseason() {
   const H = Object.assign({}, HISTORY || {}, L.history || {}), prev = Object.keys(H);
-  return `<section style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600">Look back at ${esc((s => s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')(lastSeasonF()))}</a>` : ''}</section>`;
+  return `<section style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `${(s => `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600" data-look="${esc(s ? s.key : '')}">Look back at ${esc(s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')}</a>`)(lastSeasonF())}` : ''}</section>`;
 }
 
 function fpTear(PW) { const raw = []; let x = 0;
@@ -4138,7 +4172,7 @@ function render() {
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' || key === 'rules' ? 'club' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
-  watchCards(); afterRender(key); meChrome(); cdTick(); if (key === 'home') meHome();
+  watchCards(); afterRender(key); meChrome(); cdTick(); youWon(); psOpen(); if (key === 'home') meHome();
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
@@ -4670,8 +4704,32 @@ span.me-ph{display:flex;font-size:26px}
 .ghc-soon .gh-stamp{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
 /* phone table: never cut a name off (badges can drop under it) */
 @media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}
+/* write-ups (7 Dec, 2): the past-season card's own summary styles no longer leak in */
+.ps .wu-all>summary,.wu-all>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:10px!important;padding:0 16px!important;min-height:52px}
+.ps .wu>summary,.wu>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:12px!important;padding:10px 14px!important;min-height:52px}
+.ps .wu-all>summary::after,.ps .wu>summary::after{display:none!important}
+.wu{border-radius:12px;background:#1A1E25;border:1px solid #262B34}
+.wu-n{flex:none;min-width:64px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.wu-h{flex:1;min-width:0;font:500 15px/1.3 Inter,sans-serif;color:var(--soft)}.wu-h b{color:var(--ink);font-weight:700}
+.wu-x{flex:none;font:600 18px/1 Inter,sans-serif;color:var(--muted);transition:transform .15s}
+.wu-b{padding:0 14px 14px 90px;display:flex;flex-direction:column;gap:10px}
+.wu-r{margin:0;font:500 15px/1.6 Inter,sans-serif;color:var(--soft);white-space:pre-line}
+.wu-top{display:flex;flex-wrap:wrap;gap:6px}
+.wu-top span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#22262E;font:600 13px/1 Inter,sans-serif;color:var(--ink)}
+.wu-top em{font-style:normal;color:var(--muted)}.wu-top i{font-style:normal;color:var(--acc)}
+.wu-none{margin:0;font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
+.wu-t{font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:620px){.wu-b{padding-left:14px}.wu-n{min-width:54px}}
+.you-w{color:var(--acc)!important}
+/* the champion's case: the season logo sits in the little circle on the label */
+.slab-lab i{background:#fff8e1 var(--lg,none) center/86% no-repeat!important}
+/* the Deck: "You" on your own card */
+.sl,.dk-pc{position:relative}
+.sl-you{top:-10px!important}
+.dk-pc .sl-you{top:30px!important}
+.ps .wu-n,.ps .you-w,.ps .wu-top i{color:var(--sc,var(--acc))!important}
 
 </style>
-<script>(function(){var B='b4fa1e98d9';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='f3cc484905';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>
