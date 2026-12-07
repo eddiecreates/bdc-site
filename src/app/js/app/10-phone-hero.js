@@ -5,7 +5,7 @@
    Desktop and tablet keep the old hero (home0). */
 function heroPhone() {
   const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p, left = (L.total || N) - N, top3 = standings.slice(0, 3);
-  const cw = Math.min(270, Math.round(innerWidth * .68));
+  const cw = Math.min(230, Math.round(innerWidth * .58));
   const wk = left > 0 ? `${left} week${left > 1 ? 's' : ''} left` : (L.total && N >= L.total ? 'final standings' : 'final week');
   return `<section class="hero hp">
 <div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div></div>
