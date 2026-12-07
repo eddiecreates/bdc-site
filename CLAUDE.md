@@ -48,6 +48,11 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 - Rules: `rulesSettled()` (13): ties, the Power rule (5 of the last 8), GGPWDC points only.
 - `BDC_MANUAL_TROPHIES` now lives in 02 (a 180 there also gives Ton up, Ton-forty and counts in 180s). Power: the table and the standings use the same weekly change; card backs rank all-time.
 
+## 26s (owner, 7 Dec 2026; counted from Season 2)
+- Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
+- Shows as: the **Bed & Breakfast** week sticker (priority, most 26s that week; `06`), a 26s column in Season stats (`15`), a 26s career tile beside 180s (`careerPanel`, `29`), a ticker line (`30`). Not on card backs (owner).
+- Trophy **Full English** (`fulleng`): three 26s in one week. It unlocks the **Fry-up** card style (`eggs` in `04`: fried eggs on greasy-spoon blue).
+
 ## Test page
 baddarts.club/test.html (hidden, noindex): the real site on dummy data. Moments: Live now, Season 1 ended, Season 2 countdown, Mid Season 2, Season 2 ended. Signed in as Eddie / Darren / signed out / new player (Tom). Calls to the sheet script are stubbed there. Refresh its data with `node sim/testscen.js` (from `src/`; uses `sim/sheet/*.csv`, `sim/real.json` and the loader in `app/js/app/`). Eddie's write-ups there are personal on purpose.
 

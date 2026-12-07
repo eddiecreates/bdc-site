@@ -53,7 +53,7 @@ async function loadSheet(S) {
       flair: n['Flair player'] || null, flairWhy: n['Flair reason'] || '',
       games: gamesR.filter(g => sn(g) === s.no && wkn(g) === w && g.Type).map(g => ({ t: g.Type, g: g.Game, w: g.Winner, p2: g['2nd'], p3: g['3rd'], tb: g['Tiebreak for'] })),
       r: rs.map(r => ({ p: r.Player, f: num(r.Finish), tv: num(r['Top score pt']) || 0, fp: num(r['Flair pt']) || 0, tot: num(r['Total pts']) || 0, gw: num(r['Game wins']) || 0,
-        v: num(r['Best visit']) || 0, t180: num(r['180s']) || 0, ton: num(r['100+ visits']) || 0, co: num(r.Checkout) || 0, avg: num(r.Average), bull: /^y/i.test(r['Bullseye finish'] || ''), vd: r.Verdict || '' })).sort((a, b) => a.f - b.f) };
+        v: num(r['Best visit']) || 0, t180: num(r['180s']) || 0, b26: num(r['26s']) || 0, ton: num(r['100+ visits']) || 0, co: num(r.Checkout) || 0, avg: num(r.Average), bull: /^y/i.test(r['Bullseye finish'] || ''), vd: r.Verdict || '' })).sort((a, b) => a.f - b.f) };
   }).filter(n => n.r.length);
   const bare = (w, r) => ({ n: w, date: '', game: '', side: '', head: '', report: '', moment: '', tv: null, by: [], top: null, hiAvg: null, flair: null, flairWhy: '', games: [], r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' })) });
   seasons.forEach(s => { s.nights = nightsOf(s);
