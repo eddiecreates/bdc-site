@@ -41,7 +41,7 @@ async function loadSheet(S) {
     start: sheetDate(r['First Friday']), finale: sheetDate(r['Finale date']), total: num(r['Total weeks']), logo: r['Logo file'] ? (/^https?:/.test(r['Logo file']) ? r['Logo file'] : 'https://eddiecreates.github.io/bdc-assets/seasons/' + r['Logo file'].trim()) : false,
     side: (r['Side games'] || '').split(',').map(s => s.trim()).filter(Boolean), champion: (r.Champion || '').trim(), line: (r['Champion line'] || '').trim(),
     capsule: String(r['Champion card'] || '').split('|').map(x => x.match(/^\s*(nick|style|photo)\s*:\s*(.*?)\s*$/i)).filter(Boolean).reduce((o, m) => (o[m[1].toLowerCase()] = m[2], o), {}),
-    review: (r['Season review'] || '').trim(), verdicts: String(r['Player verdicts'] || '').split(/\n+/).map(x => x.match(/^\s*([^:]{1,30}):\s*(.+)$/)).filter(Boolean).reduce((o, m) => (o[m[1].trim()] = m[2].trim(), o), {}),
+    review: (r['Season review'] || '').trim(), moment: (r['Signature moment'] || '').trim(), verdicts: String(r['Player verdicts'] || '').split(/\n+/).map(x => x.match(/^\s*([^:]{1,30}):\s*(.+)$/)).filter(Boolean).reduce((o, m) => (o[m[1].trim()] = m[2].trim(), o), {}),
     points: [num(r['Points 1st']), num(r['Points 2nd']), num(r['Points 3rd']), num(r['Points others']), num(r['Bonus top score']), num(r['Bonus flair'])] })).sort((a, b) => a.no - b.no);
   if (!seasons.length) throw new Error('No seasons');
   const nightsOf = s => weeksR.filter(r => sn(r) === s.no && wkn(r) !== null).sort((a, b) => wkn(a) - wkn(b)).map(n => {
@@ -83,7 +83,7 @@ async function loadSheet(S) {
     history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, head: n.head, report: n.report, date: n.date, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
     (titles[c] = titles[c] || []).push(s.name);
-    archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: (s.capsule || {}).nick || nicks[c], capsule: Object.keys(s.capsule || {}).length ? { style: s.capsule.style || '', photo: s.capsule.photo || '', stars: titles[c].length } : null, stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', verdicts: s.verdicts || {} });
+    archive.push({ season: s.name, year: s.year, champion: c, pts: me.pts, logo: s.logo || '', nick: (s.capsule || {}).nick || nicks[c], capsule: Object.keys(s.capsule || {}).length ? { style: s.capsule.style || '', photo: s.capsule.photo || '', stars: titles[c].length } : null, stats: [['Total points', me.pts ?? '—'], ['Weeks won', me.wins ?? '—'], ['Weeks played', me.played ?? '—'], ['Best week', me.best != null ? me.best + ' pts' : '—'], ['Points per week', me.ppn ?? '—']], line: lineOf(s, c), review: s.review || '', moment: s.moment || '', verdicts: s.verdicts || {} });
   });
   /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
   const looks = {}; players.forEach(p => { if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() }; });
@@ -95,7 +95,7 @@ async function loadSheet(S) {
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, next: (n => n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null)(seasons.find(s => s.no > cur.no)), finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
-    points: cur.points, cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
+    points: cur.points, moment: cur.moment || '', cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
 
 function waiting(d) {

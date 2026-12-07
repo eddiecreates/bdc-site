@@ -10,8 +10,6 @@ BDC_HOOK.on(() => { const h = location.hash, isC = /^#compare(\/|$)/.test(h), is
   d.innerHTML = `<a href="#deck"${isD ? ' class="on" aria-current="page"' : ''}>The Deck</a><a href="#compare"${isC ? ' class="on" aria-current="page"' : ''}>Compare</a>`;
   app.prepend(d); });
 
-/* trophies awarded by hand (happened, but never made it onto the sheet) */
-const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed, not logged' }];
 
 /* TEMPORARY (owner testing, 6 Dec): unlock styles for a player. Remove when he says he's done. */
 const BDC_TEST_UNLOCKS = {};

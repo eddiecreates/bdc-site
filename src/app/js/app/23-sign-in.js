@@ -117,3 +117,4 @@ function meSignIn() {
   }).catch(() => {});
 })();
 
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-me-scroll]'); if (a) window.__meScroll = a.getAttribute('data-me-scroll'); }, true);   // links that jump to a part of another page

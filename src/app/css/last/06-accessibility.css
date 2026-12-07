@@ -10,7 +10,7 @@
 /* stress test fixes (7 Dec): names never cut off in Rivalry of the season; bigger tap areas on phones */
 @media (max-width:560px){.rvl-vs b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:18px!important;letter-spacing:0!important}}
 @media (max-width:760px){
-  .pw-q,.wbtn,.pp-l span a,.namebtn{position:relative}
+  .wbtn,.pp-l span a,.namebtn{position:relative}
   .pw-q::before,.wbtn::before,.pp-l span a::before,.namebtn::before{content:"";position:absolute;inset:-12px -8px}
   .hp-read{display:inline-flex!important;align-items:center;min-height:44px}
 }

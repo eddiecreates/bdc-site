@@ -23,6 +23,8 @@ function trProg(p, x) {
 const trStyle = id => { const k = Object.keys(typeof CZ_TROPHY !== 'undefined' ? CZ_TROPHY : {}).find(s => CZ_TROPHY[s] === id); if (!k) return ''; const d = (CZ_DEF.bg || []).find(b => b[0] === k); return d ? d[1] : ''; };
 const trFace = p => `<a class="tr-f" href="${playerHref(p)}" title="${esc(p)}">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" alt="${esc(p)}" loading="lazy" decoding="async">` : `<span>${esc(p[0])}</span>`}</a>`;
 
+/* trophies that need visit/checkout/average stats, which GGPWDC (Season 1) didn't record */
+const TR_STATS = ['ton', 'ton40', 'max', 'tonclub', 'bullseye', 'bigco', 'fifty'];
 function trophyRoom() {
   const M = lifetimeMedals(), ps = Object.keys(M).filter(p => !PWR_AKA[p]); if (!ps.length) return '';
   const rows = ACH.map((a, k) => { const who = ps.map(p => ({ p, m: M[p].find(x => x.id === a[0]) })).filter(x => x.m && x.m.got);
@@ -30,8 +32,8 @@ function trophyRoom() {
   const me = typeof meName === 'function' ? meName() : null;
   return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p><div class="tr-l">${rows.map(({ a, who }) => {
     const st = trStyle(a[0]), mine = me && who.some(x => x.p === me), rare = who.length === 1 ? `Only ${esc(who[0].p)}` : who.length ? `${who.length} of ${ps.length}` : 'Nobody yet';
-    return `<details class="tr-r${who.length ? '' : ' tr-none'}${mine ? ' tr-mine' : ''}"><summary><span class="tr-i${who.length ? ' on' : ''}" aria-hidden="true">${aIcon(a[3])}</span><span class="tr-n"><b>${esc(a[1])}</b><small>${esc(a[2])}${st ? ` · unlocks the ${esc(st)} card style` : ''}</small></span><span class="tr-w">${who.slice(0, 5).map(x => trFace(x.p)).join('')}${who.length > 5 ? `<i>+${who.length - 5}</i>` : ''}</span><span class="tr-c${who.length === 1 ? ' one' : ''}">${rare}</span></summary>
-<div class="tr-d">${who.length ? who.map(x => `<a href="${playerHref(x.p)}"><span class="tr-f">${IMAGES[x.p] ? `<img src="${IMAGES[x.p].sm}" alt="" loading="lazy" decoding="async">` : esc(x.p[0])}</span><b>${esc(x.p)}</b><small>${esc(x.m.when || '')}</small></a>`).join('') : '<p>Nobody has this one yet. First to do it gets it.</p>'}</div></details>`; }).join('')}</div></section>`;
+    return `<details class="tr-r${who.length ? '' : ' tr-none'}${mine ? ' tr-mine' : ''}"><summary><span class="tr-i${who.length ? ' on' : ''}" aria-hidden="true">${aIcon(a[3])}</span><span class="tr-n"><b>${esc(a[1])}</b><small>${esc(a[2])}${st ? ` · unlocks the ${esc(st)} card style` : ''}</small>${!L.full && TR_STATS.includes(a[0]) ? '<small class="tr-soon">Needs board stats: counts from Season 2</small>' : ''}</span><span class="tr-w">${who.slice(0, 5).map(x => trFace(x.p)).join('')}${who.length > 5 ? `<i>+${who.length - 5}</i>` : ''}</span><span class="tr-c${who.length === 1 ? ' one' : ''}">${rare}</span></summary>
+<div class="tr-d">${who.length ? who.map(x => `<span class="tr-dp"><a href="${playerHref(x.p)}"><span class="tr-f">${IMAGES[x.p] ? `<img src="${IMAGES[x.p].sm}" alt="" loading="lazy" decoding="async">` : esc(x.p[0])}</span><b>${esc(x.p)}</b></a>${whenHref(x.m.when) ? `<a class="tr-wk" href="${whenHref(x.m.when)}">${esc(x.m.when)} →</a>` : `<small>${esc(x.m.when || '')}</small>`}</span>`).join('') : '<p>Nobody has this one yet. First to do it gets it.</p>'}</div></details>`; }).join('')}</div></section>`;
 }
 
 function medalStrip(p) {
@@ -39,7 +41,7 @@ function medalStrip(p) {
   const near = a.filter(x => !x.got).map(x => ({ x, pr: trProg(p, x) })).filter(o => o.pr && o.pr[0] > 0 && o.pr[0] < o.pr[1]).sort((u, v) => v.pr[0] / v.pr[1] - u.pr[0] / u.pr[1]).slice(0, 4);
   const fmt = o => /^(ton|ton40|max|fifty|bigco)$/.test(o.x.id) ? `best ${o.pr[0]}, needs ${o.pr[1]}` : `${o.pr[0]} of ${o.pr[1]}`;
   return `<div class="pp-sec tp"><div class="pp-l">Trophies <span>${got.length} of ${ACH.length} · all seasons<a href="#archive" data-rv-trophy>Trophy room →</a></span></div>
-<div class="tp-won">${got.length ? got.map(x => `<button class="tp-chip" data-ach="${esc(x.name)}|${esc(x.desc)}|1|${esc(p)}|${esc(x.when)}"><span class="tr-i on" aria-hidden="true">${aIcon(x.icon)}</span>${esc(x.name)}</button>`).join('') : '<span class="tp-none">None yet</span>'}</div>
+<div class="tp-won">${got.length ? got.map(x => { const h = whenHref(x.when), wk = (/Week \d+/.exec(x.when || '') || [''])[0]; return h ? `<a class="tp-chip" href="${h}" title="${esc(x.desc)}"><span class="tr-i on" aria-hidden="true">${aIcon(x.icon)}</span>${esc(x.name)}<em>${esc(wk)}</em></a>` : `<button class="tp-chip" data-ach="${esc(x.name)}|${esc(x.desc)}|1|${esc(p)}|${esc(x.when)}"><span class="tr-i on" aria-hidden="true">${aIcon(x.icon)}</span>${esc(x.name)}</button>`; }).join('') : '<span class="tp-none">None yet</span>'}</div>
 ${near.length ? `<div class="tp-l2">Nearly there</div><div class="tp-near">${near.map(o => { const st = trStyle(o.x.id), pc = Math.round(o.pr[0] / o.pr[1] * 100);
   return `<div class="tp-bar"><div><b>${esc(o.x.name)}${st ? ` <em>+ ${esc(st)} card style</em>` : ''}</b><span>${fmt(o)}</span></div><i role="progressbar" aria-label="${esc(o.x.name)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><u style="width:${pc}%"></u></i></div>`; }).join('')}</div>` : ''}</div>`;
 }
@@ -77,3 +79,6 @@ function slabLogo(u) { u = u || (typeof L.logo === 'string' ? L.logo : ''); retu
 /* has this player ever played a week (any season)? The Deck leaves out people who never have */
 function everPlayed(p) { const H = Object.assign({}, HISTORY || {}, L.history || {}); return L.nights.some(n => n.r.some(r => r.p === p)) || Object.values(H).some(h => (h.nights || []).some(n => (n.r || []).some(r => r.p === p))); }
 
+
+/* "S1 · Week 24" (when a trophy was won) -> that week's page */
+function whenHref(w) { const m = /S(\d+) · Week (\d+)/.exec(w || ''); return m ? wkHash(+m[2], +m[1]) : ''; }
