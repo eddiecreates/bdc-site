@@ -56,12 +56,41 @@ async function drawMyCard(p) {
   x.fillStyle = MUTED; x.font = '700 30px "Barlow Condensed"'; x.textAlign = 'center'; x.fillText('BADDARTS.CLUB', W / 2, by + 50);
   return c;
 }
+/* Share my card opens a preview: your real card (style, foil, stickers) in the story layout. Share or Save photographs
+   exactly that with modern-screenshot (assets/vendor, loaded only when needed). If that fails, the plain drawn version is used. */
+function msLoad() { return window.modernScreenshot ? Promise.resolve(window.modernScreenshot) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/vendor/modern-screenshot.js'; s.onload = () => ok(window.modernScreenshot); s.onerror = no; document.head.appendChild(s); }); }
+function shareStoryHTML(p) {
+  const d = myCardStats(p), real = !!(ST && ST[p]);
+  return `<div class="shs" id="shs"><i class="shs-strip"></i><div class="shs-k">${esc(String(d.label).toUpperCase())} · ${d.week}</div>
+<div class="shs-card">${real ? cardHTML(cardOf(p), 620, { nowear: 1 }) : `<div class="gh-card" style="width:620px;height:868px;font-size:29.5px">${posterHTML(p).replace('class="ghc"', 'class="ghc ghc-soon"').replace('Player missing', esc(d.label))}</div>`}</div>
+<div class="shs-g">${d.stats.map(st => `<div><small>${esc(st[0])}</small><b>${esc(st[1])}</b></div>`).join('')}</div>
+<div class="shs-m"><span class="shs-bad">BAD</span><span>DARTS CLUB</span><small>BADDARTS.CLUB</small></div></div>`;
+}
 async function shareMyCard(p) {
-  toast('Making your card…', 2000);
-  try {
-    const c = await drawMyCard(p), blob = await new Promise(r => c.toBlob(r, 'image/png')), name = `bad-darts-${p.toLowerCase()}.png`;
-    const file = blob && new File([blob], name, { type: 'image/png' });
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `My Bad Darts Club card https://baddarts.club/${playerHref(p)}` }); } catch (e) {} return; }
-    if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Card saved. Post it to your story.', 3500); }
-  } catch (e) { toast('Couldn’t make the image this time. Try again.', 4000); }
+  document.getElementById('shp')?.remove();
+  const o = document.createElement('div'); o.id = 'shp'; o.className = 'shp'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Share my card');
+  const canShare = !!(navigator.canShare && navigator.share);
+  o.innerHTML = `<div class="shp-fit">${shareStoryHTML(p)}</div><div class="shp-bar"><button type="button" class="btn shp-x">Close</button>${canShare ? '<button type="button" class="btn me-go shp-go" data-act="share">Share</button>' : ''}<button type="button" class="btn ${canShare ? '' : 'me-go '}shp-go" data-act="save">Save image</button></div><p class="shp-msg" aria-live="polite"></p>`;
+  document.body.appendChild(o); document.body.classList.add('shp-on');
+  const fit = () => { const f = o.querySelector('.shp-fit'), k = Math.min((innerWidth - 32) / 1080, (innerHeight - 130) / 1920); f.style.setProperty('--k', k.toFixed(4)); f.style.width = Math.round(1080 * k) + 'px'; f.style.height = Math.round(1920 * k) + 'px'; };
+  fit(); addEventListener('resize', fit);
+  const close = () => { o.remove(); document.body.classList.remove('shp-on'); removeEventListener('resize', fit); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', key);
+  o.querySelector('.shp-x').onclick = close; o.addEventListener('click', e => { if (e.target === o) close(); });
+  const msg = o.querySelector('.shp-msg'), name = `bad-darts-${p.toLowerCase()}.png`;
+  o.querySelectorAll('.shp-go').forEach(b => b.onclick = async () => {
+    o.querySelectorAll('.shp-go').forEach(x => x.disabled = true); msg.textContent = 'Making your image…';
+    let blob = null;
+    try { const ms = await msLoad(), node = o.querySelector('#shs'); node.classList.add('shs-snap'); await document.fonts.ready;
+      blob = await ms.domToBlob(node, { width: 1080, height: 1920, scale: 1, backgroundColor: '#0E1014', style: { transform: 'none' }, timeout: 15000 }); node.classList.remove('shs-snap');
+    } catch (e) { blob = null; }
+    if (!blob) { try { const c = await drawMyCard(p); blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) {} }
+    o.querySelectorAll('.shp-go').forEach(x => x.disabled = false);
+    if (!blob) { msg.textContent = 'Couldn’t make the image this time. Try again.'; return; }
+    const file = new File([blob], name, { type: 'image/png' });
+    if (b.dataset.act === 'share' && navigator.canShare && navigator.canShare({ files: [file] })) { msg.textContent = ''; try { await navigator.share({ files: [file], text: `My Bad Darts Club card https://baddarts.club/${playerHref(p)}` }); } catch (e) {} return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    msg.textContent = 'Saved. Post it to your story.';
+  });
+  o.querySelector('.shp-go').focus();
 }
