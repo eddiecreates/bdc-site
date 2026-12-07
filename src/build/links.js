@@ -27,3 +27,15 @@ function pastWeek() {
 <div class="pw-l">${rows.map(r => `<a class="pw-r" href="${playerHref(r.p)}"><span class="wr-mini" style="width:38px;height:54px;flex:none">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}</span><span class="pw-n"><b>${esc(r.p)}</b><em>${r.f <= 3 ? meOrd(r.f) : 'Played'}</em>${r.vd ? `<p>${esc(r.vd)}</p>` : ''}</span><b class="pw-p">+${r.tot}</b></a>`).join('')}</div>
 <div class="pw-nav">${nav(ns[i - 1], '← Week ' + (ns[i - 1] || {}).n)}${nav(ns[i + 1], 'Week ' + (ns[i + 1] || {}).n + ' →')}</div></section>`;
 }
+
+/* Season switch (owner, 7 Dec): once a season's last week is in and the next season has no weeks yet, Home shows the
+   finished season (final table, review, Wrapped) until the 1st of the month the next season starts, then the countdown. */
+function bdcNow() { return window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(); }
+function preseasonTime() { const st = startDate(L.start); return !!st && bdcNow() >= new Date(st.getFullYear(), st.getMonth(), 1); }
+/* the season that finished last, also once the countdown to the next one is showing (for your summary and Wrapped) */
+function lastSeasonF() {
+  const F = typeof finishedSeason === 'function' ? finishedSeason() : null; if (F) return F;
+  const H = Object.assign({}, HISTORY || {}, L.history || {}), no = a => +((H[a.season] || {}).seasonNo || 0);
+  const a = (L.archive || []).filter(x => x.champion && H[x.season] && H[x.season].table).sort((x, y) => no(y) - no(x))[0]; if (!a) return null;
+  const h = H[a.season]; return { key: a.season, no: h.seasonNo || 1, table: h.table, nights: h.nights || [], verdicts: a.verdicts || {}, champion: a.champion, cur: false };
+}

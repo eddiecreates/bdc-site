@@ -1,7 +1,7 @@
 /* ---------- Season Wrapped (owner list item 21, full roast, shareable) ----------
    #wrapped/NAME opens a story for that player over the current page. Shown on the finished-season Home and on
    player pages once the last week is in. */
-function wrappedData(p) {
+function wrappedData0(p) {
   const NW = L.nights.length, rs = L.nights.map(n => ({ n, r: n.r.find(x => x.p === p) })), mine = rs.filter(x => x.r);
   if (!mine.length) return null;
   const tab = tableAt(NW), pos = tab.findIndex(t => t.name === p) + 1, me = tab.find(t => t.name === p) || { pts: 0 };
@@ -11,14 +11,14 @@ function wrappedData(p) {
   const nem = hl.filter(x => x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w) || b.l - a.l)[0], own = hl.filter(x => x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w)[0];
   const pw = PWR[p] || null, hs = pw ? pw.h.slice(-(mine.length + 1)) : [], jumps = hs.slice(1).map((v, i) => v - hs[i]), bigJump = jumps.length ? Math.max(...jumps) : 0;
   let run = 0, streak = 0; rs.forEach(x => { if (x.r) { run++; streak = Math.max(streak, run); } else run = 0; });
-  const fin = (finishedSeason() || {}), V = Object.assign({}, fin.verdicts || {}, L.verdicts || {});
+  const fin = (window.__wrapPrev || finishedSeason() || {}), V = Object.assign({}, fin.verdicts || {}, L.verdicts || {});
   const lastVd = mine.slice().reverse().find(x => x.r.vd);
   return { p, NW, pos, of: tab.length, pts: me.pts, played: mine.length, wins: mine.filter(x => x.r.f === 1).length, pod: mine.filter(x => x.r.f <= 3).length, best, nem, own, pw, bigJump, streak,
     verdict: V[p] || (lastVd ? lastVd.r.vd : ''), nick: (L.nicks || {})[p] || '' };
 }
 const ordw = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 function wrappedSlides(d) {
-  const S = String(L.season || SEASON), pct = Math.round(d.played / Math.max(1, d.NW) * 100), img = IMAGES[d.p] && IMAGES[d.p].img;
+  const S = String(d.season || L.season || SEASON), pct = Math.round(d.played / Math.max(1, d.NW) * 100), img = IMAGES[d.p] && IMAGES[d.p].img;
   const turn = pct >= 90 ? 'Basically lives at the oche.' : pct >= 70 ? 'Reliable. Like a cold pint.' : pct >= 45 ? 'Part-timer, full-time excuses.' : 'Rarer than a nine-darter.';
   const posLine = d.pos === 1 ? 'Champion. Unbearable from here on.' : d.pos <= 3 ? 'On the podium. Not the top of it.' : d.pos === d.of ? 'Dead last. Someone had to be.' : d.pos <= Math.ceil(d.of / 2) ? 'Respectable. Forgettable, but respectable.' : 'Somewhere in the bottom half, quietly.';
   return [
@@ -55,7 +55,7 @@ async function drawWrapped(p) {
   x.fillStyle = '#0E1014'; x.fillRect(0, 0, CW, CH); x.fillStyle = ACC; x.fillRect(0, 0, CW, 14);
   x.save(); x.translate(80, 150); x.rotate(-.06); x.fillStyle = '#E3262F'; wkRound(x, 0, -60, 158, 74, 12); x.fill(); x.fillStyle = '#fff'; x.font = '900 italic 58px Kanit'; x.fillText('BAD', 16, -8); x.restore();
   x.fillStyle = '#E9ECF1'; x.font = '900 italic 58px Kanit'; x.fillText('DARTS CLUB', 255, 142);
-  x.fillStyle = ACC; x.font = '800 44px "Barlow Condensed"'; x.fillText(`${String(L.season || SEASON).toUpperCase()} WRAPPED`, 80, 222);
+  x.fillStyle = ACC; x.font = '800 44px "Barlow Condensed"'; x.fillText(`${String(d.season || L.season || SEASON).toUpperCase()} WRAPPED`, 80, 222);
   const cx = 80, cy = 270, cw = 920, ch = 700; x.fillStyle = '#F1EDE4'; wkRound(x, cx, cy, cw, ch, 44); x.fill(); x.save(); wkRound(x, cx + 26, cy + 26, cw - 52, ch - 52, 28); x.clip(); x.fillStyle = '#1b1f27'; x.fillRect(cx, cy, cw, ch);
   if (pic) { const s = Math.max((cw - 52) / pic.width, (ch - 52) / pic.height), dw = pic.width * s, dh = pic.height * s; x.drawImage(pic, cx + 26 + (cw - 52 - dw) / 2, cy + 26 + (ch - 52 - dh) * .25, dw, dh); }
   const g = x.createLinearGradient(0, cy + ch * .45, 0, cy + ch); g.addColorStop(0, 'rgba(10,12,16,0)'); g.addColorStop(1, 'rgba(10,12,16,.95)'); x.fillStyle = g; x.fillRect(cx, cy, cw, ch); x.restore();
@@ -70,7 +70,7 @@ async function drawWrapped(p) {
 async function shareWrapped(p, btn) {
   if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Making it…'; }
   try { const c = await drawWrapped(p); if (!c) return; const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], `${p}-wrapped.png`, { type: 'image/png' }), url = `https://baddarts.club/#wrapped/${encodeURIComponent(p)}`;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `My ${L.season || SEASON}, wrapped ${url}` }); } catch (e) {} return; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `My ${(wrappedData(p) || {}).season || L.season || SEASON}, wrapped ${url}` }); } catch (e) {} return; }
     if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${p}-wrapped.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     toast('Image saved. Post it before you change your mind.', 4000);
   } catch (e) { toast('Couldn’t make the image this time. Try again.', 4000); } finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
@@ -82,3 +82,12 @@ function wrappedPicker() {
 const seasonDone = () => N > 0 && N >= (L.total || 99);
 document.addEventListener('click', e => { const b = e.target.closest('[data-wrap-share]'); if (b) { e.preventDefault(); shareWrapped(b.dataset.wrapShare, b); } });
 window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
+
+/* between seasons (the new season has no weeks yet) Wrapped shows the season that just finished (owner, 7 Dec) */
+function wrappedData(p) {
+  if (L.nights.length) return wrappedData0(p);
+  const F = typeof lastSeasonF === 'function' ? lastSeasonF() : null;
+  if (!F || !F.nights || !F.nights.length) return null;
+  const keep = L.nights; L.nights = F.nights; window.__wrapPrev = F;
+  try { const d = wrappedData0(p); if (d) d.season = /GGPWDC/.test(F.key || '') ? 'GGPWDC' : F.key; return d; } finally { L.nights = keep; window.__wrapPrev = null; }
+}
