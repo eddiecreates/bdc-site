@@ -44,7 +44,7 @@ function lifetimeMedals() {
       Object.keys(att).forEach(q => { if (!n.r.some(x => x.p === q)) att[q] = 0; });
     });
   });
-  if (typeof BDC_MANUAL_TROPHIES !== 'undefined') BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p); if (!s.got[m.id]) s.got[m.id] = m.when; });
+  BDC_MANUAL_TROPHIES.forEach(m => { const s = gp(m.p), ids = m.id === 'max' ? ['max', 'ton40', 'ton'] : m.id === 'ton40' ? ['ton40', 'ton'] : [m.id]; ids.forEach(id => { if (!s.got[id]) s.got[id] = m.when; }); });   // a 180 is also a 140+ and a 100+
   Object.keys(st).forEach(p => { const s = st[p], pr = { double: `Best run so far: ${s.best}`, hat: `Best run so far: ${s.best}`, podium: `${s.pods} of 5`, main: `${s.mw} of 3`, side: `${s.sw} of 3`, jack: `${['Follow the leader', 'Halve it', 'Killer'].filter(x => s.sides.has(x)).length} of 3 side games`, ice: `${s.tw} of 3`, ton: `Best visit so far: ${s.bv}`, ton40: `Best visit so far: ${s.bv}`, max: `Best visit so far: ${s.bv}`, topsc: `${s.tops} of 3`, fifty: `Best average so far: ${s.ba}`, bigco: `Best checkout so far: ${s.bc || 0}`, iron5: `Best run so far: ${s.iron || 0} weeks`, iron10: `Best run so far: ${s.iron || 0} weeks`, iron15: `Best run so far: ${s.iron || 0} weeks` };
     out[p] = ACH.map(a => ({ id: a[0], name: a[1], desc: a[2], icon: a[3], got: !!s.got[a[0]], when: s.got[a[0]] || '', prog: pr[a[0]] || '' })); });
   return (MEDALS = out);
@@ -84,7 +84,7 @@ function careerPanel(p) {
   const bestFin = rows.filter(r => !r.live).sort((a, b) => a.pos - b.pos)[0];
   const tiles = [['Seasons', rows.length, ''], ['Titles', titles, titles ? '' : 'Not yet'], ['Total points', tot('pts'), ''], ['Weeks played', tot('played'), ''], ['Weeks won', tot('wins'), ''], ['Podiums', tot('pod'), ''], ['Best week', bw ? bw.v + ' pts' : '—', bw ? `S${bw.s} · week ${bw.n}` : ''], ['Best finish', bestFin ? ordn(bestFin.pos) : '—', bestFin ? bestFin.name : 'Season in progress']];
   return `<div class="ppanel cpanel"><div><div class="cp-n">${esc(p)}</div><div class="cp-k">${esc((L.nicks || {})[p] || '')}${(L.nicks || {})[p] ? ' · ' : ''}Career</div></div>
-<div class="cr-tiles cp-tiles">${tiles.map(t => `<div><small>${t[0]}</small><b>${t[1]}</b><span>${esc(t[2])}</span></div>`).join('')}</div>
+<div class="cr-tiles cp-tiles">${tiles.map(t => `<div><small>${t[0]}</small><b>${t[1]}</b>${t[0] === 'Best week' && bw ? `<a class="wk-go" href="${wkHash(bw.n, bw.s)}">${esc(t[2])} →</a>` : `<span>${esc(t[2])}</span>`}</div>`).join('')}</div>
 ${pwrSec(p)}
 ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">Season by season</div><div class="cp-scroll"><table class="cr-t"><thead><tr><th>Season</th><th class="r">Finish</th><th class="r">Pts</th><th class="r">Won</th><th class="r">Played</th><th class="r cp-hm">Per wk</th></tr></thead><tbody>${rows.map(r => `<tr><td><span class="sw" style="background:${(Object.values(H).find(h => (h.seasonNo || 1) === r.no) || {}).acc || 'var(--acc)'}"></span>${esc(r.name)}${r.live ? ' <span class="mv nw" style="margin-left:6px">LIVE</span>' : ''}</td><td class="r">${ordn(r.pos)}${r.pos === 1 && !r.live ? ' <span style="color:#E8C35A">★</span>' : ''}</td><td class="r">${r.pts}</td><td class="r">${r.wins}</td><td class="r">${r.played}/${r.weeks}</td><td class="r cp-hm">${(r.pts / Math.max(1, r.played)).toFixed(2)}</td></tr>`).join('')}</tbody></table></div></div>
@@ -181,18 +181,18 @@ function finishedSeason() {
   if (N && L.champion && ST[L.champion] && N >= (L.total || N)) { const c = ST[L.champion];
     return { key: SEASON, cur: true, champion: L.champion, year: L.year, no: L.seasonNo || 1, acc: L.acc || '', logo: typeof L.logo === 'string' ? L.logo : '', pts: c.pts, nick: L.nicks[L.champion],
       table: standings.map(s => ({ name: s.name, pts: s.pts, played: s.played, wins: s.wins, best: ST[s.name].bestNight, ppn: +ST[s.name].ppn })), records: seasonRecs(),
-      weeks: L.nights.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), nights: L.nights, line: '' }; }
+      weeks: L.nights.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), nights: L.nights, line: '', moment: L.moment || '' }; }
   if (!N && !preseasonTime()) { const a = (L.archive || []).slice().sort((x, y) => (+y.year || 0) - (+x.year || 0)).find(x => x.champion && H[x.season] && H[x.season].table); if (!a) return null; const h = H[a.season];
-    return { review: a.review, verdicts: a.verdicts, key: a.season, cur: false, champion: a.champion, year: a.year, no: h.seasonNo || 1, acc: h.acc || '', logo: a.logo, pts: a.pts, nick: a.nick, table: h.table, records: h.records || [], weeks: h.weeks || [], nights: h.nights || [], line: (a.line || '').replace(/\s*\(Simulated\)/, '') }; }
+    return { review: a.review, verdicts: a.verdicts, key: a.season, cur: false, champion: a.champion, year: a.year, no: h.seasonNo || 1, acc: h.acc || '', logo: a.logo, pts: a.pts, nick: a.nick, table: h.table, records: h.records || [], weeks: h.weeks || [], nights: h.nights || [], line: (a.line || '').replace(/\s*\(Simulated\)/, ''), moment: a.moment || '' }; }
   return null;
 }
 function startDate(s) { const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s || ''); if (!m) return null; const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3; return mo < 0 ? null : new Date(+m[3], mo, +m[1]); }
 function seasonReview(a, order) {
   const paras = String(a.review || '').split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean), V = a.verdicts || {};
   const names = (order && order.length ? order.filter(n => V[n]) : []).concat(Object.keys(V).filter(n => !(order || []).includes(n)));
-  if (!paras.length && !names.length) return '';
+  if (!paras.length && !names.length && !a.moment) return '';
   const th = p => `<span class="wr-mini" style="width:34px;height:48px;flex:none">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(p[0])}</span>`}</span>`;
-  return `<section class="fn-sec rv"><h2 class="pg-t wk-t">Season review</h2>${paras.length ? `<div class="rv-t">${paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}${names.length ? `<div class="rv-v">${names.map(n => `<div class="rv-c">${th(n)}<div><b>${esc(n)}</b><p>${esc(V[n])}</p></div></div>`).join('')}</div>` : ''}</section>`;
+  return `<section class="fn-sec rv"><h2 class="pg-t wk-t">Season review</h2>${a.moment ? `<div class="rv-mo"><small>Signature moment</small><p>${esc(a.moment)}</p></div>` : ''}${paras.length ? `<div class="rv-t">${paras.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}${names.length ? `<div class="rv-v">${names.map(n => `<div class="rv-c">${th(n)}<div><b>${esc(n)}</b><p>${esc(V[n])}</p></div></div>`).join('')}</div>` : ''}</section>`;
 }
 function finishedHome(F) {
   const tb = F.table || [], ch = tb.find(x => x.name === F.champion) || tb[0] || {}, second = tb.find(x => x.name !== F.champion) || null, margin = second ? (ch.pts - second.pts) : 0;

@@ -2,9 +2,13 @@
 const P = []; L.nights.forEach(n => n.r.forEach(r => { if (P.indexOf(r.p) < 0) P.push(r.p); }));
 const N = L.nights.length, last = L.nights[N - 1] || { n: 0, r: [], games: [], head: '' };
 const tableAt = k => { const t = {}; L.nights.slice(0, k).forEach(n => n.r.forEach(r => { const x = t[r.p] || (t[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, bonus: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.bonus += (r.tv || 0) + (r.fp || 0); })); return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played || (window.__pwrAt ? window.__pwrAt(k, b.name) - window.__pwrAt(k, a.name) : 0)); };
+/* Hand-awarded trophies: things that happened but never made the sheet (owner says, we add a line). A Maximum also counts as
+   a Ton-forty and a Ton up, and as a 180 in that season's tally. */
+const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', season: 'GGPWDC', when: 'GGPWDC · witnessed, not logged' }];
 const ST = {};
 P.forEach(p => { const rs = []; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (r) rs.push(Object.assign({ n: n.n }, r)); }); const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
   ST[p] = { name: p, nick: (L.nicks[p] || '[NICKNAME]').toUpperCase(), rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (() => { const a = rs.filter(r => r.avg != null); return (a.length ? a.reduce((x, r) => x + r.avg, 0) / a.length : 0).toFixed(1); })(), t180: sum('t180'), ton: sum('ton'), best: Math.max(...rs.map(r => r.v || 0)), co: Math.max(...rs.map(r => r.co || 0)), first: rs[0].n, ppn: (sum('tot') / rs.length).toFixed(2), bestNight: Math.max(...rs.map(r => r.tot)) }; });
+BDC_MANUAL_TROPHIES.forEach(m => { if (m.id === 'max' && m.season === L.season && ST[m.p]) ST[m.p].t180 = (ST[m.p].t180 || 0) + 1; });   // a hand-awarded 180 counts in this season's tally
 let SHINY = (() => { const q = new URLSearchParams(location.search).get('shiny'); if (q !== null) return P.find(p => p.toLowerCase() === q.toLowerCase()) || P[Math.floor(Math.random() * P.length)]; return P.length && Math.random() < 1 / 100 ? P[Math.floor(Math.random() * P.length)] : null; })();
 const standings = tableAt(N).map((s, i) => Object.assign({ rank: i + 1 }, s));
 standings.forEach(s => { const o = standings.filter(x => x.name !== s.name).sort((a, b) => Math.abs(a.pts - s.pts) - Math.abs(b.pts - s.pts))[0]; ST[s.name].rival = o ? o.name : '—'; ST[s.name].rank = s.rank; });
@@ -82,7 +86,8 @@ function pwrTable() { if (!N || typeof PWR_WEEKS === 'undefined') return '';
   const all = standings.map(s => s.name), now = p => PWR[p] ? PWR[p].r : 1000, was = p => N > 1 ? at(N - 2, p) : 1000;
   const ps = all.filter(p => got(p) >= need), out = all.filter(p => got(p) < need).sort((a, b) => now(b) - now(a));
   const rk = ps.slice().sort((a, b) => now(b) - now(a)), rkPrev = all.filter(p => N > 1 && gotP(p) >= needP).sort((a, b) => was(b) - was(a));
-  const rows = rk.map((p, i) => { const d = now(p) - was(p), pi = rkPrev.indexOf(p), mv = N > 1 && pi > -1 ? pi - i : 0, x = PWR[p];
+  const raw = (k, p) => { const o = k < 0 ? (PWR_WEEKS.pre || {}) : (PWR_WEEKS[k] || {}); return o[key(p)] == null ? 1000 : o[key(p)]; };
+  const rows = rk.map((p, i) => { const d = N > 1 ? Math.round(raw(N - 1, p) - raw(N - 2, p)) : 0, pi = rkPrev.indexOf(p), mv = N > 1 && pi > -1 ? pi - i : 0, x = PWR[p];
     const ser = PWR_WEEKS.slice(0, N).map((_, k) => at(k, p)), mx = Math.max(...ser), mn = Math.min(...ser), sp = Math.max(8, mx - mn);
     const line = ser.map((v, k) => `${(k * 60 / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + (mx - v) / sp * 18 + (sp - (mx - mn)) / sp * 9).toFixed(1)}`).join(' ');
     return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
@@ -90,6 +95,6 @@ function pwrTable() { if (!N || typeof PWR_WEEKS === 'undefined') return '';
 <svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
 <span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
   const outRows = out.map((p, i) => { const k = need - got(p); return `<div class="pwr pwr-out" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, not ranked, needs ${k} more week${k > 1 ? 's' : ''}" style="--d:${120 + (rk.length + i) * 45}ms"><span class="p">–</span><span class="n">${esc(p)}</span><span class="pwo">Needs ${k} more week${k > 1 ? 's' : ''}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`; }).join('');
-  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now · ${need} of the last ${win} weeks to qualify</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
+  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now · ranked among players with ${need} of the last ${win} weeks</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
 <div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`; }
-const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)}${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';
+const pwrTxt = x => x ? `${x.r} · ${ordn(x.rank)} all-time${x.d ? ` (${x.d > 0 ? '+' : '−'}${Math.abs(x.d)})` : ''}` : '—';

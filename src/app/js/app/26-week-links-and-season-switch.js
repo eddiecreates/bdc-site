@@ -55,3 +55,19 @@ function cdTick() {
 }
 setInterval(cdTick, 1000);
 
+
+/* "Next Friday" line under the Home hero (owner, 7 Dec): the date, 1pm, and one thing at stake, worked out from the table */
+function nextFriday() {
+  if (!N || !L.total || N >= L.total) return '';
+  const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
+  const when = base ? new Date(base.getTime() + 7 * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm' : 'Friday, 1pm';
+  const R = L.total - N, P = L.points || [], M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0);   // the most one player can gain on another in a week
+  const [a, b, c] = standings, wk = n => n === 1 ? 'Friday' : `${n} Fridays`, g = a && b ? a.pts - b.pts : 0;
+  let stake = '';
+  if (a && b) {
+    if (g === 0) stake = `${a.name} and ${b.name} are level on ${a.pts} at the top with ${wk(R)} to go.`;
+    else if (g + 1 <= R * M) stake = R <= 4 ? `${b.name} needs to outscore ${a.name} by ${g + 1} over the last ${R === 1 ? 'Friday' : wk(R)} to win outright.` : `${a.name} leads ${b.name} by ${g} with ${wk(R)} left.`;
+    else if (c) stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
+  }
+  return `<div class="nxf"><b>Next Friday</b><span>Week ${N + 1} · ${esc(when)}</span>${stake ? `<p>${esc(stake)}</p>` : ''}</div>`;
+}

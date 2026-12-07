@@ -4,8 +4,8 @@ let TKH = '';
   b.innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 61) % 100}%;top:${(i * 37) % 90}%;width:${30 + (i * 13) % 70}px;height:${30 + (i * 13) % 70}px;animation-delay:-${i * 1.7}s"></i>`).join('');
   document.body.prepend(b);
 })();
-function ticker() {
-  if (!N) { const t = document.getElementById('tkr'); if (t) t.remove(); return; }
+function ticker(key) {
+  if (!N || key !== 'home') { const t = document.getElementById('tkr'); if (t) t.remove(); TKH = ''; document.body.classList.remove('has-tkr'); return; }   // Home only (owner, 7 Dec)
   const top = standings.slice(0, 5), wk = last.r.slice().sort((a, b) => a.f - b.f);
   const items = [`<span><b>Week ${last.n}</b>${esc(last.head)}</span>`,
     `<span><b>Table</b>${top.map((s, i) => `${i + 1}. ${esc(s.name)} ${s.pts}`).join('<span class="sep">/</span>')}</span>`,
@@ -15,7 +15,11 @@ function ticker() {
   const html = items.filter(Boolean).join('');
   let t = document.getElementById('tkr');
   if (!t) { t = document.createElement('div'); t.className = 'tkr'; t.id = 'tkr'; t.setAttribute('role', 'marquee'); t.setAttribute('aria-label', 'Latest');
-    t.innerHTML = '<span class="tkr-l"><i></i>LATEST</span><div class="tkr-v"><div class="tkr-run"></div></div>'; document.body.appendChild(t); }
+    t.innerHTML = '<span class="tkr-l"><i></i>LATEST</span><div class="tkr-v"><div class="tkr-run"></div></div><button type="button" class="tkr-p" aria-label="Pause the ticker" aria-pressed="false"></button>'; document.body.appendChild(t);
+    const pb = t.querySelector('.tkr-p'), setP = on => { t.classList.toggle('paused', on); pb.setAttribute('aria-pressed', String(on)); pb.setAttribute('aria-label', on ? 'Play the ticker' : 'Pause the ticker'); };
+    let was = false; try { was = localStorage.getItem('bdc_tkr_paused') === '1'; } catch (e) {} setP(was);
+    pb.onclick = () => { const on = !t.classList.contains('paused'); setP(on); try { localStorage.setItem('bdc_tkr_paused', on ? '1' : '0'); } catch (e) {} }; }
+  document.body.classList.add('has-tkr');
   if (TKH !== html) { TKH = html; const r = t.querySelector('.tkr-run'); r.innerHTML = html + html + html + html; r.style.setProperty('--dur', Math.max(100, Math.round(html.replace(/<[^>]+>/g, '').length / 4)) + 's'); }
 }
 function hdMeasure() { const h = document.querySelector('header'); if (!h || document.body.classList.contains('mini')) return; document.documentElement.style.setProperty('--hdh', h.offsetHeight + 'px'); }
@@ -28,7 +32,7 @@ function fold() { const p = document.querySelector('#app .hero-x>p'); if (!p || 
   b.onclick = () => { const c = p.classList.toggle('rc'); b.classList.toggle('open', !c); b.textContent = c ? 'Full report' : 'Less'; b.setAttribute('aria-expanded', String(!c)); }; p.after(b); }
 let PK = null;
 function afterRender(key) {
-  ticker(); if (key === 'home') fold(); document.body.classList.remove('mini'); hdMeasure(); requestAnimationFrame(hdMeasure);
+  ticker(key); if (key === 'home') fold(); document.body.classList.remove('mini'); hdMeasure(); requestAnimationFrame(hdMeasure);
   let seen = []; try { seen = JSON.parse(sessionStorage.getItem('bdc_seen_pages') || '[]'); } catch (e) {}
   const fresh = PK !== key && seen.indexOf(key) < 0; document.body.classList.toggle('calm', !fresh);
   if (fresh) { seen.push(key); try { sessionStorage.setItem('bdc_seen_pages', JSON.stringify(seen)); } catch (e) {} }

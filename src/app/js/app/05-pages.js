@@ -41,6 +41,13 @@ function sinceHTML() {
   return `<section class="slk" id="slk"><button class="slk-x" data-seen aria-label="Dismiss">×</button><div class="slk-h"><h2 class="pg-t wk-t">Since you last looked</h2><span>Week ${o.n} → week ${last.n}</span></div><div class="slk-g">${items.join('')}</div></section>`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-seen]')) return; seenSave(); const b = document.getElementById('slk'); if (b) { b.style.transition = 'opacity .3s,transform .3s'; b.style.opacity = 0; b.style.transform = 'translateY(-8px)'; setTimeout(() => b.remove(), 300); } });
+/* "+2: 1 attendance + 1 top visit": shown when a bonus point is part of the total (owner, 7 Dec) */
+function ptsWhy(r) {
+  if (!r.tv && !r.fp) return '';
+  const place = r.tot - (r.tv || 0) - (r.fp || 0), bits = [`${place} ${r.f === 1 ? 'for 1st' : r.f === 2 ? 'for 2nd' : r.f === 3 ? 'for 3rd' : 'attendance'}`];
+  if (r.tv) bits.push(`${r.tv} top visit`); if (r.fp) bits.push(`${r.fp} flair`);
+  return `<small class="wr-why">+${r.tot}: ${bits.join(' + ')}</small>`;
+}
 function weekBox(n, isLast, title) {
   const rows = n.r.slice().sort((a, b) => a.f - b.f).map((r, i) => {
     const st = isLast ? stickersFor(r.p).filter(x => ['holo', 'champ', 'flame', 'paper'].indexOf(x.kind) < 0 || x.label === 'FLAIR' || /^180/.test(x.label)) : [];
@@ -48,7 +55,7 @@ function weekBox(n, isLast, title) {
     const rk = ST[r.p] ? ST[r.p].rank : 9, tier = rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : '';
     const img = `<button class="wr-mini wr-res ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="${esc(r.p)}: full career">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
     const sub = L.full ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${r.v}` : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
-    return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small></span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
+    return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small>${ptsWhy(r)}</span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`; }).join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || "Everyone\u2019s week"}</h2>${title ? '' : `<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>`}</div><div class="wk">${rows}</div></div>`;
 }
 function heroTitle(P, w) { w = w || last;
@@ -74,7 +81,7 @@ function home0() {
 <div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}</div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
-${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="btn hx-read" href="${wkHash(last.n)}">Read the full week</a></div>
+${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button></div>${nextFriday()}
 <div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
 </div>
 <div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(440, Math.max(264, innerWidth * .29))), { delay: 150, pop: true })}</div>
@@ -135,7 +142,7 @@ function nights() {
   return `<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:stretch">
 <div style="flex:999 1 640px;display:flex;flex-direction:column;gap:24px">${weekPicker(sel)}
 <div class="rs-top" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px">${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
-<div class="rs-ttl">${heroTitle(P, cur)}</div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}${(() => { const w = (cur.r.find(r => r.f === 1) || {}).p; return w && innerWidth > 1000 ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner` }), Math.round(Math.min(340, Math.max(250, innerWidth * .2))), { pop: true, delay: 120 })}</div>` : ''; })()}</div>
+<div class="rs-ttl">${heroTitle(P, cur)}</div><div class="rs-share"><button type="button" class="btn share-wk hx-share" data-share-week="${cur.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share this week</button></div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}${(() => { const w = (cur.r.find(r => r.f === 1) || {}).p; return w && innerWidth > 1000 ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner`, backNote: sel < N - 1 ? 'Current season stats' : '' }), Math.round(Math.min(340, Math.max(250, innerWidth * .2))), { pop: true, delay: 120 })}</div>` : ''; })()}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 </div></div><div class="wk-full"><div style="display:flex;justify-content:space-between;gap:12px"><button class="btn" id="prevw"${S.night > 0 ? '' : ' style="visibility:hidden"'}>Previous week</button><button class="btn" id="nextw"${S.night < N - 1 ? '' : ' style="visibility:hidden"'}>Next week</button></div></div>`;
 }
@@ -163,12 +170,14 @@ function compare() {
   const cw = innerWidth < 420 ? 150 : innerWidth < 761 ? 180 : innerWidth < 1100 ? 220 : 252;
   return `<div class="stack" style="gap:32px">
 <div class="tp-h"><div class="kick" style="margin:0">Tale of the tape</div><div class="tp-vs"><span>${esc(a)}</span><em>VS</em><span>${esc(b)}</span></div></div>
+${(() => { let fa = 0, fb = 0, sh = 0; L.nights.forEach(n => { const ra = n.r.find(r => r.p === a), rb = n.r.find(r => r.p === b); if (!ra || !rb) return; sh++; if (+ra.f < +rb.f) fa++; else if (+rb.f < +ra.f) fb++; });
+  return `<div class="wfin"><div class="wfin-k">Weekly finishes <span>who finished higher, in the ${sh} week${sh === 1 ? '' : 's'} both played this season</span></div><div class="wfin-s"><span>${esc(a)}</span><b class="${fa >= fb ? 'on' : ''}">${fa}</b><i>–</i><b class="${fb >= fa ? 'on' : ''}">${fb}</b><span>${esc(b)}</span></div>${sh - fa - fb ? `<div class="wfin-l">${sh - fa - fb} level</div>` : ''}</div>`; })()}
 <section class="box tp" style="padding:28px;display:flex;flex-direction:column;gap:28px">${CUT[a] ? `<img class="tp-g l" src="${IMG_BASE}players/${CUT[a]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}${CUT[b] ? `<img class="tp-g r" src="${IMG_BASE}players/${CUT[b]}-cut-hd.webp" onerror="this.onerror=null;this.src=this.src.replace('-cut-hd','-cut')" alt="">` : ''}
 <div class="riv"><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pa" aria-label="First player">${opts(a, b)}</select>${cardHTML(cardOf(a), cw, { compact: true })}</div>
 <div class="sc-big"><div class="sc-k">Stats won</div><div class="sc-b"><b class="${wa >= wb ? 'on' : ''}">${wa}</b><i>–</i><b class="${wb >= wa ? 'on' : ''}">${wb}</b></div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><select id="pb" aria-label="Second player">${opts(b, a)}</select>${cardHTML(cardOf(b), cw, { compact: true })}</div></div>
 ${(() => { const ra = PWR[a] ? PWR[a].r : 1000, rb = PWR[b] ? PWR[b].r : 1000, pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))), pb = 100 - pa;
-  return `<div class="odds"><div class="odds-k">Win odds</div>
+  return `<div class="odds"><div class="odds-k">Win odds <button type="button" class="odds-q" aria-expanded="false" aria-controls="odds-x" aria-label="What are the odds?">?</button></div><p class="odds-x" id="odds-x" hidden>The chance each finishes above the other on a Friday, from their power ratings (every week played, all seasons).</p>
 <div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
 <div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`; })()}
 <div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Both played <i>${NM}</i></button></div>
@@ -176,3 +185,4 @@ ${MET ? (() => { let wa2 = 0, wb2 = 0; NN.forEach(n => { const ra = n.r.find(r =
 <div style="display:flex;flex-direction:column;gap:14px;max-width:760px;width:100%;margin:0 auto">${cmp}</div>${rivalsHTML()}</section></div>`;
 }
 
+document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('.odds-q'); if (!q) return; const x = document.getElementById('odds-x'); if (!x) return; x.hidden = !x.hidden; q.setAttribute('aria-expanded', String(!x.hidden)); });
