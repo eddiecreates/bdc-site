@@ -1,12 +1,8 @@
-/* ---------- Results: week picker; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
+/* ---------- Results: week drop-down; Rules: points graphic (owner list, 5 Dec 2026) ---------- */
 function weekPicker(sel) {
-  const tot = Math.max(L.total || 0, N);
-  const chips = Array.from({ length: tot }, (_, i) => i < N
-    ? `<button type="button" class="wkp-c${i === sel ? ' on' : ''}${(L.nights[i].r || []).length ? '' : ' none'}" data-night="${i}" title="${esc(L.nights[i].head || '')}" aria-label="Week ${L.nights[i].n}: ${esc(L.nights[i].head || '')}">${L.nights[i].n}</button>`
-    : `<span class="wkp-c off" aria-hidden="true">${i + 1}</span>`).join('');
   const opt = L.nights.map((n, i) => { const w = (n.r || []).filter(r => r.f === 1).map(r => r.p).join(' & ');
     return `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>`; }).reverse().join('');
-  return `<div class="wkp-all"><label><span>All weeks</span><select data-night-sel aria-label="All weeks">${opt}</select></label></div><div class="wkp" role="group" aria-label="Pick a week">${chips}</div>`;
+  return `<div class="wkp-all"><label><span>All weeks</span><select data-night-sel aria-label="All weeks">${opt}</select></label></div>`;
 }
 function rulesGraphic() {
   const pt = (L.points || []).map((v, i) => v == null || v === '' ? [5, 3, 2, 1, 1, 1][i] : +v), g = i => pt[i] ?? [5, 3, 2, 1, 1, 1][i];

@@ -12,13 +12,13 @@ body::before,body::after,.bk,.bk i{display:none!important}
 .hw-n b,.hl{color:var(--acc)!important}
 /* surfaces: one flat panel style */
 header,.tkr,body .tabbar,body.mini .tabbar{background:#101216!important;border-color:#252A33!important}
-.box,.wkbox,.lt,.pwt,.ppanel,.fld-body,.sts-w,.al-r,.ltr,.pwr,.wr-row,.plw-r,.rg-t,.att-rules,.slk,.tp,.binder,.album,.cr-tiles>div,.plaque,.hoc,.wk-b,.wkp-c,.chip,.btn,.fld-t,.swr-n,[class*="gm "]{background-color:#171A20!important;border-color:#252A33!important}
+.box,.wkbox,.lt,.pwt,.ppanel,.fld-body,.sts-w,.al-r,.ltr,.pwr,.wr-row,.plw-r,.rg-t,.att-rules,.slk,.tp,.binder,.album,.cr-tiles>div,.plaque,.hoc,.wk-b,.chip,.btn,.fld-t,.swr-n,[class*="gm "]{background-color:#171A20!important;border-color:#252A33!important}
 .fld-t.on{background:#171A20!important;border-bottom-color:#171A20!important}
 .fld-t{background:#101216!important}
 .ltr.t1,.ltr.t2,.ltr.t3,.pwr.pt1,.pwr.pt2,.pwr.pt3{background:#171A20!important}
 .ltr .p,.pwr .p{background:#20242C!important;color:var(--ink)!important}
 .ltr.t1 .p{background:var(--acc)!important;color:var(--acc-ink)!important}
-.btn.share-wk,.full-btn,.wkp-c.on,.seg2 .on,.rv-seg .on,.rc-mode .on,[data-race].on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important}
+.btn.share-wk,.full-btn,.seg2 .on,.rv-seg .on,.rc-mode .on,[data-race].on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important}
 /* medals and plaques: flat gold, no shine */
 .plaque,.plaques>*{background:#171A20!important;border:1px solid #2E333D!important}
 .ws-elec .tk-b{background:#17B26A!important}
