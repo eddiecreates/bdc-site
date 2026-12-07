@@ -3157,7 +3157,7 @@ const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', when: 'GGPWDC · witnessed
 /* TEMPORARY (owner testing, 6 Dec): unlock styles for a player. Remove when he says he's done. */
 const BDC_TEST_UNLOCKS = {};
 
-/* ---------- nickname, card style and photo changes ask for that player's PIN (or the admin PIN) ---------- */
+/* ---------- nickname, card style and photo changes need that player's sign-in pass, or else their PIN (or the admin PIN) ---------- */
 (function () {
   if (window.__editPin) return; window.__editPin = 1;
   try { localStorage.removeItem('bdc_punter'); } catch (_) {}   // old Baddy Power login kept the raw PIN: clear it
@@ -3177,6 +3177,14 @@ const BDC_TEST_UNLOCKS = {};
       if (String(u && u.url || u).includes(SCRIPT) && o && typeof o.body === 'string') {
         const d = JSON.parse(o.body);
         if (d && d.player && (d.nickname !== undefined || d.look || d.image) && !d.pin) {
+          // signed in as this player (or as the boss): send the sign-in pass instead of asking for the PIN
+          const ps = typeof mePass === 'function' ? mePass() : null;
+          if (ps && (ps.admin || String(ps.player).toLowerCase() === String(d.player).toLowerCase())) {
+            const r0 = await f0.call(this, u, Object.assign({}, o, { body: JSON.stringify(Object.assign({}, d, { pass: ps.pass })) }));
+            const j0 = await r0.clone().json().catch(() => null);
+            if (!(j0 && j0.ok === false && /signed out|sign in/i.test(j0.error || ''))) return r0;
+            try { localStorage.removeItem('bdc_pass'); } catch (_) {} if (typeof meChrome === 'function') meChrome();
+          }
           const pin = await ask(d.player);
           if (!pin) throw new Error('No PIN, no change');
           d.pin = pin; o = Object.assign({}, o, { body: JSON.stringify(d) });
@@ -3342,6 +3350,155 @@ window.drawWrapped = drawWrapped; window.openWrapped = openWrapped;
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
   document.addEventListener('click', e => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
 })();
+
+/* ---------- Signing in, the profile icon and your own summary (owner, 7 Dec 2026) ----------
+   Pick your name, type your PIN once. The sheet script checks it and hands back a sign-in pass that lasts 6 months.
+   The device keeps only that pass (bdc_pass), never the PIN. Card edits send the pass instead of asking for a PIN.
+   Nothing on the site is hidden from people who aren't signed in: signing in only adds your summary and saves PIN typing. */
+const ME_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+function mePass() { try { const j = JSON.parse(localStorage.getItem('bdc_pass') || 'null'); if (j && j.pass && j.player && j.exp > Date.now()) return j; } catch (_) {} return null; }
+function meName() { const t = window.BDC_TEST_ME; if (t !== undefined) return t; const p = mePass(); return p ? p.player : null; }
+function meSignOut() { try { localStorage.removeItem('bdc_pass'); } catch (_) {} meChrome(); if (typeof render === 'function') render(); }
+function meRoster() {
+  const out = new Set();
+  try { (typeof standings !== 'undefined' ? standings : []).forEach(s => out.add(s.name)); } catch (_) {}
+  try { Object.values(L.history || {}).forEach(h => (h.table || []).forEach(t => out.add(t.name))); } catch (_) {}
+  try { (L.players || []).forEach(p => out.add(typeof p === 'string' ? p : p.name)); } catch (_) {}
+  return [...out].filter(Boolean).sort((a, b) => a.localeCompare(b));
+}
+const meAv = (p, cls) => IMAGES[p] ? `<img class="${cls || ''}" src="${IMAGES[p].sm}" alt="" decoding="async">` : `<span class="${cls || ''} me-ini">${esc((p || '?')[0])}</span>`;
+const ME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.8 20c.9-3.7 3.8-5.6 7.2-5.6s6.3 1.9 7.2 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+
+/* the round button top right: an outline when signed out, your photo when signed in */
+function meChrome() {
+  const hd = document.querySelector('header .hd'); if (!hd) return;
+  let b = document.getElementById('me-btn');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'me-btn'; b.className = 'me-btn'; hd.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); meName() ? meMenu() : meSignIn(); }); }
+  const me = meName();
+  b.classList.toggle('me-in', !!me);
+  b.setAttribute('aria-label', me ? `Signed in as ${me}. Open your menu` : 'Sign in');
+  b.innerHTML = me ? meAv(me) : ME_ICON;
+}
+
+function meMenu() {
+  const old = document.getElementById('me-menu'); if (old) { old.remove(); return; }
+  const me = meName(), b = document.getElementById('me-btn'), r = b.getBoundingClientRect();
+  const m = document.createElement('div'); m.id = 'me-menu'; m.className = 'me-menu'; m.setAttribute('role', 'menu');
+  m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  m.innerHTML = `<div class="me-mh">${meAv(me)}<div><b>${esc(me)}</b><small>Signed in</small></div></div><a role="menuitem" href="${playerHref(me)}">My page</a><button role="menuitem" type="button" data-me-card>My card</button><button role="menuitem" type="button" data-me-out>Sign out</button>`;
+  document.body.appendChild(m);
+  const close = e => { if (e && m.contains(e.target) && !e.target.closest('a,button')) return; m.remove(); document.removeEventListener('click', close, true); document.removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') { close(); b.focus(); } };
+  setTimeout(() => { document.addEventListener('click', close, true); document.addEventListener('keydown', esc_); }, 0);
+  m.querySelector('[data-me-card]').onclick = () => { close(); openCard(me); };
+  m.querySelector('[data-me-out]').onclick = () => { close(); meSignOut(); };
+  m.querySelector('a').focus();
+}
+
+/* sign-in box: your name, then your PIN */
+function meSignIn() {
+  if (document.getElementById('me-ov')) return;
+  const o = document.createElement('div'); o.id = 'me-ov'; o.className = 'pin-ov me-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Sign in');
+  const names = meRoster();
+  const step1 = () => {
+    o.innerHTML = `<div class="pin-b me-b"><button type="button" class="me-x" aria-label="Close">✕</button><b>Sign in</b><p>Who are you?</p><div class="me-names">${names.map(n => `<button type="button" data-me-pick="${esc(n)}">${meAv(n, 'me-nav')}<span>${esc(n)}</span></button>`).join('')}</div></div>`;
+    o.querySelector('.me-x').onclick = close;
+    o.querySelectorAll('[data-me-pick]').forEach(x => x.onclick = () => step2(x.dataset.mePick));
+    const f = o.querySelector('[data-me-pick]'); if (f) setTimeout(() => f.focus(), 30);
+  };
+  const step2 = who => {
+    o.innerHTML = `<form class="pin-b me-b"><button type="button" class="me-x" aria-label="Close">✕</button><div class="me-who">${meAv(who, 'me-nav')}<b>${esc(who)}</b></div><p>Your 4-digit PIN. You only type it once on this device.</p><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" required><p class="me-err" aria-live="polite"></p><div><button type="button" class="pin-x">Back</button><button type="submit">Sign in</button></div><p class="me-forgot">Forgot it? Ask Eddie.</p></form>`;
+    const i = o.querySelector('input'), err = o.querySelector('.me-err'), go = o.querySelector('[type=submit]');
+    o.querySelector('.me-x').onclick = close; o.querySelector('.pin-x').onclick = step1;
+    setTimeout(() => i.focus(), 30);
+    let busy = false;
+    const send = async () => {
+      if (busy || !/^\d{4}$/.test(i.value)) return; busy = true; go.disabled = true; go.textContent = 'Checking…'; err.textContent = '';
+      try {
+        const r = await fetch(ME_URL, { method: 'POST', body: JSON.stringify({ login: { player: who, pin: i.value } }) }).then(x => x.json());
+        if (!r || !r.ok || !r.pass) throw new Error(r && r.error || 'That didn\'t work');
+        localStorage.setItem('bdc_pass', JSON.stringify({ player: r.player || who, pass: r.pass, exp: r.exp, admin: !!r.admin }));
+        try { localStorage.setItem('bdc_me', r.player || who); localStorage.setItem('bdc_banner_x', '1'); } catch (_) {}
+        close(); meChrome(); if (typeof render === 'function') render();
+      } catch (e) {
+        const m = String(e && e.message || e);
+        err.textContent = /Wrong PIN/.test(m) ? 'Wrong PIN. Try again.' : /Too many/.test(m) ? m : 'Couldn\'t sign in just now. Try again in a minute.';
+        i.value = ''; i.focus(); busy = false; go.disabled = false; go.textContent = 'Sign in';
+      }
+    };
+    i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 4); if (i.value.length === 4) send(); });
+    o.querySelector('form').onsubmit = e => { e.preventDefault(); send(); };
+  };
+  const key = e => { if (e.key === 'Escape') close(); };
+  function close() { o.remove(); document.removeEventListener('keydown', key); const b = document.getElementById('me-btn'); if (b) b.focus(); }
+  o.addEventListener('click', e => { if (e.target === o) close(); });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(o); step1();
+}
+
+/* once a day, check the pass still works (the owner can sign everyone out) */
+(function meCheck() {
+  const p = mePass(); if (!p || window.BDC_TEST_ME !== undefined) return;
+  try { if (+localStorage.getItem('bdc_pass_chk') > Date.now() - 864e5) return; } catch (_) { return; }
+  fetch(ME_URL, { method: 'POST', body: JSON.stringify({ check: p.pass }) }).then(r => r.json()).then(r => {
+    if (r && r.ok === true) localStorage.setItem('bdc_pass_chk', String(Date.now()));
+    else if (r && r.ok === false && r.signedOut) meSignOut();
+  }).catch(() => {});
+})();
+
+/* ---------- Home: your summary under the hero, or the sign-in banner ---------- */
+const meOrd = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function meLiveSummary(me) {
+  const s = standings.find(x => x.name === me);
+  if (!s) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Your season</small><b class="me-pos">Not played yet</b><span>${L.total ? `${Math.max(0, L.total - N)} weeks left. ` : ''}Get yourself down on Friday.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+  const prev = N > 1 ? tableAt(N - 1) : [], pi = prev.findIndex(x => x.name === me), mv = pi > -1 ? (pi + 1) - s.rank : 0;
+  const mine = last.r.find(r => r.p === me), above = standings[s.rank - 2], below = standings[s.rank];
+  const gap = s.rank === 1 ? (below ? { l: `Lead over ${meOrd(2)} (${below.name})`, v: below.pts === s.pts ? 'Level' : `${s.pts - below.pts} pts` } : null)
+    : { l: `Gap to ${meOrd(above.rank)} (${above.name})`, v: above.pts === s.pts ? 'Level' : `${above.pts - s.pts} pts` };
+  let vd = ''; for (let i = L.nights.length - 1; i >= 0 && !vd; i--) { const r = L.nights[i].r.find(x => x.p === me); if (r && r.vd) vd = r.vd; }
+  const left = L.total ? Math.max(0, L.total - N) : null;
+  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${s.pts} pts${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
+<div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${mine.tot} pts` : 'Didn\'t play'}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
+${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-card>My card</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+}
+/* between seasons: how your last season went, with your Wrapped */
+function mePrevSeason() {
+  const F = typeof finishedSeason === 'function' ? finishedSeason() : null;
+  if (F && F.table) return { key: F.key, no: F.no, table: F.table, nights: F.nights || [], verdicts: F.verdicts || L.verdicts || {}, cur: F.cur };
+  return null;
+}
+function mePrevSummary(me) {
+  const P = mePrevSeason(), next = !N && L.start ? L.start : '';
+  const row = P && P.table.find(t => t.name === me);
+  if (!row) return `<section class="me-sum"><div class="me-top">${meAv(me, 'me-ph')}<div><small>Welcome${P ? '' : ' back'}</small><b class="me-pos">${esc(SEASON)}</b><span>${next ? `Starts ${esc(next)}.` : 'Starts soon.'} Every week counts.</span></div></div><div class="me-act"><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+  const rank = P.table.indexOf(row) + 1, mine = P.nights.map(n => ({ n, r: (n.r || []).find(r => r.p === me) })).filter(x => x.r);
+  const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0], vd = P.verdicts[me] || '';
+  const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
+  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${row.pts} pts · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
+<div class="me-st"><div><small>Best week</small><b>${best ? `+${best.r.tot} (wk ${best.n.n})` : '–'}</b></div><div><small>${next ? 'Next season' : 'Wins'}</small><b>${next ? esc(next) : row.wins || 0}</b></div></div>
+${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+}
+function meBanner() {
+  return `<section class="me-ban" role="note"><span>${ME_ICON}</span><p>Playing this season? Sign in to see your summary.</p><button type="button" class="btn me-go" data-me-signin>Sign in</button><button type="button" class="me-bx" data-me-banx aria-label="Hide this">✕</button></section>`;
+}
+function meHome() {
+  const app = document.getElementById('app'); if (!app || app.querySelector('.me-sum,.me-ban')) return;
+  const me = meName(), live = N && !(typeof finishedSeason === 'function' && finishedSeason());
+  let html = '';
+  if (me) html = live ? meLiveSummary(me) : mePrevSummary(me);
+  else { let x = false; try { x = !!localStorage.getItem('bdc_banner_x'); } catch (_) {} if (!x || window.BDC_TEST_ME === null) html = meBanner(); }
+  if (!html) return;
+  const hero = app.querySelector('.hero, .hp-hero, .fin-hero, .fn-hero') || app.querySelector('section');
+  if (hero) hero.insertAdjacentHTML('afterend', html); else app.insertAdjacentHTML('afterbegin', html);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-me-card],[data-me-wrap],[data-me-signin],[data-me-banx]'); if (!t || !t.closest('.me-sum,.me-ban')) return;
+  const me = meName();
+  if (t.hasAttribute('data-me-card') && me) openCard(me);
+  else if (t.hasAttribute('data-me-wrap') && me && typeof openWrapped === 'function') openWrapped(me);
+  else if (t.hasAttribute('data-me-signin')) meSignIn();
+  else if (t.hasAttribute('data-me-banx')) { try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
+});
 
 /* ---------- router ---------- */
 
@@ -3806,7 +3963,7 @@ function render() {
   document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
-  watchCards(); afterRender(key);
+  watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
   if (key === 'compare') { const keep = () => { try { localStorage.setItem('bdc_compare', JSON.stringify([S.a, S.b])); } catch (x) {} };
@@ -4147,7 +4304,75 @@ div:has(> #prevw){margin-bottom:56px!important}
 .hp-rn .hp-p1 b{color:#E2BF55}.hp-rn .hp-p2 b{color:#CDD3DC}.hp-rn .hp-p3 b{color:#C98A5C}
 @media (max-width:760px){.fld[data-fld="power"] .fld-tabs{display:none}.fld[data-fld="power"] .fld-body{border-radius:18px!important;margin-top:8px}}
 
+/* me.css: signing in and your summary */
+/* ---------- signing in, profile icon, your summary (me.js) ---------- */
+.me-btn{flex:none;width:38px;height:38px;margin-left:14px;padding:0;border-radius:50%;border:1.5px solid #3A404B;background:#171A20;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s}
+.me-btn svg{width:20px;height:20px}
+.me-btn img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.me-btn.me-in{border-color:var(--acc)}
+.me-btn:hover{transform:scale(1.06)}
+.me-btn:focus-visible,.me-menu :focus-visible,.me-names button:focus-visible,.me-sum :focus-visible,.me-ban :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.me-ini{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2A2F38;color:var(--ink);font:800 15px/1 'Barlow Condensed',sans-serif}
+@media (max-width:760px){
+  header .hd{position:relative}
+  .me-btn{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;margin:0;width:36px;height:36px;z-index:5}
+  .me-btn{transition:opacity .2s,transform .15s}
+  body.at-home:not(.mini) .me-btn{opacity:0;pointer-events:none}  /* the big Home title fills the width: the icon shows once it folds */
+}
+.me-menu{position:fixed;z-index:10001;min-width:200px;padding:6px;border-radius:14px;background:#171A20;border:1px solid #2E333D;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.me-menu .me-mh{display:flex;gap:10px;align-items:center;padding:8px 10px 10px;border-bottom:1px solid #252A33;margin-bottom:4px}
+.me-menu .me-mh img,.me-menu .me-mh .me-ini{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%}
+.me-menu .me-mh b{display:block;font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
+.me-menu .me-mh small{font:500 12px/1.3 Inter,sans-serif;color:var(--muted)}
+.me-menu a,.me-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 15px/44px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.me-menu a:hover,.me-menu button:hover{background:#20242C}
+.me-menu [data-me-out]{color:var(--muted)}
+/* sign-in box */
+.me-b{position:relative;width:min(380px,100%)}
+.me-b .me-x{position:absolute;top:10px;right:10px;width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:600 16px/1 Inter,sans-serif}
+.me-names{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;max-height:min(56vh,420px);overflow:auto;padding:2px}
+.me-names button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;border-radius:12px;text-transform:none;font:600 14px/1.1 Inter,sans-serif}
+.me-names button:hover{border-color:var(--acc)}
+.me-nav{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 12%;flex:none}
+span.me-nav{display:inline-flex}
+.me-who{display:flex!important;align-items:center;gap:10px!important;justify-content:flex-start!important}
+.me-err{min-height:1em;color:#FF7A85!important}
+.me-err:empty{display:none}
+.me-forgot{text-align:center;font-size:13px!important}
+/* your summary */
+.me-sum{background:#171A20;border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;max-width:640px}
+.me-top{display:flex;align-items:center;gap:14px}
+.me-phb{padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:8px}
+.me-ph{width:58px;height:82px;border-radius:8px;object-fit:cover;object-position:50% 12%;display:block;background:#20242C}
+span.me-ph{display:flex;font-size:26px}
+.me-top small,.me-st small{display:block;font:600 12px/1.3 Inter,sans-serif;color:var(--muted)}
+.me-pos{display:flex;align-items:baseline;gap:8px;font:italic 900 34px/1 Kanit,sans-serif;text-transform:uppercase;color:var(--ink)}
+.me-pos em{font:700 15px/1 Inter,sans-serif;font-style:normal}
+.me-pos em.up{color:#5DCAA5}.me-pos em.dn{color:#FF7A85}
+.me-top span{font:500 14px/1.4 Inter,sans-serif;color:var(--soft)}
+.me-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.me-st>div{background:#1E2229;border-radius:12px;padding:10px 12px;min-width:0}
+.me-st b{display:block;margin-top:3px;font:700 18px/1.15 'Barlow Condensed',sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.me-vd{margin:0;font:500 15px/1.5 Inter,sans-serif;color:var(--soft);font-style:italic}
+.me-act{display:flex;gap:8px}
+.me-act .btn{flex:1;justify-content:center;text-align:center;min-height:44px}
+.me-go{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink,#0b0e14)!important}
+/* banner for people not signed in */
+.me-ban{display:flex;align-items:center;gap:12px;max-width:640px;padding:10px 10px 10px 14px;border-radius:14px;background:#171A20;border:1px solid #2E333D}
+.me-ban>span{color:var(--acc);display:flex}.me-ban>span svg{width:22px;height:22px}
+.me-ban p{flex:1;margin:0;font:500 14px/1.4 Inter,sans-serif;color:var(--soft)}
+.me-ban .btn{min-height:40px;padding:0 14px}
+.me-bx{width:40px;height:40px;border:0;background:none;color:var(--muted);font:600 16px/1 Inter,sans-serif;cursor:pointer;flex:none}
+@media (min-width:761px){.me-sum,.me-ban{margin:0 auto;width:100%}}
+.me-ban .btn{white-space:nowrap}
+@media (max-width:560px){.me-ban{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:10px;padding:12px 6px 12px 14px}.me-ban .btn{grid-column:1/-1;grid-row:2;width:calc(100% - 8px);justify-content:center}.me-ban .me-bx{grid-column:3;grid-row:1}}
+@media (min-width:1000px){
+  .me-sum{max-width:none;display:grid;grid-template-columns:minmax(250px,auto) minmax(0,1.3fr) minmax(200px,.7fr);align-items:center;column-gap:18px;padding:16px 18px}
+  .me-top{grid-column:1;grid-row:1}.me-st{grid-column:2;grid-row:1}.me-act{grid-column:3;grid-row:1;flex-direction:column}
+  .me-vd{grid-column:1/-1;grid-row:2}
+}
+
 </style>
-<script>(function(){var B='93b8429a44';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='d72b2d7f64';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

@@ -1495,5 +1495,9 @@ function peakPowerHTML() {""")
 # phone Home hero "Poster" (owner, 6 Dec): the old home() becomes home0(); hero_phone.js wraps it
 rep('function home() {\n  const winner = last.r.slice()', 'function home0() {\n  const winner = last.r.slice()')
 
+# ---------- signing in, the profile icon and your summary on Home (owner, 7 Dec); styles are me.css, added by mixed.py
+rep('/* ---------- router ---------- */', open(os.path.join(_D, 'me.js'), encoding='utf-8').read() + '\n/* ---------- router ---------- */')
+rep('  watchCards(); afterRender(key);', "  watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')
