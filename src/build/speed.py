@@ -61,6 +61,9 @@ BOOT = r"""async function boot() {
   const keysP = (async () => { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'players.json', { cache: 'no-cache', signal: ctl.signal }); clearTimeout(t);
     if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.players) && j.players.length) return j.players.map(String); } } catch (e) {} return null; })();
   const keysNow = (k => Array.isArray(k) && k.length ? k : null)(getLS(KK));
+  /* the sheet gets 15 seconds; after that we use the last saved results (with a note) or offer Try again */
+  const sheet = () => Promise.race([loadSheet(SHEET), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+  const save = d => { setLS(CK, d); setLS(CK + '_t', Date.now()); };
   const start = (d, keys) => { if (keys) ASSET_KEYS = keys;
     { const st = document.createElement('style'); st.textContent = """ + MASKS + r"""; document.head.appendChild(st); }
     if (d.history) Object.assign(HISTORY, d.history); app(d); };
@@ -70,23 +73,34 @@ BOOT = r"""async function boot() {
     /* repeat visit: draw straight away from the last saved data, then check the sheet behind the scenes */
     start(cached, keysNow);
     try {
-      const [d, k] = await Promise.all([loadSheet(SHEET), keysP]);
+      const [d, k] = await Promise.all([sheet(), keysP]);
       const keys = k || keysNow, same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
-      setLS(CK, d); setLS(KK, keys);
+      save(d); setLS(KK, keys);
       if (!same) bdcFresh(T0);
-    } catch (e) {}
+    } catch (e) { bdcStale(getLS(CK + '_t')); }
     return;
   }
   /* first visit: the skeleton shows while the sheet and players.json load together */
   let d = null, k = null;
-  try { [d, k] = await Promise.all([loadSheet(SHEET), keysP]); setLS(CK, d); if (k) setLS(KK, k); }
-  catch (e) { console.warn('Sheet load failed', e); d = cached; k = await keysP; }
+  try { [d, k] = await Promise.all([sheet(), keysP]); save(d); if (k) setLS(KK, k); }
+  catch (e) { console.warn('Sheet load failed', e); d = cached && cached.nights ? cached : null; k = await keysP;
+    if (d) setTimeout(() => bdcStale(getLS(CK + '_t')), 800);
+    else { const a = document.getElementById('app'); if (a) { a.innerHTML = '<section class="ld-err"><h1 class="pg-t">Results won\'t load</h1><p>The results sheet isn\'t answering right now. It\'s usually back in a minute.</p><button type="button" class="btn" onclick="location.reload()">Try again</button></section>'; return; } } }
   if (!d || !d.nights) { waiting(d); return; }
   start(d, k || keysNow);
 }
+/* the sheet didn't answer: say how old the results on screen are, and offer another go */
+function bdcStale(t) {
+  if (document.getElementById('bdcold')) return;
+  const m = t ? Math.round((Date.now() - t) / 60000) : null;
+  const ago = m == null ? 'earlier' : m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + ' hour' + (Math.round(m / 60) === 1 ? '' : 's') + ' ago' : new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const el = document.createElement('div'); el.className = 'toast in'; el.id = 'bdcold'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div><b>Last updated ' + ago + '</b>Couldn\'t reach the results sheet. Tap to try again</div><button aria-label="Try again">↻</button>';
+  el.onclick = () => location.reload(); document.body.appendChild(el);
+}
 /* newer data arrived after a cached draw: swap it in quietly if the visitor has only just arrived, otherwise offer it */
 function bdcFresh(T0) {
-  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm');
+  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]');
   let tried = ''; try { tried = sessionStorage.getItem('bdc_fresh') || ''; } catch (e) {}
   if (!busy && Date.now() - T0 < 8000 && !tried) { try { sessionStorage.setItem('bdc_fresh', '1'); } catch (e) {} location.reload(); return; }
   if (document.getElementById('bdcnew')) return;

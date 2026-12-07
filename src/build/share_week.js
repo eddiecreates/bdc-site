@@ -58,7 +58,7 @@ async function shareWeek(n, btn) {
   if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Making it…'; }
   try {
     const c = await drawWeek(n, 'story'); if (!c) return;
-    const blob = await new Promise(r => c.toBlob(r, 'image/png')), url = `https://baddarts.club/?w=${n}#week-${n}`;
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')), url = `https://baddarts.club/?w=${n}${wkHash(n)}`;
     const file = blob && new File([blob], `bad-darts-week-${n}.png`, { type: 'image/png' });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `Week ${n} at Bad Darts Club ${url}` }); } catch (e) {} return; }
     if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bad-darts-week-${n}.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }

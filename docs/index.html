@@ -1861,7 +1861,7 @@ async function loadSheet(S) {
     let bw = null; ns.forEach(n => n.r.forEach(r => { if (!bw || r.tot > bw.tot) bw = { tot: r.tot, p: r.p, n: n.n }; }));
     const reg = t.filter(x => x.played >= 10), bp = reg.slice().sort((a, b) => b.ppn - a.ppn)[0], mw = Math.max(...t.map(x => x.wins));
     let sk = { c: 0 }; t.forEach(x => { let c = 0; ns.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
-    const t180 = ns.flatMap(n => n.r.filter(r => r.t180 > 0).map(r => `${r.p} · Week ${n.n}`));
+    const t180 = ns.flatMap(n => n.r.flatMap(r => Array.from({ length: r.t180 || 0 }, () => `${r.p} · Week ${n.n}`)));  // every 180 counts, two in a week = two
     const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(t.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], t180.length ? [['180 club', t180.length, t180.join(', ')]] : []);
     history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, head: n.head, report: n.report, date: n.date, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
@@ -1911,6 +1911,9 @@ async function boot() {
   const keysP = (async () => { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'players.json', { cache: 'no-cache', signal: ctl.signal }); clearTimeout(t);
     if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.players) && j.players.length) return j.players.map(String); } } catch (e) {} return null; })();
   const keysNow = (k => Array.isArray(k) && k.length ? k : null)(getLS(KK));
+  /* the sheet gets 15 seconds; after that we use the last saved results (with a note) or offer Try again */
+  const sheet = () => Promise.race([loadSheet(SHEET), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+  const save = d => { setLS(CK, d); setLS(CK + '_t', Date.now()); };
   const start = (d, keys) => { if (keys) ASSET_KEYS = keys;
     { const st = document.createElement('style'); st.textContent = ASSET_KEYS.filter(k => /^[a-z0-9_-]+$/i.test(k)).map(k => `.pl-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-outline.png);mask-image:url(${IMG_BASE}players/${k}-outline.png)}.pm-${k}{-webkit-mask-image:url(${IMG_BASE}players/${k}-foil-mask.png);mask-image:url(${IMG_BASE}players/${k}-foil-mask.png)}`).join(''); document.head.appendChild(st); }
     if (d.history) Object.assign(HISTORY, d.history); app(d); };
@@ -1920,23 +1923,34 @@ async function boot() {
     /* repeat visit: draw straight away from the last saved data, then check the sheet behind the scenes */
     start(cached, keysNow);
     try {
-      const [d, k] = await Promise.all([loadSheet(SHEET), keysP]);
+      const [d, k] = await Promise.all([sheet(), keysP]);
       const keys = k || keysNow, same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
-      setLS(CK, d); setLS(KK, keys);
+      save(d); setLS(KK, keys);
       if (!same) bdcFresh(T0);
-    } catch (e) {}
+    } catch (e) { bdcStale(getLS(CK + '_t')); }
     return;
   }
   /* first visit: the skeleton shows while the sheet and players.json load together */
   let d = null, k = null;
-  try { [d, k] = await Promise.all([loadSheet(SHEET), keysP]); setLS(CK, d); if (k) setLS(KK, k); }
-  catch (e) { console.warn('Sheet load failed', e); d = cached; k = await keysP; }
+  try { [d, k] = await Promise.all([sheet(), keysP]); save(d); if (k) setLS(KK, k); }
+  catch (e) { console.warn('Sheet load failed', e); d = cached && cached.nights ? cached : null; k = await keysP;
+    if (d) setTimeout(() => bdcStale(getLS(CK + '_t')), 800);
+    else { const a = document.getElementById('app'); if (a) { a.innerHTML = '<section class="ld-err"><h1 class="pg-t">Results won\'t load</h1><p>The results sheet isn\'t answering right now. It\'s usually back in a minute.</p><button type="button" class="btn" onclick="location.reload()">Try again</button></section>'; return; } } }
   if (!d || !d.nights) { waiting(d); return; }
   start(d, k || keysNow);
 }
+/* the sheet didn't answer: say how old the results on screen are, and offer another go */
+function bdcStale(t) {
+  if (document.getElementById('bdcold')) return;
+  const m = t ? Math.round((Date.now() - t) / 60000) : null;
+  const ago = m == null ? 'earlier' : m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + ' hour' + (Math.round(m / 60) === 1 ? '' : 's') + ' ago' : new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const el = document.createElement('div'); el.className = 'toast in'; el.id = 'bdcold'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div><b>Last updated ' + ago + '</b>Couldn\'t reach the results sheet. Tap to try again</div><button aria-label="Try again">↻</button>';
+  el.onclick = () => location.reload(); document.body.appendChild(el);
+}
 /* newer data arrived after a cached draw: swap it in quietly if the visitor has only just arrived, otherwise offer it */
 function bdcFresh(T0) {
-  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm');
+  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]');
   let tried = ''; try { tried = sessionStorage.getItem('bdc_fresh') || ''; } catch (e) {}
   if (!busy && Date.now() - T0 < 8000 && !tried) { try { sessionStorage.setItem('bdc_fresh', '1'); } catch (e) {} location.reload(); return; }
   if (document.getElementById('bdcnew')) return;
@@ -1967,11 +1981,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* ---------- league maths ---------- */
 const P = []; L.nights.forEach(n => n.r.forEach(r => { if (P.indexOf(r.p) < 0) P.push(r.p); }));
 const N = L.nights.length, last = L.nights[N - 1] || { n: 0, r: [], games: [], head: '' };
-const tableAt = k => { const t = {}; L.nights.slice(0, k).forEach(n => n.r.forEach(r => { const x = t[r.p] || (t[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, bonus: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.bonus += (r.tv || 0) + (r.fp || 0); })); return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played); };
+const tableAt = k => { const t = {}; L.nights.slice(0, k).forEach(n => n.r.forEach(r => { const x = t[r.p] || (t[r.p] = { name: r.p, pts: 0, played: 0, wins: 0, bonus: 0 }); x.pts += r.tot; x.played++; if (r.f === 1) x.wins++; x.bonus += (r.tv || 0) + (r.fp || 0); })); return Object.keys(t).map(q => t[q]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played || (window.__pwrAt ? window.__pwrAt(k, b.name) - window.__pwrAt(k, a.name) : 0)); };
 const ST = {};
 P.forEach(p => { const rs = []; L.nights.forEach(n => { const r = n.r.find(x => x.p === p); if (r) rs.push(Object.assign({ n: n.n }, r)); }); const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
   ST[p] = { name: p, nick: (L.nicks[p] || '[NICKNAME]').toUpperCase(), rs, played: rs.length, wins: rs.filter(r => r.f === 1).length, pts: sum('tot'), avg: (() => { const a = rs.filter(r => r.avg != null); return (a.length ? a.reduce((x, r) => x + r.avg, 0) / a.length : 0).toFixed(1); })(), t180: sum('t180'), ton: sum('ton'), best: Math.max(...rs.map(r => r.v || 0)), co: Math.max(...rs.map(r => r.co || 0)), first: rs[0].n, ppn: (sum('tot') / rs.length).toFixed(2), bestNight: Math.max(...rs.map(r => r.tot)) }; });
-let SHINY = (() => { const q = new URLSearchParams(location.search).get('shiny'); if (q !== null) return P.find(p => p.toLowerCase() === q.toLowerCase()) || P[Math.floor(Math.random() * P.length)]; return P.length && Math.random() < 1 / 50 ? P[Math.floor(Math.random() * P.length)] : null; })();
+let SHINY = (() => { const q = new URLSearchParams(location.search).get('shiny'); if (q !== null) return P.find(p => p.toLowerCase() === q.toLowerCase()) || P[Math.floor(Math.random() * P.length)]; return P.length && Math.random() < 1 / 100 ? P[Math.floor(Math.random() * P.length)] : null; })();
 const standings = tableAt(N).map((s, i) => Object.assign({ rank: i + 1 }, s));
 standings.forEach(s => { const o = standings.filter(x => x.name !== s.name).sort((a, b) => Math.abs(a.pts - s.pts) - Math.abs(b.pts - s.pts))[0]; ST[s.name].rival = o ? o.name : '—'; ST[s.name].rank = s.rank; });
 const streakOf = p => { let c = 0; for (let i = N - 1; i >= 0; i--) { const r = L.nights[i].r.find(x => x.p === p); if (!r) continue; if (r.f === 1) c++; else break; } return c; };
@@ -2003,7 +2017,7 @@ const collectionOf = p => { let best = 0, cur = 0; L.nights.forEach(n => { const
   return [{ kind: 'flame', label: 'BEST STREAK', n: best >= 2 ? best : 0, plain: true }, { kind: 'shard', label: '50+ AVG', n: L.full ? rs.filter(r => r.avg >= 50).length : 0 }, { kind: 'bull', label: 'BULLSEYE', n: L.full ? rs.filter(r => r.bull).length : 0 }, { kind: 'ton', label: 'TON CLUB', n: L.full ? rs.filter(r => r.ton >= 3).length : 0 }, { kind: 'paper', label: '180', n: rs.reduce((a, r) => a + (r.t180 || 0), 0) }, { kind: 'paper', label: 'FLAIR', n: cfl }, { kind: 'spoon', label: 'SPOON', n: sp }, { kind: 'clutch', label: 'CLUTCH', n: HAS_GAMES ? tbWins(p) : 0 }]
     .concat([{ kind: 'bounty', label: 'BOUNTY', n: BOUNTY.filter(b => b.has(p)).length }]).concat(((L.titles || {})[p] || []).map(t => { const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no; return { kind: 'title', label: (sn ? 'S' + sn : t) + ' CHAMP', n: 1 }; })).filter(x => x.n > 0); };
 const cardOf = p => { const s = ST[p], tally = n => String(n || 0);
-  const stats = L.full ? [['Season average', s.avg], ['180s', tally(s.t180)], ['100+', s.ton], ...(HAS_GAMES ? [] : [['1st places', s.wins]]), ['Total points', s.pts], ['Highest checkout', s.co || '—'], ['Highest score', s.best]].concat(HAS_GAMES ? [['Game wins', gWins(s.name)], ['Tiebreaks won', tbWins(s.name)]] : []).concat([['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]])
+  const stats = L.full ? [['Weekly average', s.avg], ['180s', tally(s.t180)], ['100+', s.ton], ...(HAS_GAMES ? [] : [['1st places', s.wins]]), ['Total points', s.pts], ['Highest checkout', s.co || '—'], ['Highest score', s.best]].concat(HAS_GAMES ? [['Game wins', gWins(s.name)], ['Tiebreaks won', tbWins(s.name)]] : []).concat([['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]])
     : [['Total points', s.pts], ['1st places', s.wins], ['Weeks played', s.played], ['Best week', s.bestNight + ' pts'], ['Points per week', s.ppn], ['180s', tally(s.t180)], ['Power rating', pwrTxt(PWR[p])], ['Rival', s.rival]];
   const vals = s.rs.map(r => L.full ? r.avg : r.tot), mx = Math.max(...vals, 1), mn = L.full ? Math.min(...vals) - 2 : 0;
   const spark = vals.map((v, i) => `${(i * 100 / Math.max(1, vals.length - 1)).toFixed(1)},${(24 - (v - mn) / Math.max(1, mx - mn) * 22).toFixed(1)}`).join(' ');
@@ -2025,6 +2039,8 @@ const PWR = (() => { const R = {}, before = {}, games = {}, hist = {}, pk = {}, 
   const out = {}; Object.keys(R).sort((a, b) => R[b] - R[a]).forEach((p, i) => { out[p] = { r: Math.round(R[p]), d: Math.round(R[p] - before[p]), rank: i + 1, n: games[p], h: hist[p] || [1000], of: Object.keys(R).length, pk: pk[p] || { v: Math.round(R[p]), s: L.seasonNo || 1, w: 0 } }; });
   Object.keys(PWR_AKA).forEach(a => { if (out[PWR_AKA[a]]) out[a] = out[PWR_AKA[a]]; });
   return out; })();
+window.__pwrAt = (k, p) => { const o = PWR_WEEKS[k - 1] || {}, v = o[PWR_AKA[p] || p]; return v == null ? 1000 : v; };
+{ const tb = tableAt(N), ord = new Map(tb.map((t, i) => [t.name, i])); standings.sort((a, b) => ord.get(a.name) - ord.get(b.name)); standings.forEach((x, i) => x.rank = i + 1); }  /* the table was made before the ratings existed: settle exact ties now */
 const PWR_TIP = 'A skill rating across every season. Each week, finishing above someone counts as a win against them, below as a loss. Beating higher-rated players earns more. Everyone starts at 1000 and one week moves it 48 at most.';
 function pwrSec(p) { const x = PWR[p]; if (!x) return '';
   const h = x.h, mx = Math.max(...h, 1000), mn = Math.min(...h, 1000), sp = Math.max(1, mx - mn), W = 100, Hh = 34;
@@ -2377,7 +2393,7 @@ const nameBtn = (p, extra = '') => `<button class="namebtn" data-open="${esc(p)}
 const posCls = i => 'pos' + (i === 0 ? ' p1' : i < 3 ? ' p' + (i + 1) : '');
 function seasonRecs0() {
   const all = []; L.nights.forEach(n => n.r.forEach(r => all.push(Object.assign({ n: n.n }, r))));
-  const maxBy = k => all.slice().sort((a, b) => (b[k] || 0) - (a[k] || 0))[0], t180 = all.filter(r => r.t180 > 0);
+  const maxBy = k => all.slice().sort((a, b) => (b[k] || 0) - (a[k] || 0))[0], t180 = all.flatMap(r => Array.from({ length: r.t180 || 0 }, () => r));
   const mw = P.slice().sort((a, b) => ST[b].wins - ST[a].wins)[0], mwho = P.filter(p => ST[p].wins === ST[mw].wins).joinAnd();
   let recs;
   if (L.full) { const hv = maxBy('v'), hc = maxBy('co'), ha = maxBy('avg'); recs = [['Highest average', ha.avg, `${ha.p} · Week ${ha.n}`], (hc && hc.co ? ['Highest checkout', hc.co, `${hc.p} · Week ${hc.n}`] : ['Highest score', hv.v, `${hv.p} · Week ${hv.n}`]), ['180s', t180.length, t180.map(r => r.p).join(', ') || 'Nobody yet'], ['Most wins', ST[mw].wins, mwho], ['Best week average', ha.avg, `${ha.p} · Week ${ha.n}`]];
@@ -2446,7 +2462,7 @@ function home0() {
 <div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * .59))), { delay: 150, pop: true })}</div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
 ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
-${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="btn hx-read" href="#week-${last.n}">Read the full week</a></div>
+${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="btn hx-read" href="${wkHash(last.n)}">Read the full week</a></div>
 <div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
 </div>
 <div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(440, Math.max(264, innerWidth * .29))), { delay: 150, pop: true })}</div>
@@ -2521,7 +2537,7 @@ function compare() {
   const cnt = (p, f) => XS[p].rs.filter(f).length;
   const spoons = p => NN.filter(n => { const s = n.r.filter(r => r.avg != null).sort((x, y) => x.avg - y.avg)[0]; return s && s.p === p; }).length;
   let rows = [['Power rating', p => PWR[p] ? PWR[p].r : 1000, false, true], ['Total points', p => XS[p].pts], ['1st places', p => XS[p].wins], ['Podiums', pod], ['Weeks played', p => XS[p].played], ['Points per week', p => +XS[p].ppn], ['Best week', p => XS[p].bestNight], ['Best win streak', best], ['180s', p => XS[p].t180], ['Flair points', fl]];
-  if (L.full) rows = rows.concat([['Season average', p => +XS[p].avg], ['Best visit', p => XS[p].best], ['100+ visits', p => XS[p].ton], ['Highest checkout', p => XS[p].co], ['50+ average weeks', p => cnt(p, r => r.avg >= 50)], ['Bullseye finishes', p => cnt(p, r => r.bull)], ['Ton Club weeks', p => cnt(p, r => r.ton >= 3)], ['Wooden spoons', spoons, true]]);
+  if (L.full) rows = rows.concat([['Average of weekly averages', p => +XS[p].avg], ['Best visit', p => XS[p].best], ['100+ visits', p => XS[p].ton], ['Highest checkout', p => XS[p].co], ['50+ average weeks', p => cnt(p, r => r.avg >= 50)], ['Bullseye finishes', p => cnt(p, r => r.bull)], ['Ton Club weeks', p => cnt(p, r => r.ton >= 3)], ['Wooden spoons', spoons, true]]);
   if (MET) rows = rows.filter(r => r[0] !== 'Weeks played');
   let wa = 0, wb = 0;
   const cmp = rows.map(([k, f, low, rel]) => { const va = f(a), vb = f(b), m0 = rel ? Math.min(va, vb, 1000) - 40 : 0, m = (Math.max(va, vb) - m0) || 1, aw = low ? va < vb : va > vb, bw = low ? vb < va : vb > va; if (aw) wa++; if (bw) wb++;
@@ -2787,15 +2803,15 @@ window.addEventListener('hashchange', () => {
    Phone: a snap rail, the centred card big, the rest small and dimmed; starts on the logged-in player. */
 function handHTML() {
   if (typeof standings === 'undefined' || !standings.length) return '';
-  let me = null; try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
+  let me = typeof meName === 'function' ? meName() : null; if (!me) try { me = localStorage.getItem('bdc_me') || null; } catch (_) {}
   const ph = innerWidth <= 760, n = standings.length;
   // podium in the middle (2 1 3), the rest dealt outwards
   const L0 = [], R0 = []; standings.forEach((s, i) => { if (i === 1) L0.push([s, i]); else if (i === 2) R0.push([s, i]); else if (i > 2) ((i % 2) ? R0 : L0).push([s, i]); }); // 2 left, 3 right, then 4 right, 5 left...: the bigger wing is always on the right
   const order = L0.reverse().concat([[standings[0], 0]], R0), mid = L0.length;
   const one = set => order.map(([s, i], j) => { const pod = i < 3, w = ph ? 150 : (pod ? 140 : 132);
     return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="${set}"${set === 3 ? '' : ' aria-hidden="true"'}>${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`; }).join('');
-  // phone: seven copies of the hand side by side (70 cards for 10 players), so even a hard fling never reaches an end; it hops back to the middle copy when it settles
-  const cards = ph && n > 1 ? [0, 1, 2, 3, 4, 5, 6].map(one).join('') : one(3); // seven copies: a hard fling never reaches an end
+  // phone (owner, 7 Dec): one clean row in table order, 1st on the left; no copies, no endless loop
+  const cards = ph ? standings.map((s, i) => `<div class="hd-c${i < 3 ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${i}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="3">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), 150, { compact: true })}</div>`).join('') : one(3);
   return `<div class="hand${ph ? ' hd-rail' : ''}" aria-label="Everyone's card this season">${cards}</div>${ph ? `<div class="hd-hint">← Swipe to find ${me ? 'your card' : 'everyone\'s card'} →</div>` : ''}`;
 }
 (() => {
@@ -2810,16 +2826,12 @@ function handHTML() {
     [...h.children].forEach(c => { const b = c.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (b.width * 1.1));
       if (!SDA) { c.style.setProperty('--k', (1 - d * .14).toFixed(3)); c.style.setProperty('--o', (1 - d * .3).toFixed(3)); }
       c.classList.toggle('hd-on', d < .5); }); };
-  // infinite rail: once a swipe settles on a card in the first or last copy, jump one copy's width so it sits on the same card in the middle copy (identical, so the jump can't be seen)
-  const loop = h => { const a = h.querySelector('[data-set="3"]'), b = h.querySelector('[data-set="4"]'); if (!a || !b) return;
-    const W = b.offsetLeft - a.offsetLeft, x = h.scrollLeft + h.clientWidth / 2, k = Math.floor((x - a.offsetLeft) / W);
-    if (k) h.scrollLeft -= k * W; };
   const SDA = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
   const setup = () => document.querySelectorAll('.hand:not([data-hd])').forEach(h => { h.dataset.hd = 1;
     if (h.classList.contains('hd-rail')) { const me = h.querySelector('[data-set="3"].hd-me') || h.querySelector('[data-set="3"][data-rank="1"]') || h.children[0];
       requestAnimationFrame(() => { if (me) h.scrollLeft = me.offsetLeft - (h.clientWidth - me.offsetWidth) / 2; rail(h); });
       // scale: CSS scroll timeline where supported, otherwise every frame; the middle card's own animations switch on once it settles
-      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { loop(h); rail(h); }, 120);
+      let idle = 0, raf = 0; h.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => rail(h), 120);
         if (!SDA && !raf) raf = requestAnimationFrame(() => { raf = 0; rail(h); }); }, { passive: true }); }
     else lay(h); });
   new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
@@ -2848,7 +2860,7 @@ function heroPhone() {
 ${heroTitle([winner])}
 <button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map((s, i) => `<span class="hp-p${i + 1}"><b>${esc(s.name)}</b> ${s.pts}</span>`).join('')}</span></button>
 <div class="hp-strip" aria-label="This week's stickers"><div class="tks wst hp-track">${weekStickers(last, 12)}</div></div>
-<div class="hp-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="hp-read" href="#week-${last.n}">Read the full week →</a></div>
+<div class="hp-act"><button type="button" class="btn share-wk" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share the week</button><a class="hp-read" href="${wkHash(last.n)}">Read the full week →</a></div>
 </section>`;
 }
 function home() { const h = home0(); return innerWidth <= 760 && typeof last !== 'undefined' && last ? h.replace(/<section class="hero"[\s\S]*?<\/section>/, heroPhone()) : h; }
@@ -2941,7 +2953,7 @@ async function shareWeek(n, btn) {
   if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Making it…'; }
   try {
     const c = await drawWeek(n, 'story'); if (!c) return;
-    const blob = await new Promise(r => c.toBlob(r, 'image/png')), url = `https://baddarts.club/?w=${n}#week-${n}`;
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')), url = `https://baddarts.club/?w=${n}${wkHash(n)}`;
     const file = blob && new File([blob], `bad-darts-week-${n}.png`, { type: 'image/png' });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `Week ${n} at Bad Darts Club ${url}` }); } catch (e) {} return; }
     if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bad-darts-week-${n}.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -3500,6 +3512,36 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-me-banx')) { try { localStorage.setItem('bdc_banner_x', '1'); } catch (_) {} const b = t.closest('.me-ban'); if (b) b.remove(); }
 });
 
+/* ---------- Week links carry the season (owner, 7 Dec 2026) ----------
+   #season-2/week-8 opens that week. In the current season it is the Results page; an earlier season gets a
+   simple read-only page of that week. Old links (#week-8) always meant Season 1, so once Season 2 is on they open Season 1. */
+function curNo() { return +(L.seasonNo || 1); }
+function wkHash(n, no) { return '#season-' + (no || curNo()) + '/week-' + n; }
+function wkNorm(h) {
+  let m = /^season-(\d+)\/week-(\d+)$/.exec(h);
+  if (m) return +m[1] === curNo() ? 'week-' + m[2] : 'past/' + m[1] + '/' + m[2];
+  m = /^week-(\d+)$/.exec(h);
+  if (m && curNo() !== 1) return 'past/1/' + m[1];
+  return h;
+}
+function pastSeason(no) {
+  const H = Object.assign({}, HISTORY || {}, L.history || {});
+  return Object.values(H).find(h => h && +(h.seasonNo || 1) === +no && Array.isArray(h.nights)) || null;
+}
+function pastWeek() {
+  const m = /^past\/(\d+)\/(\d+)$/.exec(window.__hk || ''), no = m ? +m[1] : 0, wn = m ? +m[2] : 0, h = pastSeason(no);
+  const ns = h ? h.nights.slice().sort((a, b) => a.n - b.n) : [], i = ns.findIndex(n => n.n === wn), n = ns[i];
+  const back = '<a class="plp-back" href="#archive">← Archive</a>';
+  if (!n) return `<section class="pw">${back}<h1 class="pg-t">That week isn't here</h1><p class="pw-rep">Season ${no || '?'}, week ${wn || '?'} isn't in the records. Try the Archive.</p></section>`;
+  const name = no === 1 ? 'GGPWDC' : h.season, rows = (n.r || []).slice().sort((a, b) => a.f - b.f || b.tot - a.tot);
+  const nav = (x, t) => x ? `<a class="btn" href="${wkHash(x.n, no)}">${t}</a>` : '<span></span>';
+  return `<section class="pw" style="${h.acc && /^#[0-9a-f]{6}$/i.test(h.acc) ? `--acc:${h.acc}` : ''}">${back}
+<div class="pw-k">${esc(name)} · Season ${no} · Week ${n.n}${n.date ? ' · ' + esc(n.date) : ''}</div>
+<h1 class="pg-t pw-t">${esc(n.head || 'Week ' + n.n)}</h1>${n.report ? `<p class="pw-rep">${esc(n.report)}</p>` : ''}
+<div class="pw-l">${rows.map(r => `<a class="pw-r" href="${playerHref(r.p)}"><span class="wr-mini" style="width:38px;height:54px;flex:none">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}</span><span class="pw-n"><b>${esc(r.p)}</b><em>${r.f <= 3 ? meOrd(r.f) : 'Played'}</em>${r.vd ? `<p>${esc(r.vd)}</p>` : ''}</span><b class="pw-p">+${r.tot}</b></a>`).join('')}</div>
+<div class="pw-nav">${nav(ns[i - 1], '← Week ' + (ns[i - 1] || {}).n)}${nav(ns[i + 1], 'Week ' + (ns[i + 1] || {}).n + ' →')}</div></section>`;
+}
+
 /* ---------- router ---------- */
 
 function pullCard(p, src) {
@@ -3671,7 +3713,7 @@ ${medalStrip(p)}
 <div class="pp-sec"><div class="pp-l">All-time rivals <span>weeks finished above · below</span></div><div class="pp-nm">${nem ? `<div class="nm-n"><small>NEMESIS</small><b>${esc(nem.q)}</b><span>${nem.w}–${nem.l} all time</span></div>` : '<div><small>NEMESIS</small><b>None</b><span>Nobody owns you</span></div>'}${own ? `<div class="nm-o"><small>OWNS</small><b>${esc(own.q)}</b><span>${own.w}–${own.l} all time</span></div>` : '<div><small>OWNS</small><b>Nobody</b><span>Yet</span></div>'}</div></div><div class="ph-row"><button class="ph-big" data-photo="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>New photo<small>Goes on the card once it's approved</small></span></button><button class="ph-big nk-big" data-nick="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Nickname<small>Goes on the card straight away</small></span></button><button class="ph-big cz-big" data-cz="${esc(p)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Card style<small>Backgrounds you've unlocked</small></span></button></div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) { S.cp = b.dataset.cp; render(); return; } const c = e.target.closest('[data-career]'); if (c) { e.preventDefault(); S.cp = c.dataset.career; closeCard(); document.querySelectorAll('.pull').forEach(x => x.remove()); if (location.hash === '#career') render(); else location.hash = 'career'; } });
-const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage };
+const PAGES = { home, deck, nights: () => nights() + seasonExtras(), compare, archive, rules, player: playerPage, past: pastWeek };
 
 function wrapStats(h, p) {
   const nights = (h.nights || []).slice().sort((a, b) => a.n - b.n), N = nights.length, row = h.table.find(x => x.name === p) || {};
@@ -3951,18 +3993,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-rv]'
   if (k === 'season') { location.hash = 'nights'; return; }
   S.av = k === 'trophy' ? 'trophy' : 'champs'; if (location.hash === '#archive') { render(); scrollTo(0, 0); } else location.hash = 'archive'; });
 function render() {
-  const HK = decodeURIComponent(location.hash.slice(1)); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\//.test(HK) ? 'player' : /^week-\d+$/.test(HK) ? 'nights' : /^compare\/.+-v-.+$/.test(HK) ? 'compare' : 'home';
+  const HK = wkNorm(decodeURIComponent(location.hash.slice(1))); let key = HK !== 'player' && PAGES[HK] ? HK : /^player\//.test(HK) ? 'player' : /^past\/\d+\/\d+$/.test(HK) ? 'past' : /^week-\d+$/.test(HK) ? 'nights' : /^compare\/.+-v-.+$/.test(HK) ? 'compare' : 'home';
   if (window.__hk !== HK) { window.__hk = HK; if (/^week-\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }
   if (/^compare\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } } }
   if (!N && key === 'nights') key = 'archive';
-  if (!N && key !== 'archive' && key !== 'rules') key = 'home';
+  if (!N && key !== 'archive' && key !== 'rules' && key !== 'past') key = 'home';
   const FIN = key === 'home' ? finishedSeason() : null;
   document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();
   if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }
   if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#nights', '#rules'].indexOf(a.getAttribute('href')) > -1 ? '' : 'none'; });
-  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' ? 'nights' : key === 'player' ? 'deck' : key)));
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' || key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
-  if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = '#week-' + L.nights[S.night].n; if (location.hash !== wh) { history.replaceState(null, '', wh); window.__hk = wh.slice(1); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
+  if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
   watchCards(); afterRender(key); meChrome(); if (key === 'home') meHome();
   const sb = document.getElementById('ssub'); if (sb) { const sn = innerWidth < 560 && String(SEASON).length > 10 && L.seasonNo ? 'Season ' + L.seasonNo : SEASON; sb.textContent = FIN && !FIN.cur ? `${innerWidth < 560 ? 'Archive' : FIN.key} · Final table` : FIN ? `${sn} · Final table` : N ? (innerWidth < 560 ? `${sn} · Wk ${N}/${L.total || '?'}` : `${SEASON} · Week ${N} of ${L.total || '?'}`) : `${sn} · starts ${L.start || 'soon'}`; }
   ochre();
@@ -4371,8 +4413,24 @@ span.me-ph{display:flex;font-size:26px}
   .me-top{grid-column:1;grid-row:1}.me-st{grid-column:2;grid-row:1}.me-act{grid-column:3;grid-row:1;flex-direction:column}
   .me-vd{grid-column:1/-1;grid-row:2}
 }
+/* the results sheet didn't load on a first visit */
+.ld-err{text-align:center;padding:90px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ld-err p{margin:0;max-width:420px;color:var(--soft);font:500 15px/1.5 Inter,sans-serif}
+/* a week from an earlier season (links.js) */
+.pw{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.pw-k{font:700 13px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.pw-t{margin:0}
+.pw-rep{margin:0;color:var(--soft);font:500 16px/1.6 Inter,sans-serif;white-space:pre-line}
+.pw-l{display:flex;flex-direction:column;gap:8px}
+.pw-r{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:#171A20;border:1px solid #252A33;color:var(--ink);text-decoration:none}
+.pw-r:hover{border-color:var(--acc)}
+.pw-n{flex:1;min-width:0}.pw-n b{font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.pw-n em{margin-left:8px;font:600 13px/1 Inter,sans-serif;font-style:normal;color:var(--muted)}
+.pw-n p{margin:4px 0 0;font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
+.pw-p{font:800 20px/1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.pw-nav{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
 
 </style>
-<script>(function(){var B='d72b2d7f64';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return;sessionStorage.setItem('bdc_v',j.v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
+<script>(function(){var B='241ec71bc5';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===B)return;try{if(sessionStorage.getItem('bdc_v')===j.v)return}catch(e){}go(j.v)}).catch(function(){})}var dirty=false,wait=0;document.addEventListener('input',function(){if(/week\.html/.test(location.pathname))dirty=true},true);function busy(){var a=document.activeElement;return dirty||!!document.querySelector('[aria-modal="true"],.pin-ov,.me-menu,#mb,#phm:not([hidden])')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}function go(v){if(busy()){clearTimeout(wait);wait=setTimeout(function(){go(v)},5000);return}try{sessionStorage.setItem('bdc_v',v)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,600000)})();</script>
 </body>
 </html>

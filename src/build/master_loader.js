@@ -72,7 +72,7 @@ async function loadSheet(S) {
     let bw = null; ns.forEach(n => n.r.forEach(r => { if (!bw || r.tot > bw.tot) bw = { tot: r.tot, p: r.p, n: n.n }; }));
     const reg = t.filter(x => x.played >= 10), bp = reg.slice().sort((a, b) => b.ppn - a.ppn)[0], mw = Math.max(...t.map(x => x.wins));
     let sk = { c: 0 }; t.forEach(x => { let c = 0; ns.forEach(n => { const r = n.r.find(r => r.p === x.name); if (!r) return; c = r.f === 1 ? c + 1 : 0; if (c > sk.c) sk = { c, p: x.name, end: n.n }; }); });
-    const t180 = ns.flatMap(n => n.r.filter(r => r.t180 > 0).map(r => `${r.p} · Week ${n.n}`));
+    const t180 = ns.flatMap(n => n.r.flatMap(r => Array.from({ length: r.t180 || 0 }, () => `${r.p} · Week ${n.n}`)));  // every 180 counts, two in a week = two
     const records = [['Best single week', bw.tot, `${bw.p} · Week ${bw.n}`]].concat(bp ? [['Best points per week', bp.ppn, `${bp.name} · 10+ played`]] : [], [['Most weeks won', mw, jn(t.filter(x => x.wins === mw).map(x => x.name))]], sk.c ? [['Longest win streak', sk.c, `${sk.p} · weeks ${sk.end - sk.c + 1}–${sk.end}`]] : [], t180.length ? [['180 club', t180.length, t180.join(', ')]] : []);
     history[s.name] = { season: s.name, seasonNo: s.no, year: s.year, status: s.done ? '' : 'in progress', acc: s.acc || '#D9B64E', collection: {}, weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })), table: t, records, nights: ns.map(n => ({ n: n.n, head: n.head, report: n.report, date: n.date, flair: n.flair, games: n.games, r: n.r })) };
     const c = champOf(s); if (!c) return; const me = t.find(x => x.name === c) || {};
