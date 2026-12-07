@@ -20,7 +20,7 @@ const ME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 function meChrome() {
   const hd = document.querySelector('header .hd'); if (!hd) return;
   let b = document.getElementById('me-btn');
-  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'me-btn'; b.className = 'me-btn'; hd.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); meName() ? meMenu() : meSignIn(); }); }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'me-btn'; b.className = 'me-btn'; hd.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); meName() ? meMenu(b) : meSignIn(); }); }
   const me = meName();
   b.classList.toggle('me-in', !!me);
   b.setAttribute('aria-label', me ? `Signed in as ${me}. Open your menu` : 'Sign in');
@@ -29,7 +29,7 @@ function meChrome() {
   const tb = document.getElementById('tabbar');
   if (tb) {
     let t = document.getElementById('tb-me');
-    if (!t) { t = document.createElement('a'); t.id = 'tb-me'; tb.appendChild(t); t.addEventListener('click', e => { if (!meName()) { e.preventDefault(); meSignIn(); } }); }
+    if (!t) { t = document.createElement('a'); t.id = 'tb-me'; tb.appendChild(t); t.addEventListener('click', e => { e.preventDefault(); if (!meName()) meSignIn(); else meMenu(t); }); }
     t.href = me ? playerHref(me) : '#home';
     t.setAttribute('aria-label', me ? `You: ${me}` : 'Sign in');
     t.innerHTML = (me ? `<span class="tb-av">${meAv(me)}</span>` : ME_ICON.replace('<svg ', '<svg width="22" height="22" ')) + (me ? 'You' : 'Sign in');
@@ -39,20 +39,32 @@ function meChrome() {
   }
 }
 
-function meMenu() {
+function meMenu(anchor) {
   const old = document.getElementById('me-menu'); if (old) { old.remove(); return; }
-  const me = meName(), b = document.getElementById('me-btn'), r = b.getBoundingClientRect();
+  const me = meName(), b = anchor || document.getElementById('me-btn'), r = b.getBoundingClientRect(), up = r.top > innerHeight / 2;
   const m = document.createElement('div'); m.id = 'me-menu'; m.className = 'me-menu'; m.setAttribute('role', 'menu');
-  m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
-  m.innerHTML = `<div class="me-mh">${meAv(me)}<div><b>${esc(me)}</b><small>Signed in</small></div></div><a role="menuitem" href="${playerHref(me)}">My page</a><button role="menuitem" type="button" data-me-card>My card</button><button role="menuitem" type="button" data-me-out>Sign out</button>`;
+  if (up) m.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; else m.style.top = Math.round(r.bottom + 8) + 'px';
+  m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  const F = typeof lastSeasonF === 'function' ? lastSeasonF() : null, over = (N && seasonDone()) || !N;
+  const wrap = over && F && (F.table || []).some(t => t.name === me);
+  m.innerHTML = `<div class="me-mh">${meAv(me)}<div><b>${esc(me)}</b><small>Signed in</small></div></div>
+<a role="menuitem" href="${playerHref(me)}">My page</a>
+<button role="menuitem" type="button" data-cz="${esc(me)}">Customise my card</button>
+<a role="menuitem" href="${playerHref(me)}" data-me-troph>My trophies</a>
+${wrap ? `<a role="menuitem" href="#wrapped/${encodeURIComponent(me)}">My ${esc(F.no === 1 ? 'GGPWDC' : F.key)} wrapped</a>` : ''}
+<button role="menuitem" type="button" data-me-share>Share my card</button>
+<button role="menuitem" type="button" data-me-out class="me-out">Sign out</button>`;
   document.body.appendChild(m);
   const close = e => { if (e && m.contains(e.target) && !e.target.closest('a,button')) return; m.remove(); document.removeEventListener('click', close, true); document.removeEventListener('keydown', esc_); };
   const esc_ = e => { if (e.key === 'Escape') { close(); b.focus(); } };
   setTimeout(() => { document.addEventListener('click', close, true); document.addEventListener('keydown', esc_); }, 0);
-  m.querySelector('[data-me-card]').onclick = () => { close(); openCard(me); };
+  m.querySelector('[data-me-troph]').addEventListener('click', () => { window.__meScroll = '.tp'; if (decodeURIComponent(location.hash) === playerHref(me)) setTimeout(meScroll, 50); });
+  m.querySelector('[data-me-share]').onclick = () => { close(); shareMyCard(me); };
   m.querySelector('[data-me-out]').onclick = () => { close(); meSignOut(); };
   m.querySelector('a').focus();
 }
+/* after a page draws: jump to the bit the menu asked for (My trophies) */
+function meScroll() { const q = window.__meScroll; if (!q) return; const el = document.querySelector('#app ' + q); if (!el) return; window.__meScroll = null; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
 /* sign-in box: your name, then your PIN */
 function meSignIn() {
