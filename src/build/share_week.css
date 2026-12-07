@@ -1,6 +1,0 @@
-.hx-lede{margin:0;font-size:18px;line-height:1.6;color:var(--soft);max-width:600px}
-.hx-act{display:flex;flex-wrap:wrap;gap:10px}
-.hx-act .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700}
-.hx-act .share-wk{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:transparent!important}
-.hx-act .btn svg{width:17px;height:17px}
-@media (max-width:560px){.hx-lede{font-size:16px}.hx-act .btn{flex:1 1 0;justify-content:center}}

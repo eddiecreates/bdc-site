@@ -1,0 +1,3 @@
+/* the results sheet didn't load on a first visit */
+.ld-err{text-align:center;padding:90px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ld-err p{margin:0;max-width:420px;color:var(--soft);font:500 15px/1.5 Inter,sans-serif}

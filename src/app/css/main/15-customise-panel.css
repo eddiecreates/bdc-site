@@ -1,0 +1,57 @@
+/* customise panel */
+button.ph-big.cz-big{margin-top:10px}
+.czm .phm-b{width:min(600px,100%)}
+.czm-top{display:flex;gap:16px;align-items:flex-start}
+.czm-card{flex:none;width:196px;display:flex;justify-content:center}
+.czm-card .pcard{pointer-events:none}
+.czm-side{flex:1;min-width:0}
+.czm-row{margin:0 0 12px}
+.czm-row h4{margin:0 0 6px;font:700 11px/1 var(--bc,'Barlow Condensed'),sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.czm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.czm-chips button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:600;color:#dfe3ea;background:rgba(255,255,255,.04)}
+.czm-chips button i{width:16px;height:16px;border-radius:50%;flex:none;background:#2a2f38;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.czm-chips button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff}
+.czm-chips button.lock{opacity:.42}
+.czm-chips button i{position:relative}
+.czm-chips button.lock i{filter:grayscale(.6) brightness(.7)}
+.czm-chips button.lock i::after{content:"";position:absolute;right:-3px;bottom:-3px;width:9px;height:9px;border-radius:50%;background:#0f1218 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='2.5' y='4.5' width='5' height='4' rx='.8' fill='%23c9ced6'/%3E%3Cpath d='M3.5 4.5V3.4a1.5 1.5 0 0 1 3 0v1.1' fill='none' stroke='%23c9ced6' stroke-width='1'/%3E%3C/svg%3E") center/9px no-repeat;box-shadow:0 0 0 1px #0f1218}
+.czm-how{min-height:34px;margin:14px 0 12px;font-size:13px;color:var(--soft);line-height:1.4}
+.czm-how b{color:#fff}
+@media(max-width:560px){.czm-top{flex-direction:column;align-items:center}.czm-card{width:auto}}
+.czst{position:absolute;left:0;right:0;bottom:.09em;height:1.32em;display:flex;justify-content:center;align-items:center;gap:.18em;z-index:60;pointer-events:none;filter:drop-shadow(0 0 .035em #4a3000) drop-shadow(0 0 .035em #4a3000) drop-shadow(0 .05em .06em rgba(0,0,0,.55))}
+.czst i{width:1.32em;height:1.32em;background:linear-gradient(120deg,#7a5612 0%,#f7e08a 22%,#fffbe6 32%,#d9a83a 46%,#8a6216 58%,#f3d67a 74%,#fff4c9 84%,#b8892c 100%);background-size:220% 220%;animation:czStar 3.2s ease-in-out infinite;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.czst i:nth-child(2){animation-delay:-.4s}.czst i:nth-child(3){animation-delay:-.8s}.czst i:nth-child(4){animation-delay:-1.2s}
+@keyframes czStar{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+.czb-chalk .cf,.czb-diamond .cf{opacity:0;animation:czFacet 3.2s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes czFacet{0%,100%{opacity:0}45%{opacity:.6}55%{opacity:.45}}
+.czb-glitter .gtw{animation-duration:1.9s}
+.czb-hx .hx-l{position:absolute;inset:-30%;background:repeating-linear-gradient(115deg,rgba(255,80,160,.0) 0 6px,rgba(255,80,160,.22) 7px,rgba(255,220,90,.22) 9px,rgba(90,255,190,.22) 11px,rgba(90,160,255,.22) 13px,rgba(190,90,255,.0) 15px 22px);mix-blend-mode:color-dodge;animation:czHx 6s linear infinite}
+@keyframes czHx{to{transform:translate(22px,-10px)}}
+.czb-hx .hx-b{position:absolute;inset:-20%;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.7) 48%,rgba(255,240,200,.35) 52%,transparent 60%);background-size:260% 100%;mix-blend-mode:overlay;animation:czSweep 3.8s ease-in-out infinite}
+.czb-hx::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,0),rgba(255,255,255,.18) 8deg,rgba(255,255,255,0) 16deg,rgba(255,255,255,0) 40deg,rgba(255,255,255,.14) 48deg,rgba(255,255,255,0) 56deg,rgba(255,255,255,0) 90deg,rgba(255,255,255,.16) 98deg,rgba(255,255,255,0) 106deg,rgba(255,255,255,0) 150deg,rgba(255,255,255,.14) 158deg,rgba(255,255,255,0) 166deg,rgba(255,255,255,0) 210deg,rgba(255,255,255,.16) 218deg,rgba(255,255,255,0) 226deg,rgba(255,255,255,0) 280deg,rgba(255,255,255,.14) 288deg,rgba(255,255,255,0) 296deg,rgba(255,255,255,0) 360deg);animation:czRays 18s linear infinite;mix-blend-mode:screen}
+@property --czr{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes czRays{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.czb-arena .ar-b{animation:czBeam 7s ease-in-out infinite alternate;transform-origin:8px 0}.czb-arena .ar-b.b2{animation-delay:-3.5s;transform-origin:92px 0}
+@keyframes czBeam{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}
+.czb-arena .ar-f{opacity:0;animation:czFlash 5s linear infinite}
+@keyframes czFlash{0%,92%,100%{opacity:0}94%{opacity:1}96%{opacity:.2}}
+.czb-disco .ds-s{animation:czDrift 9s ease-in-out infinite alternate}
+@keyframes czDrift{0%{transform:translate(-14px,6px)}50%{transform:translate(10px,-8px)}100%{transform:translate(16px,10px)}}
+.czb-disco .ds-r{transform-origin:50px 14px;animation:czRays 20s linear infinite}
+.czb-disco .ds-b rect{animation:czTw 2.4s ease-in-out infinite}.czb-disco .ds-b rect:nth-child(3n){animation-delay:-.8s}.czb-disco .ds-b rect:nth-child(3n+1){animation-delay:-1.6s}
+.czb-phoenix .ph-w{transform-origin:50px 80px;animation:czWing 2.8s ease-in-out infinite alternate}
+@keyframes czWing{0%{transform:scale(.94,.9)}100%{transform:scale(1.04,1.06)}}
+.czb-phoenix .emb,.czb-flames .emb{animation-name:czEmb}
+.czb-frozen .fz-s{animation:czSnow 7s linear infinite}
+@keyframes czSnow{0%{transform:translate(0,-20px)}100%{transform:translate(6px,40px)}}
+.czb-hypno .hy-z{transform-origin:50px 56px;animation:czHyp 3s linear infinite}
+@keyframes czHyp{0%{transform:scale(1)}100%{transform:scale(1.331)}}
+.czb-hypno .hy-s{transform-origin:50px 56px;animation:czRays 14s linear infinite reverse}
+.czb-storm .st-fl{opacity:0;animation:czStorm 5s linear infinite}
+.czb-storm .st-b{opacity:0;animation:czStorm 5s linear infinite}.czb-storm .st-b.b2{animation-delay:-2.3s}
+@keyframes czStorm{0%,80%,100%{opacity:0}81%{opacity:.9}83%{opacity:.1}85%{opacity:1}90%{opacity:0}}
+.czb-neon .ne.fk{animation:czFlick 4s linear infinite}.czb-neon .ne.fk2{animation:czFlick 6.5s linear infinite -2s}
+@keyframes czFlick{0%,18%,22%,60%,64%,100%{opacity:1}20%,62%{opacity:.15}}
+

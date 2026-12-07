@@ -1,0 +1,12 @@
+/* the Deck when the season is over: podium above the binder */
+.dk-pod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,36px);padding:8px 0 4px}
+.dk-pc{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.dk-p1{order:2}.dk-p2{order:1;margin-bottom:28px}.dk-p3{order:3;margin-bottom:8px}
+.dk-pm{font:italic 900 22px/1 Kanit,sans-serif;text-transform:uppercase;color:#F2C14E}
+.dk-p2 .dk-pm{color:#D7DCE4}.dk-p3 .dk-pm{color:#D69A62}
+@media (max-width:620px){.dk-pod{gap:6px}.dk-pc .sl-tag a{display:none}.dk-p2{margin-bottom:16px}.dk-p3{margin-bottom:4px}}
+/* the Deck: "You" on your own card */
+.sl,.dk-pc{position:relative}
+.sl-you{top:-10px!important}
+.dk-pc .sl-you{top:30px!important}
+.ps .wu-n,.ps .you-w,.ps .wu-top i{color:var(--sc,var(--acc))!important}

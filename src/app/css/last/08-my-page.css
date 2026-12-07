@@ -1,0 +1,14 @@
+/* My page between seasons (me.js plpBetween) */
+.pb{background:#171A20;border:1.5px solid var(--acc);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.pb-h small{display:block;font:600 12px/1.3 Inter,sans-serif;color:var(--muted)}
+.pb-h b{display:block;font:italic 900 34px/1.05 Kanit,sans-serif;text-transform:uppercase;color:var(--ink)}
+.pb-h span{font:500 14px/1.4 Inter,sans-serif;color:var(--soft)}
+.pb-w{align-self:flex-start;min-height:44px}
+.pb-c{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:#1E2229}
+.pb-c b{flex:none;width:96px;font:700 13px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.pb-r b{color:var(--muted)}
+.pb-c span{font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
+.pb-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pb-l>span{font:600 12px/1 Inter,sans-serif;color:var(--muted);margin-right:2px}
+.pb-s{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--sc,#3A404B);color:var(--ink);font:600 13px/1 Inter,sans-serif;text-decoration:none}
+.pb-x{--sc:#3A404B;color:var(--soft)}

@@ -1,6 +1,6 @@
 /* Builds the dummy data for baddarts.club/test.html (owner, 7 Dec 2026).
    usage (from src/): node sim/testscen.js   -> sim/test_scen.json
-   Uses the simulated sheet in sim/sheet (made by simulate.py) and the page's own loader from workclean/index.html,
+   Uses the simulated sheet in sim/sheet (made by simulate.py) and the page's own loader from app/js/app/,
    so the test page sees exactly what the real site would. Eddie gets personal write-ups; everyone else gets filler. */
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, 'sheet') + '/';
 const csvP = t => { const rows = []; let row = [], cell = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c == '"') { if (t[i + 1] == '"') { cell += '"'; i++ } else q = false } else cell += c } else if (c == '"') q = true; else if (c == ',') { row.push(cell); cell = '' } else if (c == '\n') { row.push(cell); rows.push(row); row = []; cell = '' } else if (c != '\r') cell += c } if (cell || row.length) { row.push(cell); rows.push(row) } return rows };
@@ -26,7 +26,7 @@ const S1_REVIEW = ["GGPWDC went the distance: thirty-two weeks, one board, and a
 const S1_VERDICTS = ['Eddie: Champion, web designer, card artist, BJJ coach and dad, in roughly that order on Fridays. Somehow still found time to win.', 'Mike: Pushed all season, finished second, will tell you the bull was wonky.', 'Willy: One 180, zero receipts, infinite stories.', 'Jai: Three weeks won from the bath. Medical science is baffled.', 'Darren: The Dazzler, occasionally.', 'Barry: Royal attendance, common finishing.'].join('\n');
 const S2_REVIEW = ["Season 2 had colour, stats and averages, which meant everyone finally found out how bad they actually are.", "Eddie came in as defending champion and played like a man defending a thesis: thorough, nervous, and constantly checking the numbers on his own website.", "Tom turned up in week 6 knowing nobody and left with a reputation."].join('\n\n');
 const S2_VERDICTS = ['Eddie: Designed the trophies, then spent seventeen weeks trying to win one back. Tapped out to the averages, not the opposition.', 'Mike: Loud, consistent, and briefly unbearable.', 'Jai: Still throwing from the bath. Still annoyingly good.', 'Tom: The new lad. Annoyingly good. Already hated.', 'Willy: Looked for a second 180 all season. Found a pint instead.'].join('\n');
-const src = fs.readFileSync(path.join(__dirname, '..', 'workclean', 'index.html'), 'utf8');
+const AJ = path.join(__dirname, '..', 'app', 'js', 'app'), src = fs.readdirSync(AJ).sort().map(f => fs.readFileSync(path.join(AJ, f), 'utf8')).join('');   // the page's own code, unminified
 eval(src.match(/const SHEET = .*/)[0] + '\nfunction parseCSV' + src.split('function parseCSV')[1].split('function waiting(d) {')[0] + '\nglobal.SHEET=SHEET;global.loadSheet=loadSheet;');
 const review = (no, rv, vd) => (f, rows) => { if (f !== 'seasons') return rows; const h = rows[0]; let a = h.indexOf('Season review'), b = h.indexOf('Player verdicts');
   if (a < 0) { h.push('Season review'); a = h.length - 1; } if (b < 0) { h.push('Player verdicts'); b = h.length - 1; }
