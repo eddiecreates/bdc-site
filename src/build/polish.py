@@ -1582,5 +1582,9 @@ rep("""<div class="slab slab-b"><div class="slab-lab"><i></i><span>Season ${F.no
 rep("""const lab = (a, back) => back ? `<div class="slab-lab"><i></i>""", """const lab = (a, back) => back ? `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i>""")
 rep("""` : `<div class="slab-lab"><i></i><span>${esc(a.champion)} · ${esc(a.season)}</span>""", """` : `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>${esc(a.champion)} · ${esc(a.season)}</span>""")
 
+# ---------- Every week sits straight under the season review, with its own heading (owner, 7 Dec)
+rep("""<div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div>${writeUps(h)}</div>`;\n}""", """<div class="plaques">${h.records.map((r, i) => plaqueHTML(r, i)).join('')}</div></div>`;\n}""")
+rep("""return `<div class="hist"><div class="hist-grid">""", """return `<div class="hist">${writeUps(h)}<div class="hist-grid">""")
+
 open(p, 'w', encoding='utf-8').write(s)
 print('version B applied')

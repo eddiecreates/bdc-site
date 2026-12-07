@@ -212,3 +212,21 @@ span.me-ph{display:flex;font-size:26px}
 .sl-you{top:-10px!important}
 .dk-pc .sl-you{top:30px!important}
 .ps .wu-n,.ps .you-w,.ps .wu-top i{color:var(--sc,var(--acc))!important}
+/* Every week: stands out (owner, 7 Dec) */
+.wu-sec{display:flex;flex-direction:column;gap:12px;margin:6px 0 22px}
+.wu-sec .wk-t{margin:0}
+.ps .wu-sec .wu-all>summary,.wu-sec .wu-all>summary{min-height:76px!important;padding:12px 14px 12px 18px!important;gap:14px!important}
+.wu-sec .wu-all{border:1px solid #2E333D;border-left:5px solid var(--sc,var(--acc));background:#191D24;border-radius:14px}
+.wu-fs{display:flex;padding-left:10px;flex:none}
+.wu-fs img,.wu-fs i{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 12%;margin-left:-10px;border:2px solid #191D24;background:#2A2F38;display:inline-flex;align-items:center;justify-content:center;font:700 15px/1 Inter,sans-serif;font-style:normal;color:var(--ink)}
+.wu-s{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wu-s b{font:800 19px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
+.wu-s small{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
+.wu-btn{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--sc,var(--acc));color:#111;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.wu-c{display:none}.wu-all[open] .wu-o{display:none}.wu-all[open] .wu-c{display:inline}
+.wu-sec .wu-in{padding-top:2px}
+@media (max-width:620px){.ps .wu-sec .wu-all>summary,.wu-sec .wu-all>summary{flex-wrap:wrap!important;row-gap:10px!important}.wu-btn{width:100%;justify-content:center}.wu-fs img,.wu-fs i{width:34px;height:34px}}
+/* inside a past season, accents use that season's colour */
+details.ps{--acc:var(--sc)}
+/* final table: 1st/2nd/3rd numbers were invisible */
+.hist .hm1{color:#F2C14E!important;font-weight:800}.hist .hm2{color:#D7DCE4!important;font-weight:800}.hist .hm3{color:#D69A62!important;font-weight:800}
