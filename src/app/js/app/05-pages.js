@@ -60,7 +60,10 @@ function weekBox(n, isLast, title) {
 }
 function heroTitle(P, w) { w = w || last;
   let t = esc(w.head || '').replace(new RegExp('\\s*\\b(?:in\\s+)?week\\s+' + w.n + '\\b', 'i'), '').trim();
-  if (/\b(wins|win|share|shares|takes|take)$/i.test(t)) t += '<span class="hw-it"> it</span>';
+  /* a plain "X wins" headline gets a different verb each week, fixed per week (owner, 9 Dec) */
+  const VERBS = ['wins it', 'takes it', 'cleans up', 'strikes', 'delivers', 'on top'], bare = /^(.+?)\s+(?:wins|takes)(?:\s+it)?$/i.exec(t);
+  if (bare) t = `${bare[1]} ${VERBS[(w.n * 5 + 1) % VERBS.length]}`;
+  else if (/\b(wins|win|share|shares|takes|take)$/i.test(t)) t += '<span class="hw-it"> it</span>';
   if (!t) t = 'Week ' + w.n;
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
   return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;

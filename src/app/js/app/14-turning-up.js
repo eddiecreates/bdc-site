@@ -9,7 +9,7 @@ const ATT = (() => { const out = { laurel: [], streak: {}, lw: 0 }; if (!N) retu
 function attTags(p) {
   const l = ATT.laurel.includes(p) ? `<b class="att att-l" title="Ever-present: ${ATT.lw} of the last ${ATT.of} weeks">${ICON_LAUREL}</b>` : '';
   const f = ATT.streak[p] ? `<b class="att att-f" title="${ATT.streak[p]} weeks in a row">${ICON_FLAME}${ATT.streak[p]}</b>` : '';
-  return l + f;
+  return f + l;   // flame then laurel (owner, 9 Dec)
 }
 function attLine(p) {
   const bits = []; if (ATT.laurel.includes(p)) bits.push(`<span class="att att-l">${ICON_LAUREL}Ever-present: ${ATT.lw} of the last ${ATT.of} weeks</span>`);

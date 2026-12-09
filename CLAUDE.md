@@ -51,6 +51,8 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 - Later on 7 Dec: card backs show the bare power rating; the power "?" toggles open/closed (× to close); player-page trophies are an even grid; Results has the week drop-down only (no prev/next); Compare puts Weekly finishes under the win odds and Rivalries in their own box; the race graph has no Top 4 button; phone table has faint W/Pts bands.
 - Scroll memory (`30`): going back (browser back or a page's back link) restores where you were; menu/tab taps open at the top; tapping the tab you're on scrolls up (`18`).
 
+- 9 Dec: table names sit above one row of badges (`.n-nm` / `.n-tg`: rank move, power change, flame, laurel); player-page edit buttons on one line; Nemesis/Owns need 5+ weeks against each other; Molten iron redrawn as rounded crust plates with glowing curved seams; every pop-up gets a × (`.ux-x`, added by `18`, closes via the pop-up's own Cancel/Escape); a bare "X wins" headline rotates its verb per week (`heroTitle`, 05; `youWon` knows the verbs).
+
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
 - Shows as: the **Bed & Breakfast** week sticker (priority, most 26s that week; `06`), a 26s column in Season stats (`15`), a 26s career tile beside 180s (`careerPanel`, `29`), a ticker line (`30`). Not on card backs (owner).
