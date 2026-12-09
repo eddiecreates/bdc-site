@@ -18,3 +18,13 @@ const BDC_TEST_UNLOCKS = {};
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#tabbar a[href^="#"], #nav a[href^="#"]'); if (!a) return;
   const h = a.getAttribute('href'), cur = location.hash || '#home'; if (h !== cur) return;
   e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+/* a round × in the top right of every pop-up that doesn't have one (owner, 9 Dec). It closes the pop-up the same way its own
+   Cancel / Close / Escape does, so nothing new has to be wired per pop-up. */
+(() => { const PANELS = '.phm-b, .pin-b:not(.me-b), #mb .mcard, .shame, .shp';
+  const add = () => document.querySelectorAll(PANELS).forEach(p => { if (p.querySelector(':scope > .ux-x')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ux-x'; b.setAttribute('aria-label', 'Close'); b.textContent = '×'; p.prepend(b); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ux-x'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const pin = b.closest('.pin-ov'); if (pin) { const c = pin.querySelector('.pin-x'); if (c) c.click(); return; }
+    if (b.closest('#mb')) { closeCard(); return; }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }, true);
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true }); add(); })();

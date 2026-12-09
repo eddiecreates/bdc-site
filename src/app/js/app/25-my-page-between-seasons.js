@@ -22,7 +22,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* "YOU won it!": wherever a headline says the signed-in player won, it says YOU instead (owner, 7 Dec). Only on their own device. */
 function youWon() {
   const me = meName(); if (!me) return;
-  const q = me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?:wins|won|takes|took)', S2 = '(?:share|shares|shared)';
+  const q = me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), W = '(?:wins|won|takes|took|cleans up|strikes|delivers|on top)', S2 = '(?:share|shares|shared)';
   const solo = new RegExp('^\\s*(?:Week \\d+:\\s*)?' + q + '\\s*' + W + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
   const pair = new RegExp('^\\s*(?:Week \\d+:\\s*)?(?:' + q + '\\s+(?:and|&)\\s+(.+?)|(.+?)\\s+(?:and|&)\\s+' + q + ')\\s+' + S2 + '\\b\\s*(.*?)[.!]?\\s*$', 'i');
   document.querySelectorAll('#app h1, #app h2, #app h3, #app .pw-t, #app .hp-t').forEach(el => {

@@ -89,9 +89,43 @@ a.tp-chip{text-decoration:none}
   .ltr>span:nth-child(4),.ltr>span:nth-child(7){align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.045)}
   .ltr>span:nth-child(7){border-radius:0 var(--r2) var(--r2) 0}
   .ltr.ltr-h>span:nth-child(4),.ltr.ltr-h>span:nth-child(7){background:rgba(255,255,255,.03);border-radius:6px 6px 0 0}
-  .ltr>span.f{padding:0 6px}
 }
 /* Compare: weekly finishes sit under the win odds; rivalries get their own box (owner, 7 Dec) */
 .box.tp .wfin{background:transparent;border:0;padding:0}
 .cmp-rv{padding:28px;display:flex;flex-direction:column;gap:28px}
 @media (max-width:760px){.cmp-rv{padding:18px}}
+/* table names: the name, then one tidy row of badges (rank move, power change, streak flame, laurel), same height and gap (owner, 9 Dec) */
+.ltr .n{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;white-space:nowrap}
+.ltr .n-nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ltr .n-tg{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-style:normal}
+.ltr .n-tg>*{margin:0!important;height:20px;display:inline-flex;align-items:center;vertical-align:middle}
+.ltr .n-tg .att svg{width:15px;height:15px}
+.ltr .n-tg .att{font-size:13px;gap:2px}
+.ltr .n-tg .pdl{padding:0 7px 0 6px;font-size:11px}
+.ltr .n-tg em{padding:0 6px}
+@media (min-width:641px){.ltr .n{flex-direction:row;align-items:center;gap:10px}}
+/* player page: New photo, Nickname, Card style on one line, equal widths (owner, 9 Dec) */
+.ph-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph-row button.ph-big.ph-big{width:100%!important;margin:0!important;justify-content:center;padding:9px 8px!important}
+.ph-row button.ph-big.ph-big span{white-space:nowrap}
+@media (max-width:420px){.ph-row button.ph-big.ph-big{flex-direction:column;gap:4px;padding:9px 4px!important;border-radius:14px}.ph-row button.ph-big.ph-big svg{width:17px;height:17px}.ph-row button.ph-big.ph-big span{font-size:12.5px}}
+/* the pop-up × (owner, 9 Dec) */
+.phm-b,.pin-b,#mb .mcard,.shame{position:relative}
+.ux-x{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(16,18,24,.85);color:#fff;font:400 24px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 2px}
+.ux-x:hover{border-color:var(--acc)}
+.ux-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.shp>.ux-x{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px}
+#mb .mcard>.ux-x{top:-14px;right:-14px}
+.phm-b>.ux-x{position:sticky;top:0;margin:-8px -8px -28px auto}
+@media (max-width:640px){
+  .ltr{grid-template-columns:34px minmax(0,1fr) 28px 98px 42px!important}
+  .ltr .p{margin:5px 3px!important;font-size:17px!important}
+  .ltr .f{gap:3px!important}.ltr .f i{width:16px!important;height:16px!important;font-size:11px!important}
+  .ltr .n{padding-left:8px!important}
+  .ltr .n-nm{overflow:visible;text-overflow:clip}
+  .ltr .n-tg{gap:4px}
+  .ltr .n-tg>*{height:18px}
+  .ltr .n-tg .pdl{font-size:10px;padding:0 5px 0 4px}.ltr .n-tg .pdl svg{width:9px;height:9px}
+  .ltr .n-tg .att{font-size:12px}.ltr .n-tg .att svg{width:13px;height:13px}
+  .ltr .n-tg em{font-size:10px;padding:0 4px}
+}

@@ -6,7 +6,7 @@
 .pwr-out,.plw-off{opacity:1!important}
 .pwr-out>*:not(.pwo),.plw-off>*:not(.plw-n){opacity:.55}
 /* phone table: never cut a name off (badges can drop under it) */
-@media (max-width:560px){.ltr .n{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;display:block!important;min-width:0;font-size:15px!important;word-break:keep-all}.ltr .n .att{display:inline-flex!important;vertical-align:middle}}
+@media (max-width:560px){.ltr .n{min-width:0;font-size:15px!important;line-height:1.1}}
 /* stress test fixes (7 Dec): names never cut off in Rivalry of the season; bigger tap areas on phones */
 @media (max-width:560px){.rvl-vs b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:18px!important;letter-spacing:0!important}}
 @media (max-width:760px){
