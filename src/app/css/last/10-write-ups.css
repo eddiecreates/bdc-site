@@ -1,52 +1,335 @@
 /* past season write-ups: one drop-down, a row per week with the winner */
-.wu-all{margin-top:10px;border-radius:14px;border:1px solid #252A33;background:#14171C}
-.wu-all>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;cursor:pointer;list-style:none;font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-.wu-all>summary::-webkit-details-marker{display:none}
-.wu-all>summary small{font:500 13px/1 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
-.wu-all>summary .wu-x{margin-left:auto}
-.wu-all[open]>summary .wu-x,.wu[open]>summary .wu-x{transform:rotate(45deg)}
-.wu-in{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
-.wu-h{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.wu-f{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 12%}
-.wu-hd{margin:0 0 6px;font:700 15px/1.3 Inter,sans-serif;color:var(--ink)}
-.wu-all>summary:focus-visible,.wu>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wu-all {
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid #252a33;
+  background: #14171c;
+}
+.wu-all > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  cursor: pointer;
+  list-style: none;
+  font:
+    700 15px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.wu-all > summary::-webkit-details-marker {
+  display: none;
+}
+.wu-all > summary small {
+  font:
+    500 13px/1 Inter,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.wu-all > summary .wu-x {
+  margin-left: auto;
+}
+.wu-all[open] > summary .wu-x,
+.wu[open] > summary .wu-x {
+  transform: rotate(45deg);
+}
+.wu-in {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+.wu-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wu-f {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.wu-hd {
+  margin: 0 0 6px;
+  font:
+    700 15px/1.3 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.wu-all > summary:focus-visible,
+.wu > summary:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
 /* Hall of fame: the old heading was invisible and left a gap; the Club tab already says Hall of fame */
-.hoc-t{display:none!important}
-.hoc:has(.hoc-t){min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+.hoc-t {
+  display: none !important;
+}
+.hoc:has(.hoc-t) {
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
 /* write-ups (7 Dec, 2): the past-season card's own summary styles no longer leak in */
-.ps .wu-all>summary,.wu-all>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:10px!important;padding:0 16px!important;min-height:52px}
-.ps .wu>summary,.wu>summary{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;text-align:left!important;gap:12px!important;padding:10px 14px!important;min-height:52px}
-.ps .wu-all>summary::after,.ps .wu>summary::after{display:none!important}
-.wu{border-radius:12px;background:#1A1E25;border:1px solid #262B34}
-.wu-n{flex:none;min-width:64px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
-.wu-h{flex:1;min-width:0;font:500 15px/1.3 Inter,sans-serif;color:var(--soft)}.wu-h b{color:var(--ink);font-weight:700}
-.wu-x{flex:none;font:600 18px/1 Inter,sans-serif;color:var(--muted);transition:transform .15s}
-.wu-b{padding:0 14px 14px 90px;display:flex;flex-direction:column;gap:10px}
-.wu-r{margin:0;font:500 15px/1.6 Inter,sans-serif;color:var(--soft);white-space:pre-line}
-.wu-top{display:flex;flex-wrap:wrap;gap:6px}
-.wu-top span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#22262E;font:600 13px/1 Inter,sans-serif;color:var(--ink)}
-.wu-top em{font-style:normal;color:var(--muted)}.wu-top i{font-style:normal;color:var(--acc)}
-.wu-none{margin:0;font:500 13px/1.4 Inter,sans-serif;color:var(--muted)}
-.wu-t{font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-@media (max-width:620px){.wu-b{padding-left:14px}.wu-n{min-width:54px}}
-.you-w{color:var(--acc)!important}
+.ps .wu-all > summary,
+.wu-all > summary {
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  text-align: left !important;
+  gap: 10px !important;
+  padding: 0 16px !important;
+  min-height: 52px;
+}
+.ps .wu > summary,
+.wu > summary {
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  text-align: left !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  min-height: 52px;
+}
+.ps .wu-all > summary::after,
+.ps .wu > summary::after {
+  display: none !important;
+}
+.wu {
+  border-radius: 12px;
+  background: #1a1e25;
+  border: 1px solid #262b34;
+}
+.wu-n {
+  flex: none;
+  min-width: 64px;
+  font:
+    700 13px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.wu-h {
+  flex: 1;
+  min-width: 0;
+  font:
+    500 15px/1.3 Inter,
+    sans-serif;
+  color: var(--soft);
+}
+.wu-h b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.wu-x {
+  flex: none;
+  font:
+    600 18px/1 Inter,
+    sans-serif;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.wu-b {
+  padding: 0 14px 14px 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wu-r {
+  margin: 0;
+  font:
+    500 15px/1.6 Inter,
+    sans-serif;
+  color: var(--soft);
+  white-space: pre-line;
+}
+.wu-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wu-top span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #22262e;
+  font:
+    600 13px/1 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.wu-top em {
+  font-style: normal;
+  color: var(--muted);
+}
+.wu-top i {
+  font-style: normal;
+  color: var(--acc);
+}
+.wu-none {
+  margin: 0;
+  font:
+    500 13px/1.4 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.wu-t {
+  font:
+    700 15px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+@media (max-width: 620px) {
+  .wu-b {
+    padding-left: 14px;
+  }
+  .wu-n {
+    min-width: 54px;
+  }
+}
+.you-w {
+  color: var(--acc) !important;
+}
 /* the champion's case: the season logo sits in the little circle on the label */
-.slab-lab i{background:#fff8e1 var(--lg,none) center/86% no-repeat!important}
+.slab-lab i {
+  background: #fff8e1 var(--lg, none) center/86% no-repeat !important;
+}
 /* Every week: stands out (owner, 7 Dec) */
-.wu-sec{display:flex;flex-direction:column;gap:12px;margin:6px 0 22px}
-.wu-sec .wk-t{margin:0}
-.ps .wu-sec .wu-all>summary,.wu-sec .wu-all>summary{min-height:76px!important;padding:12px 14px 12px 18px!important;gap:14px!important}
-.wu-sec .wu-all{border:1px solid #2E333D;border-left:5px solid var(--sc,var(--acc));background:#191D24;border-radius:14px}
-.wu-fs{display:flex;padding-left:10px;flex:none}
-.wu-fs img,.wu-fs i{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 12%;margin-left:-10px;border:2px solid #191D24;background:#2A2F38;display:inline-flex;align-items:center;justify-content:center;font:700 15px/1 Inter,sans-serif;font-style:normal;color:var(--ink)}
-.wu-s{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.wu-s b{font:800 19px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
-.wu-s small{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
-.wu-btn{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--sc,var(--acc));color:#111;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.wu-c{display:none}.wu-all[open] .wu-o{display:none}.wu-all[open] .wu-c{display:inline}
-.wu-sec .wu-in{padding-top:2px}
-@media (max-width:620px){.ps .wu-sec .wu-all>summary,.wu-sec .wu-all>summary{flex-wrap:wrap!important;row-gap:10px!important}.wu-btn{width:100%;justify-content:center}.wu-fs img,.wu-fs i{width:34px;height:34px}}
+.wu-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 6px 0 22px;
+}
+.wu-sec .wk-t {
+  margin: 0;
+}
+.ps .wu-sec .wu-all > summary,
+.wu-sec .wu-all > summary {
+  min-height: 76px !important;
+  padding: 12px 14px 12px 18px !important;
+  gap: 14px !important;
+}
+.wu-sec .wu-all {
+  border: 1px solid #2e333d;
+  border-left: 5px solid var(--sc, var(--acc));
+  background: #191d24;
+  border-radius: 14px;
+}
+.wu-fs {
+  display: flex;
+  padding-left: 10px;
+  flex: none;
+}
+.wu-fs img,
+.wu-fs i {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  margin-left: -10px;
+  border: 2px solid #191d24;
+  background: #2a2f38;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    700 15px/1 Inter,
+    sans-serif;
+  font-style: normal;
+  color: var(--ink);
+}
+.wu-s {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.wu-s b {
+  font:
+    800 19px/1.1 'Barlow Condensed',
+    sans-serif;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.wu-s small {
+  font:
+    500 13px/1.35 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.wu-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sc, var(--acc));
+  color: #111;
+  font:
+    700 14px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wu-c {
+  display: none;
+}
+.wu-all[open] .wu-o {
+  display: none;
+}
+.wu-all[open] .wu-c {
+  display: inline;
+}
+.wu-sec .wu-in {
+  padding-top: 2px;
+}
+@media (max-width: 620px) {
+  .ps .wu-sec .wu-all > summary,
+  .wu-sec .wu-all > summary {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+  }
+  .wu-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .wu-fs img,
+  .wu-fs i {
+    width: 34px;
+    height: 34px;
+  }
+}
 /* inside a past season, accents use that season's colour */
-details.ps{--acc:var(--sc)}
+details.ps {
+  --acc: var(--sc);
+}
 /* final table: 1st/2nd/3rd numbers were invisible */
-.hist .hm1{color:#F2C14E!important;font-weight:800}.hist .hm2{color:#D7DCE4!important;font-weight:800}.hist .hm3{color:#D69A62!important;font-weight:800}
+.hist .hm1 {
+  color: #f2c14e !important;
+  font-weight: 800;
+}
+.hist .hm2 {
+  color: #d7dce4 !important;
+  font-weight: 800;
+}
+.hist .hm3 {
+  color: #d69a62 !important;
+  font-weight: 800;
+}

@@ -1,10 +1,20 @@
 /* ---------- Week links carry the season (owner, 7 Dec 2026) ----------
    #season-2/week-8 opens that week. In the current season it is the Results page; an earlier season gets a
    simple read-only page of that week. Old links (#week-8) always meant Season 1, so once Season 2 is on they open Season 1. */
-function curNo() { return +(L.seasonNo || 1); }
-function wkHash(n, no) { return '#season-' + (no || curNo()) + '/week-' + n; }
+function curNo() {
+  return +(L.seasonNo || 1);
+}
+function wkHash(n, no) {
+  return '#season-' + (no || curNo()) + '/week-' + n;
+}
 function wkNorm(h) {
-  if (h === 'club') { if (!window.__clubSeen) { window.__clubSeen = 1; S.av = 'trophy'; } return 'archive'; }   // Club = the Trophy room / Hall of fame page
+  if (h === 'club') {
+    if (!window.__clubSeen) {
+      window.__clubSeen = 1;
+      S.av = 'trophy';
+    }
+    return 'archive';
+  } // Club = the Trophy room / Hall of fame page
   let m = /^season-(\d+)\/week-(\d+)$/.exec(h);
   if (m) return +m[1] === curNo() ? 'week-' + m[2] : 'past/' + m[1] + '/' + m[2];
   m = /^week-(\d+)$/.exec(h);
@@ -16,12 +26,19 @@ function pastSeason(no) {
   return Object.values(H).find(h => h && +(h.seasonNo || 1) === +no && Array.isArray(h.nights)) || null;
 }
 function pastWeek() {
-  const m = /^past\/(\d+)\/(\d+)$/.exec(window.__hk || ''), no = m ? +m[1] : 0, wn = m ? +m[2] : 0, h = pastSeason(no);
-  const ns = h ? h.nights.slice().sort((a, b) => a.n - b.n) : [], i = ns.findIndex(n => n.n === wn), n = ns[i];
+  const m = /^past\/(\d+)\/(\d+)$/.exec(window.__hk || ''),
+    no = m ? +m[1] : 0,
+    wn = m ? +m[2] : 0,
+    h = pastSeason(no);
+  const ns = h ? h.nights.slice().sort((a, b) => a.n - b.n) : [],
+    i = ns.findIndex(n => n.n === wn),
+    n = ns[i];
   const back = '<a class="plp-back" href="#archive">← Archive</a>';
-  if (!n) return `<section class="pw">${back}<h1 class="pg-t">That week isn't here</h1><p class="pw-rep">Season ${no || '?'}, week ${wn || '?'} isn't in the records. Try the Archive.</p></section>`;
-  const name = no === 1 ? 'GGPWDC' : h.season, rows = (n.r || []).slice().sort((a, b) => a.f - b.f || b.tot - a.tot);
-  const nav = (x, t) => x ? `<a class="btn" href="${wkHash(x.n, no)}">${t}</a>` : '<span></span>';
+  if (!n)
+    return `<section class="pw">${back}<h1 class="pg-t">That week isn't here</h1><p class="pw-rep">Season ${no || '?'}, week ${wn || '?'} isn't in the records. Try the Archive.</p></section>`;
+  const name = no === 1 ? 'GGPWDC' : h.season,
+    rows = (n.r || []).slice().sort((a, b) => a.f - b.f || b.tot - a.tot);
+  const nav = (x, t) => (x ? `<a class="btn" href="${wkHash(x.n, no)}">${t}</a>` : '<span></span>');
   return `<section class="pw" style="${h.acc && /^#[0-9a-f]{6}$/i.test(h.acc) ? `--acc:${h.acc}` : ''}">${back}
 <div class="pw-k">${esc(name)} · Season ${no} · Week ${n.n}${n.date ? ' · ' + esc(n.date) : ''}</div>
 <h1 class="pg-t pw-t">${esc(n.head || 'Week ' + n.n)}</h1>${n.report ? `<p class="pw-rep">${esc(n.report)}</p>` : ''}
@@ -31,43 +48,90 @@ function pastWeek() {
 
 /* Season switch (owner, 7 Dec): once a season's last week is in and the next season has no weeks yet, Home shows the
    finished season (final table, review, Wrapped) until the 1st of the month the next season starts, then the countdown. */
-function bdcNow() { return window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(); }
-function preseasonTime() { const st = startDate(L.start); return !!st && bdcNow() >= new Date(st.getFullYear(), st.getMonth(), 1); }
+function bdcNow() {
+  return window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date();
+}
+function preseasonTime() {
+  const st = startDate(L.start);
+  return !!st && bdcNow() >= new Date(st.getFullYear(), st.getMonth(), 1);
+}
 /* the season that finished last, also once the countdown to the next one is showing (for your summary and Wrapped) */
 function lastSeasonF() {
-  const F = typeof finishedSeason === 'function' ? finishedSeason() : null; if (F) return F;
-  const H = Object.assign({}, HISTORY || {}, L.history || {}), no = a => +((H[a.season] || {}).seasonNo || 0);
-  const a = (L.archive || []).filter(x => x.champion && H[x.season] && H[x.season].table).sort((x, y) => no(y) - no(x))[0]; if (!a) return null;
-  const h = H[a.season]; return { key: a.season, no: h.seasonNo || 1, table: h.table, nights: h.nights || [], verdicts: a.verdicts || {}, champion: a.champion, cur: false };
+  const F = typeof finishedSeason === 'function' ? finishedSeason() : null;
+  if (F) return F;
+  const H = Object.assign({}, HISTORY || {}, L.history || {}),
+    no = a => +((H[a.season] || {}).seasonNo || 0);
+  const a = (L.archive || []).filter(x => x.champion && H[x.season] && H[x.season].table).sort((x, y) => no(y) - no(x))[0];
+  if (!a) return null;
+  const h = H[a.season];
+  return {
+    key: a.season,
+    no: h.seasonNo || 1,
+    table: h.table,
+    nights: h.nights || [],
+    verdicts: a.verdicts || {},
+    champion: a.champion,
+    cur: false
+  };
 }
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#club"]'); if (a) S.av = 'trophy'; }, true);   // the Club menu opens on the Trophy room
+document.addEventListener(
+  'click',
+  e => {
+    const a = e.target.closest && e.target.closest('a[href="#club"]');
+    if (a) S.av = 'trophy';
+  },
+  true
+); // the Club menu opens on the Trophy room
 
 /* live countdown to the first week of the new season (Home, countdown screen): first Friday at 1pm UK time (owner, 7 Dec) */
 const CD_T0 = Date.now();
-function cdTarget() { const st = startDate(L.start); return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 13, 0, 0) : null; }
-function cdHTML() { return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : ''; }
+function cdTarget() {
+  const st = startDate(L.start);
+  return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 13, 0, 0) : null;
+}
+function cdHTML() {
+  return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : '';
+}
 function cdTick() {
-  const el = document.getElementById('cd'), t = cdTarget(); if (!el || !t) return;
-  const now = bdcNow().getTime() + (window.BDC_TEST_NOW ? Date.now() - CD_T0 : 0), ms = Math.max(0, t - now);
-  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sc = Math.floor(ms / 1e3) % 60;
+  const el = document.getElementById('cd'),
+    t = cdTarget();
+  if (!el || !t) return;
+  const now = bdcNow().getTime() + (window.BDC_TEST_NOW ? Date.now() - CD_T0 : 0),
+    ms = Math.max(0, t - now);
+  const d = Math.floor(ms / 864e5),
+    h = Math.floor(ms / 36e5) % 24,
+    m = Math.floor(ms / 6e4) % 60,
+    sc = Math.floor(ms / 1e3) % 60;
   const u = (v, l) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`;
-  el.innerHTML = ms ? u(d, d === 1 ? 'day' : 'days') + u(h, 'hours') + u(m, 'mins') + u(sc, 'secs') : '<p>Week 1 is on. Results land here tonight.</p>';
+  el.innerHTML = ms
+    ? u(d, d === 1 ? 'day' : 'days') + u(h, 'hours') + u(m, 'mins') + u(sc, 'secs')
+    : '<p>Week 1 is on. Results land here tonight.</p>';
 }
 setInterval(cdTick, 1000);
-
 
 /* "Next Friday" line under the Home hero (owner, 7 Dec): the date, 1pm, and one thing at stake, worked out from the table */
 function nextFriday() {
   if (!N || !L.total || N >= L.total) return '';
   const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
-  const when = base ? new Date(base.getTime() + 7 * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm' : 'Friday, 1pm';
-  const R = L.total - N, P = L.points || [], M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0);   // the most one player can gain on another in a week
-  const [a, b, c] = standings, wk = n => n === 1 ? 'Friday' : `${n} Fridays`, g = a && b ? a.pts - b.pts : 0;
+  const when = base
+    ? new Date(base.getTime() + 7 * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm'
+    : 'Friday, 1pm';
+  const R = L.total - N,
+    P = L.points || [],
+    M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0); // the most one player can gain on another in a week
+  const [a, b, c] = standings,
+    wk = n => (n === 1 ? 'Friday' : `${n} Fridays`),
+    g = a && b ? a.pts - b.pts : 0;
   let stake = '';
   if (a && b) {
     if (g === 0) stake = `${a.name} and ${b.name} are level on ${a.pts} at the top with ${wk(R)} to go.`;
-    else if (g + 1 <= R * M) stake = R <= 4 ? `${b.name} needs to outscore ${a.name} by ${g + 1} over the last ${R === 1 ? 'Friday' : wk(R)} to win outright.` : `${a.name} leads ${b.name} by ${g} with ${wk(R)} left.`;
-    else if (c) stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
+    else if (g + 1 <= R * M)
+      stake =
+        R <= 4
+          ? `${b.name} needs to outscore ${a.name} by ${g + 1} over the last ${R === 1 ? 'Friday' : wk(R)} to win outright.`
+          : `${a.name} leads ${b.name} by ${g} with ${wk(R)} left.`;
+    else if (c)
+      stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
   }
   return `<div class="nxf"><b>Next Friday</b><span>Week ${N + 1} · ${esc(when)}</span>${stake ? `<p>${esc(stake)}</p>` : ''}</div>`;
 }

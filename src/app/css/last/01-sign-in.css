@@ -1,43 +1,246 @@
-
 /* me.css: signing in and your summary */
 /* ---------- signing in, profile icon, your summary (me.js) ---------- */
-.me-btn{flex:none;width:38px;height:38px;margin-left:14px;padding:0;border-radius:50%;border:1.5px solid #3A404B;background:#171A20;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:border-color .15s,transform .15s}
-.me-btn svg{width:20px;height:20px}
-.me-btn img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
-.me-btn.me-in{border-color:var(--acc)}
-.me-btn:hover{transform:scale(1.06)}
-.me-btn:focus-visible,.me-menu :focus-visible,.me-names button:focus-visible,.me-sum :focus-visible,.me-ban :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.me-ini{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2A2F38;color:var(--ink);font:800 15px/1 'Barlow Condensed',sans-serif}
-#tb-me .tb-av{width:24px;height:24px;border-radius:50%;overflow:hidden;display:block;border:1.5px solid currentColor}
-#tb-me .tb-av img,#tb-me .tb-av .me-ini{width:100%;height:100%;object-fit:cover;object-position:50% 12%;font-size:11px}
-#tb-me.on .tb-av{border-color:var(--acc)}
-@media (max-width:760px){
-  .me-btn{display:none!important}   /* phones use the You tab */
-  header .hd{position:relative}
-  .me-btn{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;margin:0;width:36px;height:36px;z-index:5}
-  .me-btn{transition:opacity .2s,transform .15s}
-  body.at-home:not(.mini) .me-btn{opacity:0;pointer-events:none}  /* the big Home title fills the width: the icon shows once it folds */
+.me-btn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin-left: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #3a404b;
+  background: #171a20;
+  color: var(--soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
-.me-menu{position:fixed;z-index:10001;min-width:200px;padding:6px;border-radius:14px;background:#171A20;border:1px solid #2E333D;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
-.me-menu .me-mh{display:flex;gap:10px;align-items:center;padding:8px 10px 10px;border-bottom:1px solid #252A33;margin-bottom:4px}
-.me-menu .me-mh img,.me-menu .me-mh .me-ini{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%}
-.me-menu .me-mh b{display:block;font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
-.me-menu .me-mh small{font:500 12px/1.3 Inter,sans-serif;color:var(--muted)}
-.me-menu a,.me-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 15px/44px Inter,sans-serif;text-decoration:none;cursor:pointer}
-.me-menu a:hover,.me-menu button:hover{background:#20242C}
-.me-menu [data-me-out]{color:var(--muted)}
+.me-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.me-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.me-btn.me-in {
+  border-color: var(--acc);
+}
+.me-btn:hover {
+  transform: scale(1.06);
+}
+.me-btn:focus-visible,
+.me-menu :focus-visible,
+.me-names button:focus-visible,
+.me-sum :focus-visible,
+.me-ban :focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.me-ini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #2a2f38;
+  color: var(--ink);
+  font:
+    800 15px/1 'Barlow Condensed',
+    sans-serif;
+}
+#tb-me .tb-av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  border: 1.5px solid currentColor;
+}
+#tb-me .tb-av img,
+#tb-me .tb-av .me-ini {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  font-size: 11px;
+}
+#tb-me.on .tb-av {
+  border-color: var(--acc);
+}
+@media (max-width: 760px) {
+  .me-btn {
+    display: none !important;
+  } /* phones use the You tab */
+  header .hd {
+    position: relative;
+  }
+  .me-btn {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    top: 10px;
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    z-index: 5;
+  }
+  .me-btn {
+    transition:
+      opacity 0.2s,
+      transform 0.15s;
+  }
+  body.at-home:not(.mini) .me-btn {
+    opacity: 0;
+    pointer-events: none;
+  } /* the big Home title fills the width: the icon shows once it folds */
+}
+.me-menu {
+  position: fixed;
+  z-index: 10001;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #171a20;
+  border: 1px solid #2e333d;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+.me-menu .me-mh {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid #252a33;
+  margin-bottom: 4px;
+}
+.me-menu .me-mh img,
+.me-menu .me-mh .me-ini {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.me-menu .me-mh b {
+  display: block;
+  font:
+    800 18px/1 'Barlow Condensed',
+    sans-serif;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.me-menu .me-mh small {
+  font:
+    500 12px/1.3 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.me-menu a,
+.me-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font:
+    600 15px/44px Inter,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.me-menu a:hover,
+.me-menu button:hover {
+  background: #20242c;
+}
+.me-menu [data-me-out] {
+  color: var(--muted);
+}
 /* sign-in box */
-.me-b{position:relative;width:min(380px,100%)}
-.me-b .me-x{position:absolute;top:10px;right:10px;width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:600 16px/1 Inter,sans-serif}
-.me-names{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;max-height:min(56vh,420px);overflow:auto;padding:2px}
-.me-names button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;border-radius:12px;text-transform:none;font:600 14px/1.1 Inter,sans-serif}
-.me-names button:hover{border-color:var(--acc)}
-.me-nav{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 12%;flex:none}
-span.me-nav{display:inline-flex}
-.me-who{display:flex!important;align-items:center;gap:10px!important;justify-content:flex-start!important}
-.me-err{min-height:1em;color:#FF7A85!important}
-.me-err:empty{display:none}
-.me-forgot{text-align:center;font-size:13px!important}
+.me-b {
+  position: relative;
+  width: min(380px, 100%);
+}
+.me-b .me-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font:
+    600 16px/1 Inter,
+    sans-serif;
+}
+.me-names {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px !important;
+  max-height: min(56vh, 420px);
+  overflow: auto;
+  padding: 2px;
+}
+.me-names button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 10px 4px;
+  border-radius: 12px;
+  text-transform: none;
+  font:
+    600 14px/1.1 Inter,
+    sans-serif;
+}
+.me-names button:hover {
+  border-color: var(--acc);
+}
+.me-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  flex: none;
+}
+span.me-nav {
+  display: inline-flex;
+}
+.me-who {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  justify-content: flex-start !important;
+}
+.me-err {
+  min-height: 1em;
+  color: #ff7a85 !important;
+}
+.me-err:empty {
+  display: none;
+}
+.me-forgot {
+  text-align: center;
+  font-size: 13px !important;
+}
 
 /* profile menu: Sign out set apart */
-.me-menu .me-out{border-top:1px solid #252A33;border-radius:0 0 9px 9px;margin-top:4px}
+.me-menu .me-out {
+  border-top: 1px solid #252a33;
+  border-radius: 0 0 9px 9px;
+  margin-top: 4px;
+}

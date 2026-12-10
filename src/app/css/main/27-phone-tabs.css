@@ -1,10 +1,45 @@
 /* phone: tabs pinned to the bottom of the screen */
-@media(max-width:760px){
-body .tabbar,body.mini .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;order:0;width:auto;margin:0;flex:none;display:flex;gap:2px;
-  padding:6px 6px max(18px, calc(env(safe-area-inset-bottom) + 10px));background:rgba(9,12,19,.9);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--pan-b,#232833)}
-body .tabbar a,body.mini .tabbar a{min-height:48px!important;padding:6px 0 5px!important;gap:4px!important;font-size:10px!important;letter-spacing:.02em!important}
-body .tabbar a svg,body.mini .tabbar a svg{width:22px!important;height:22px!important}
-body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-.demo-bar{bottom:calc(94px + env(safe-area-inset-bottom))!important}
-#bdcnew{top:auto;bottom:calc(98px + env(safe-area-inset-bottom))}
+@media (max-width: 760px) {
+  body .tabbar,
+  body.mini .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    order: 0;
+    width: auto;
+    margin: 0;
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding: 6px 6px max(18px, calc(env(safe-area-inset-bottom) + 10px));
+    background: rgba(9, 12, 19, 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-top: 1px solid var(--pan-b, #232833);
+  }
+  body .tabbar a,
+  body.mini .tabbar a {
+    min-height: 48px !important;
+    padding: 6px 0 5px !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.02em !important;
+  }
+  body .tabbar a svg,
+  body.mini .tabbar a svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  body {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .demo-bar {
+    bottom: calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+  #bdcnew {
+    top: auto;
+    bottom: calc(98px + env(safe-area-inset-bottom));
+  }
 }
