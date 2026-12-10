@@ -49,8 +49,9 @@ function meMenu(anchor) {
   const wrap = over && F && (F.table || []).some(t => t.name === me);
   m.innerHTML = `<div class="me-mh">${meAv(me)}<div><b>${esc(me)}</b><small>Signed in</small></div></div>
 <a role="menuitem" href="${playerHref(me)}">My page</a>
-<button role="menuitem" type="button" data-cz="${esc(me)}">Customise my card</button>
-<a role="menuitem" href="${playerHref(me)}" data-me-troph>My trophies</a>
+<button role="menuitem" type="button" data-nick="${esc(me)}">Edit profile</button>
+<button role="menuitem" type="button" data-cz="${esc(me)}">Customise</button>
+<a role="menuitem" href="${playerHref(me)}" data-me-troph>Trophies</a>
 ${wrap ? `<a role="menuitem" href="#wrapped/${encodeURIComponent(me)}">My ${esc(F.no === 1 ? 'GGPWDC' : F.key)} wrapped</a>` : ''}
 <button role="menuitem" type="button" data-me-share>Share my card</button>
 <button role="menuitem" type="button" data-me-out class="me-out">Sign out</button>`;
