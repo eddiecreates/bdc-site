@@ -105,7 +105,7 @@ a.tp-chip{text-decoration:none}
 .ltr .n-tg em{padding:0 6px}
 @media (min-width:641px){.ltr .n{flex-direction:row;align-items:center;gap:10px}}
 /* player page: New photo, Nickname, Card style on one line, equal widths (owner, 9 Dec) */
-.ph-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ph-row button.ph-big.ph-big{width:100%!important;margin:0!important;justify-content:center;padding:9px 8px!important}
 .ph-row button.ph-big.ph-big span{white-space:nowrap}
 @media (max-width:420px){.ph-row button.ph-big.ph-big{flex-direction:column;gap:4px;padding:9px 4px!important;border-radius:14px}.ph-row button.ph-big.ph-big svg{width:17px;height:17px}.ph-row button.ph-big.ph-big span{font-size:12.5px}}
@@ -129,3 +129,23 @@ a.tp-chip{text-decoration:none}
   .ltr .n-tg .att{font-size:12px}.ltr .n-tg .att svg{width:13px;height:13px}
   .ltr .n-tg em{font-size:10px;padding:0 4px}
 }
+/* Edit profile pop-up and the player's kit line (owner, 10 Dec) */
+.ep-ph{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);margin:4px 0 6px}
+.ep-ph img{width:64px;height:88px;border-radius:9px;object-fit:cover;object-position:50% 15%;flex:none}
+.ep-ph div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ep-ph b{font:700 15px/1.2 Inter,sans-serif;color:var(--ink)}
+.ep-ph span{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
+.ep-chg{margin-top:4px;padding:8px 14px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--ink);font:700 13px/1 Inter,sans-serif;cursor:pointer}
+.ep-l{display:block;margin:10px 0 5px;font:600 12.5px/1 Inter,sans-serif;color:var(--muted)}
+.ep-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ep-g{position:relative}.ep-g span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:600 14px/1 Inter,sans-serif;pointer-events:none}
+#nkm select.phm-in{appearance:auto}
+.cp-kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp-kit span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);font:600 12.5px/1 Inter,sans-serif;color:var(--soft)}
+/* Results on desktop: the winner's card centred in the space beside the report, level with the headline (owner, 10 Dec) */
+@media(min-width:1001px){.rs-top:has(.rs-card){grid-template-columns:minmax(0,760px) minmax(0,1fr)!important;column-gap:32px}
+  .rs-top>.rs-card{justify-self:center;align-self:start;margin-top:56px!important;transform:rotate(1.5deg)!important}}
+/* card back with 9 rows (owner, 10 Dec): a touch tighter, and the darts name sits right-aligned and smaller so it never pushes the stickers off */
+.pc-back .pc-row{padding:.13em 0;font-size:.67em}
+.pc-row.pc-darts span:last-child{text-align:right;font-size:.86em;line-height:1.2;min-width:0}
+.pc-row.pc-darts span:first-child{flex:none}

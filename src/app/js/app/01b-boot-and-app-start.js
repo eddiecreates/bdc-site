@@ -56,7 +56,7 @@ function bdcFresh(T0) {
 }
 
 function app(L) {
-window.BDC = { L, st: () => ST, card: (p, w, o) => cardHTML(cardOf(p), w, o), czItems: s => czItems(s), czUnlocked: p => czUnlocked(p), czLook: (p, o) => czLook(p, o), rerender: () => render(), openCard: p => openCard(p) };
+window.BDC = { L, st: () => ST, card: (p, w, o) => cardHTML(cardOf(p), w, o), czItems: s => czItems(s), czUnlocked: p => czUnlocked(p), czLook: (p, o) => czLook(p, o), rerender: () => render(), openCard: p => openCard(p), photo: p => (IMAGES[p] || {}).sm || '' };
 document.body.classList.remove('boot');
 const IMAGES = {}, CUT = {};
 Object.keys((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' }).forEach(p => { const k = ((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || { Eddie: 'eddie', Willy: 'will', Mike: 'mike', Jai: 'jai', Ed: 'ed', Dunky: 'dunky', Darren: 'darren', Barry: 'barry', Anj: 'anj', Alan: 'alan' })[p]; if (ASSET_KEYS.indexOf(k) < 0) return; IMAGES[p] = { img: `${IMG_BASE}players/${k}-card.webp`, sm: `${IMG_BASE}players/${k}-card-sm.webp`, maskCls: 'pm-' + k, lineCls: 'pl-' + k, dk: DARK_KEYS.indexOf(k) > -1 ? 1 : 0 }; CUT[p] = k; });
