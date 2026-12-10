@@ -60,9 +60,10 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 ## 2027 World Rankings and World Championship (owner, 10 Dec 2026)
 - `#world` (the **2027** tab: desktop nav after Club; on phones a "2027" folder tab inside Club). Code: `29b-world.js` + `css/last/14-world.css`. Settings in `WC` (year, seasons 2, 3, 4, dates, format).
 - Seeds: hidden ranking points per season finish (`RPTS` 25/18/15/12/10/8/6/4/2, anyone else who played 1); only the seed number shows. Ties: best single finish, then power rating. Season 1 doesn't count. Everyone who plays is in.
-- Groups of 3 (snake seeding, `floor(n/3)` groups), top two go through; knockout pads to a power of 2 so the best group winners get byes; winners meet a runner-up from another group. 501 best of 3; semis and final best of 5. Played Fri 10 – Fri 17 Dec 2027.
+- Groups of 3 (snake seeding, `floor(n/3)` groups), top two go through; knockout pads to a power of 2 so the best group winners get byes; winners meet a runner-up from another group. 501 best of 3; semis and final best of 5. Played Mon 13 – Fri 24 Dec 2027, any day (arranged between players).
+- The page is centred, with no Club tabs on it (phones reach it through Club's 2027 tab). The rankings show **Prize money** instead of points: just for fun, `wcPrize` curves the hidden points (~62 pts ≈ £5m, one appearance a few thousand) with a fixed per-player wobble and always falls with the seed.
 - Results: master sheet **Matches** tab (gid 2027001): Stage (Group / Quarter-final / Semi-final / Final), Group (A, B…), Player 1, Player 2, Legs 1, Legs 2, Date. One row per match as results come in.
-- Seasons 3 and 4 rows are in the Seasons tab as "Name TBC" (no colour yet). Trophy name TBC.
+- Calendar: S2 8 Jan – 30 Apr (17), S3 14 May – 20 Aug (15), S4 3 Sep – 10 Dec (15), one week off between. Seasons 3 and 4 rows are in the Seasons tab as "Name TBC" (no colour yet). Trophy name TBC.
 
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.

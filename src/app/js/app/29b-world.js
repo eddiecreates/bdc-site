@@ -5,9 +5,22 @@
    Groups of 3 (an extra player makes a group of 4), seeds snaked across the groups so the top half is spread out.
    Top two in each group go through; group winners meet a runner-up from another group; spare places are byes for the best seeds.
    Results come from the Matches tab: Stage (Group / Last 16 / Quarter-final / Semi-final / Final), Group, Player 1, Player 2, Legs 1, Legs 2. */
-const WC = { year: 2027, seasons: [2, 3, 4], name: '2027 World Championship', when: 'Fri 10 – Fri 17 Dec 2027',
+const WC = { year: 2027, seasons: [2, 3, 4], name: '2027 World Championship', when: 'Mon 13 – Fri 24 Dec 2027',
   fmt: '501, best of 3 legs. Semi-finals and final: best of 5.' };
 const RPTS = [25, 18, 15, 12, 10, 8, 6, 4, 2];
+/* Prize money (just for fun, owner): made from the same hidden points, curved so a strong year (~62 pts) is about £5m and one
+   week's appearance is a few thousand; a fixed random wobble per player (same on every load) makes the numbers look real,
+   and each seed always has less than the one above. */
+function wcHash(t) { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; }
+function wcPrize(seeds) {
+  let prev = Infinity;
+  seeds.forEach(s => { let m = 5e6 * Math.pow(s.pts / 62, 1.6) * (0.95 + 0.1 * wcHash(s.p + ':' + s.pts));
+    m = Math.round(Math.max(2000 + wcHash(s.p) * 6000, m) / 10) * 10;
+    if (m >= prev) m = prev - Math.round((800 + wcHash(s.p + s.seed) * 4000) / 10) * 10;
+    s.prize = Math.max(1000, m); prev = s.prize; });
+  return seeds;
+}
+const wcGBP = n => '£' + Math.round(n).toLocaleString('en-GB');
 
 /* the counting seasons as tables in finishing order; the live one can be wound back a week (for the movement arrows) */
 function wcTables(back) {
@@ -64,17 +77,16 @@ function wcBracket(gs) {
 
 function wcFace(p) { const im = IMAGES[p]; return im ? `<img src="${esc(im.sm)}" alt="" loading="lazy" decoding="async">` : `<i>${esc((p || '?')[0])}</i>`; }
 function worldPage() {
-  const seeds = wcSeeds(), prev = wcSeeds(true), gs = wcGroups(seeds), live = wcTables().some(s => s.live || !s.t.length);
+  const seeds = wcPrize(wcSeeds()), prev = wcSeeds(true), gs = wcGroups(seeds), live = wcTables().some(s => s.live || !s.t.length);
   const me = typeof meName === 'function' ? meName() : '';
   const upcoming = (L.next ? [L.next] : []).concat(L.later || []);
   const seasonsRow = WC.seasons.map(no => { const t = wcTables().find(s => s.no === no), on = no === L.seasonNo, h = Object.values(L.history || {}).find(x => x.seasonNo === no);
     const nm = on ? SEASON : h ? h.season : ((upcoming.find(u => u.no === no) || {}).name || 'Name TBC'), st = t.t.length ? (t.live ? 'In progress' : 'Finished') : 'Coming up';
     return `<div class="wc-s${on ? ' on' : ''}"><small>Season ${no}</small><b>${esc(nm)}</b><span>${st}</span></div>`; }).join('') + `<div class="wc-s wc-f"><small>December</small><b>${esc(WC.name)}</b><span>${esc(WC.when)}</span></div>`;
   const head = `<section class="wc-hd"><h1 class="pg-t">2027 World Rankings</h1><p class="wc-sub">Seasons 2, 3 and 4 decide the seeds for the ${esc(WC.name)}. Everyone who plays is in.${live ? ' <b>Seeds are provisional until Season 4 ends.</b>' : ''}</p><div class="wc-ss">${seasonsRow}</div></section>`;
-  if (!seeds.length) return clubSeg('world') + head + `<section class="box wc-empty"><b>The race starts in January.</b><p>Seeds appear after the first week of ${esc((L.next || {}).name || 'Season 2')}. Play any week in Seasons 2, 3 or 4 and you’re in the draw.</p></section>`;
+  if (!seeds.length) return head + `<section class="box wc-empty"><b>The race starts in January.</b><p>Seeds appear after the first week of ${esc((L.next || {}).name || 'Season 2')}. Play any week in Seasons 2, 3 or 4 and you’re in the draw.</p></section>`;
   const mv = s => { const o = prev.find(x => x.p === s.p); if (!o) return '<em class="wc-new">New</em>'; const d = o.seed - s.seed; return d > 0 ? `<em class="wc-up">▲${d}</em>` : d < 0 ? `<em class="wc-dn">▼${-d}</em>` : '<em class="wc-eq">–</em>'; };
-  const fin = s => WC.seasons.map(no => `<span class="wc-d${s.fin[no] ? ' y' : ''}" title="Season ${no}${s.fin[no] ? ': played' : ': not played'}"></span>`).join('');
-  const table = `<section class="box wc-tb"><div class="wc-r wc-h"><span>Seed</span><span>Player</span><span>S2 · S3 · S4</span><span></span></div>${seeds.map(s => `<a class="wc-r${s.p === me ? ' me' : ''}" href="${playerHref(s.p)}"><span class="wc-n">${s.seed}</span><span class="wc-p">${wcFace(s.p)}<b>${esc(s.p)}</b></span><span class="wc-ds">${fin(s)}</span><span class="wc-m">${mv(s)}</span></a>`).join('')}</section>`;
+  const table = `<section class="box wc-tb"><div class="wc-r wc-h"><span>Seed</span><span>Player</span><span>Prize money</span><span></span></div>${seeds.map(s => `<a class="wc-r${s.p === me ? ' me' : ''}" href="${playerHref(s.p)}"><span class="wc-n">${s.seed}</span><span class="wc-p">${wcFace(s.p)}<b>${esc(s.p)}</b></span><span class="wc-pz">${wcGBP(s.prize)}</span><span class="wc-m">${mv(s)}</span></a>`).join('')}<p class="wc-note">Prize money is just for fun. No real money changes hands.</p></section>`;
   const groups = gs.map(g => { const t = wcGroupTable(g);
     return `<div class="wc-g"><div class="wc-gh"><b>Group ${g.id}</b><span>${t.done ? 'Finished' : t.started ? 'In play' : g.ps.length + ' players'}</span></div>
 ${t.rows.map((r, i) => `<div class="wc-gr${i < 2 && t.started ? ' q' : ''}${r.p === me ? ' me' : ''}"><span class="wc-sd">${r.s.seed}</span>${wcFace(r.p)}<b>${esc(r.p)}</b>${t.started ? `<span class="wc-w">${r.w}W</span><span class="wc-ld">${r.lf - r.la > 0 ? '+' : ''}${r.lf - r.la}</span>` : ''}</div>`).join('')}
@@ -82,6 +94,6 @@ ${t.rows.map((r, i) => `<div class="wc-gr${i < 2 && t.started ? ' q' : ''}${r.p 
   const rounds = wcBracket(gs), side = (x, l, w) => !x ? '<div class="wc-k bye">Bye</div>' : `<div class="wc-k${w ? ' w' : ''}${x.p === me && x.p ? ' me' : ''}">${x.p ? `${wcFace(x.p)}<b>${esc(x.p)}</b>` : `<b class="tbc">${esc(x.lab)}</b>`}${l != null ? `<span>${l}</span>` : ''}</div>`;
   const bracket = `<div class="wc-br" style="--rounds:${rounds.length}">${rounds.map(r => `<div class="wc-rd"><h4>${esc(r.name)}${r.name === 'Final' || r.name === 'Semi-final' ? ' <small>best of 5</small>' : ''}</h4>${r.ms.map(m => `<div class="wc-mt${m.bye ? ' wc-by' : ''}">${side(m.a, m.la, m.win && m.win === m.a && !m.bye)}${side(m.b, m.lb, m.win && m.win === m.b && !m.bye)}</div>`).join('')}</div>`).join('')}</div>`;
   const started = wcM().length > 0;
-  return clubSeg('world') + head + table + `<section class="wc-ch"><div class="wc-chh"><h2 class="pg-t">${esc(WC.name)}</h2><p>${esc(WC.when)} · ${esc(WC.fmt)} Play your games any time in those two weeks.${started ? '' : ` <b>The draw if it started today: ${seeds.length} players, ${gs.length} group${gs.length === 1 ? '' : 's'}.</b>`}</p></div>
+  return head + table + `<section class="wc-ch"><div class="wc-chh"><h2 class="pg-t">${esc(WC.name)}</h2><p>${esc(WC.when)} · ${esc(WC.fmt)} Games can be played any day, arranged between the players.${started ? '' : ` <b>The draw if it started today: ${seeds.length} players, ${gs.length} group${gs.length === 1 ? '' : 's'}.</b>`}</p></div>
 <h3 class="wc-k3">Group stage <span>Top two go through</span></h3><div class="wc-gs">${groups}</div><h3 class="wc-k3">Knockout <span>The best group winners get byes; winners face a runner-up from another group</span></h3>${bracket}</section>`;
 }
