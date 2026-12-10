@@ -1,16 +1,114 @@
 /* My page: Week by week season drop-down (08-player-pages.js); each season keeps its colour */
-.plw{--acc:var(--sc)}
-.plw-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.plw .kick{color:var(--sc,var(--acc))}
-.plw-dd{position:relative}
-.plw-dd>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 40px 0 14px;border-radius:12px;border:1.5px solid var(--sc);background:#171A20;color:var(--ink);font:700 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;list-style:none;position:relative}
-.plw-dd>summary::-webkit-details-marker{display:none}
-.plw-dd>summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
-.plw-dd[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
-.plw-dd i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--sc)}
-.plw-m{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:100%;width:max-content;max-width:min(320px,90vw);padding:6px;border-radius:14px;background:#171A20;border:1px solid #2E333D;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column}
-.plw-m button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 15px/1 Inter,sans-serif;text-align:left;cursor:pointer}
-.plw-m button:hover{background:#20242C}
-.plw-m button[aria-checked="true"]{background:#20242C;font-weight:700}
-.plw-dd>summary:focus-visible,.plw-m button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:560px){.plw-hd{align-items:flex-start}.plw-m{left:0;right:auto}}
+.plw {
+  --acc: var(--sc);
+}
+.plw-hd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plw .kick {
+  color: var(--sc, var(--acc));
+}
+.plw-dd {
+  position: relative;
+}
+.plw-dd > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 40px 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sc);
+  background: #171a20;
+  color: var(--ink);
+  font:
+    700 15px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+}
+.plw-dd > summary::-webkit-details-marker {
+  display: none;
+}
+.plw-dd > summary::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.15s;
+}
+.plw-dd[open] > summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+.plw-dd i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sc);
+}
+.plw-m {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(320px, 90vw);
+  padding: 6px;
+  border-radius: 14px;
+  background: #171a20;
+  border: 1px solid #2e333d;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+.plw-m button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font:
+    600 15px/1 Inter,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.plw-m button:hover {
+  background: #20242c;
+}
+.plw-m button[aria-checked='true'] {
+  background: #20242c;
+  font-weight: 700;
+}
+.plw-dd > summary:focus-visible,
+.plw-m button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .plw-hd {
+    align-items: flex-start;
+  }
+  .plw-m {
+    left: 0;
+    right: auto;
+  }
+}

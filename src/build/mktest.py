@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hidden test page (owner, 7 Dec 2026): baddarts.club/test.html, not linked anywhere and hidden from search engines.
-usage: mktest.py SITE_DIR SCENARIOS_JSON   (run by release.sh; writes SITE_DIR/test.html)
+usage: mktest.py SITE_DIR SCENARIOS_JSON   (run by build.sh; writes SITE_DIR/test.html)
 The page is the real site, fed dummy data (sim/test_scen.json, made by sim/testscen.js) instead of the sheet.
 A bar at the bottom switches the moment (Live now, Season 1 ended, Season 2 countdown, Mid Season 2, Season 2 ended)
 and who is signed in (Eddie, Darren, signed out, a new player). Nothing on it can change the real sheet: every call to the

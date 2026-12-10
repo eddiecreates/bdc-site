@@ -1,24 +1,174 @@
 /* Share my card: the preview (23b-share-my-card.js). The story is laid out at 1080x1920 and scaled to fit the screen. */
-body.shp-on{overflow:hidden}
-.shp{position:fixed;inset:0;z-index:10050;background:rgba(6,7,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
-.shp-fit{position:relative;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.shp-fit>.shs{transform:scale(var(--k,.3));transform-origin:0 0}
-.shp-bar{display:flex;gap:8px}.shp-bar .btn{min-height:44px;min-width:110px;justify-content:center}
-.shp-msg{margin:0;min-height:18px;font:500 14px/1.3 Inter,sans-serif;color:var(--soft)}
-.shs{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0E1014;overflow:hidden;color:#E9ECF1}
-.shs::before{content:"";position:absolute;right:0;top:0;width:540px;height:864px;background:var(--acc);opacity:.12;clip-path:polygon(0 0,100% 0,100% 100%)}
-.shs-strip{position:absolute;left:0;top:0;right:0;height:14px;background:var(--acc)}
-.shs-k{position:absolute;top:262px;left:0;right:0;text-align:center;font:800 38px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:var(--acc)}
-.shs-card{position:absolute;top:330px;left:0;right:0;display:flex;justify-content:center}
-.shs-g{position:absolute;top:1166px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
-.shs-g div{background:#171A20;border-radius:22px;padding:20px 30px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.shs-g small{display:block;font:700 27px/1 'Barlow Condensed',sans-serif;color:#9AA0AD;letter-spacing:.03em}
-.shs-g b{display:block;font:800 52px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-.shs-m{white-space:nowrap;position:absolute;top:1636px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;font:900 italic 38px/1 Kanit,sans-serif}
-.shs-bad{background:#E3262F;color:#fff;padding:4px 12px 6px;border-radius:8px;transform:rotate(-3deg)}
-.shs-m small{flex-basis:100%;text-align:center;font:700 30px/1 'Barlow Condensed',sans-serif;color:#9AA0AD;letter-spacing:.04em}
-.shs-snap *{animation-play-state:paused!important}
+body.shp-on {
+  overflow: hidden;
+}
+.shp {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(6, 7, 10, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+}
+.shp-fit {
+  position: relative;
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.shp-fit > .shs {
+  transform: scale(var(--k, 0.3));
+  transform-origin: 0 0;
+}
+.shp-bar {
+  display: flex;
+  gap: 8px;
+}
+.shp-bar .btn {
+  min-height: 44px;
+  min-width: 110px;
+  justify-content: center;
+}
+.shp-msg {
+  margin: 0;
+  min-height: 18px;
+  font:
+    500 14px/1.3 Inter,
+    sans-serif;
+  color: var(--soft);
+}
+.shs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  background: #0e1014;
+  overflow: hidden;
+  color: #e9ecf1;
+}
+.shs::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 540px;
+  height: 864px;
+  background: var(--acc);
+  opacity: 0.12;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.shs-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 14px;
+  background: var(--acc);
+}
+.shs-k {
+  position: absolute;
+  top: 262px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font:
+    800 38px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--acc);
+}
+.shs-card {
+  position: absolute;
+  top: 330px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+.shs-g {
+  position: absolute;
+  top: 1166px;
+  left: 90px;
+  right: 90px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+.shs-g div {
+  background: #171a20;
+  border-radius: 22px;
+  padding: 20px 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.shs-g small {
+  display: block;
+  font:
+    700 27px/1 'Barlow Condensed',
+    sans-serif;
+  color: #9aa0ad;
+  letter-spacing: 0.03em;
+}
+.shs-g b {
+  display: block;
+  font:
+    800 52px/1 'Barlow Condensed',
+    sans-serif;
+  white-space: nowrap;
+}
+.shs-m {
+  white-space: nowrap;
+  position: absolute;
+  top: 1636px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font:
+    900 italic 38px/1 Kanit,
+    sans-serif;
+}
+.shs-bad {
+  background: #e3262f;
+  color: #fff;
+  padding: 4px 12px 6px;
+  border-radius: 8px;
+  transform: rotate(-3deg);
+}
+.shs-m small {
+  flex-basis: 100%;
+  text-align: center;
+  font:
+    700 30px/1 'Barlow Condensed',
+    sans-serif;
+  color: #9aa0ad;
+  letter-spacing: 0.04em;
+}
+.shs-snap * {
+  animation-play-state: paused !important;
+}
 /* the photo of the card: no back face and no 3D sway (the screenshot can't hide a flipped face) */
-.shs .pc-back{display:none!important}
-.shs-snap .pc-idle,.shs-snap .pc-card{animation:none!important;transform:none!important}
-.shs-snap .pc-paper{mix-blend-mode:normal!important;opacity:.06!important}   /* multiply comes out near-black in the photo */
+.shs .pc-back {
+  display: none !important;
+}
+.shs-snap .pc-idle,
+.shs-snap .pc-card {
+  animation: none !important;
+  transform: none !important;
+}
+.shs-snap .pc-paper {
+  mix-blend-mode: normal !important;
+  opacity: 0.06 !important;
+} /* multiply comes out near-black in the photo */

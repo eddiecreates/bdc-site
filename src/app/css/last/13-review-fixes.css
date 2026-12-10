@@ -1,151 +1,874 @@
 /* Home hero (owner, 7 Dec): Read the full week is the main button, Share sits beside it */
-.hx-act,.hp-act{display:flex!important;flex-wrap:wrap;gap:10px!important;align-items:center}
-.hx-act .hx-main,.hp-act .hx-main{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:transparent!important;min-height:46px;padding:0 22px;font-weight:700;display:inline-flex!important;align-items:center!important;justify-content:center;text-align:center}
-.hx-act .hx-share,.hp-act .hx-share{background:transparent!important;color:var(--ink)!important;border:1.5px solid #3A404B!important;min-height:46px}
-.hx-act .hx-share svg,.hp-act .hx-share svg{width:17px!important;height:17px!important}
-.hp-act{justify-content:center}
+.hx-act,
+.hp-act {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+  align-items: center;
+}
+.hx-act .hx-main,
+.hp-act .hx-main {
+  background: var(--acc) !important;
+  color: var(--acc-ink) !important;
+  border-color: transparent !important;
+  min-height: 46px;
+  padding: 0 22px;
+  font-weight: 700;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center;
+  text-align: center;
+}
+.hx-act .hx-share,
+.hp-act .hx-share {
+  background: transparent !important;
+  color: var(--ink) !important;
+  border: 1.5px solid #3a404b !important;
+  min-height: 46px;
+}
+.hx-act .hx-share svg,
+.hp-act .hx-share svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+.hp-act {
+  justify-content: center;
+}
 /* Next Friday line */
-.nxf{margin-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:4px;padding:10px 14px;border-radius:12px;background:#171A20;border-left:4px solid var(--acc);max-width:560px}
-.nxf b{font:800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-.nxf span{font:600 14px/1.2 Inter,sans-serif;color:var(--ink)}
-.nxf p{flex-basis:100%;margin:0;font:500 14px/1.45 Inter,sans-serif;color:var(--soft)}
-@media (max-width:760px){.nxf{margin:12px auto 0;text-align:left}}
+.nxf {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #171a20;
+  border-left: 4px solid var(--acc);
+  max-width: 560px;
+}
+.nxf b {
+  font:
+    800 14px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.nxf span {
+  font:
+    600 14px/1.2 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.nxf p {
+  flex-basis: 100%;
+  margin: 0;
+  font:
+    500 14px/1.45 Inter,
+    sans-serif;
+  color: var(--soft);
+}
+@media (max-width: 760px) {
+  .nxf {
+    margin: 12px auto 0;
+    text-align: left;
+  }
+}
 /* ticker: pause button */
-.tkr-p{flex:none;width:40px;align-self:stretch;border:0;border-left:1px solid rgba(255,255,255,.08);background:transparent;color:var(--soft);cursor:pointer;position:relative}
-.tkr-p::before,.tkr-p::after{content:"";position:absolute;top:50%;width:3px;height:12px;margin-top:-6px;background:currentColor;border-radius:1px}
-.tkr-p::before{left:16px}.tkr-p::after{left:22px}
-.tkr.paused .tkr-p::before{left:16px;width:0;height:0;margin-top:-7px;background:none;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor;border-radius:0}
-.tkr.paused .tkr-p::after{display:none}
-.tkr.paused .tkr-run{animation-play-state:paused!important}
-.tkr-p:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+.tkr-p {
+  flex: none;
+  width: 40px;
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  position: relative;
+}
+.tkr-p::before,
+.tkr-p::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 12px;
+  margin-top: -6px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.tkr-p::before {
+  left: 16px;
+}
+.tkr-p::after {
+  left: 22px;
+}
+.tkr.paused .tkr-p::before {
+  left: 16px;
+  width: 0;
+  height: 0;
+  margin-top: -7px;
+  background: none;
+  border-style: solid;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent currentColor;
+  border-radius: 0;
+}
+.tkr.paused .tkr-p::after {
+  display: none;
+}
+.tkr.paused .tkr-run {
+  animation-play-state: paused !important;
+}
+.tkr-p:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -3px;
+}
 /* Results: All weeks drop-down, points breakdown, Share on the report, card-back note */
-.wkp-all{display:flex;justify-content:center}
-.wkp-all label{display:flex;align-items:center;gap:10px;font:700 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.wkp-all select{min-height:42px;max-width:min(420px,92vw);padding:0 12px;border-radius:10px;border:1.5px solid #3A404B;background:#171A20;color:var(--ink);font:600 14px/1 Inter,sans-serif}
-.wkp-all select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wr-why{display:block;margin-top:2px;font:500 12px/1.3 Inter,sans-serif;color:var(--acc)!important}
-.rs-share{display:flex;margin:4px 0 14px}.rs-share .share-wk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:none!important;width:auto!important;height:auto!important;min-height:42px;padding:10px 16px!important;font-size:14px}.rs-share .share-wk svg{width:16px!important;height:16px!important;flex:none}
-.pc-note{display:block;margin-top:2px;font:600 .55em/1.2 Inter,sans-serif;font-style:normal;letter-spacing:.02em;text-transform:none;opacity:.8}
+.wkp-all {
+  display: flex;
+  justify-content: center;
+}
+.wkp-all label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 13px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wkp-all select {
+  min-height: 42px;
+  max-width: min(420px, 92vw);
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid #3a404b;
+  background: #171a20;
+  color: var(--ink);
+  font:
+    600 14px/1 Inter,
+    sans-serif;
+}
+.wkp-all select:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.wr-why {
+  display: block;
+  margin-top: 2px;
+  font:
+    500 12px/1.3 Inter,
+    sans-serif;
+  color: var(--acc) !important;
+}
+.rs-share {
+  display: flex;
+  margin: 4px 0 14px;
+}
+.rs-share .share-wk {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  flex: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 42px;
+  padding: 10px 16px !important;
+  font-size: 14px;
+}
+.rs-share .share-wk svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+}
+.pc-note {
+  display: block;
+  margin-top: 2px;
+  font:
+    600 0.55em/1.2 Inter,
+    sans-serif;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.8;
+}
 /* Deck and player pages: flip cue, Full career easy to spot, links to the week it happened */
-.flip-cue{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 Inter,sans-serif;color:var(--muted);background:none;border:0;padding:8px 12px;cursor:pointer;border-radius:999px}.flip-cue:focus-visible{outline:2px solid var(--acc)}
-.flip-cue::before{content:"↻";font-size:15px;color:var(--acc)}
-.sl-full{display:inline-flex!important;align-items:center;justify-content:center;text-align:center;min-height:30px;padding:0 12px!important;border-radius:999px;border:1.5px solid var(--acc)!important;color:var(--ink)!important;font-weight:700!important;text-decoration:none!important}
-.sl-full:hover{background:var(--acc)!important;color:var(--acc-ink)!important}
-.plw-all{align-self:center;margin-top:12px;min-height:42px}
-.wk-go{display:inline-block;margin-top:2px;font:600 12px/1.3 Inter,sans-serif;color:var(--acc);text-decoration:none}
-.wk-go:hover{text-decoration:underline}
-a.tp-chip{text-decoration:none}
-.tp-chip em{margin-left:2px;font-style:normal;font-weight:500;color:var(--muted)}
-.tr-dp{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;border-radius:999px;background:#20242C}
-.tr-dp a{display:flex;align-items:center;gap:8px;padding:2px;color:var(--ink);text-decoration:none;background:none!important}
-.tr-wk{font:600 12px/1 Inter,sans-serif!important;color:var(--acc)!important;margin-left:6px}
+.flip-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    600 13px/1 Inter,
+    sans-serif;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.flip-cue:focus-visible {
+  outline: 2px solid var(--acc);
+}
+.flip-cue::before {
+  content: '↻';
+  font-size: 15px;
+  color: var(--acc);
+}
+.sl-full {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 30px;
+  padding: 0 12px !important;
+  border-radius: 999px;
+  border: 1.5px solid var(--acc) !important;
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+.sl-full:hover {
+  background: var(--acc) !important;
+  color: var(--acc-ink) !important;
+}
+.plw-all {
+  align-self: center;
+  margin-top: 12px;
+  min-height: 42px;
+}
+.wk-go {
+  display: inline-block;
+  margin-top: 2px;
+  font:
+    600 12px/1.3 Inter,
+    sans-serif;
+  color: var(--acc);
+  text-decoration: none;
+}
+.wk-go:hover {
+  text-decoration: underline;
+}
+a.tp-chip {
+  text-decoration: none;
+}
+.tp-chip em {
+  margin-left: 2px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+.tr-dp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: #20242c;
+}
+.tr-dp a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px;
+  color: var(--ink);
+  text-decoration: none;
+  background: none !important;
+}
+.tr-wk {
+  font:
+    600 12px/1 Inter,
+    sans-serif !important;
+  color: var(--acc) !important;
+  margin-left: 6px;
+}
 /* Compare: Weekly finishes first; a ? explains the odds */
-.wfin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:18px;background:#171A20;border:1px solid #262B34}
-.wfin-k{font:800 15px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);text-align:center}
-.wfin-k span{display:block;margin-top:3px;font:500 13px/1.3 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
-.wfin-s{display:flex;align-items:center;gap:14px}
-.wfin-s span{font:800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--soft);min-width:70px}
-.wfin-s span:first-child{text-align:right}
-.wfin-s b{font:italic 900 52px/1 Kanit,sans-serif;color:var(--soft)}.wfin-s b.on{color:var(--ink)}
-.wfin-s i{font-style:normal;color:var(--muted);font-size:28px}
-.wfin-l{font:500 13px/1 Inter,sans-serif;color:var(--muted)}
-.odds-q{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--soft);font:700 12px/1 Inter,sans-serif;cursor:pointer;vertical-align:middle;position:relative}
-.odds-q::before{content:"";position:absolute;inset:-11px}
-.odds-x{margin:6px auto 0;max-width:460px;text-align:center;font:500 13px/1.45 Inter,sans-serif;color:var(--soft)}
-.tr-soon{color:var(--acc)!important;font-weight:600!important}
+.wfin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #171a20;
+  border: 1px solid #262b34;
+}
+.wfin-k {
+  font:
+    800 15px/1.2 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acc);
+  text-align: center;
+}
+.wfin-k span {
+  display: block;
+  margin-top: 3px;
+  font:
+    500 13px/1.3 Inter,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.wfin-s {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wfin-s span {
+  font:
+    800 20px/1 'Barlow Condensed',
+    sans-serif;
+  text-transform: uppercase;
+  color: var(--soft);
+  min-width: 70px;
+}
+.wfin-s span:first-child {
+  text-align: right;
+}
+.wfin-s b {
+  font:
+    italic 900 52px/1 Kanit,
+    sans-serif;
+  color: var(--soft);
+}
+.wfin-s b.on {
+  color: var(--ink);
+}
+.wfin-s i {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 28px;
+}
+.wfin-l {
+  font:
+    500 13px/1 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.odds-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: none;
+  color: var(--soft);
+  font:
+    700 12px/1 Inter,
+    sans-serif;
+  cursor: pointer;
+  vertical-align: middle;
+  position: relative;
+}
+.odds-q::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+.odds-x {
+  margin: 6px auto 0;
+  max-width: 460px;
+  text-align: center;
+  font:
+    500 13px/1.45 Inter,
+    sans-serif;
+  color: var(--soft);
+}
+.tr-soon {
+  color: var(--acc) !important;
+  font-weight: 600 !important;
+}
 /* Hall of fame: the season's signature moment (Seasons tab, "Signature moment" column) */
-.rv-mo{padding:14px 18px;border-radius:14px;background:#171A20;border-left:4px solid var(--sc,var(--acc))}
-.rv-mo small{display:block;font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--sc,var(--acc));margin-bottom:6px}
-.rv-mo p{margin:0;font:italic 600 18px/1.45 Inter,sans-serif;color:var(--ink)}
-.ps-live{align-self:flex-start;margin-top:4px;font:700 14px/1 Inter,sans-serif;color:var(--sc,var(--acc));text-decoration:none;padding:8px 0}
+.rv-mo {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #171a20;
+  border-left: 4px solid var(--sc, var(--acc));
+}
+.rv-mo small {
+  display: block;
+  font:
+    800 13px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sc, var(--acc));
+  margin-bottom: 6px;
+}
+.rv-mo p {
+  margin: 0;
+  font:
+    italic 600 18px/1.45 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.ps-live {
+  align-self: flex-start;
+  margin-top: 4px;
+  font:
+    700 14px/1 Inter,
+    sans-serif;
+  color: var(--sc, var(--acc));
+  text-decoration: none;
+  padding: 8px 0;
+}
 /* Rules: tie-break, Power eligibility, Season 1 */
-.rl-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0 6px}
-.rl-set div{padding:14px 16px;border-radius:14px;background:#171A20;border:1px solid #262B34}
-.rl-set b{display:block;margin-bottom:6px;font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
-.rl-set p{margin:0;font:500 14px/1.5 Inter,sans-serif;color:var(--soft)}
+.rl-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 8px 0 6px;
+}
+.rl-set div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #171a20;
+  border: 1px solid #262b34;
+}
+.rl-set b {
+  display: block;
+  margin-bottom: 6px;
+  font:
+    800 15px/1 'Barlow Condensed',
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.rl-set p {
+  margin: 0;
+  font:
+    500 14px/1.5 Inter,
+    sans-serif;
+  color: var(--soft);
+}
 
 /* Deck: the #rank matches the points beside it (owner, 7 Dec) */
-.sl-tag.sl-tag3>span{font-family:var(--bc)!important;font-weight:800!important;font-size:19px!important;color:var(--ink)!important;text-transform:uppercase}
-@media (max-width:760px){.sl-tag.sl-tag3>span{font-size:16px!important}}
+.sl-tag.sl-tag3 > span {
+  font-family: var(--bc) !important;
+  font-weight: 800 !important;
+  font-size: 19px !important;
+  color: var(--ink) !important;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .sl-tag.sl-tag3 > span {
+    font-size: 16px !important;
+  }
+}
 /* countdown: the new season's badge above its name (owner, 7 Dec) */
-.ps-logo{width:min(220px,48vw);height:auto;margin:-24px 0 -4px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.ps-logo {
+  width: min(220px, 48vw);
+  height: auto;
+  margin: -24px 0 -4px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+}
 /* Bed & Breakfast sticker: a fried egg (owner, 7 Dec) */
-.ws-egg{color:#5b3500}
-.ws-egg{padding:20px 16px 14px!important}
-.ws-egg .tk-b{background:radial-gradient(circle at 80% 78%,#ffd34d 0 9%,#e8a200 10% 11%,transparent 12%),#fffdf4;border-radius:58% 42% 55% 45% / 46% 56% 44% 54%;box-shadow:inset 0 0 0 2px #f1e2c4,0 2px 0 rgba(0,0,0,.12)}
-.ws-egg .tk-l,.ws-egg .tk-n{color:#7a4a00}
-.ws-egg .tk-v small{color:#b07200}
+.ws-egg {
+  color: #5b3500;
+}
+.ws-egg {
+  padding: 20px 16px 14px !important;
+}
+.ws-egg .tk-b {
+  background: radial-gradient(circle at 80% 78%, #ffd34d 0 9%, #e8a200 10% 11%, transparent 12%), #fffdf4;
+  border-radius: 58% 42% 55% 45% / 46% 56% 44% 54%;
+  box-shadow:
+    inset 0 0 0 2px #f1e2c4,
+    0 2px 0 rgba(0, 0, 0, 0.12);
+}
+.ws-egg .tk-l,
+.ws-egg .tk-n {
+  color: #7a4a00;
+}
+.ws-egg .tk-v small {
+  color: #b07200;
+}
 /* career tiles: the 180s and 26s pair fills the last row */
-@media (min-width:821px){.cp-tiles>div:nth-child(n+9){grid-column:span 2}}
+@media (min-width: 821px) {
+  .cp-tiles > div:nth-child(n + 9) {
+    grid-column: span 2;
+  }
+}
 /* trophies on player pages: an even grid of equal pills, name over week (owner, 7 Dec) */
-.tp-won{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}
-.tp-won .tp-chip{display:grid!important;align-content:center;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:2px;align-items:center;justify-items:start;min-height:46px;padding:6px 12px 6px 6px;border-radius:14px;text-align:left;line-height:1.15}
-.tp-won .tp-chip .tr-i{grid-row:1 / span 2}
-.tp-won .tp-chip em{margin:0;font-size:11.5px}
-@media (max-width:760px){.tp-won{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tp-won .tp-chip b{font-weight:600}
+.tp-won {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px !important;
+}
+.tp-won .tp-chip {
+  display: grid !important;
+  align-content: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 9px;
+  row-gap: 2px;
+  align-items: center;
+  justify-items: start;
+  min-height: 46px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.15;
+}
+.tp-won .tp-chip .tr-i {
+  grid-row: 1 / span 2;
+}
+.tp-won .tp-chip em {
+  margin: 0;
+  font-size: 11.5px;
+}
+@media (max-width: 760px) {
+  .tp-won {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tp-won .tp-chip b {
+  font-weight: 600;
+}
 /* the table on phones: W and Pts sit on faint bands so the columns don't run together (owner, 7 Dec) */
-@media (max-width:640px){
-  .ltr>span:nth-child(4),.ltr>span:nth-child(7){align-self:stretch;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.045)}
-  .ltr>span:nth-child(7){border-radius:0 var(--r2) var(--r2) 0}
-  .ltr.ltr-h>span:nth-child(4),.ltr.ltr-h>span:nth-child(7){background:rgba(255,255,255,.03);border-radius:6px 6px 0 0}
+@media (max-width: 640px) {
+  .ltr > span:nth-child(4),
+  .ltr > span:nth-child(7) {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .ltr > span:nth-child(7) {
+    border-radius: 0 var(--r2) var(--r2) 0;
+  }
+  .ltr.ltr-h > span:nth-child(4),
+  .ltr.ltr-h > span:nth-child(7) {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px 6px 0 0;
+  }
 }
 /* Compare: weekly finishes sit under the win odds; rivalries get their own box (owner, 7 Dec) */
-.box.tp .wfin{background:transparent;border:0;padding:0}
-.cmp-rv{padding:28px;display:flex;flex-direction:column;gap:28px}
-@media (max-width:760px){.cmp-rv{padding:18px}}
+.box.tp .wfin {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.cmp-rv {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (max-width: 760px) {
+  .cmp-rv {
+    padding: 18px;
+  }
+}
 /* table names: the name, then one tidy row of badges (rank move, power change, streak flame, laurel), same height and gap (owner, 9 Dec) */
-.ltr .n{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;white-space:nowrap}
-.ltr .n-nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.ltr .n-tg{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-style:normal}
-.ltr .n-tg>*{margin:0!important;height:20px;display:inline-flex;align-items:center;vertical-align:middle}
-.ltr .n-tg .att svg{width:15px;height:15px}
-.ltr .n-tg .att{font-size:13px;gap:2px}
-.ltr .n-tg .pdl{padding:0 7px 0 6px;font-size:11px}
-.ltr .n-tg em{padding:0 6px}
-@media (min-width:641px){.ltr .n{flex-direction:row;align-items:center;gap:10px}}
+.ltr .n {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.ltr .n-nm {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ltr .n-tg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  font-style: normal;
+}
+.ltr .n-tg > * {
+  margin: 0 !important;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.ltr .n-tg .att svg {
+  width: 15px;
+  height: 15px;
+}
+.ltr .n-tg .att {
+  font-size: 13px;
+  gap: 2px;
+}
+.ltr .n-tg .pdl {
+  padding: 0 7px 0 6px;
+  font-size: 11px;
+}
+.ltr .n-tg em {
+  padding: 0 6px;
+}
+@media (min-width: 641px) {
+  .ltr .n {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+}
 /* player page: New photo, Nickname, Card style on one line, equal widths (owner, 9 Dec) */
-.ph-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ph-row button.ph-big.ph-big{width:100%!important;margin:0!important;justify-content:center;padding:9px 8px!important}
-.ph-row button.ph-big.ph-big span{white-space:nowrap}
-@media (max-width:420px){.ph-row button.ph-big.ph-big{flex-direction:column;gap:4px;padding:9px 4px!important;border-radius:14px}.ph-row button.ph-big.ph-big svg{width:17px;height:17px}.ph-row button.ph-big.ph-big span{font-size:12.5px}}
+.ph-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ph-row button.ph-big.ph-big {
+  width: 100% !important;
+  margin: 0 !important;
+  justify-content: center;
+  padding: 9px 8px !important;
+}
+.ph-row button.ph-big.ph-big span {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .ph-row button.ph-big.ph-big {
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 4px !important;
+    border-radius: 14px;
+  }
+  .ph-row button.ph-big.ph-big svg {
+    width: 17px;
+    height: 17px;
+  }
+  .ph-row button.ph-big.ph-big span {
+    font-size: 12.5px;
+  }
+}
 /* the pop-up × (owner, 9 Dec) */
-.phm-b,.pin-b,#mb .mcard,.shame{position:relative}
-.ux-x{position:absolute;top:10px;right:10px;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(16,18,24,.85);color:#fff;font:400 24px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 2px}
-.ux-x:hover{border-color:var(--acc)}
-.ux-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.shp>.ux-x{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px}
-#mb .mcard>.ux-x{top:-14px;right:-14px}
-.phm-b>.ux-x{position:sticky;top:0;margin:-8px -8px -28px auto}
-@media (max-width:640px){
-  .ltr{grid-template-columns:34px minmax(0,1fr) 28px 98px 42px!important}
-  .ltr .p{margin:5px 3px!important;font-size:17px!important}
-  .ltr .f{gap:3px!important}.ltr .f i{width:16px!important;height:16px!important;font-size:11px!important}
-  .ltr .n{padding-left:8px!important}
-  .ltr .n-nm{overflow:visible;text-overflow:clip}
-  .ltr .n-tg{gap:4px}
-  .ltr .n-tg>*{height:18px}
-  .ltr .n-tg .pdl{font-size:10px;padding:0 5px 0 4px}.ltr .n-tg .pdl svg{width:9px;height:9px}
-  .ltr .n-tg .att{font-size:12px}.ltr .n-tg .att svg{width:13px;height:13px}
-  .ltr .n-tg em{font-size:10px;padding:0 4px}
+.phm-b,
+.pin-b,
+#mb .mcard,
+.shame {
+  position: relative;
+}
+.ux-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(16, 18, 24, 0.85);
+  color: #fff;
+  font:
+    400 24px/1 Inter,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 0 2px;
+}
+.ux-x:hover {
+  border-color: var(--acc);
+}
+.ux-x:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.shp > .ux-x {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+}
+#mb .mcard > .ux-x {
+  top: -14px;
+  right: -14px;
+}
+.phm-b > .ux-x {
+  position: sticky;
+  top: 0;
+  margin: -8px -8px -28px auto;
+}
+@media (max-width: 640px) {
+  .ltr {
+    grid-template-columns: 34px minmax(0, 1fr) 28px 98px 42px !important;
+  }
+  .ltr .p {
+    margin: 5px 3px !important;
+    font-size: 17px !important;
+  }
+  .ltr .f {
+    gap: 3px !important;
+  }
+  .ltr .f i {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 11px !important;
+  }
+  .ltr .n {
+    padding-left: 8px !important;
+  }
+  .ltr .n-nm {
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .ltr .n-tg {
+    gap: 4px;
+  }
+  .ltr .n-tg > * {
+    height: 18px;
+  }
+  .ltr .n-tg .pdl {
+    font-size: 10px;
+    padding: 0 5px 0 4px;
+  }
+  .ltr .n-tg .pdl svg {
+    width: 9px;
+    height: 9px;
+  }
+  .ltr .n-tg .att {
+    font-size: 12px;
+  }
+  .ltr .n-tg .att svg {
+    width: 13px;
+    height: 13px;
+  }
+  .ltr .n-tg em {
+    font-size: 10px;
+    padding: 0 4px;
+  }
 }
 /* Edit profile pop-up and the player's kit line (owner, 10 Dec) */
-.ep-ph{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);margin:4px 0 6px}
-.ep-ph img{width:64px;height:88px;border-radius:9px;object-fit:cover;object-position:50% 15%;flex:none}
-.ep-ph div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.ep-ph b{font:700 15px/1.2 Inter,sans-serif;color:var(--ink)}
-.ep-ph span{font:500 13px/1.35 Inter,sans-serif;color:var(--muted)}
-.ep-chg{margin-top:4px;padding:8px 14px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--ink);font:700 13px/1 Inter,sans-serif;cursor:pointer}
-.ep-l{display:block;margin:10px 0 5px;font:600 12.5px/1 Inter,sans-serif;color:var(--muted)}
-.ep-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ep-g{position:relative}.ep-g span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:600 14px/1 Inter,sans-serif;pointer-events:none}
-#nkm select.phm-in{appearance:auto}
-.cp-kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.cp-kit span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);font:600 12.5px/1 Inter,sans-serif;color:var(--soft)}
+.ep-ph {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  margin: 4px 0 6px;
+}
+.ep-ph img {
+  width: 64px;
+  height: 88px;
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: 50% 15%;
+  flex: none;
+}
+.ep-ph div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.ep-ph b {
+  font:
+    700 15px/1.2 Inter,
+    sans-serif;
+  color: var(--ink);
+}
+.ep-ph span {
+  font:
+    500 13px/1.35 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.ep-chg {
+  margin-top: 4px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--acc);
+  background: transparent;
+  color: var(--ink);
+  font:
+    700 13px/1 Inter,
+    sans-serif;
+  cursor: pointer;
+}
+.ep-l {
+  display: block;
+  margin: 10px 0 5px;
+  font:
+    600 12.5px/1 Inter,
+    sans-serif;
+  color: var(--muted);
+}
+.ep-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ep-g {
+  position: relative;
+}
+.ep-g span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font:
+    600 14px/1 Inter,
+    sans-serif;
+  pointer-events: none;
+}
+#nkm select.phm-in {
+  appearance: auto;
+}
+.cp-kit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.cp-kit span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font:
+    600 12.5px/1 Inter,
+    sans-serif;
+  color: var(--soft);
+}
 /* Results on desktop: the winner's card centred in the space beside the report, level with the headline (owner, 10 Dec) */
-@media(min-width:1001px){.rs-top:has(.rs-card){grid-template-columns:minmax(0,760px) minmax(0,1fr)!important;column-gap:32px}
-  .rs-top>.rs-card{justify-self:center;align-self:start;margin-top:56px!important;transform:rotate(1.5deg)!important}}
+@media (min-width: 1001px) {
+  .rs-top:has(.rs-card) {
+    grid-template-columns: minmax(0, 760px) minmax(0, 1fr) !important;
+    column-gap: 32px;
+  }
+  .rs-top > .rs-card {
+    justify-self: center;
+    align-self: start;
+    margin-top: 56px !important;
+    transform: rotate(1.5deg) !important;
+  }
+}
 /* card back with 9 rows (owner, 10 Dec): a touch tighter, and the darts name sits right-aligned and smaller so it never pushes the stickers off */
-.pc-back .pc-row{padding:.13em 0;font-size:.67em}
-.pc-row.pc-darts span:last-child{text-align:right;font-size:.86em;line-height:1.2;min-width:0}
-.pc-row.pc-darts span:first-child{flex:none}
+.pc-back .pc-row {
+  padding: 0.13em 0;
+  font-size: 0.67em;
+}
+.pc-row.pc-darts span:last-child {
+  text-align: right;
+  font-size: 0.86em;
+  line-height: 1.2;
+  min-width: 0;
+}
+.pc-row.pc-darts span:first-child {
+  flex: none;
+}
