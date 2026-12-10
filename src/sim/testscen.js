@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, 'sheet') + '/';
 const csvP = t => { const rows = []; let row = [], cell = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c == '"') { if (t[i + 1] == '"') { cell += '"'; i++ } else q = false } else cell += c } else if (c == '"') q = true; else if (c == ',') { row.push(cell); cell = '' } else if (c == '\n') { row.push(cell); rows.push(row); row = []; cell = '' } else if (c != '\r') cell += c } if (cell || row.length) { row.push(cell); rows.push(row) } return rows };
 const toCsv = rows => rows.map(r => r.map(x => /[",\n]/.test(x) ? '"' + String(x).replace(/"/g, '""') + '"' : x).join(',')).join('\n');
-const map = { 191461754: 'seasons', 1399795872: 'players', 914967033: 'weeks', 428013248: 'games', 1085297294: 'results', 2114891820: 'rules' };
+const map = { 191461754: 'seasons', 1399795872: 'players', 914967033: 'weeks', 428013248: 'games', 1085297294: 'results', 2114891820: 'rules', 2027001: 'matches' };
 const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'real.json'), 'utf8')).real.d;
 let CUT = null, TWEAK = null;
 global.fetch = async u => { const g = (u.match(/gid=(\d+)/) || [])[1], f = map[g]; if (!f || u.includes('2PACX')) return { ok: false };

@@ -32,6 +32,7 @@ async function loadSheet(S) {
   /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
   const frozenP = (async () => { try { if (typeof IMG_BASE === 'undefined') return null; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000); const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal }); clearTimeout(t); return r.ok ? (await r.json()).seasons || null : null; } catch (e) { return null; } })();
   let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks), get(S.tabs.games, true), get(S.tabs.results), get(S.tabs.rules, true), s1Grid().catch(() => null), frozenP]);
+  const matchesR = S.tabs.matches ? await get(S.tabs.matches, true) : [];   // World Championship results (owner, 10 Dec)
   if (frozen) Object.keys(frozen).forEach(k => { const no = +k, f = frozen[k], keep = rows => rows.filter(r => num(r.Season) !== no);
     if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
@@ -97,7 +98,9 @@ async function loadSheet(S) {
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, next: (n => n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null)(seasons.find(s => s.no > cur.no)), finaleLabel: fin ? 'Last week ' + fin : '',
-    sideGames: cur.side, nicks, kit, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
+    sideGames: cur.side, nicks, kit, imgKeys,
+    later: seasons.filter(s => s.no > cur.no).slice(1).map(s => ({ name: s.name, no: s.no, start: s.start, acc: s.acc })),
+    matches: matchesR.filter(r => (r['Player 1'] || '').trim() && (r['Player 2'] || '').trim()).map(r => ({ stage: (r.Stage || '').trim(), group: (r.Group || '').trim().toUpperCase(), a: r['Player 1'].trim(), b: r['Player 2'].trim(), la: num(r['Legs 1']), lb: num(r['Legs 2']), date: r.Date || '' })), players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
     points: cur.points, moment: cur.moment || '', cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
 
