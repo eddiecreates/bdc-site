@@ -68,12 +68,12 @@ function render() {
   if (window.__hk !== HK) { window.__hk = HK; if (/^week-\d+$/.test(HK)) { const wi = L.nights.findIndex(n => n.n === +HK.slice(5)); if (wi > -1) S.night = wi; }
   if (/^compare\//.test(HK)) { const ab = HK.slice(8).split('-v-'); if (ab.length === 2) { S.a = ab[0]; S.b = ab[1]; } } }
   if (!N && key === 'nights') key = 'archive';
-  if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player') key = 'home';
+  if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world') key = 'home';
   const FIN = key === 'home' ? finishedSeason() : null;
   document.getElementById('app').innerHTML = FIN ? finishedHome(FIN) : !N && key === 'home' ? preseason() : (key === 'nights' || key === 'archive') ? rvSeg(key) + PAGES[key]() : PAGES[key]();
   if (key === 'archive') { const sw = document.querySelector('#app .seg2 [data-av]'); if (sw) sw.parentElement.remove(); }
-  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#club'].indexOf(a.getAttribute('href')) > -1 || a.id === 'tb-me' ? '' : 'none'; });
-  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'archive' || key === 'rules' ? 'club' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
+  if (!N) document.querySelectorAll('#nav a, #tabbar a').forEach(a => { a.style.display = ['#home', '#club', '#world'].indexOf(a.getAttribute('href')) > -1 || a.id === 'tb-me' ? '' : 'none'; });
+  document.querySelectorAll('#nav a, #tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (key === 'world' ? (a.closest('#tabbar') ? 'club' : 'world') : key === 'archive' || key === 'rules' ? 'club' : key === 'past' ? 'nights' : key === 'player' ? 'deck' : key)));
   document.getElementById('nav').classList.remove('open');
   if (key === 'home' && N && !FIN) { countUp(); } else if (FIN) countUp(); if ((key === 'nights' || key === 'home') && N && document.getElementById('race')) drawRace(); if (key === 'nights' && N && L.nights[S.night]) { const wh = wkHash(L.nights[S.night].n); if (decodeURIComponent(location.hash) !== wh) { history.replaceState(null, '', wh); window.__hk = wkNorm(wh.slice(1)); } } if (FIN && seasonDone() && !document.querySelector('.swr-pick')) { const ap = document.getElementById('app'), f0 = ap.firstElementChild, at = f0 && f0.classList.contains('stack') && f0.firstElementChild ? f0.firstElementChild : f0; if (at) at.insertAdjacentHTML('afterend', wrappedPicker()); } { const WH = decodeURIComponent(location.hash.slice(1)); if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60); }
   watchCards(); afterRender(key); meChrome(); cdTick(); youWon(); psOpen(); if (key === 'home') meHome(); setTimeout(meScroll, 120);

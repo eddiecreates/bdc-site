@@ -4,10 +4,10 @@
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('rules', 'Rules')}</div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('rules', 'Rules')}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">2027</button></div></div>`;
 }
 function rvSeg(key) { return key === 'nights' ? '' : clubSeg(S.av === 'trophy' ? 'trophy' : 'hof'); }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rv="rules"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); location.hash = 'rules'; scrollTo(0, 0); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rv="rules"], [data-rv="world"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); location.hash = b.dataset.rv; scrollTo(0, 0); }, true);
 
 /* how close a player is to a trophy: [have, need] or null */
 function trProg(p, x) {
