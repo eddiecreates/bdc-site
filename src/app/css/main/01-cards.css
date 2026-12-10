@@ -37,11 +37,11 @@
   opacity: 0;
   pointer-events: none;
 }
-.pcard[data-flip='1'] .pc-back {
+.pcard[data-flip="1"] .pc-back {
   opacity: 1;
   pointer-events: auto;
 }
-.pcard[data-flip='1'] .pc-front {
+.pcard[data-flip="1"] .pc-front {
   opacity: 0;
   pointer-events: none;
 }
@@ -56,14 +56,12 @@
   .pc-sheen,
   .pc-shine,
   .pc-gloss,
-  .pc-holo,
   .foil-b {
     transition: opacity 0.12s ease;
   }
   .pcard.flipping .pc-sheen,
   .pcard.flipping .pc-shine,
   .pcard.flipping .pc-gloss,
-  .pcard.flipping .pc-holo,
   .pcard.flipping .foil-b {
     opacity: 0.15 !important;
   }
@@ -71,14 +69,13 @@
 .pcard.flipping .pc-idle {
   animation-play-state: paused;
 }
-.pcard:not([data-flip='1']) .pc-back *,
-.pcard[data-flip='1'] .pc-front * {
+.pcard:not([data-flip="1"]) .pc-back *,
+.pcard[data-flip="1"] .pc-front * {
   animation-play-state: paused !important;
 }
 @media (hover: none) {
   .pc-depth {
     animation: none !important;
-    will-change: auto;
   }
   .tg .pc-face {
     animation: none !important;
@@ -260,7 +257,6 @@
 }
 .pc-bh span {
   display: block;
-  font-size: 0.6em;
   letter-spacing: 0.06em;
   margin-top: 0.15em;
 }
@@ -290,7 +286,6 @@
   font-weight: 600;
 }
 .pc-col {
-  margin-top: auto;
   display: flex;
   flex-wrap: nowrap;
   flex: 0 0 auto;
@@ -475,16 +470,6 @@
   pointer-events: none;
   z-index: 25;
   animation: namefoil 4.5s ease-in-out infinite;
-}
-.pc-holo {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: color;
-  opacity: 0.32;
-  background: linear-gradient(115deg, #ff6ec7, #ffd36e, #7cffc4, #6ecbff, #c38bff, #ff6ec7);
-  background-size: 300% 300%;
-  animation: foilmove 6s linear infinite;
 }
 .fairy {
   position: absolute;

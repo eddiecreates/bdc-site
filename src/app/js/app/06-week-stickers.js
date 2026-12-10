@@ -212,10 +212,12 @@ function wsFit(root) {
     t = requestAnimationFrame(() => wsFit());
     setTimeout(() => wsFit(), 900);
   };
-  new MutationObserver(m => {
-    if (m.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.ws') || (n.querySelector && n.querySelector('.ws'))))))
-      go();
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(() => {
+    const fresh = document.querySelectorAll('.ws:not([data-wsn])');
+    if (!fresh.length) return;
+    fresh.forEach(w => (w.dataset.wsn = 1));
+    go();
+  });
   addEventListener('resize', go);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
 })();

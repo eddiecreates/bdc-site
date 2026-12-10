@@ -33,14 +33,14 @@
   padding: 4px;
 }
 .ws-post .tk-b::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 4px;
   background: #f4efe4;
   border-radius: 2px;
 }
 .ws-post .tk-b::after {
-  content: '';
+  content: "";
   position: absolute;
   right: 8px;
   top: 8px;
@@ -55,13 +55,8 @@
 .ws-elec {
   color: #fff;
 }
-.ws-elec .tk-b {
-  background: linear-gradient(120deg, #00c6ff, #7b2ff7, #00c6ff);
-  background-size: 240% 100%;
-  animation: hlmove 4s ease-in-out infinite;
-}
 .ws-elec .tk-v::before {
-  content: '⚡';
+  content: "⚡";
   font-size: 0.7em;
   margin-right: 2px;
 }
@@ -71,7 +66,6 @@
 }
 .ws-sling .tk-b {
   background: linear-gradient(160deg, #3a1418, #20090b);
-  box-shadow: inset 0 0 0 2px #ff5a5f;
 }
 .ws-sling .tk-l {
   color: #ff8a8d;
@@ -112,7 +106,7 @@
   overflow: visible;
 }
 .ws-bubble .tk-b::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 18px;
   bottom: -9px;
@@ -133,5 +127,5 @@
   border-radius: 14px;
 }
 .ws-trophy .tk-l::before {
-  content: '🏆 ';
+  content: "🏆 ";
 }

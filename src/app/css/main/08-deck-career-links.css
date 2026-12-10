@@ -1,26 +1,14 @@
 /* deck career links, TV button */
-.dk-act {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 10px 16px;
-  margin-top: -12px;
-  color: var(--muted);
-  font-size: 14px;
-}
 /* preview-only data switch (never shows on the live site) */
 .demo-bar {
   position: fixed;
   left: 50%;
-  bottom: 16px;
   transform: translateX(-50%);
   z-index: 200;
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 6px;
-  border-radius: 12px;
   background: #1a1e26;
   border: 1px solid #2f3540;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -74,28 +62,24 @@
    Kanit italic for names and headlines, Barlow Condensed for labels and numbers, Inter for reading.
    One radius scale, one panel, one label, one section marker. Moving studio background tinted by the season. */
 :root {
-  --bc: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --bc: "Barlow Condensed", "Arial Narrow", sans-serif;
   --r1: 16px;
   --r2: 10px;
   --r3: 6px;
-  --bg: #090c13;
   --pan: linear-gradient(180deg, rgba(24, 30, 46, 0.78), rgba(12, 15, 24, 0.86));
   --pan-b: rgba(255, 255, 255, 0.07);
   --row: rgba(255, 255, 255, 0.035);
   --row2: rgba(255, 255, 255, 0.07);
 }
-body {
-  background: #090c13;
-}
 body::before {
-  content: '';
+  content: "";
   position: fixed;
   inset: 0;
   z-index: -3;
   background: radial-gradient(80% 60% at 75% -5%, #18213a 0, #0d1220 45%, #090c13 80%);
 }
 body::after {
-  content: '';
+  content: "";
   position: fixed;
   inset: -12%;
   z-index: -2;

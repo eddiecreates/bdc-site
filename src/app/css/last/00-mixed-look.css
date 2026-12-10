@@ -18,7 +18,7 @@ body::after,
   display: none !important;
 }
 *:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(.al-b):not(.pp-mi):not(.pp-mi *):not(
-    [style*='url(']
+    [style*="url("]
   ):not(.swr-ph):not(.swr-n i):not(.pq-cut):not(.czm-chips i) {
   background-image: none !important;
 }
@@ -74,7 +74,6 @@ body.mini .tabbar {
 .al-r,
 .ltr,
 .pwr,
-.wr-row,
 .plw-r,
 .rg-t,
 .att-rules,
@@ -83,14 +82,13 @@ body.mini .tabbar {
 .binder,
 .album,
 .cr-tiles > div,
-.plaque,
 .hoc,
 .wk-b,
 .chip,
 .btn,
 .fld-t,
 .swr-n,
-[class*='gm '] {
+[class*="gm "] {
   background-color: #171a20 !important;
   border-color: #252a33 !important;
 }
@@ -129,13 +127,9 @@ body.mini .tabbar {
   border-color: var(--acc) !important;
 }
 /* medals and plaques: flat gold, no shine */
-.plaque,
 .plaques > * {
   background: #171a20 !important;
   border: 1px solid #2e333d !important;
-}
-.ws-elec .tk-b {
-  background: #17b26a !important;
 }
 /* corners: one radius */
 .box,
@@ -146,8 +140,7 @@ body.mini .tabbar {
 .al-r,
 .plw-r,
 .rg-t,
-.att-rules,
-.plaque {
+.att-rules {
   border-radius: 12px !important;
 }
 /* card frames keep their art; only their drop shadows go */
@@ -202,7 +195,7 @@ header {
     padding: 0 24px 24px !important;
   }
   .lt-t::before {
-    content: '';
+    content: "";
     position: absolute;
     left: 0;
     right: 0;
@@ -277,7 +270,7 @@ header {
   #sts .sts-pos b {
     min-width: 0 !important;
     font:
-      700 16px/1 'Barlow Condensed',
+      700 16px/1 "Barlow Condensed",
       sans-serif !important;
     color: var(--ink) !important;
   }
@@ -367,9 +360,6 @@ header {
   }
 }
 /* space under the Previous / Next week buttons before the next section */
-div:has(> #prevw) {
-  margin-bottom: 56px !important;
-}
 .pq .pq-n {
   white-space: nowrap !important;
 }
@@ -382,7 +372,6 @@ div:has(> #prevw) {
 .wr-mini.wr-res {
   width: 62px;
   height: 87px;
-  padding: 3px;
   border-radius: 7px;
   transition:
     transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1),
@@ -673,14 +662,14 @@ div:has(> #prevw) {
 }
 .pkp-rise > div i {
   font:
-    800 16px/1 'Barlow Condensed',
+    800 16px/1 "Barlow Condensed",
     sans-serif;
   font-style: normal;
   color: var(--muted);
 }
 .pkp-rise > div span {
   font:
-    800 19px/1 'Barlow Condensed',
+    800 19px/1 "Barlow Condensed",
     sans-serif;
   color: #fff;
   display: flex;
@@ -697,7 +686,7 @@ div:has(> #prevw) {
 }
 .pkp-rise > div b {
   font:
-    800 20px/1 'Barlow Condensed',
+    800 20px/1 "Barlow Condensed",
     sans-serif;
   color: #3ddc84;
 }
@@ -755,7 +744,7 @@ div:has(> #prevw) {
   }
   .hp-k {
     font:
-      800 13px/1 'Barlow Condensed',
+      800 13px/1 "Barlow Condensed",
       sans-serif;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -765,8 +754,7 @@ div:has(> #prevw) {
     justify-content: center !important;
     margin: -4px 0 0 !important;
   }
-  .hp .hero-w .hw-n,
-  .hp .hero-w .hw-l {
+  .hp .hero-w .hw-n {
     display: none !important;
   }
   .hp .hero-w .hero-t {
@@ -793,7 +781,7 @@ div:has(> #prevw) {
     flex-direction: column;
     gap: 3px;
     font:
-      800 13px/1 'Barlow Condensed',
+      800 13px/1 "Barlow Condensed",
       sans-serif;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -810,12 +798,9 @@ div:has(> #prevw) {
     color: var(--muted);
   }
   .hp-rn {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
     align-items: baseline;
     font:
-      700 15px/1.1 'Barlow Condensed',
+      700 15px/1.1 "Barlow Condensed",
       sans-serif;
     color: #cfd4dd;
   }
@@ -861,13 +846,6 @@ div:has(> #prevw) {
     display: flex !important;
     margin: 0 !important;
   }
-  .hp-act {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
   .hp-act .share-wk {
     display: inline-flex !important;
     flex-direction: row !important;
@@ -884,16 +862,6 @@ div:has(> #prevw) {
     width: 17px !important;
     height: 17px !important;
     flex: none;
-  }
-  .hp-read {
-    font:
-      800 15px/1 'Barlow Condensed',
-      sans-serif;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #cfd4dd;
-    text-decoration: none;
-    white-space: nowrap;
   }
 }
 .hp .hero-w .hw-it {
@@ -934,10 +902,10 @@ div:has(> #prevw) {
   color: #c98a5c;
 }
 @media (max-width: 760px) {
-  .fld[data-fld='power'] .fld-tabs {
+  .fld[data-fld="power"] .fld-tabs {
     display: none;
   }
-  .fld[data-fld='power'] .fld-body {
+  .fld[data-fld="power"] .fld-body {
     border-radius: 18px !important;
     margin-top: 8px;
   }

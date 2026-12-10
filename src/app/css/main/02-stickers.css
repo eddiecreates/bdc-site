@@ -146,13 +146,6 @@
     filter: brightness(1.25);
   }
 }
-.stk .face.fire,
-.fire {
-  background: linear-gradient(0deg, #c92a0c, #f2541b 35%, #ff9a2e 65%, #ffd25e);
-  background-size: 100% 240%;
-  color: #2a0e00 !important;
-  animation: fire 1.7s ease-in-out infinite;
-}
 @keyframes fire {
   0%,
   100% {

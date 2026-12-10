@@ -7,7 +7,7 @@
   border-radius: 4px;
 }
 .ws-stamp .tk-b::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 5px;
   border: 2.5px double #c1121f;
@@ -20,11 +20,6 @@
   letter-spacing: 0.2em;
 }
 /* ---- bolder: big numbers, full text, strong edges ---- */
-.ws {
-  min-height: 128px;
-  padding: 12px 10px 11px !important;
-  gap: 3px;
-}
 .ws .tk-l {
   font:
     800 11px/1.15 Inter,
@@ -52,7 +47,6 @@
 }
 .ws-t {
   font-size: 27px;
-  line-height: 0.95;
   letter-spacing: -0.01em;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
 }
@@ -68,7 +62,6 @@
     italic 800 12px/1.05 Kanit,
     sans-serif;
   text-transform: uppercase;
-  max-width: 100%;
 }
 .ws .tk-b {
   box-shadow:
@@ -100,26 +93,6 @@
 }
 .ws-q {
   font-size: 15px;
-  line-height: 1.2;
-  -webkit-line-clamp: 5;
-}
-.ws-pd {
-  height: 100px;
-}
-.ws-pd b {
-  font-size: 13px;
-}
-.ws-pd i {
-  font-size: 22px;
-}
-.ws-pd .pd1 i {
-  height: 54px;
-}
-.ws-pd .pd2 i {
-  height: 38px;
-}
-.ws-pd .pd3 i {
-  height: 26px;
 }
 .ws-rows b {
   font-size: 15px;
@@ -167,32 +140,16 @@
   padding-top: 16px !important;
 }
 /* podium + split fill their sticker */
-.ws-pod {
-  padding: 8px 7px 0 !important;
-}
 .ws-pd {
   flex: 1;
   height: auto !important;
   padding: 0;
-  gap: 5px;
 }
 .ws-pd span {
   height: 100%;
 }
-.ws-pd b {
-  font-size: clamp(11px, 1.2vw, 16px) !important;
-}
 .ws-pd i {
   font-size: 26px !important;
-}
-.ws-pd .pd1 i {
-  height: 62% !important;
-}
-.ws-pd .pd2 i {
-  height: 44% !important;
-}
-.ws-pd .pd3 i {
-  height: 30% !important;
 }
 .ws-split .ws-rows {
   flex: 1;

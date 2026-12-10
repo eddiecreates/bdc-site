@@ -25,7 +25,7 @@
   );
 }
 .czb-wash::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0 0.5em, transparent 0.5em 1.4em);
@@ -199,47 +199,6 @@
 .czg-gold {
   filter: drop-shadow(0 0 0.18em #ffe08a) drop-shadow(0 0 0.6em #f5c542) drop-shadow(0 0 1.2em #d9a520);
 }
-.czf {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  overflow: hidden;
-  z-index: 1;
-}
-.czf svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.czf-ton::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.6) 48%, rgba(200, 230, 255, 0.45) 52%, transparent 62%);
-  background-size: 300% 100%;
-  mix-blend-mode: screen;
-  opacity: 0.75;
-  animation: czSweep 3.6s ease-in-out infinite;
-}
-.czf-ice {
-  mix-blend-mode: screen;
-  animation: czIce 6s linear infinite;
-}
-.czf-ice::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 120, 220, 0.16),
-    rgba(120, 220, 255, 0.2),
-    rgba(200, 255, 160, 0.14),
-    rgba(255, 180, 120, 0.16)
-  );
-  mix-blend-mode: screen;
-}
 @keyframes czIce {
   0%,
   100% {
@@ -250,64 +209,18 @@
   }
 }
 @property --czpa {
-  syntax: '<angle>';
+  syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
-}
-.czf-prism::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 0.24em;
-  background: conic-gradient(from var(--czpa), #ff4d6d, #ffb84d, #f6ff4d, #4dff88, #4de1ff, #6d6dff, #e14dff, #ff4d6d);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: czRot 5s linear infinite;
-}
-.czf-prism::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60% 40% at 0% 0%, rgba(255, 120, 200, 0.28), transparent 70%),
-    radial-gradient(55% 40% at 100% 100%, rgba(90, 200, 255, 0.26), transparent 70%);
-  mix-blend-mode: screen;
 }
 @keyframes czRot {
   to {
     --czpa: 360deg;
   }
 }
-.czf-sig {
-  inset: auto 6% 24% 6%;
-  height: 30%;
-  overflow: visible;
-  z-index: 2;
-}
-.czf-sig svg {
-  transform: rotate(-9deg);
-  filter: drop-shadow(0 0.06em 0.1em rgba(0, 0, 0, 0.65));
-}
-.czf-sig text,
-.czf-sig path {
-  fill: #f8fbff;
-  stroke: #f8fbff;
-}
-.czf-sig text {
-  stroke-width: 0.4;
-}
-.pcard.compact .czf-sig {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
   .czb *,
   .czg,
-  .czf,
-  .czf::before,
   .czb .czsh {
     animation: none !important;
   }

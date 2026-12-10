@@ -52,17 +52,13 @@
   padding: 14px 16px;
   background: #12151b;
   border: 1px solid #1f242e;
-  border-radius: 12px;
 }
 .plw-win {
   border-color: var(--acc);
 }
-.plw-off {
-  opacity: 0.55;
-}
 .plw-n {
   font:
-    600 14px/1.2 'Barlow Condensed',
+    600 14px/1.2 "Barlow Condensed",
     sans-serif;
   color: var(--muted);
 }
@@ -72,7 +68,7 @@
 }
 .plw-p {
   font:
-    800 20px/1 'Barlow Condensed',
+    800 20px/1 "Barlow Condensed",
     sans-serif;
   color: var(--ink);
 }
@@ -88,9 +84,6 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: var(--acc) !important;
-  color: var(--acc-ink) !important;
-  border-color: transparent !important;
   font-weight: 700;
   text-decoration: none;
 }
@@ -133,11 +126,6 @@
   line-height: 1.6;
   color: var(--soft);
   max-width: 600px;
-}
-.hx-act {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 .hx-act .btn {
   display: inline-flex;
@@ -208,7 +196,7 @@
   background: var(--acc);
   color: #111;
   font:
-    800 12px/1 'Barlow Condensed',
+    800 12px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -271,7 +259,7 @@
   margin: -10px 0 22px;
   text-align: center;
   font:
-    700 13px/1 'Barlow Condensed',
+    700 13px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.02em;
   text-transform: uppercase;

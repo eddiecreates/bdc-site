@@ -50,7 +50,7 @@
 }
 .nxf b {
   font:
-    800 14px/1 'Barlow Condensed',
+    800 14px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -90,7 +90,7 @@
 }
 .tkr-p::before,
 .tkr-p::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   width: 3px;
@@ -136,7 +136,7 @@
   align-items: center;
   gap: 10px;
   font:
-    700 13px/1 'Barlow Condensed',
+    700 13px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -217,7 +217,7 @@
   outline: 2px solid var(--acc);
 }
 .flip-cue::before {
-  content: '↻';
+  content: "↻";
   font-size: 15px;
   color: var(--acc);
 }
@@ -301,7 +301,7 @@ a.tp-chip {
 }
 .wfin-k {
   font:
-    800 15px/1.2 'Barlow Condensed',
+    800 15px/1.2 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -325,7 +325,7 @@ a.tp-chip {
 }
 .wfin-s span {
   font:
-    800 20px/1 'Barlow Condensed',
+    800 20px/1 "Barlow Condensed",
     sans-serif;
   text-transform: uppercase;
   color: var(--soft);
@@ -373,7 +373,7 @@ a.tp-chip {
   position: relative;
 }
 .odds-q::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: -11px;
 }
@@ -400,7 +400,7 @@ a.tp-chip {
 .rv-mo small {
   display: block;
   font:
-    800 13px/1 'Barlow Condensed',
+    800 13px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -441,7 +441,7 @@ a.tp-chip {
   display: block;
   margin-bottom: 6px;
   font:
-    800 15px/1 'Barlow Condensed',
+    800 15px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;

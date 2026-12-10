@@ -52,7 +52,7 @@
   background: #2a2f38;
   color: var(--ink);
   font:
-    800 15px/1 'Barlow Condensed',
+    800 15px/1 "Barlow Condensed",
     sans-serif;
 }
 #tb-me .tb-av {
@@ -131,7 +131,7 @@
 .me-menu .me-mh b {
   display: block;
   font:
-    800 18px/1 'Barlow Condensed',
+    800 18px/1 "Barlow Condensed",
     sans-serif;
   text-transform: uppercase;
   color: var(--ink);

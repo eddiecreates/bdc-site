@@ -22,8 +22,7 @@
     document.documentElement.classList.toggle('cg-open', open);
     if (open) wrap();
   };
-  new MutationObserver(sync).observe(document.body, { childList: true });
-  new MutationObserver(sync).observe(document.getElementById('modal') || document.body, { childList: true, subtree: true });
+  BDC_HOOK.on(sync);
 
   let g = null,
     swallow = false;

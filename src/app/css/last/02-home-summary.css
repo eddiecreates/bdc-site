@@ -86,7 +86,7 @@ span.me-ph {
   display: block;
   margin-top: 3px;
   font:
-    700 18px/1.15 'Barlow Condensed',
+    700 18px/1.15 "Barlow Condensed",
     sans-serif;
   color: var(--ink);
   overflow-wrap: anywhere;

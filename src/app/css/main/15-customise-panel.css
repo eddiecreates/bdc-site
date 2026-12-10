@@ -29,7 +29,7 @@ button.ph-big.cz-big {
 .czm-row h4 {
   margin: 0 0 6px;
   font:
-    700 11px/1 var(--bc, 'Barlow Condensed'),
+    700 11px/1 var(--bc, "Barlow Condensed"),
     sans-serif;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -78,7 +78,7 @@ button.ph-big.cz-big {
   filter: grayscale(0.6) brightness(0.7);
 }
 .czm-chips button.lock i::after {
-  content: '';
+  content: "";
   position: absolute;
   right: -3px;
   bottom: -3px;
@@ -210,7 +210,7 @@ button.ph-big.cz-big {
   animation: czSweep 3.8s ease-in-out infinite;
 }
 .czb-hx::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: conic-gradient(
@@ -239,7 +239,7 @@ button.ph-big.cz-big {
   mix-blend-mode: screen;
 }
 @property --czr {
-  syntax: '<angle>';
+  syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }

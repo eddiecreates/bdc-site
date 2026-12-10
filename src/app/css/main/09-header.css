@@ -1,13 +1,7 @@
 /* header */
-header {
-  background: rgba(9, 12, 19, 0.86);
-  border-bottom: 1px solid var(--pan-b);
-}
 nav a {
   border-radius: var(--r2);
   font: 700 16px/1 var(--bc);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   padding: 11px 14px;
 }
 nav a.on {
@@ -27,8 +21,6 @@ nav a.on {
 }
 .tabbar a {
   font: 700 11px/1 var(--bc);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   border-radius: var(--r2);
 }
 .tabbar a.on {
@@ -45,7 +37,6 @@ nav a.on {
   align-items: center;
   height: 38px;
   overflow: hidden;
-  background: rgba(9, 12, 19, 0.94);
   backdrop-filter: blur(8px);
   border-top: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
 }
@@ -131,9 +122,6 @@ main {
   main {
     padding-bottom: 64px;
   }
-  .demo-bar {
-    bottom: 12px;
-  }
 }
 /* type */
 h1,
@@ -151,7 +139,6 @@ h2 {
 th,
 .gm-t,
 .sl-tag,
-.dk-act,
 .hero-k,
 .legend button {
   font-family: var(--bc) !important;
