@@ -23,6 +23,12 @@ function trProg(p, x) {
 const trStyle = id => { const k = Object.keys(typeof CZ_TROPHY !== 'undefined' ? CZ_TROPHY : {}).find(s => CZ_TROPHY[s] === id); if (!k) return ''; const d = (CZ_DEF.bg || []).find(b => b[0] === k); return d ? d[1] : ''; };
 const trFace = p => `<a class="tr-f" href="${playerHref(p)}" title="${esc(p)}">${IMAGES[p] ? `<img src="${IMAGES[p].sm}" alt="${esc(p)}" loading="lazy" decoding="async">` : `<span>${esc(p[0])}</span>`}</a>`;
 
+/* the words inside a trophy's progress bar (owner, 10 Dec) */
+const TR_NOUN = { double: 'weeks won in a row', hat: 'weeks won in a row', podium: 'podiums', main: 'main games won', side: 'side games won', ice: 'tiebreaks won', topsc: 'weekly top scores', tonclub: '100+ visits in one week', fulleng: '26s in one week', iron5: 'weeks in a row', iron10: 'weeks in a row', iron15: 'weeks in a row', reg3: 'weeks this season', ten: 'career points', jack: 'side games won' };
+const TR_BEST = { ton: 'Best visit', ton40: 'Best visit', max: 'Best visit', fifty: 'Best average', bigco: 'Best checkout' };
+const trBar = (id, pr) => { const pc = pr[0] > 0 ? Math.max(6, Math.min(100, Math.round(pr[0] / pr[1] * 100))) : 0, t = TR_BEST[id] ? `${TR_BEST[id]} ${pr[0]}, needs ${pr[1]}` : `${pr[0]} of ${pr[1]} ${TR_NOUN[id] || ''}`.trim();
+  return `<span class="tr-pb" style="--p:${pc}%" role="img" aria-label="Your progress: ${esc(t)}"><i></i><em>${esc(t)}</em></span>`; };
+
 /* trophies that need visit/checkout/average stats, which GGPWDC (Season 1) didn't record */
 const TR_STATS = ['ton', 'ton40', 'max', 'tonclub', 'bullseye', 'bigco', 'fifty', 'fulleng'];
 function trophyRoom() {
@@ -31,8 +37,9 @@ function trophyRoom() {
     return { a, k, who }; }).sort((x, y) => (x.who.length || 999) - (y.who.length || 999) || x.k - y.k);
   const me = typeof meName === 'function' ? meName() : null;
   return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p><div class="tr-l">${rows.map(({ a, who }) => {
-    const st = trStyle(a[0]), mine = me && who.some(x => x.p === me), rare = who.length === 1 ? `Only ${esc(who[0].p)}` : who.length ? `${who.length} of ${ps.length}` : 'Nobody yet';
-    return `<details class="tr-r${who.length ? '' : ' tr-none'}${mine ? ' tr-mine' : ''}"><summary><span class="tr-i${who.length ? ' on' : ''}" aria-hidden="true">${aIcon(a[3])}</span><span class="tr-n"><b>${esc(a[1])}</b><small>${esc(a[2])}${st ? ` · unlocks the ${esc(st)} card style` : ''}</small>${!L.full && TR_STATS.includes(a[0]) ? '<small class="tr-soon">Needs board stats: counts from Season 2</small>' : ''}</span><span class="tr-w">${who.slice(0, 5).map(x => trFace(x.p)).join('')}${who.length > 5 ? `<i>+${who.length - 5}</i>` : ''}</span><span class="tr-c${who.length === 1 ? ' one' : ''}">${rare}</span></summary>
+    const myM = me && M[me] ? M[me].find(x => x.id === a[0]) : null, stOk = L.full || !TR_STATS.includes(a[0]);
+    const st = trStyle(a[0]), mine = me && who.some(x => x.p === me), pr = me && !mine && myM && stOk ? trProg(me, myM) : null, bar = pr && pr[1] > 0 && pr[0] < pr[1] ? trBar(a[0], pr) : '', rare = who.length === 1 ? `Only ${esc(who[0].p)}` : who.length ? `${who.length} of ${ps.length}` : 'Nobody yet';
+    return `<details class="tr-r${who.length ? '' : ' tr-none'}${mine ? ' tr-mine' : ''}"><summary><span class="tr-i${who.length ? ' on' : ''}" aria-hidden="true">${aIcon(a[3])}</span><span class="tr-n"><b>${esc(a[1])}</b><small>${esc(a[2])}${st ? ` · unlocks the ${esc(st)} card style` : ''}</small>${!L.full && TR_STATS.includes(a[0]) ? '<small class="tr-soon">Needs board stats: counts from Season 2</small>' : ''}</span>${mine ? '<span class="tr-tick" role="img" aria-label="You have this one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ''}<span class="tr-w">${who.slice(0, 5).map(x => trFace(x.p)).join('')}${who.length > 5 ? `<i>+${who.length - 5}</i>` : ''}</span><span class="tr-c${who.length === 1 ? ' one' : ''}">${rare}</span>${bar}</summary>
 <div class="tr-d">${who.length ? who.map(x => `<span class="tr-dp"><a href="${playerHref(x.p)}"><span class="tr-f">${IMAGES[x.p] ? `<img src="${IMAGES[x.p].sm}" alt="" loading="lazy" decoding="async">` : esc(x.p[0])}</span><b>${esc(x.p)}</b></a>${whenHref(x.m.when) ? `<a class="tr-wk" href="${whenHref(x.m.when)}">${esc(x.m.when)} →</a>` : `<small>${esc(x.m.when || '')}</small>`}</span>`).join('') : '<p>Nobody has this one yet. First to do it gets it.</p>'}</div></details>`; }).join('')}</div></section>`;
 }
 
