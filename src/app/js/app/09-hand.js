@@ -110,7 +110,7 @@ function handHTML() {
         );
       } else lay(h);
     });
-  new MutationObserver(setup).observe(document.documentElement, { childList: true, subtree: true });
+  BDC_HOOK.on(setup);
   // a tap on a hand card goes straight to that player's page (owner, 6 Dec)
   document.addEventListener(
     'click',

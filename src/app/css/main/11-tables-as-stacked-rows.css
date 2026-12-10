@@ -122,7 +122,6 @@ tbody tr:hover td {
 .ghc {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   overflow: hidden;
   background: #101318;
   border-radius: 12px;
@@ -145,7 +144,7 @@ tbody tr:hover td {
   filter: grayscale(1) brightness(0.55);
 }
 .ghc::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent 45%, rgba(9, 12, 19, 0.85));
@@ -175,16 +174,6 @@ tbody tr:hover td {
     sans-serif;
   text-transform: uppercase;
   color: #9aa0ad;
-}
-.ghc-s {
-  position: absolute;
-  left: 1em;
-  bottom: 0.7em;
-  z-index: 2;
-  font: 700 0.75em/1 var(--bc);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #6c7380;
 }
 .gh-card {
   position: relative;

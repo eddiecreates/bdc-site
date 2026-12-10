@@ -81,7 +81,7 @@
   flex-direction: column;
 }
 .fn-n b {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: "Barlow Condensed", sans-serif;
   font-size: 17px;
 }
 .fn-n small {
@@ -103,7 +103,7 @@
   text-align: right;
 }
 .fn-pt {
-  font-family: 'Barlow Condensed', sans-serif;
+  font-family: "Barlow Condensed", sans-serif;
   font-size: 20px;
   min-width: 44px;
   text-align: right;

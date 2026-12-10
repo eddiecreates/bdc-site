@@ -117,8 +117,10 @@ function home() {
     put();
     requestAnimationFrame(step);
   };
-  new MutationObserver(() => document.querySelectorAll('.hp-strip:not([data-hp])').forEach(st => setTimeout(() => arm(st), 300))).observe(
-    document.documentElement,
-    { childList: true, subtree: true }
+  BDC_HOOK.on(() =>
+    document.querySelectorAll('.hp-strip:not([data-hp]):not([data-hpq])').forEach(st => {
+      st.dataset.hpq = 1;
+      setTimeout(() => arm(st), 300);
+    })
   );
 })();

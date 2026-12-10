@@ -55,14 +55,9 @@
   .wbtn::before,
   .pp-l span a::before,
   .namebtn::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: -12px -8px;
-  }
-  .hp-read {
-    display: inline-flex !important;
-    align-items: center;
-    min-height: 44px;
   }
 }
 

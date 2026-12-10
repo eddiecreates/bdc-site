@@ -125,7 +125,7 @@ html.cg-open body {
   pointer-events: none;
 }
 .cg-t::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: 6%;

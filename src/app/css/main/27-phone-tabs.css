@@ -14,7 +14,6 @@
     display: flex;
     gap: 2px;
     padding: 6px 6px max(18px, calc(env(safe-area-inset-bottom) + 10px));
-    background: rgba(9, 12, 19, 0.9);
     -webkit-backdrop-filter: blur(14px) saturate(1.4);
     backdrop-filter: blur(14px) saturate(1.4);
     border-top: 1px solid var(--pan-b, #232833);

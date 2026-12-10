@@ -19,6 +19,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 - `css/main/*.css`: the base styles, in cascade order. `css/last/*.css`: the final layer (the flat "mixed" look, then the 7 Dec features); it comes last so it wins. **Change the look in `css/last/`**, in the file for that feature; add a new numbered file for a new feature and add it to the include line.
 - `js/app/*.js`: one script, split by feature, in order. `01b-boot-and-app-start.js` boots and opens `function app(L) { … }`, which closes at the end of `30-ticker-and-boot.js`; files 02–30 run inside it, so they share its variables (`L`, `N`, `S`, `standings`, `ST`, `last`, `PWR`…). `js/modal-*.js`: the photo, nickname and card-style pop-ups.
 - `week.html`: the week sheet (its own small page). `assets/`: icons and the social preview image. `manifest.webmanifest`.
+- **Page hook:** `BDC_HOOK` (in `00-setup.js`) is the one watcher for the whole site: anything that must react after a page renders calls `BDC_HOOK.on(fn)` (runs once per frame after DOM changes; `fn` must be safe to run repeatedly). Don't add new page-wide MutationObservers.
 - Rules for changes: edit the real code in place (no find-and-replace patch layers); keep one feature per file; remove code that stops being used; run `bash build/build.sh` and check the test page before pushing.
 
 ## Feature map (where to look)

@@ -14,7 +14,6 @@
   overflow: hidden;
 }
 .fp.in {
-  background: rgba(6, 7, 9, 0.8);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -93,7 +92,7 @@
   background-blend-mode: overlay;
 }
 .fp-in::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(
@@ -338,14 +337,14 @@
 }
 .fpp-top::before,
 .fpp-bot::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.14) 0 1px, rgba(0, 0, 0, 0.45) 1px 2.5px, transparent 2.5px 4px);
 }
 .fpp-top::after,
 .fpp-bot::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
@@ -504,7 +503,7 @@
   filter: drop-shadow(0 0 14px rgba(243, 214, 122, 0.5)) drop-shadow(0 0 3px rgba(255, 240, 200, 0.7));
 }
 .fpp-logo::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.9) 48%, transparent 60%);
@@ -524,7 +523,7 @@
   }
 }
 .fpp-logo::after {
-  content: '';
+  content: "";
   position: absolute;
   right: 0;
   bottom: 0;
@@ -539,7 +538,6 @@
   text-transform: uppercase;
   max-width: 200px;
   text-wrap: balance;
-  background: linear-gradient(100deg, #a77d25, #f0cf72 30%, #fff6d6 45%, #c9a23f 60%, #f6dd92);
   background-size: 200% 100%;
   background-repeat: no-repeat;
   background-position: var(--mx) 0;
@@ -643,7 +641,6 @@
     italic 900 40px/1 Kanit,
     sans-serif;
   text-transform: uppercase;
-  background: linear-gradient(100deg, #a77d25, #f0cf72 30%, #fff6d6 45%, #c9a23f 60%, #f6dd92);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -678,21 +675,6 @@
   60% {
     transform: translateX(6px);
   }
-}
-.fp-go {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s 1s;
-  border-color: #c9a23f;
-  background: rgba(20, 23, 29, 0.85);
-}
-.fp-st.done .fp-go {
-  opacity: 1;
-  pointer-events: auto;
 }
 @media (max-height: 700px) {
   .fp-st {

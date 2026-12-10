@@ -13,7 +13,7 @@ h1.pg-t {
 #app section > h2::before,
 #app .box > div > h2::before,
 h1.pg-t::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 1px;
   top: 0;
@@ -41,25 +41,20 @@ h1.pg-deck::before {
 .box {
   background: var(--pan);
   border: 1px solid var(--pan-b);
-  border-radius: var(--r1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
     0 20px 44px rgba(0, 0, 0, 0.32);
 }
 .binder {
   background: var(--pan);
-  border-color: var(--pan-b);
   border-radius: var(--r1);
 }
 .ppanel {
   background: var(--pan) !important;
-  border-color: var(--pan-b) !important;
-  border-radius: var(--r1) !important;
 }
 .chip {
   border-radius: var(--r2);
   background: rgba(255, 255, 255, 0.05);
-  border-color: var(--pan-b);
   font: 700 14px/1 var(--bc);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -67,7 +62,6 @@ h1.pg-deck::before {
 }
 .btn {
   border-radius: var(--r2);
-  border-color: var(--pan-b);
   background: rgba(255, 255, 255, 0.04);
   font: 700 15px/1 var(--bc);
   letter-spacing: 0.02em;
@@ -83,18 +77,13 @@ h1.pg-deck::before {
   border-color: var(--pan-b);
 }
 .gm {
-  border-radius: var(--r2);
-  background: rgba(255, 255, 255, 0.04);
   border-color: var(--pan-b);
   font-family: var(--bc);
   font-size: 15px;
-  letter-spacing: 0.03em;
 }
-.pill,
 .seg2 {
   border-radius: var(--r2) !important;
 }
-.pill button,
 .seg2 button {
   border-radius: var(--r3) !important;
   font-family: var(--bc);
@@ -127,21 +116,8 @@ select {
 .wk-b {
   border-radius: var(--r2);
   background: rgba(255, 255, 255, 0.035);
-  border-color: var(--pan-b);
 }
 .wk-b small {
-  font-family: var(--bc);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.wk-nav button[data-night] {
-  border-radius: var(--r2) !important;
-}
-.wk-nav button[data-night]:not([style*='var(--acc)']) {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border-color: var(--pan-b) !important;
-}
-.wk-nav button[data-night] > span:first-child {
   font-family: var(--bc);
   letter-spacing: 0.02em;
   text-transform: uppercase;

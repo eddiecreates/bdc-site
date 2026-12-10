@@ -53,7 +53,7 @@ body.shp-on {
   color: #e9ecf1;
 }
 .shs::before {
-  content: '';
+  content: "";
   position: absolute;
   right: 0;
   top: 0;
@@ -78,7 +78,7 @@ body.shp-on {
   right: 0;
   text-align: center;
   font:
-    800 38px/1 'Barlow Condensed',
+    800 38px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.04em;
   color: var(--acc);
@@ -113,7 +113,7 @@ body.shp-on {
 .shs-g small {
   display: block;
   font:
-    700 27px/1 'Barlow Condensed',
+    700 27px/1 "Barlow Condensed",
     sans-serif;
   color: #9aa0ad;
   letter-spacing: 0.03em;
@@ -121,7 +121,7 @@ body.shp-on {
 .shs-g b {
   display: block;
   font:
-    800 52px/1 'Barlow Condensed',
+    800 52px/1 "Barlow Condensed",
     sans-serif;
   white-space: nowrap;
 }
@@ -151,7 +151,7 @@ body.shp-on {
   flex-basis: 100%;
   text-align: center;
   font:
-    700 30px/1 'Barlow Condensed',
+    700 30px/1 "Barlow Condensed",
     sans-serif;
   color: #9aa0ad;
   letter-spacing: 0.04em;

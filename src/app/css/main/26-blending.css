@@ -25,7 +25,6 @@
   cursor: not-allowed !important;
 }
 
-.al-b,
 .al-i {
   color: #646b78 !important;
 }
@@ -34,14 +33,6 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-header {
-  background: #0e1014 !important;
-}
-.tkr,
-body .tabbar,
-body.mini .tabbar {
-  background: #0b0e14 !important;
-}
 .pull.in,
 .fp.in,
 .phm {
@@ -49,9 +40,7 @@ body.mini .tabbar {
 }
 
 .hero-t .hl {
-  background: none !important;
   color: var(--acc) !important;
-  -webkit-text-fill-color: var(--acc) !important;
   animation: none !important;
 }
 
@@ -74,28 +63,18 @@ h3,
 }
 
 .hw-n b {
-  background: none !important;
-  color: var(--acc) !important;
-  -webkit-text-fill-color: var(--acc) !important;
   animation: none !important;
 }
 .pg-t {
-  background: none !important;
-  color: var(--ink) !important;
-  -webkit-text-fill-color: var(--ink) !important;
   animation: none !important;
 }
 
 .ws-elec .tk-b {
-  background: linear-gradient(120deg, #0b5e44, #17b26a 55%, #0b5e44) !important;
   background-size: 100% 100% !important;
   animation: none !important;
 }
 
 .bdc-dc {
-  background: none !important;
-  color: var(--ink) !important;
-  -webkit-text-fill-color: var(--ink) !important;
   animation: none !important;
   text-shadow: none !important;
   filter: none !important;
@@ -134,7 +113,7 @@ h3,
   .ltr .pt,
   .ltr .p,
   .num
-):not(.pcard *, .stk *, .tk *, [class*='ws-'] *) {
+):not(.pcard *, .stk *, .tk *, [class*="ws-"] *) {
   text-shadow: none !important;
   filter: none !important;
 }
@@ -152,7 +131,6 @@ h3,
 .sk-b {
   display: block;
   border-radius: 10px;
-  background: #1a1f29;
   background: linear-gradient(100deg, #171b24 30%, #232a37 50%, #171b24 70%) 0 0/300% 100%;
   animation: skw 1.3s linear infinite;
 }
@@ -307,9 +285,6 @@ header {
 /* iPhone renders gradient-clipped text blurry inside the frosted header: plain sharp white on phones */
 @media (max-width: 760px) {
   .bdc-dc {
-    background: none !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
     animation: none !important;
   }
 }

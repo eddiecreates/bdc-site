@@ -26,7 +26,7 @@
   background: #171a20;
   color: var(--ink);
   font:
-    700 15px/1 'Barlow Condensed',
+    700 15px/1 "Barlow Condensed",
     sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -38,7 +38,7 @@
   display: none;
 }
 .plw-dd > summary::after {
-  content: '';
+  content: "";
   position: absolute;
   right: 16px;
   top: 50%;
@@ -94,7 +94,7 @@
 .plw-m button:hover {
   background: #20242c;
 }
-.plw-m button[aria-checked='true'] {
+.plw-m button[aria-checked="true"] {
   background: #20242c;
   font-weight: 700;
 }

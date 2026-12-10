@@ -75,6 +75,5 @@ document.addEventListener('click', e => {
     },
     true
   );
-  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
-  add();
+  BDC_HOOK.on(add);
 })();
