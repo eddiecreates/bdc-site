@@ -519,6 +519,7 @@ function nights() {
 <div class="rs-top" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;gap:8px">${L.full ? `<span class="chip">${esc(cur.date)}</span><span class="chip">${cur.game} · double out</span>` : ''}</div>
 <div class="rs-ttl">${heroTitle(P, cur)}</div><div class="rs-share"><button type="button" class="btn share-wk hx-share" data-share-week="${cur.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share this week</button></div>${cur.report ? `<p style="margin:0;font-size:16px;line-height:1.7;color:var(--soft);max-width:760px;white-space:pre-line">${esc(cur.report)}</p>` : ''}${(() => {
     const w = (cur.r.find(r => r.f === 1) || {}).p;
+    if (w && innerWidth <= 1000 && CUT[w]) return `<img class="rs-ghost" src="${IMG_BASE}players/${CUT[w]}-cut.webp" alt="" aria-hidden="true" decoding="async">`; // phones: no room for the card, so the winner fades in behind the title (owner, 10 Dec)
     return w && innerWidth > 1000
       ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner`, backNote: sel < N - 1 ? 'Current season stats' : '' }), Math.round(Math.min(340, Math.max(250, innerWidth * 0.2))), { pop: true, delay: 120 })}</div>`
       : '';
