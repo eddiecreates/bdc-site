@@ -36,6 +36,9 @@ async function loadSheet(S) {
     if (f.season) seasR = keep(seasR).concat([f.season]); if (f.weeks) weeksR = keep(weeksR).concat(f.weeks); if (f.games) gamesR = keep(gamesR).concat(f.games); if (f.results) results = keep(results).concat(f.results); });
   const sn = r => num(r.Season), wkn = r => num(r.Week), jn = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
   const nicks = {}, imgKeys = {};
+  /* the player's own profile bits from the Players tab (owner, 10 Dec): Darts, Dart weight, Favourite double */
+  const kit = {}; players.forEach(p => { if (!p.Player) return; const d = String(p.Darts || '').trim().slice(0, 32), w = String(p['Dart weight'] || '').replace(/[^\d.]/g, '').slice(0, 5), f = String(p['Favourite double'] || '').trim().slice(0, 4);
+    if (d || w || f) kit[p.Player] = { darts: d, weight: w, dbl: f }; });
   players.forEach(p => { if (!p.Player) return; if (p.Nickname) nicks[p.Player] = p.Nickname; if (p['Image key']) imgKeys[p.Player] = p['Image key'].toLowerCase(); });
   const seasons = seasR.filter(r => sn(r) !== null && (r.Name || '').trim()).map(r => ({ no: sn(r), name: r.Name.trim(), year: num(r.Year), acc: /^#[0-9a-f]{6}$/i.test(r.Colour || '') ? r.Colour : null,
     start: sheetDate(r['First Friday']), finale: sheetDate(r['Finale date']), total: num(r['Total weeks']), logo: r['Logo file'] ? (/^https?:/.test(r['Logo file']) ? r['Logo file'] : 'https://eddiecreates.github.io/bdc-assets/seasons/' + r['Logo file'].trim()) : false,
@@ -94,7 +97,7 @@ async function loadSheet(S) {
   const fin = cur.finale.replace(/^[A-Za-z]{3,}\s+/, '').replace(/\s+\d{4}$/, '');
   const playersNow = players.filter(p => p.Player && p.Status !== 'Left').map(p => p.Player);
   return { season: cur.name, seasonNo: cur.no, year: cur.year, acc: cur.acc, logo: cur.logo, total: cur.total, start: cur.start, next: (n => n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null)(seasons.find(s => s.no > cur.no)), finaleLabel: fin ? 'Last week ' + fin : '',
-    sideGames: cur.side, nicks, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
+    sideGames: cur.side, nicks, kit, imgKeys, players: playersNow, nights: cur.nights, full, flairCounts, archive, titles, champion: champOf(cur), history,
     points: cur.points, moment: cur.moment || '', cz, rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()]) };
 }
 

@@ -44,11 +44,15 @@
 <!-- include: js/modal-phm.js -->
 </script>
 <div class="phm" id="nkm" hidden role="dialog" aria-modal="true" aria-labelledby="nkm-t"><div class="phm-b">
-<div class="phm-k">Change nickname</div><div class="phm-t" id="nkm-t"></div>
-<p class="phm-p">This goes on your card straight away. Keep it friendly, and only change your own.</p>
-<input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
+<div class="phm-k">Edit profile</div><div class="phm-t" id="nkm-t"></div>
+<div class="ep-ph"><img id="nkm-img" alt=""><div><b>Card photo</b><span>A new one goes on once it's approved.</span><button type="button" class="ep-chg" id="nkm-photo">Change photo</button></div></div>
+<label class="ep-l" for="nkm-i">Nickname</label><input class="phm-in" id="nkm-i" maxlength="32" autocomplete="off" placeholder="The …"><div class="phm-c" id="nkm-c"></div>
+<label class="ep-l" for="nkm-d">Darts</label><input class="phm-in" id="nkm-d" maxlength="32" autocomplete="off" placeholder="e.g. Target Phil Taylor 9Five">
+<div class="ep-2"><div><label class="ep-l" for="nkm-w">Dart weight</label><div class="ep-g"><input class="phm-in" id="nkm-w" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="23"><span>g</span></div></div>
+<div><label class="ep-l" for="nkm-f">Favourite double</label><select class="phm-in" id="nkm-f"><option value="">–</option></select></div></div>
+<p class="phm-p">Changes go on your card straight away. Keep it friendly, and only change your own.</p>
 <div class="phm-a"><button type="button" id="nkm-x">Cancel</button><button type="button" class="go" id="nkm-go" disabled>Save</button></div>
-<div class="phm-m" id="nkm-m" role="status"></div></div></div>
+<div class="phm-m" id="nkm-m" role="status"></div></div></div></div>
 <script>
 <!-- include: js/modal-nkm.js -->
 </script>
