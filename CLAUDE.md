@@ -53,6 +53,8 @@ It does: `assemble.py` (joins `app/` into `out/`) → `mktest.py` (the hidden te
 
 - 9 Dec: table names sit above one row of badges (`.n-nm` / `.n-tg`: rank move, power change, flame, laurel); player-page edit buttons on one line; Nemesis/Owns need 5+ weeks against each other; Molten iron redrawn as rounded crust plates with glowing curved seams; every pop-up gets a × (`.ux-x`, added by `18`, closes via the pop-up's own Cancel/Escape); a bare "X wins" headline rotates its verb per week (`heroTitle`, 05; `youWon` knows the verbs).
 
+- 10 Dec: "Tap to flip" is a button that flips its card (`04`); opened cards show the small photo as a placeholder behind the sharp one, and the sharp photos, masks and outlines are fetched in the background after boot (table order, skipped on save-data; `30`); Trophy room: your trophies get a green tick + green border (`.tr-tick`), the ones you're working towards a progress bar with words (`trBar`, `TR_NOUN`, 27).
+
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
 - Shows as: the **Bed & Breakfast** week sticker (priority, most 26s that week; `06`), a 26s column in Season stats (`15`), a 26s career tile beside 180s (`careerPanel`, `29`), a ticker line (`30`). Not on card backs (owner).

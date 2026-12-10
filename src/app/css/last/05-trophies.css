@@ -47,3 +47,12 @@
 .tp-bar span{flex:none;font:500 13px/1 Inter,sans-serif;color:var(--muted)}
 .tp-bar i{display:block;height:6px;margin-top:6px;border-radius:3px;background:#262B34;overflow:hidden}
 .tp-bar u{display:block;height:100%;background:var(--acc);border-radius:3px}
+/* your trophies: green tick top right and a green border; progress bar on the ones you're working towards (owner, 10 Dec) */
+.tr-r{position:relative}
+.tr-r.tr-mine{border-color:#2FBF71!important}
+.tr-tick{position:absolute;top:-8px;right:-8px;z-index:2;width:24px;height:24px;border-radius:50%;background:#2FBF71;color:#06130B;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--bg,#0E1014)}
+.tr-tick svg{width:14px;height:14px}
+.tr-r summary{flex-wrap:wrap}
+.tr-pb{flex:1 0 100%;position:relative;height:22px;border-radius:999px;background:#20242C;overflow:hidden;margin-top:2px}
+.tr-pb i{position:absolute;inset:0 auto 0 0;width:var(--p);background:color-mix(in srgb,var(--acc) 55%,#20242C);border-radius:inherit}
+.tr-pb em{position:relative;display:block;padding:0 10px;font:600 11.5px/22px Inter,sans-serif;font-style:normal;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

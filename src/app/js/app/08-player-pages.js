@@ -35,7 +35,7 @@ function playerPage() {
   if (!allPlayerNames().includes(p)) return `<div class="plp">${plpBack()}<h2 class="pg-t">No player called ${esc(p)}</h2></div>`;
   const ghost = !ST[p], W = innerWidth < 560 ? Math.min(280, innerWidth - 72) : 340;
   const card = ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${N ? posterHTML(p) : posterHTML(p).replace('class="ghc"', 'class="ghc ghc-soon"').replace('Player missing', 'Ready for week 1')}</div>` : cardHTML(cardOf(p), W);
-  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? (N ? 'Not played this season' : (L.start ? 'New season starts ' + esc(L.start) : '')) : '<span class="flip-cue">Tap to flip</span>'}</div>${attLine(p)}</div><div class="plp-r">${plpBetween(p)}${careerPanel(p)}</div></div>${playerWeeks(p)}</div>`;
+  return `<div class="plp">${plpBack()}<div class="plp-w"><div class="plp-col"><div class="plp-c">${card}</div><div class="pull-h">${ghost ? (N ? 'Not played this season' : (L.start ? 'New season starts ' + esc(L.start) : '')) : '<button type="button" class="flip-cue">Tap to flip</button>'}</div>${attLine(p)}</div><div class="plp-r">${plpBetween(p)}${careerPanel(p)}</div></div>${playerWeeks(p)}</div>`;
 }
 const fullBtn = (p, cls) => `<a class="btn full-btn ${cls || ''}" href="${playerHref(p)}">Full career<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
 window.addEventListener('hashchange', () => {

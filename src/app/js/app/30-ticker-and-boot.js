@@ -107,5 +107,14 @@ document.getElementById('menu').onclick = () => document.getElementById('nav').c
 render();
 if (LIVE && packDue()) setTimeout(fridayPack, 900);
 try { if (!LIVE && sessionStorage.getItem('bdc_open_pack')) { sessionStorage.removeItem('bdc_open_pack'); setTimeout(fridayPack, 700); } } catch (e) {}
+/* warm the photo cache once the page has settled: the sharp card photo, foil mask and outline for every player, table order first,
+   so an opened card shows straight away even on a slow connection. Skipped when the phone asks to save data. (owner, 10 Dec) */
+setTimeout(() => { const nc = navigator.connection || {}; if (nc.saveData || /(^|-)2g$/.test(nc.effectiveType || '')) return;
+  const order = standings.map(s => s.name).concat(Object.keys(IMAGES)).filter((p, i, a) => a.indexOf(p) === i && IMAGES[p] && CUT[p]);
+  let i = 0; const next = () => { if (i >= order.length) return; const p = order[i++], k = CUT[p];
+    [IMAGES[p].img, `${IMG_BASE}players/${k}-foil-mask.png`, `${IMG_BASE}players/${k}-outline.png`].forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; });
+    (window.requestIdleCallback || (f => setTimeout(f, 200)))(next); };
+  next(); }, 2500);
 }
 boot();
+

@@ -5,7 +5,7 @@ function pullCard(p, src) {
   const sl = src.closest('.sl'), r = src.getBoundingClientRect(), W = Math.round(innerWidth < 560 ? Math.min(345, innerWidth - 40, (innerHeight - 170) / 1.4) : Math.min(480, innerWidth - 60, (innerHeight - 150) / 1.4));
   const ov = document.createElement('div'); ov.className = 'pull';
   const ghost = !ST[p];
-  ov.innerHTML = `<button class="pull-x" aria-label="Close">×</button><div class="pull-w"><div class="pull-col"><div class="pull-c">${ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W).replace(/-card\.webp/g, '-card.jpg')}</div><div class="pull-h">${ghost ? 'Not played this season' : '<span class="flip-cue">Tap to flip</span>'}</div></div></div>`;
+  ov.innerHTML = `<button class="pull-x" aria-label="Close">×</button><div class="pull-w"><div class="pull-col"><div class="pull-c">${ghost ? `<div class="gh-card" style="width:${W}px;height:${Math.round(W * 1.4)}px;font-size:${(W / 21).toFixed(1)}px">${posterHTML(p)}</div>` : cardHTML(cardOf(p), W).replace(/-card\.webp/g, '-card.jpg')}</div><div class="pull-h">${ghost ? 'Not played this season' : '<button type="button" class="flip-cue">Tap to flip</button>'}</div></div></div>`;
   document.body.appendChild(ov);
   const pc = ov.querySelector('.pull-c'), t = pc.getBoundingClientRect(), k = r.width / t.width, dx = r.left - t.left, dy = r.top - t.top, lift = r.height * .75;
   sl.classList.add('out');

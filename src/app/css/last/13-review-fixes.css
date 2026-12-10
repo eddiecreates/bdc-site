@@ -27,7 +27,7 @@
 .rs-share{display:flex;margin:4px 0 14px}.rs-share .share-wk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:none!important;width:auto!important;height:auto!important;min-height:42px;padding:10px 16px!important;font-size:14px}.rs-share .share-wk svg{width:16px!important;height:16px!important;flex:none}
 .pc-note{display:block;margin-top:2px;font:600 .55em/1.2 Inter,sans-serif;font-style:normal;letter-spacing:.02em;text-transform:none;opacity:.8}
 /* Deck and player pages: flip cue, Full career easy to spot, links to the week it happened */
-.flip-cue{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 Inter,sans-serif;color:var(--muted)}
+.flip-cue{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 Inter,sans-serif;color:var(--muted);background:none;border:0;padding:8px 12px;cursor:pointer;border-radius:999px}.flip-cue:focus-visible{outline:2px solid var(--acc)}
 .flip-cue::before{content:"↻";font-size:15px;color:var(--acc)}
 .sl-full{display:inline-flex!important;align-items:center;justify-content:center;text-align:center;min-height:30px;padding:0 12px!important;border-radius:999px;border:1.5px solid var(--acc)!important;color:var(--ink)!important;font-weight:700!important;text-decoration:none!important}
 .sl-full:hover{background:var(--acc)!important;color:var(--acc-ink)!important}
