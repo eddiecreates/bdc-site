@@ -1,0 +1,18 @@
+/* Results on phones and tablets: the week's winner as a faint grey cut-out behind the title, top right (owner, 10 Dec 2026) */
+.rs-top:has(.rs-ghost) {
+  position: relative;
+  isolation: isolate;
+}
+.rs-ghost {
+  position: absolute;
+  top: -40px;
+  right: -18px;
+  width: min(62vw, 340px);
+  height: auto;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.2;
+  filter: grayscale(1) !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
+}
