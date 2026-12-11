@@ -1,6 +1,6 @@
 // Weekly trophy (owner, 11 Dec 2026): the gold trophy that's passed round each week, shown on Home
 // beside the week winner's card. Plate: the winner's nickname + "WEEK X".
-// Live three.js (assets/vendor), model assets/trophy.bin (gzip). Nothing loads until a trophy is on screen;
+// Sways left to right (45° either side). Live three.js (assets/vendor), model assets/trophy.bin (gzip). Nothing loads until a trophy is on screen;
 // it stops drawing when scrolled away or the tab is hidden, and frees its WebGL context when Home goes.
 function weekTrophyHTML(p, n) {
   const nick = String(L.nicks[p] || p).toUpperCase();
@@ -230,7 +230,9 @@ function wtStart(el, { T, parts }) {
   fit();
   // drag to turn, with a little momentum
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let rot = -0.5, vel = 0, drag = null;
+  // sways: faces our left, turns to our right, back again (45° either side, ~2.2 s each way)
+  const SWAY = Math.PI / 4, LEG = 2.2;
+  let off = 0, ph = 0, drag = null;
   el.addEventListener('pointerdown', e => {
     drag = e.clientX;
     el.setPointerCapture(e.pointerId);
@@ -238,8 +240,7 @@ function wtStart(el, { T, parts }) {
   });
   el.addEventListener('pointermove', e => {
     if (drag == null) return;
-    vel = (e.clientX - drag) * 0.012;
-    rot += vel;
+    off += (e.clientX - drag) * 0.012;
     drag = e.clientX;
     go();
   });
@@ -263,10 +264,10 @@ function wtStart(el, { T, parts }) {
     const dt = Math.min((now - t0) / 1000, 0.05);
     t0 = now;
     if (drag == null) {
-      vel *= Math.exp(-3 * dt);
-      rot += vel + (still ? 0 : dt * 0.45);
+      off *= Math.exp(-2.5 * dt); // let go: eases back into the sway
+      ph += dt;
     }
-    tro.rotation.y = rot;
+    tro.rotation.y = (still ? -0.35 : -Math.cos((ph * Math.PI) / LEG) * SWAY) + off;
     sweep += dt;
     if (sweep > 7) sweep = 0;
     U.value = still ? -50 : sweep < 2 ? -2 + sweep * 9 : -50;
