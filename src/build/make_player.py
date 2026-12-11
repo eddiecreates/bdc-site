@@ -1,7 +1,7 @@
 """Make a player's four card files from a photo and a mask.
 usage: make_player.py PHOTO MASK KEY OUTDIR
 mask: white = background (foil), black = player (gloss). Same size as the photo.
-writes KEY-card.jpg, KEY-cut.webp, KEY-cut-hd.webp (full size, for the TV), KEY-outline.png, KEY-foil-mask.png, KEY-cutout.png (full-size cut-out to touch up)"""
+writes KEY-card.jpg, KEY-cut.webp, KEY-cut-hd.webp (full size, for the TV), KEY-outline.png, KEY-foil-mask.png, KEY-player-mask.png, KEY-cutout.png (full-size cut-out to touch up)"""
 import sys
 import numpy as np
 from PIL import Image, ImageFilter, ImageChops
@@ -33,6 +33,7 @@ import card_webp; card_webp.write(photo, f'{out}/{key}')   # fast copies the sit
 mh = round(CH * MW / CW)
 fa = mask.resize((MW, mh), Image.LANCZOS).point(lambda v: min(255, (v // 8) * 8 + (7 if v >= 248 else 0)))
 Image.merge('LA', (Image.new('L', (MW, mh), 255), fa)).save(f'{out}/{key}-foil-mask.png', optimize=True)
+Image.merge('LA', (Image.new('L', (MW, mh), 255), fa.point(lambda v: 255 - v))).save(f'{out}/{key}-player-mask.png', optimize=True)  # the player's shape, for the emboss shadow
 
 # 3. outline: the player's edge against the background (not the photo border)
 pb = player.resize((MW, mh), Image.LANCZOS).point(lambda v: 255 if v >= 128 else 0)

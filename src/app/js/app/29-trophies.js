@@ -36,6 +36,7 @@ const ACH = [
   ['fifty', 'Half century', 'Average 50+ in a week', 't:50'],
   ['fulleng', 'Full English', 'Throw three 26s in one week', 'egg'],
   ['flair', 'Showman', 'Win a flair point', 'spark'],
+  ['triple', 'Triple crown', 'Win the week, the top visit point and the flair point, all in the same week', 'prism'],
   ['comeback', 'Comeback kid', 'Win a week straight after finishing last', 'up'],
   ['spoon', 'Spoon survivor', 'Get the wooden spoon, then a podium next time out', 'spoon'],
   ['iron5', 'Iron man', 'Play 5 weeks in a row', 'iron'],
@@ -68,7 +69,8 @@ const AICON = {
   spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
   up: 'M12 20V5M5 12l7-7 7 7',
   spoon: 'M14 4a4 5 0 1 1-1 9l-7 7-2-2 7-7a4 5 0 0 1 3-7z',
-  gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16'
+  gem: 'M7 4h10l4 5-9 11L3 9zM3 9h18M10 4l2 16 2-16',
+  prism: 'M12 3 21 19H3zM12 3v16M7.5 11h9'
 };
 const aIcon = k =>
   k.indexOf('t:') === 0
@@ -166,6 +168,7 @@ function lifetimeMedals() {
         s.ba = Math.max(s.ba, r.avg || 0);
         if ((r.avg || 0) >= 50) un('fifty');
         if (r.fp > 0 || n.flair === p) un('flair');
+        if (r.f === 1 && r.tv > 0 && (r.fp > 0 || n.flair === p)) un('triple');
         if (prev[p] && prev[p].last && r.f === 1) un('comeback');
         if (prev[p] && prev[p].spoon && r.f <= 3) un('spoon');
         prev[p] = { last: r.f === maxF && n.r.length > 1, spoon: lowAvg === p };

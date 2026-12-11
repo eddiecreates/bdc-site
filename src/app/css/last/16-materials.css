@@ -1,0 +1,29 @@
+/* Materials (11 Dec 2026): finishes, emboss, varnish and paper */
+/* finishes sit in the style layer, which is already masked to the photo background */
+.czb .fx { position: absolute; inset: -6%; background-size: cover; background-position: center; animation: fxDrift 7s ease-in-out infinite; }
+.czb .fx-sh { position: absolute; inset: -20%; mix-blend-mode: overlay; opacity: .85;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .55) 46%, rgba(255, 255, 255, .9) 50%, rgba(255, 255, 255, .55) 54%, transparent 68%); background-size: 260% 260%; animation: fxSheen 6s ease-in-out infinite; }
+.czb .fx-sh.rb { mix-blend-mode: color-dodge; background: linear-gradient(110deg, transparent 22%, #ff7a8a 34%, #ffe07a 42%, #7affb0 50%, #7ad8ff 58%, #c38aff 66%, transparent 78%); background-size: 260% 260%; opacity: .5; }
+.czb .fx-g { position: absolute; inset: 0; width: 100%; height: 100%; }
+.czb .fx-g .gtw { fill: #fff; }
+@keyframes fxDrift { 0%, 100% { transform: translate(1.2%, 0); } 50% { transform: translate(-1.2%, .6%); } }
+@keyframes fxSheen { 0%, 100% { background-position: 0% 40%; } 50% { background-position: 100% 60%; } }
+.pcard.on .czb .fx, .pcard.on .czb .fx-sh { animation-duration: 3.5s; }
+/* emboss: raised name, place line, power chip and rosette */
+.pc-n1 { text-shadow: 0 -.05em 0 rgba(255, 255, 255, .85), 0 .06em 0 rgba(0, 0, 0, .8), 0 .09em 0 rgba(0, 0, 0, .45), 0 .16em .22em rgba(0, 0, 0, .55) !important; }
+.pc-n2, .pc-n3 { text-shadow: 0 -.06em 0 rgba(255, 255, 255, .4), 0 .07em .04em rgba(0, 0, 0, .8); }
+.pc-pr { box-shadow: inset 0 .08em 0 rgba(255, 255, 255, .45), inset 0 -.08em 0 rgba(0, 0, 0, .6), 0 .1em .2em rgba(0, 0, 0, .6); }
+.pc-medal svg { filter: drop-shadow(0 -.06em 0 rgba(255, 255, 255, .85)) drop-shadow(0 .1em .05em rgba(0, 0, 0, .7)) drop-shadow(0 .22em .3em rgba(0, 0, 0, .4)); }
+/* the player stands slightly proud of the background: a copy of the player (same photo, cut by the player mask) casts a soft shadow
+   down-right and catches a thin light edge top-left; the whole layer fades out towards the bottom so there is no hard line */
+.emb { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  filter: drop-shadow(-.06em -.08em 0 rgba(255, 255, 255, .8)) drop-shadow(.22em .3em .2em rgba(0, 0, 0, .78));
+  -webkit-mask-image: linear-gradient(#000 48%, transparent 84%); mask-image: linear-gradient(#000 48%, transparent 84%); }
+.emb i { position: absolute; inset: 0; background: var(--ph) center / cover no-repeat;
+  -webkit-mask: var(--pm) center / cover no-repeat; mask: var(--pm) center / cover no-repeat; }
+/* varnish: a soft glare band that drifts across the photo; paper grain on top of everything */
+.pc-front .pc-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6; mix-blend-mode: soft-light;
+  background: linear-gradient(118deg, transparent 35%, rgba(255, 255, 255, .5) 47%, rgba(255, 255, 255, .12) 53%, transparent 62%); background-size: 280% 280%; animation: fxSheen 7.5s ease-in-out infinite; }
+.pc-front::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 30; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
+@media (prefers-reduced-motion: reduce) { .czb .fx, .czb .fx-sh, .pc-front .pc-in::after { animation: none; } }

@@ -21,7 +21,7 @@ tmp = tempfile.mkdtemp()
 photo.convert('RGB').save(f'{tmp}/photo.png')
 Image.eval(a, lambda v: 255 - v).save(f'{tmp}/mask.png')       # make_player: white = background
 subprocess.run([sys.executable, f'{HERE}/make_player.py', f'{tmp}/photo.png', f'{tmp}/mask.png', key, tmp], check=True)
-for n in ['card.jpg', 'card.webp', 'card-sm.webp', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png']:
+for n in ['card.jpg', 'card.webp', 'card-sm.webp', 'cut.webp', 'cut-hd.webp', 'outline.png', 'foil-mask.png', 'player-mask.png']:
     shutil.copy(f'{tmp}/{key}-{n}', f'{assets}/players/{key}-{n}')
 os.makedirs(f'{assets}/cutouts', exist_ok=True)
 shutil.copy(f'{tmp}/{key}-cutout.png', f'{assets}/cutouts/{key}-cutout.png')

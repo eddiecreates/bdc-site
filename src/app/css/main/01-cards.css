@@ -607,17 +607,18 @@
 .pc-depth {
   position: absolute;
   inset: 0;
-  transform: scale(1.02);
+  transform: scale(var(--pz, 1.1));
+  transform-origin: 50% 26%;
   animation: depth 7s ease-in-out infinite;
   will-change: transform;
 }
 @keyframes depth {
   0%,
   100% {
-    transform: scale(1.02) translateX(0.55%);
+    transform: scale(var(--pz, 1.1)) translateX(0.55%);
   }
   50% {
-    transform: scale(1.02) translateX(-0.55%);
+    transform: scale(var(--pz, 1.1)) translateX(-0.55%);
   }
 }
 .pcard.on .pc-depth {
