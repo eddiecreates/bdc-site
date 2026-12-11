@@ -67,8 +67,8 @@ function fridayPack() {
   if (!wr || !ST[wr.p]) return;
   const w = wr.p,
     PW = 250, // packet width
-    FT = 42, // body face top (below the top seal and shoulder)
-    FH = 316, // body face height
+    FT = 0, // faces cover the whole packet, seals included (a closed box: no gaps to see through when it turns)
+    FH = 400,
     D = 12, // thickness
     pts = fpTear(PW).map(([x, y]) => [x, y - FT]), // tear line, in face coordinates
     RM = matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -91,7 +91,7 @@ function fridayPack() {
   };
   const tearY = Math.round(pts.reduce((s, p) => s + p[1], 0) / pts.length);
   const foil = fpFoil();
-  const fx = `<i class="fp-cr"${foil ? ` style="background-image:url(${foil})"` : ''}></i><i class="fp-gl"></i><i class="fp-band"></i>`;
+  const fx = `<i class="fp-crimp t"></i><i class="fp-crimp b"></i><i class="fp-cr"${foil ? ` style="background-image:url(${foil})"` : ''}></i><i class="fp-gl"></i><i class="fp-band"></i>`;
   const front = `<div class="fp-art"><span class="fp-logo">BDC</span><div class="fp-msg">Champion<br>of the week</div><div class="fp-sub">WEEK ${cur.n} · 1 CARD</div></div><div class="fp-strip" style="top:${tearY - 13}px"><span>TEAR</span><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h20M15 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></div>${fx}`;
   const bars = Array.from({ length: 26 }, (_, i) => `<i style="width:${1 + ((i * 7) % 3)}px"></i>`).join('');
   const back = `<div class="fp-bart"><b>BAD DARTS CLUB</b><span>${esc(SEASON)}</span><p>One card inside. Collect them all.<br>Lose them all. Blame the board.</p><div class="fp-bc">${bars}</div><small>WEEK ${cur.n} · NOT FOR RESALE · CONTAINS NO CHECKOUTS</small></div>${fx}`;
@@ -103,7 +103,7 @@ function fridayPack() {
 <div class="fp-f fp-fr" style="top:${FT}px;height:${FH}px;clip-path:${clip}">${front}${lid ? '<span class="fp-fold"></span>' : '<svg class="fp-rip" viewBox="0 0 ' + PW + ' ' + FH + '"><path class="fp-fib" d=""/><path class="fp-fib2" d=""/></svg>'}</div>
 <div class="fp-f fp-bk" style="top:${FT}px;height:${FH}px;clip-path:${clip.replace(/(-?[\d.]+)px (-?[\d.]+)px/g, (m, x, y) => PW - x + 'px ' + y + 'px')}">${back}</div>
 <div class="fp-sd fp-sl" style="${side}"></div><div class="fp-sd fp-sr" style="${side}"></div>
-${lid ? `<div class="fp-seal t"></div><div class="fp-sh t f"></div><div class="fp-sh t b"></div>` : `<div class="fp-seal b"></div><div class="fp-sh b f"></div><div class="fp-sh b b2"></div>`}
+<div class="fp-end ${lid ? 't' : 'b'}"></div>
 </div>`;
   };
   const ov = document.createElement('div');
@@ -241,7 +241,7 @@ ${lid ? `<div class="fp-seal t"></div><div class="fp-sh t f"></div><div class="f
     if (done || e.target.closest('.fp-hint')) return;
     const r = packRect();
     const inX = e.clientX > r.left - 30 && e.clientX < r.right + 30;
-    if (!inX || e.clientY < r.top - FT - 30 || e.clientY > r.top + r.height * 0.32) {
+    if (!inX || e.clientY < r.top - 30 || e.clientY > r.top + r.height * 0.26) {
       if (inX && e.clientY > r.top && e.clientY < r.bottom) {
         hint.classList.remove('nudge');
         void hint.offsetWidth;
