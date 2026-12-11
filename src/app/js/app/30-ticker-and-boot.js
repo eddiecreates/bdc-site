@@ -222,6 +222,8 @@
                 : 'home';
     if (window.__hk !== HK) {
       window.__hk = HK;
+      // opening the Results tab (plain #nights, not a link to a week) always starts on the latest week
+      if (HK === 'nights' && N) S.night = N - 1;
       if (/^week-\d+$/.test(HK)) {
         const wi = L.nights.findIndex(n => n.n === +HK.slice(5));
         if (wi > -1) S.night = wi;

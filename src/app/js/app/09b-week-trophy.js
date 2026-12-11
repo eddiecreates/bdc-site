@@ -253,7 +253,11 @@ function wtStart(el, { T, parts }) {
   plate.position.set(0, 1.38, 2.3);
   plate.rotation.x = -Math.atan2(0.3, 1.4);
   tro.add(plate);
-  sc.add(tro);
+  // on Home it leans 5° with the top to the right (the card leans the other way); upright in the showcase
+  const lean = new T.Group();
+  lean.rotation.z = el.closest('.wts') ? 0 : (-5 * Math.PI) / 180;
+  lean.add(tro);
+  sc.add(lean);
   const fit = () => {
     const w = el.clientWidth, h = el.clientHeight;
     if (!w || !h) return;
