@@ -104,8 +104,11 @@
   const step = () => {
     raf = 0;
     if (!who || !who.isConnected || g) return;
-    cur = cur.map((v, i) => v + (aim[i] - v) * 0.18);
+    cur = cur.map((v, i) => v + (aim[i] - v) * 0.22);
     applyCard(who, 50 + cur[0] * 50, 50 + cur[1] * 50, true);
+    // phone tilt turns the card further than a mouse hover does (up to 30° side to side, 22° up and down)
+    const c = who.querySelector('.pc-card');
+    if (c) c.style.transform = `perspective(900px) rotateY(${(cur[0] * 30).toFixed(2)}deg) rotateX(${(-cur[1] * 22).toFixed(2)}deg)`;
     if (Math.abs(aim[0] - cur[0]) + Math.abs(aim[1] - cur[1]) > 0.002) raf = requestAnimationFrame(step);
   };
   addEventListener('deviceorientation', e => {
@@ -114,7 +117,7 @@
     if (pc !== who) { who = pc; base = null; cur = [0, 0]; }
     if (!pc) return;
     if (!base) base = [e.beta, e.gamma];
-    aim = [Math.max(-1, Math.min(1, (e.gamma - base[1]) / 25)), Math.max(-1, Math.min(1, (e.beta - base[0]) / 25))];
+    aim = [Math.max(-1, Math.min(1, (e.gamma - base[1]) / 15)), Math.max(-1, Math.min(1, (e.beta - base[0]) / 15))];
     if (!raf) raf = requestAnimationFrame(step);
   });
   document.addEventListener('pointerup', e => {
