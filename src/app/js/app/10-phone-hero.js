@@ -10,7 +10,7 @@ function heroPhone() {
   const cw = Math.min(230, Math.round(innerWidth * 0.58));
   const wk = left > 0 ? `${left} week${left > 1 ? 's' : ''} left` : L.total && N >= L.total ? 'final standings' : 'final week';
   return `<section class="hero hp">
-<div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div></div>
+<div class="hp-stage"><b class="hp-num" aria-hidden="true">${last.n}</b><div class="hp-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true })}</div>${weekTrophyHTML(winner, last.n)}</div>
 <div class="hp-k">Week ${last.n} · ${esc(SEASON)}</div>
 ${heroTitle([winner])}
 <button type="button" class="hp-race" data-to-table><span class="hp-rl">Title race<em>${wk}</em></span><span class="hp-rn">${top3.map((s, i) => `<span class="hp-p${i + 1}"><b>${esc(s.name)}</b> ${s.pts}</span>`).join('')}</span></button>
