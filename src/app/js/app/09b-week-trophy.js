@@ -4,9 +4,51 @@
 // it stops drawing when scrolled away or the tab is hidden, and frees its WebGL context when Home goes.
 function weekTrophyHTML(p, n) {
   const nick = String(L.nicks[p] || p).toUpperCase();
-  return `<div class="wtro" data-nick="${esc(nick)}" data-wk="WEEK ${n}" role="img" aria-label="Weekly trophy: ${esc(nick)}, week ${n}"><i class="wtro-glow"></i></div>`;
+  return `<div class="wtro" data-wtp="${esc(p)}" data-wtn="${esc(nick)}" data-wk="WEEK ${n}" role="button" tabindex="0" aria-label="Weekly trophy: ${esc(nick)}, week ${n}. Open the showcase"><i class="wtro-glow"></i></div>`;
 }
+// tap the trophy: its own showcase, page blurred behind, a faint winner in the back
+function wtShow(src) {
+  const p = src.dataset.wtp,
+    ov = document.createElement('div');
+  ov.className = 'wts';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', 'Weekly trophy');
+  ov.innerHTML = `${CUT[p] ? `<img class="wts-ghost" src="${IMG_BASE}players/${CUT[p]}-cut-hd.webp" alt="" aria-hidden="true" decoding="async">` : ''}
+<button type="button" class="wts-x" aria-label="Close">×</button>
+<div class="wts-in"><div class="wtro wts-t" data-wtn="${esc(src.dataset.wtn)}" data-wk="${esc(src.dataset.wk)}" role="img" aria-label="${esc(src.getAttribute('aria-label').split('.')[0])}"><i class="wtro-glow"></i></div>
+<div class="wts-cap"><small>Weekly trophy</small><b>${esc(src.dataset.wtn)}</b><span>${esc(src.dataset.wk.replace('WEEK', 'Week'))} · drag to turn it</span></div></div>`;
+  const close = () => {
+    document.removeEventListener('keydown', key);
+    document.body.classList.remove('wts-open');
+    const t = ov.querySelector('.wtro');
+    if (t && t._kill) t._kill();
+    ov.classList.add('out');
+    setTimeout(() => ov.remove(), 250);
+    src.focus({ preventScroll: true });
+  };
+  const key = e => e.key === 'Escape' && close();
+  ov.addEventListener('click', e => {
+    if (e.target.closest('.wts-x') || !e.target.closest('.wtro')) close();
+  });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(ov);
+  document.body.classList.add('wts-open');
+  ov.querySelector('.wts-x').focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('.wtro');
+  if (!t || t.closest('.wts') || t._moved > 6) return;
+  wtShow(t);
+});
+document.addEventListener('keydown', e => {
+  const t = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.wtro[role="button"]');
+  if (!t) return;
+  e.preventDefault();
+  wtShow(t);
+});
 let WT_LIB = null;
+const WT_LIVE = new Set(); // running trophies, freed once they leave the page
 function wtLib() {
   return (WT_LIB =
     WT_LIB ||
@@ -196,7 +238,7 @@ function wtStart(el, { T, parts }) {
   pt.colorSpace = T.SRGBColorSpace;
   pt.anisotropy = 4;
   const draw = () => {
-    wtPlate(pc, el.dataset.nick, el.dataset.wk);
+    wtPlate(pc, el.dataset.wtn, el.dataset.wk);
     pt.needsUpdate = true;
   };
   draw();
@@ -235,12 +277,14 @@ function wtStart(el, { T, parts }) {
   let off = 0, ph = 0, drag = null;
   el.addEventListener('pointerdown', e => {
     drag = e.clientX;
+    el._moved = 0;
     el.setPointerCapture(e.pointerId);
     el.classList.add('grab');
   });
   el.addEventListener('pointermove', e => {
     if (drag == null) return;
     off += (e.clientX - drag) * 0.012;
+    el._moved += Math.abs(e.clientX - drag);
     drag = e.clientX;
     go();
   });
@@ -253,14 +297,7 @@ function wtStart(el, { T, parts }) {
   let raf = 0, t0 = performance.now(), sweep = 1.2;
   function frame(now) {
     raf = 0;
-    if (!el.isConnected) {
-      ro.disconnect();
-      el._io && el._io.disconnect();
-      mats.concat(plateMat).forEach(m => m.dispose());
-      R.dispose();
-      R.forceContextLoss();
-      return;
-    }
+    if (!el.isConnected) return el._kill();
     const dt = Math.min((now - t0) / 1000, 0.05);
     t0 = now;
     if (drag == null) {
@@ -277,6 +314,18 @@ function wtStart(el, { T, parts }) {
   function go() {
     if (!raf) raf = requestAnimationFrame(t => frame(t));
   }
+  el._kill = () => {
+    if (el._dead) return;
+    el._dead = 1;
+    if (raf) cancelAnimationFrame(raf);
+    ro.disconnect();
+    el._io && el._io.disconnect();
+    WT_LIVE.delete(el);
+    mats.concat(plateMat).forEach(m => m.dispose());
+    R.dispose();
+    R.forceContextLoss();
+  };
+  WT_LIVE.add(el);
   el._kick = () => {
     t0 = performance.now();
     go();
@@ -306,4 +355,5 @@ function wtMount(el) {
 BDC_HOOK.on(() => {
   if (!window.WebGLRenderingContext || !window.DecompressionStream) return;
   document.querySelectorAll('.wtro:not([data-on])').forEach(wtMount);
+  WT_LIVE.forEach(el => !el.isConnected && el._kill());
 });
