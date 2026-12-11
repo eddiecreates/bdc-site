@@ -1,0 +1,11 @@
+/* Weekly trophy beside the week winner's card on Home (09b-week-trophy.js) */
+.wtro{position:relative;flex:none;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .8s}
+.wtro.wt-on{opacity:1}.wtro.wt-off{display:none}.wtro.grab{cursor:grabbing}
+.wtro canvas{position:relative;display:block;width:100%;height:100%}
+.wtro-glow{position:absolute;left:10%;right:10%;bottom:1%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,90,.32),transparent);pointer-events:none}
+/* desktop: trophy stands to the left of the big card, bottoms lined up */
+#app .hero .hero-c.hero-big{flex-direction:row;align-items:flex-end;gap:0}
+#app .hero .hero-c.hero-big .wtro{width:clamp(140px,11.5vw,210px);aspect-ratio:.5;margin-right:-10px;z-index:1}
+/* phone poster (10-phone-hero.js): trophy stands at the bottom right of the card */
+.hp-stage .wtro{position:absolute;right:max(2px,calc(50% - 46vw));bottom:-6px;width:min(32vw,150px);aspect-ratio:.5;z-index:2}
+.hp-stage:has(.wtro){justify-content:flex-start;padding-left:5vw}

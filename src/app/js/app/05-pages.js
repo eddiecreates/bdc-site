@@ -318,7 +318,7 @@ ${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last
 ${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button></div>${nextFriday()}
 <div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
 </div>
-<div class="hero-c hero-big d-only">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))), { delay: 150, pop: true })}</div>
+<div class="hero-c hero-big d-only">${weekTrophyHTML(winner, last.n)}${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))), { delay: 150, pop: true })}</div>
 </section>
 ${sinceHTML()}${leadTable()}${seasonPanels()}
 
