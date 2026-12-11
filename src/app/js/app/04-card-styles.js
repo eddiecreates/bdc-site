@@ -1,28 +1,31 @@
 /* ---------- card customisation: backgrounds, finishes, glows (unlocked from results, chosen by the player) ---------- */
 const CZ_DEF = {
   bg: [
-    ['holo', 'Rainbow holo', 'Win a season title'],
+    ['holo', 'Superfractor', 'Win a season title'],
     ['board', '180!', 'Win the Maximum trophy'],
     ['flames', 'Flames', 'Win the Hat-trick trophy'],
-    ['chalk', 'Chrome shards', 'Win the Jack of all trades trophy'],
-    ['diamond', 'Diamond', 'Win the Ton-up finish trophy'],
-    ['glitter', 'Glitter', 'Win the Clean sweep trophy'],
+    ['chalk', 'Chrome', 'Win the Jack of all trades trophy'],
+    ['diamond', 'Prizm', 'Win the Ton-up finish trophy'],
+    ['glitter', 'Shimmer', 'Win the Clean sweep trophy'],
     ['arena', 'Arena', 'Win the Main event trophy'],
-    ['disco', 'Disco', 'Win the Showman trophy'],
+    ['disco', 'Atomic', 'Win the Showman trophy'],
     ['phoenix', 'Phoenix', 'Win the Comeback kid trophy'],
-    ['frozen', 'Frozen', 'Win the Ice cold trophy'],
+    ['frozen', 'Cracked ice', 'Win the Ice cold trophy'],
     ['hypno', 'Hypnotic bull', 'Win the Bullseye trophy'],
     ['storm', 'Lightning storm', 'Win the Ton-forty trophy'],
-    ['neon', 'Neon', 'Win the Side hustle trophy'],
+    ['neon', 'Refractor', 'Win the Side hustle trophy'],
     ['wanted', 'Wanted', 'Win the Last man standing trophy'],
-    ['forge', 'Forged iron', 'Win the Iron man II trophy'],
-    ['molten', 'Molten iron', 'Win the Iron man III trophy'],
+    ['forge', 'Black', 'Win the Iron man II trophy'],
+    ['molten', 'Molten', 'Win the Iron man III trophy'],
     ['wood', 'Pub carpet', 'Take the wooden spoon: finish last in a season'],
     ['slate', 'Chalk', 'Win the Debut trophy: play your first week'],
     ['wash', 'Season colour', 'Win the Regular trophy: play 3 weeks in a season'],
     ['mat', 'Beer mat', 'Win the Ten points trophy: score 10 points'],
     ['tint', 'Bronze tint', 'Win the First podium trophy: finish top 3 once'],
-    ['eggs', 'Fry-up', 'Win the Full English trophy: three 26s in one week']
+    ['eggs', 'Fry-up', 'Win the Full English trophy: three 26s in one week'],
+    ['mojo', 'Mojo', 'Win the Bull nerves trophy: win a bull-off'],
+    ['wave', 'Wave', 'Win the Back to back trophy: win 2 weeks in a row'],
+    ['holofx', 'Holo', 'Win the Triple crown trophy: win the week, the top visit and the flair point in one week']
   ],
   fin: [],
   gl: []
@@ -73,7 +76,10 @@ const CZ_TROPHY = {
   slate: 'debut',
   mat: 'ten',
   tint: 'pod1',
-  eggs: 'fulleng'
+  eggs: 'fulleng',
+  mojo: 'bulln',
+  wave: 'double',
+  holofx: 'triple'
 };
 let CZ_UN = null;
 function czUnlocked(name) {
@@ -153,6 +159,7 @@ const czKey = id => (id || '').split(':')[1] || '',
   czNo = id => +(czKey(id).match(/\d+$/) || [0])[0];
 let CZ_N = 0;
 function czBgInner(k, name, sn) {
+  if (FX[k]) return fxHTML(k, name);
   const n = ++CZ_N,
     R = czRng(czHash(name + k));
   if (k === 'board') {
@@ -552,12 +559,12 @@ ${em}</svg>`;
   return '';
 }
 function czBg(LK, c) {
-  if (!LK.bg || LK.bg === 'bg:holo' || !c.maskCls) return '';
+  if (!LK.bg || !c.maskCls) return '';
   const b = czBase(LK.bg);
   return `<div class="czb czb-${b} ${esc(c.maskCls)}" style="${b === 'wash' ? '--sc:' + czAcc(czNo(LK.bg)) : ''}">${czBgInner(b, c.name, czNo(LK.bg))}</div>`;
 }
 function czGlow(LK, c) {
-  if (LK.bg === 'bg:holo' && c.maskCls) {
+  if (false) {
     const R = czRng(czHash(c.name + 'holo'));
     return `<div class="czb czb-hx ${esc(c.maskCls)}"><i class="hx-l"></i><i class="hx-b"></i><svg viewBox="0 0 100 140" preserveAspectRatio="none">${Array.from(
       { length: 16 },
@@ -606,7 +613,7 @@ function cardHTML(c, w = 230, opt = {}) {
     .map((s, i) => stickerHTML(s, i, k, c.name))
     .join('');
   const img = c.img
-    ? `<div class="pc-depth" style="animation-delay:${lag}s"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async"${c.sm && c.sm !== c.img ? ` style="background:url('${esc(c.sm)}') center/cover"` : ''}>${q >= 0 && c.maskCls ? `<div class="pc-spot" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${q >= 0 && c.maskCls ? `<div class="uv" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${czBg(LK, c)}${LK.bg === 'bg:holo' ? `<div class="pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async"${c.sm && c.sm !== c.img ? ` style="background:url('${esc(c.sm)}') center/cover"` : ''}><div class="foil-a" style="animation-delay:${lag}s"></div><div class="foil-b" style="animation-delay:${lag}s"></div></div>` : ''}${c.lineCls ? `<div class="pc-line ${esc(c.lineCls)}" style="--lf:linear-gradient(115deg,${LF[t].join(',')});animation-delay:${lag}s"></div>` : ''}${czGlow(LK, c)}</div>`
+    ? `<div class="pc-depth" style="animation-delay:${lag}s"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async"${c.sm && c.sm !== c.img ? ` style="background:url('${esc(c.sm)}') center/cover"` : ''}>${q >= 0 && c.maskCls ? `<div class="pc-spot" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${q >= 0 && c.maskCls ? `<div class="uv" style="--m:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-foil-mask.png)"></div>` : ''}${c.maskCls ? `<div class="emb"><i style="--ph:url('${esc(c.img)}');--pm:url(${IMG_BASE}players/${esc(c.maskCls.slice(3))}-player-mask.png)"></i></div>` : ''}${czBg(LK, c)}${false ? `<div class="pc-foil ${esc(c.maskCls)}${c.dk ? ' hbg dk' : ' hbg'}"><img class="pc-img" src="${esc(c.img)}" alt="" decoding="async"${c.sm && c.sm !== c.img ? ` style="background:url('${esc(c.sm)}') center/cover"` : ''}><div class="foil-a" style="animation-delay:${lag}s"></div><div class="foil-b" style="animation-delay:${lag}s"></div></div>` : ''}${c.lineCls ? `<div class="pc-line ${esc(c.lineCls)}" style="--lf:linear-gradient(115deg,${LF[t].join(',')});animation-delay:${lag}s"></div>` : ''}${czGlow(LK, c)}</div>`
     : '';
   const sil = c.img
     ? ''
@@ -690,7 +697,7 @@ function applyCard(el, lx, ly, on) {
     x => (x.style.background = `radial-gradient(circle at ${lx}% ${ly}%, rgba(255,255,255,${s}), transparent 55%)`)
   );
   el.querySelectorAll('.pc-depth').forEach(
-    x => (x.style.transform = on ? `scale(1.02) translate(${(-(lx - 50) * 0.019).toFixed(2)}%, ${(-(ly - 50) * 0.0125).toFixed(2)}%)` : '')
+    x => (x.style.transform = on ? `scale(1.1) translate(${(-(lx - 50) * 0.019).toFixed(2)}%, ${(-(ly - 50) * 0.0125).toFixed(2)}%)` : '')
   );
   el.querySelectorAll('.foil-a').forEach(x => (x.style.backgroundPosition = on ? `${lx}% ${ly}%` : ''));
   el.querySelectorAll('.pc-spot').forEach(x => {
