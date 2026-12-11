@@ -270,8 +270,8 @@ function wtStart(el, { T, parts }) {
   fit();
   // drag to turn, with a little momentum
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // sways: faces our left, turns to our right, back again (45° either side, ~2.2 s each way)
-  const SWAY = Math.PI / 4, LEG = 2.2;
+  // sways: faces our left, turns to our right, back again (45° either side, ~8.8 s each way)
+  const SWAY = Math.PI / 4, LEG = 8.8;
   let off = 0, ph = 0, drag = null;
   el.addEventListener('pointerdown', e => {
     drag = e.clientX;
