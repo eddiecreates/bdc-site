@@ -1,5 +1,4 @@
-/* Friday pack: a 3D foil packet in CSS 3D (owner, 11 Dec 2026). Code in js/app/29c-friday-pack.js.
-   Packet frame: 250 x 400. Front and back faces (seals drawn on them) sit at +/- --d, closed by sides and end caps. */
+/* Friday reveal (owner, 11 Dec 2026): the week winner's card face down, then it flips round. Code in js/app/29c-friday-pack.js. */
 .fp {
   position: fixed;
   inset: 0;
@@ -21,8 +20,6 @@
 .fp-st {
   position: absolute;
   inset: 0;
-  perspective: 1100px;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   opacity: 0;
@@ -30,374 +27,42 @@
   transition:
     opacity 0.35s,
     transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  --rx: 0deg;
-  --ry: 0deg;
-  --lx: 50%;
-  --ly: 34%;
-  --bx: 50%;
-  --sl: 0;
-  --sr: 0;
 }
 .fp.in .fp-st {
   opacity: 1;
   transform: none;
 }
-.fp-obj {
+.fp-rise {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 250px;
-  height: 400px;
-  margin: -230px 0 0 -125px;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-}
-.fp-pk {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.fp-st.idle .fp-pk {
-  animation: fphov 5s ease-in-out infinite;
-}
-@keyframes fphov {
-  0%,
-  100% {
-    transform: translateY(0) rotateY(-14deg) rotateX(4deg);
-  }
-  50% {
-    transform: translateY(-10px) rotateY(14deg) rotateX(-4deg);
-  }
-}
-.fp-half {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.fp-lid {
-  transform-origin: 250px 0;
-  cursor: grab;
-}
-.fp-st:not(.torn) .fp-lid:active {
-  cursor: grabbing;
-}
-
-/* foil: dark metal with a moving hot spot and a sweeping bright band */
-.fp-f {
-  position: absolute;
-  left: 0;
-  width: 250px;
-  overflow: hidden;
-  background: linear-gradient(160deg, #0d0e12 0%, #1d2027 30%, #30343e 46%, #1a1c22 62%, #262a33 80%, #0c0d11 100%);
-}
-.fp-f {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.fp-fr {
-  transform: translateZ(var(--d));
-}
-.fp-bk {
-  transform: rotateY(180deg) translateZ(var(--d));
-}
-.fp-f::before {
-  /* pillow shading: the packet bulges, so its edges fall into shadow */
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.12) 9%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.12) 91%, rgba(0, 0, 0, 0.7)),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 10%, transparent 90%, rgba(0, 0, 0, 0.45));
-}
-.fp-cr {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background-size: 100% 100%;
-  mix-blend-mode: overlay;
-  opacity: 0.45;
-}
-.fp-gl {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: radial-gradient(60% 34% at var(--lx) var(--ly), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 50%, transparent 75%);
-}
-.fp-band {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 240, 205, 0.32) 48%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 240, 205, 0.18) 53%, transparent 60%);
-  background-size: 260% 100%;
-  background-repeat: no-repeat;
-  background-position: var(--bx) 0;
-}
-.fp-st.idle .fp-band {
-  animation: fpsw 5s ease-in-out infinite;
-}
-@keyframes fpsw {
-  0%,
-  100% {
-    background-position: 90% 0;
-  }
-  50% {
-    background-position: 10% 0;
-  }
-}
-
-/* crimped seals: vertical ridges drawn on the faces, 2px wide so they stay crisp at any angle */
-.fp-crimp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 34px;
-  z-index: 3;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.45)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 2px, rgba(0, 0, 0, 0.42) 2px 4px);
-}
-.fp-crimp.t {
-  top: 0;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
-}
-.fp-crimp.b {
-  bottom: 0;
-  box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5);
-}
-/* end caps close the box top and bottom */
-.fp-end {
-  position: absolute;
-  left: 0;
-  width: 250px;
-  height: calc(var(--d) * 2);
-  background: #0b0c0f;
-}
-.fp-end.t {
-  top: calc(var(--d) * -1);
-  transform: rotateX(90deg);
-}
-.fp-end.b {
-  top: calc(400px - var(--d));
-  transform: rotateX(-90deg);
-}
-/* sides: 12px deep, catching light as the packet turns */
-.fp-sd {
-  position: absolute;
-  width: calc(var(--d) * 2);
-  background: linear-gradient(90deg, #08090b, #1a1c21 50%, #08090b);
-}
-.fp-sl {
-  left: calc(var(--d) * -1);
-  transform: rotateY(-90deg);
-}
-.fp-sr {
-  left: calc(250px - var(--d));
-  transform: rotateY(90deg);
-}
-.fp-sd::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent, rgba(255, 245, 220, 0.55) 40%, rgba(255, 245, 220, 0.2) 70%, transparent);
-}
-.fp-sl::after {
-  opacity: var(--sl);
-}
-.fp-sr::after {
-  opacity: var(--sr);
-}
-
-/* front artwork */
-.fp-art {
-  position: absolute;
-  inset: 72px 0 62px;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  text-align: center;
-  pointer-events: none;
-}
-.fp-logo {
-  position: relative;
-  display: inline-block;
-  padding: 0.02em 0.2em 0.04em 0.16em;
-  font:
-    italic 900 74px/1 Kanit,
-    sans-serif;
-  color: #2a1a00;
-  transform: rotate(-7deg);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-  background: linear-gradient(115deg, #8a6a1f, #c9a23f 20%, #f6dc8a 38%, #fff4c9 46%, #d9b04b 58%, #f3d67a 76%, #8a6a1f);
-  background-size: 200% 100%;
-  background-repeat: no-repeat;
-  background-position: var(--bx) 0;
-}
-.fp-msg {
-  font:
-    italic 900 24px/1 Kanit,
-    sans-serif;
-  text-transform: uppercase;
-  color: #f3d67a;
-  text-shadow: 0 0 12px rgba(243, 214, 122, 0.35);
-}
-.fp-sub {
-  font: 800 9.5px Inter;
-  letter-spacing: 0.26em;
-  color: #cfae5a;
-  margin-top: -4px;
-}
-.fp-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 12px;
-  height: 10px;
-  color: #f3d67a;
-  font: 800 8px Inter;
-  letter-spacing: 0.24em;
-  opacity: 0.85;
-  pointer-events: none;
-}
-.fp-strip svg {
-  width: 18px;
-  height: 9px;
-  animation: fparr 1.6s ease-in-out infinite;
-}
-.fp-strip::after {
-  content: "";
-  flex: 1;
-  margin-right: 12px;
-  border-top: 1.5px dashed rgba(243, 214, 122, 0.45);
-}
-@keyframes fparr {
-  50% {
-    transform: translateX(4px);
-  }
-}
-.fp-st.torn .fp-strip {
-  display: none;
-}
-/* back artwork */
-.fp-bart {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 40px 26px;
-  text-align: center;
-  color: #c9ccd3;
-  pointer-events: none;
-}
-.fp-bart b {
-  font:
-    italic 900 26px/0.95 Kanit,
-    sans-serif;
-  color: #f3d67a;
-}
-.fp-bart span {
-  font: 700 10px Inter;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--acc);
-}
-.fp-bart p {
-  margin: 14px 0 6px;
-  font: 500 11px/1.45 Inter;
-}
-.fp-bc {
-  display: flex;
-  gap: 2px;
-  height: 34px;
-  padding: 5px 8px;
-  background: #e9e6dc;
-  border-radius: 2px;
-}
-.fp-bc i {
-  background: #111;
-}
-.fp-bart small {
-  font: 700 6.5px Inter;
-  letter-spacing: 0.12em;
-  opacity: 0.6;
-}
-
-/* the tear */
-.fp-fold {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  opacity: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 2%, rgba(220, 225, 232, 0.5) 5%, transparent 9%);
-  mix-blend-mode: screen;
-}
-.fp-rip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 6;
-  pointer-events: none;
-  overflow: visible;
-}
-.fp-rip path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.fp-fib {
-  stroke: #f2eee4;
-  stroke-width: 3.2;
-}
-.fp-fib2 {
-  stroke: rgba(0, 0, 0, 0.45);
-  stroke-width: 2;
-}
-
-/* the card: only drawn once the packet is open, and clipped to the opening while it rises */
-.fp-win {
-  position: absolute;
-  left: 5px;
-  width: 240px;
-  height: 420px;
-  display: none;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.fp-win.on {
-  display: block;
-}
-.fp-rise {
-  position: absolute;
-  left: 0;
   width: 240px;
   height: 336px;
-  transform-style: preserve-3d;
+  margin: -228px 0 0 -120px;
+  cursor: pointer;
+}
+.fp-rise.wait {
+  animation: fpwait 1.4s ease-in-out infinite;
+}
+@keyframes fpwait {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -8px;
+    rotate: -1.5deg;
+  }
 }
 .fp-cback {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   border-radius: 16px;
   background:
     repeating-linear-gradient(45deg, rgba(243, 214, 122, 0.08) 0 10px, transparent 10px 20px),
@@ -409,11 +74,16 @@
 }
 .fp-cback span {
   font:
-    italic 900 54px/1 Kanit,
+    italic 900 64px/1 Kanit,
     sans-serif;
   color: #f3d67a;
   transform: rotate(-7deg);
-  opacity: 0.9;
+}
+.fp-cback small {
+  font: 800 10px Inter;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #cfae5a;
 }
 .fp-cbox {
   position: absolute;
@@ -422,9 +92,6 @@
 }
 .fp-cbox.on {
   visibility: visible;
-}
-.fp-st.done .fp-win {
-  pointer-events: auto;
 }
 
 /* caption panel: solid, so it never sits on top of the page text */
@@ -484,49 +151,6 @@
   color: #c3c7cf;
 }
 
-.fp-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 20;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: #12151b;
-  font: 500 14px Inter;
-  color: #c3c7cf;
-  white-space: nowrap;
-  transition: opacity 0.3s;
-  cursor: pointer;
-}
-.fp-hint b {
-  color: #f3d67a;
-}
-.fp-hint.nudge {
-  animation: fpnudge 0.5s;
-}
-@keyframes fpnudge {
-  30% {
-    transform: translateX(calc(-50% - 6px));
-  }
-  60% {
-    transform: translateX(calc(-50% + 6px));
-  }
-}
-
-.fp-floor {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 230px;
-  height: 30px;
-  margin: 200px 0 0 -115px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), transparent);
-  filter: blur(6px);
-  transition: opacity 0.4s;
-}
 .fp-rays {
   position: absolute;
   left: 50%;
@@ -575,9 +199,7 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fp-st.idle .fp-pk,
-  .fp-st.idle .fp-band,
-  .fp-strip svg,
+  .fp-rise.wait,
   .fp-rays.on {
     animation: none;
   }
