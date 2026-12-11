@@ -30,11 +30,14 @@ rep("<head>", "<head>" + head)
 s = s.replace('<title>', '<title>TEST · ', 1)
 bar = """<style>.tst{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99999;display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:14px;background:#FFE14Df2;color:#1a1600;font:700 12px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 30px #0009;max-width:calc(100vw - 16px)}
 .tst b{letter-spacing:.1em;text-transform:uppercase;font-size:11px}.tst select{all:revert;font:600 13px system-ui!important;padding:6px;border-radius:8px;border:1px solid #0003;background:#fff;color:#111;max-width:46vw}
-@media(max-width:760px){.tst{bottom:calc(84px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;justify-content:center}.tst b{display:none}.tst select{flex:1;max-width:none}}</style>
+@media(max-width:760px){.tst{bottom:calc(84px + env(safe-area-inset-bottom));left:8px;right:8px;transform:none;justify-content:center}.tst b{display:none}.tst select{flex:1;max-width:none;min-width:0}}
+.tst button{all:revert;font:700 13px system-ui!important;padding:6px 10px;border-radius:8px;border:0;background:#1a1600;color:#FFE14D;cursor:pointer;white-space:nowrap}</style>
 <script>(function () { var T = globalThis.__TS; if (!T) return; var me = 'Eddie'; try { me = localStorage.getItem('bdc_test_me') || 'Eddie'; } catch (e) {}
   var d = document.createElement('div'); d.className = 'tst'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Test page controls');
   d.innerHTML = '<b>Test page</b><select aria-label="Moment">' + T[0].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === T[1] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'
-    + '<select aria-label="Signed in as">' + [['Eddie', 'Signed in: Eddie'], ['Darren', 'Signed in: Darren'], ['out', 'Signed out'], ['Tom', 'New player (Tom)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
+    + '<select aria-label="Signed in as">' + [['Eddie', 'Signed in: Eddie'], ['Darren', 'Signed in: Darren'], ['out', 'Signed out'], ['Tom', 'New player (Tom)']].map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === me ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><button type="button">Pack</button>';
+  var pk = d.querySelector('button');
+  pk.onclick = function () { if (window.__fp) window.__fp(); if (!document.querySelector('.fp')) { pk.textContent = 'No week yet'; setTimeout(function () { pk.textContent = 'Pack'; }, 1500); } };
   var ss = d.querySelectorAll('select');
   ss[0].onchange = function (e) { try { localStorage.setItem('bdc_test_scn', e.target.value); } catch (x) {} location.hash = '#home'; location.reload(); };
   ss[1].onchange = function (e) { try { localStorage.setItem('bdc_test_me', e.target.value); } catch (x) {} location.reload(); };
