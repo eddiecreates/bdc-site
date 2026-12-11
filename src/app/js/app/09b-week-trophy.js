@@ -6,16 +6,14 @@ function weekTrophyHTML(p, n) {
   const nick = String(L.nicks[p] || p).toUpperCase();
   return `<div class="wtro" data-wtp="${esc(p)}" data-wtn="${esc(nick)}" data-wk="WEEK ${n}" role="button" tabindex="0" aria-label="Weekly trophy: ${esc(nick)}, week ${n}. Open the showcase"><i class="wtro-glow"></i></div>`;
 }
-// tap the trophy: its own showcase, page blurred behind, a faint winner in the back
+// tap the trophy: its own showcase, page blurred behind
 function wtShow(src) {
-  const p = src.dataset.wtp,
-    ov = document.createElement('div');
+  const ov = document.createElement('div');
   ov.className = 'wts';
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
   ov.setAttribute('aria-label', 'Weekly trophy');
-  ov.innerHTML = `${CUT[p] ? `<img class="wts-ghost" src="${IMG_BASE}players/${CUT[p]}-cut-hd.webp" alt="" aria-hidden="true" decoding="async">` : ''}
-<button type="button" class="wts-x" aria-label="Close">×</button>
+  ov.innerHTML = `<button type="button" class="wts-x" aria-label="Close">×</button>
 <div class="wts-in"><div class="wtro wts-t" data-wtn="${esc(src.dataset.wtn)}" data-wk="${esc(src.dataset.wk)}" role="img" aria-label="${esc(src.getAttribute('aria-label').split('.')[0])}"><i class="wtro-glow"></i></div>
 <div class="wts-cap"><small>Weekly trophy</small><b>${esc(src.dataset.wtn)}</b><span>${esc(src.dataset.wk.replace('WEEK', 'Week'))} · drag to turn it</span></div></div>`;
   const close = () => {
