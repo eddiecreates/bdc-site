@@ -1,3 +1,4 @@
+/* The Friday pack (.fp) is exempt from the flat rules below: it is meant to shine. */
 /* ===== Mixed version (play copy): flat surfaces, motion and shiny medals kept, season colour strip: solid colours, no gradients, glows, shadows or moving backgrounds ===== */
 :root {
   --bg: #101216 !important;
@@ -19,18 +20,18 @@ body::after,
 }
 *:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(.al-b):not(.pp-mi):not(.pp-mi *):not(
     [style*="url("]
-  ):not(.swr-ph):not(.swr-n i):not(.pq-cut):not(.czm-chips i) {
+  ):not(.swr-ph):not(.swr-n i):not(.pq-cut):not(.czm-chips i):not(.fp *) {
   background-image: none !important;
 }
-*:not(.al-i):not(.al-b):not(.pp-mi):not(.stk):not(.stk *):not(.tks *),
-*:not(.stk):not(.stk *):not(.tks *)::before,
-*:not(.stk):not(.stk *):not(.tks *)::after {
+*:not(.al-i):not(.al-b):not(.pp-mi):not(.stk):not(.stk *):not(.tks *):not(.fp *),
+*:not(.stk):not(.stk *):not(.tks *):not(.fp *)::before,
+*:not(.stk):not(.stk *):not(.tks *):not(.fp *)::after {
   box-shadow: none !important;
   text-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-*:not(.pcard *):not(.tks *):not(.stk):not(.stk *):not(img) {
+*:not(.pcard *):not(.tks *):not(.stk):not(.stk *):not(img):not(.fp *) {
   filter: none !important;
 }
 /* text that was gradient-filled becomes solid */
@@ -41,8 +42,6 @@ body::after,
 .bdc-dc,
 .sb-n,
 .hoc-t,
-.fpp-msg,
-.fp-cap b,
 .hero-t .hl {
   -webkit-text-fill-color: currentColor !important;
   background: none !important;
