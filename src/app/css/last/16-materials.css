@@ -9,6 +9,41 @@
 @keyframes fxDrift { 0%, 100% { transform: translate(1.2%, 0); } 50% { transform: translate(-1.2%, .6%); } }
 @keyframes fxSheen { 0%, 100% { background-position: 0% 40%; } 50% { background-position: 100% 60%; } }
 .pcard.on .czb .fx, .pcard.on .czb .fx-sh { animation-duration: 3.5s; }
+/* reactive: while a card is hovered, dragged or tilted with the phone, every material follows the angle instead of the timer.
+   --lx/--ly: light position in %; --tx/--ty: the same, -1..1 from the centre; --tilt: 0 flat .. 1 fully tilted; --lit: facing the light */
+.pcard.fx-live .czb .fx { animation: none; transform: translate(calc(var(--tx) * -2.5%), calc(var(--ty) * -2.5%)) scale(1.03);
+  filter: brightness(calc(.78 + var(--lit) * .4)) saturate(calc(.85 + var(--tilt) * .7)); }
+/* rainbow finishes (Superfractor, Prizm, Refractor, Holo) shift colour as the card turns */
+.pcard.fx-live .czb .fx.rb { filter: hue-rotate(calc(var(--tx) * 70deg + var(--ty) * 40deg)) brightness(calc(.8 + var(--lit) * .38)) saturate(calc(1 + var(--tilt) * .6)); }
+/* a refraction band that only shows when the card is tilted: strong rainbow on rainbow finishes, a faint one on tinted ones */
+.czb .fx::after { content: ""; position: absolute; inset: -30%; mix-blend-mode: color-dodge; opacity: 0;
+  background: linear-gradient(calc(115deg + var(--tx, 0) * 25deg), transparent 30%, #ff5f7e 40%, #ffd76a 45%, #6dffb2 50%, #6ad3ff 55%, #b486ff 60%, transparent 70%);
+  background-size: 220% 220%; transition: opacity .25s; }
+.pcard.fx-live .czb .fx::after { opacity: calc(var(--tilt) * (.12 + var(--rb, 0) * .55)); background-position: calc(50% + var(--tx) * 60%) calc(50% + var(--ty) * 60%); }
+.pcard.fx-live .czb .fx-sh { animation: none; background-position: calc(var(--lx) * 1%) calc(var(--ly) * 1%); opacity: calc(.15 + var(--lit) * .85); }
+.pcard.fx-live .czb .fx-g { opacity: 1; }
+/* glitter: each fleck catches the light at its own angle and flashes, the way real glitter does */
+.pcard.fx-live .czb .fx-g .gtw { animation: none; transform-box: fill-box; transform-origin: center; opacity: .5; }
+@supports (opacity: sin(1)) {
+  .pcard.fx-live .czb .fx-g .gtw { opacity: calc(.08 + .92 * max(0, sin(var(--tx) * var(--kx) + var(--ty) * var(--ky) + var(--k)) * 2.2 - 1.2));
+    transform: scale(calc(.55 + .9 * max(0, sin(var(--tx) * var(--kx) + var(--ty) * var(--ky) + var(--k)) * 2.2 - 1.2))); }
+}
+/* varnish: a hot spot under the light plus the glare band, both following the tilt */
+.pcard.fx-live .pc-front .pc-in::after { animation: none; opacity: calc(.45 + var(--tilt) * .7);
+  background: radial-gradient(circle at calc(var(--lx) * 1%) calc(var(--ly) * 1%), rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 22%, transparent 42%),
+    linear-gradient(118deg, transparent 35%, rgba(255, 255, 255, .5) 47%, rgba(255, 255, 255, .12) 53%, transparent 62%);
+  background-size: 100% 100%, 280% 280%; background-position: 0 0, calc(100% - var(--lx) * 1%) calc(100% - var(--ly) * 1%); }
+/* rim light: the window's edge catches light on the side facing it and falls into shadow on the other */
+.pcard.fx-live .pc-front .pc-in { box-shadow: inset calc(var(--tx) * -2px) calc(var(--ty) * -2px) 0 rgba(255, 255, 255, calc(.15 + var(--tilt) * .4)),
+  inset calc(var(--tx) * 3px) calc(var(--ty) * 3px) 4px rgba(0, 0, 0, calc(.2 + var(--tilt) * .35)); }
+/* emboss shadows fall away from the light */
+.pcard.fx-live .emb { filter: drop-shadow(calc(var(--tx) * .1em) calc(var(--ty) * .1em) 0 rgba(255, 255, 255, .85))
+  drop-shadow(calc(var(--tx) * -.36em) calc(var(--ty) * -.36em + .08em) .22em rgba(0, 0, 0, .8)); }
+.pcard.fx-live .pc-n1 { text-shadow: calc(var(--tx) * .05em) calc(var(--ty) * .05em) 0 rgba(255, 255, 255, .9), calc(var(--tx) * -.07em) calc(var(--ty) * -.07em) 0 rgba(0, 0, 0, .8),
+  calc(var(--tx) * -.1em) calc(var(--ty) * -.1em) 0 rgba(0, 0, 0, .45), calc(var(--tx) * -.2em) calc(var(--ty) * -.2em + .06em) .22em rgba(0, 0, 0, .55) !important; }
+.pcard.fx-live .pc-medal svg { filter: drop-shadow(calc(var(--tx) * .06em) calc(var(--ty) * .06em) 0 rgba(255, 255, 255, .9)) drop-shadow(calc(var(--tx) * -.12em) calc(var(--ty) * -.12em) .05em rgba(0, 0, 0, .7))
+  drop-shadow(calc(var(--tx) * -.26em) calc(var(--ty) * -.26em + .06em) .3em rgba(0, 0, 0, .4)); }
+.czb .fx, .czb .fx-sh, .czb .fx-g { transition: opacity .25s, filter .25s; }
 /* emboss: raised name, place line, power chip and rosette */
 .pc-n1 { text-shadow: 0 -.05em 0 rgba(255, 255, 255, .85), 0 .06em 0 rgba(0, 0, 0, .8), 0 .09em 0 rgba(0, 0, 0, .45), 0 .16em .22em rgba(0, 0, 0, .55) !important; }
 .pc-n2, .pc-n3 { text-shadow: 0 -.06em 0 rgba(255, 255, 255, .4), 0 .07em .04em rgba(0, 0, 0, .8); }
@@ -27,3 +62,5 @@
 .pc-front::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 30; opacity: .14; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
 @media (prefers-reduced-motion: reduce) { .czb .fx, .czb .fx-sh, .pc-front .pc-in::after { animation: none; } }
+/* the champion's gold card draws its own sepia cut-out, so the photo emboss stays off there */
+.pcard.is-shiny .emb { display: none; }

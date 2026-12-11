@@ -96,4 +96,30 @@
     },
     true
   );
+
+  /* phone tilt: the opened card (or the card on a player page) follows the phone, smoothed so it doesn't jitter.
+     Flat is wherever the phone was held when the card appeared. iPhones ask once, on the first tap. */
+  let base = null, cur = [0, 0], aim = [0, 0], who = null, raf = 0, asked = false;
+  const target = () => document.querySelector('.pull.in .pcard') || document.querySelector('.plp-c .pcard');
+  const step = () => {
+    raf = 0;
+    if (!who || !who.isConnected || g) return;
+    cur = cur.map((v, i) => v + (aim[i] - v) * 0.18);
+    applyCard(who, 50 + cur[0] * 50, 50 + cur[1] * 50, true);
+    if (Math.abs(aim[0] - cur[0]) + Math.abs(aim[1] - cur[1]) > 0.002) raf = requestAnimationFrame(step);
+  };
+  addEventListener('deviceorientation', e => {
+    if (e.beta == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pc = target();
+    if (pc !== who) { who = pc; base = null; cur = [0, 0]; }
+    if (!pc) return;
+    if (!base) base = [e.beta, e.gamma];
+    aim = [Math.max(-1, Math.min(1, (e.gamma - base[1]) / 25)), Math.max(-1, Math.min(1, (e.beta - base[0]) / 25))];
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  document.addEventListener('pointerup', e => {
+    if (asked || !e.target.closest('.pull.in, .plp-c')) return;
+    asked = true;
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {});
+  }, true);
 })();

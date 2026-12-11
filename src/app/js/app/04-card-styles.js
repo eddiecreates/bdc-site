@@ -705,6 +705,16 @@ function applyCard(el, lx, ly, on) {
     x.style.opacity = on ? 1 : 0.45;
   });
   el.querySelectorAll('.foil-b').forEach(x => (x.style.backgroundPosition = on ? `${100 - lx}% ${ly}%` : ''));
+  // finishes, glitter and varnish follow the tilt; the light sits top left, so tilting towards it lights the foil up
+  el.classList.toggle('fx-live', !!on);
+  el.style.setProperty('--lx', lx.toFixed(1));
+  el.style.setProperty('--ly', ly.toFixed(1));
+  el.style.setProperty('--lit', on ? Math.max(0, 1 - Math.hypot(lx - 28, ly - 22) / 85).toFixed(3) : '.5');
+  // --tx/--ty: where the light is, -1..1 from the centre; --tilt: how far from flat. They steer the rainbow, glitter, emboss shadows and rim light
+  const tx = (lx - 50) / 50, ty = (ly - 50) / 50;
+  el.style.setProperty('--tx', tx.toFixed(3));
+  el.style.setProperty('--ty', ty.toFixed(3));
+  el.style.setProperty('--tilt', on ? Math.min(1, Math.hypot(tx, ty)).toFixed(3) : '0');
 }
 const FAIRY = { 1: ['#fff6c8', '#f7e08a', '#ffffff'], 2: ['#ffffff', '#e9edf2', '#cfe3ff'], 3: ['#ffd9b5', '#e0a06a', '#ffffff'] };
 function burst(el) {
