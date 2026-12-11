@@ -750,9 +750,6 @@
   .phm-b {
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px) !important;
   }
-  .fp-hint {
-    bottom: calc(env(safe-area-inset-bottom) + 22px) !important;
-  }
   .toast {
     top: calc(env(safe-area-inset-top) + 72px) !important;
   }
