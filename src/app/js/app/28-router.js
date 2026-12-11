@@ -51,7 +51,7 @@ function pullCard(p, src) {
     };
   };
   ov.addEventListener('click', e => {
-    if (!e.target.closest('.pull-c,.ppanel,.full-btn')) close();
+    if (!e.target.closest('.pull-c,.pull-h,.ppanel,.full-btn')) close(); // the Tap to flip button sits under the card
   });
   document.addEventListener('keydown', function esc(e) {
     if (e.key === 'Escape') {
