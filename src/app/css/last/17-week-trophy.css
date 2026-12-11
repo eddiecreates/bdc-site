@@ -9,3 +9,19 @@
 /* phone poster (10-phone-hero.js): trophy stands at the bottom right of the card */
 .hp-stage .wtro{position:absolute;right:max(2px,calc(50% - 46vw));bottom:-6px;width:min(32vw,150px);aspect-ratio:.5;z-index:2}
 .hp-stage:has(.wtro){justify-content:flex-start;padding-left:5vw}
+/* showcase: tap the trophy */
+.wts{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;overflow:hidden;background:rgba(8,6,9,.6);-webkit-backdrop-filter:blur(18px) saturate(.75);backdrop-filter:blur(18px) saturate(.75);animation:wts-in .3s ease both}
+.wts.out{animation:wts-out .25s ease both}
+@keyframes wts-in{from{opacity:0}}@keyframes wts-out{to{opacity:0}}
+.wts-ghost{position:absolute;left:50%;bottom:0;height:94vh;width:auto;max-width:none;transform:translateX(-50%);opacity:.14;filter:grayscale(.5) contrast(1.1);pointer-events:none;-webkit-mask-image:radial-gradient(50% 50% at 50% 42%,#000 40%,transparent 100%);mask-image:radial-gradient(50% 50% at 50% 42%,#000 40%,transparent 100%)}
+.wts-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;animation:wts-up .45s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes wts-up{from{transform:translateY(24px) scale(.92);opacity:0}}
+.wts .wts-t{height:min(72vh,150vw);width:auto;aspect-ratio:.5}
+.wts .wts-t .wtro-glow{height:12%;background:radial-gradient(closest-side,rgba(255,196,90,.4),transparent)}
+.wts-cap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 16px}
+.wts-cap small{font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2c14e}
+.wts-cap b{font:900 italic clamp(28px,6vw,44px)/1.05 Kanit,sans-serif;color:#fff;text-transform:uppercase}
+.wts-cap span{font-size:14px;color:var(--muted)}
+.wts-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:#fff;font:400 26px/1 sans-serif;cursor:pointer;z-index:2}
+.wts-x:focus-visible,.wtro:focus-visible{outline:2px solid #f2c14e;outline-offset:3px}
+body.wts-open{overflow:hidden}
