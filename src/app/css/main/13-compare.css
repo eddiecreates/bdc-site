@@ -299,17 +299,7 @@ header {
 .ps-b .rv {
   margin-bottom: 18px;
 }
-.sl-tag .sl-pt {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: inherit;
-  text-align: inherit;
-  flex: none;
-}
-.sl-tag .sl-pt b {
-  flex: none;
-}
+
 button.ph-big {
   all: unset;
   box-sizing: border-box;
@@ -455,31 +445,13 @@ button.ph-big small {
     padding-bottom: 18px;
   }
 }
-.sl-tag .sl-pt:has(b[style]) {
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
-}
-.sl-tag .sl-pt b[style] {
-  white-space: normal;
-  flex: 0 1 auto;
-  min-width: 0;
-  text-align: right;
-}
+
 .pq .pq-s {
   white-space: normal !important;
   max-width: 55%;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 @media (max-width: 760px) {
-  .sl-tag .sl-pt {
-    flex-direction: column;
-    align-items: center;
-  }
-  .sl-tag .sl-pt b[style] {
-    margin-left: 0 !important;
-    text-align: center;
-  }
   .cmp {
     grid-template-columns: 44px minmax(0, 1fr) 88px minmax(0, 1fr) 44px !important;
   }

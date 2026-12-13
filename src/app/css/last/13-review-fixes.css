@@ -348,12 +348,7 @@ a.tp-chip {
   color: var(--muted);
   font-size: 28px;
 }
-.wfin-l {
-  font:
-    500 13px/1 Inter,
-    sans-serif;
-  color: var(--muted);
-}
+
 .odds-q {
   display: inline-flex;
   align-items: center;

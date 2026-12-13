@@ -18,12 +18,12 @@ body::after,
 .bk i {
   display: none !important;
 }
-*:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(.al-b):not(.pp-mi):not(.pp-mi *):not(
+*:not(.pcard):not(.pcard *):not(.tks *):not(.tk):not(.stk):not(.stk *):not(.al-i):not(
     [style*="url("]
   ):not(.swr-ph):not(.swr-n i):not(.pq-cut):not(.czm-chips i):not(.fp *):not(.wtro-glow) {
   background-image: none !important;
 }
-*:not(.al-i):not(.al-b):not(.pp-mi):not(.stk):not(.stk *):not(.tks *):not(.fp *):not(.wts),
+*:not(.al-i):not(.stk):not(.stk *):not(.tks *):not(.fp *):not(.wts),
 *:not(.stk):not(.stk *):not(.tks *):not(.fp *)::before,
 *:not(.stk):not(.stk *):not(.tks *):not(.fp *)::after {
   box-shadow: none !important;

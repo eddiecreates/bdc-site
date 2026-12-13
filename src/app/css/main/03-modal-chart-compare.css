@@ -360,9 +360,7 @@ select {
   object-fit: cover;
   filter: grayscale(1) brightness(0.4);
 }
-.sl-empty .sl-ph {
-  border: 1px dashed #2a2f39;
-}
+
 @media (max-width: 560px) {
   .wk {
     grid-template-columns: 1fr;
