@@ -1,0 +1,14 @@
+/* motion: see js/app/18b-motion.js. Subtle and quick. */
+#app .mo { opacity: 0; transform: translateY(14px); }
+#app .mo.mo-in { opacity: 1; transform: none; transition: opacity .38s ease, transform .42s cubic-bezier(.2,.75,.25,1); }
+/* headlines settle in slightly whenever a page is drawn */
+#app :is(.hero-t, .pg-t, .rs-ttl, .cp-n) { animation: mvhd .45s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes mvhd { from { opacity: 0; transform: translateY(6px); } }
+/* the race chart waits until it is seen */
+#race.mo-wait:not(.mo-go) .draw { animation: none; }
+#race.mo-wait.mo-go .draw { animation-duration: 1.1s; }
+@media (prefers-reduced-motion: reduce) {
+  #app .mo { opacity: 1; transform: none; }
+  #app :is(.hero-t, .pg-t, .rs-ttl, .cp-n) { animation: none; }
+  #race .draw { animation: none; stroke-dashoffset: 0; }
+}

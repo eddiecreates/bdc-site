@@ -1,9 +1,22 @@
 /* ---------- small site-wide bits: page fade, Compare inside the Deck, hand-awarded trophies, test unlocks ---------- */
-/* soft fade between pages on phones */
+/* page changes slide in from the side you're heading to: further right in the menu slides in from the right */
+const pgIdx = h => {
+  h = h.replace(/^#/, '');
+  if (/^(nights|season-|week-)/.test(h)) return 1;
+  if (/^(deck|compare|player\/)/.test(h)) return 2;
+  if (/^club/.test(h)) return 3;
+  if (/^world/.test(h)) return 4;
+  return 0;
+};
+let pgLast = pgIdx(location.hash);
 addEventListener('hashchange', () => {
-  if (innerWidth > 760 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const now = pgIdx(location.hash), dir = Math.sign(now - pgLast);
+  pgLast = now;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const a = document.getElementById('app');
   if (!a) return;
+  a.style.setProperty('--pgx', dir * 18 + 'px');
+  a.style.setProperty('--pgy', dir ? '0px' : '8px');
   a.classList.remove('pg-in');
   void a.offsetWidth;
   a.classList.add('pg-in');

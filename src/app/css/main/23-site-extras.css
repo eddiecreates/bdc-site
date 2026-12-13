@@ -634,15 +634,13 @@ nav a:focus-visible,
   color: var(--acc-ink, #0b0e14);
 }
 
-@media (max-width: 760px) {
-  #app.pg-in {
-    animation: pgin 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+#app.pg-in {
+  animation: pgin 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes pgin {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate(var(--pgx, 0px), var(--pgy, 8px));
   }
   to {
     opacity: 1;
