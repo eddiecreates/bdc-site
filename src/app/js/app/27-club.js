@@ -252,3 +252,15 @@ function whenHref(w) {
 document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('[data-tr-signin]')) meSignIn();
 });
+// phones: the Club tab strip swipes, so bring the chosen tab into view and drop the edge fade once scrolled to the end
+BDC_HOOK.on(() => {
+  document.querySelectorAll('.rv-w').forEach((w) => {
+    if (w.dataset.sc) return;
+    w.dataset.sc = 1;
+    const end = () => w.classList.toggle('rv-end', w.scrollLeft + w.clientWidth >= w.scrollWidth - 4);
+    const b = w.querySelector('.rv-seg .on');
+    if (b && w.scrollWidth > w.clientWidth) w.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2;
+    end();
+    w.addEventListener('scroll', end, { passive: true });
+  });
+});

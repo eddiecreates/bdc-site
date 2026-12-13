@@ -39,3 +39,19 @@
 .tr-sub { text-align: center; }
 .tr-sin { all: unset; cursor: pointer; display: block; margin: -4px auto 18px; padding: 8px 14px; border-radius: 999px; font: 600 14px/1.2 Inter, sans-serif; color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
 .tr-sin:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* the 2027 tab sits level with the others (it was a flex box, so its text sat higher) */
+@media (max-width: 760px) { .rv-seg .rv-wc { display: block; } }
+/* 2027 page: the Club tabs only on phones */
+.wc-club { display: none; }
+@media (max-width: 760px) { .wc-club { display: block; } }
+
+/* Club's Power page: the same panel and rows as the league table (it lost the Home folder's styling when it moved) */
+#app .pwp-page .pwt { padding: 24px; border-radius: 12px; border: 1px solid #252a33; background: #171a20; }
+#app .pwp-page .pwr:not(.pwr-h), .pwpop .pwr:not(.pwr-h) { background: #1c2028; }
+#app .pwp-page .pwr:not(.pwr-h):hover, .pwpop .pwr:not(.pwr-h):hover { background: #232832; }
+#app .pwp-page .pwr .p, .pwpop .pwr .p { display: grid; place-items: center; width: 28px; height: 34px; margin-left: 10px; border-radius: 6px; background: #20242c; color: #e8eaee; font: 800 17px/1 "Barlow Condensed", sans-serif; }
+#app .pwp-page .pwr.pt1 .p, .pwpop .pwr.pt1 .p { background: #d9b64e; color: #06140e; }
+#app .pwp-page .pwr-h .p, .pwpop .pwr-h .p { background: none; }
+@media (max-width: 560px) { #app .pwp-page .pwt { padding: 16px 12px; } }
+.rv-w.rv-end { -webkit-mask-image: none; mask-image: none; }

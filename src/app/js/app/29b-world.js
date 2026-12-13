@@ -162,7 +162,8 @@ function worldPage() {
         return `<div class="wc-s${on ? ' on' : ''}"><small>Season ${no}</small><b>${esc(nm)}</b><span>${st}</span></div>`;
       })
       .join('') + `<div class="wc-s wc-f"><small>December</small><b>${esc(WC.name)}</b><span>${esc(WC.when)}</span></div>`;
-  const head = `<section class="wc-hd"><h1 class="pg-t">2027 World Rankings</h1><p class="wc-sub">Seasons 2, 3 and 4 decide the seeds for the ${esc(WC.name)}. Everyone who plays is in.${live ? ' <b>Seeds are provisional until Season 4 ends.</b>' : ''}</p><div class="wc-ss">${seasonsRow}</div></section>`;
+  // on phones 2027 is a Club tab, so the Club tabs stay on top to get back to the others (desktop has 2027 in the menu)
+  const head = `<div class="wc-club">${clubSeg('world')}</div><section class="wc-hd"><h1 class="pg-t">2027 World Rankings</h1><p class="wc-sub">Seasons 2, 3 and 4 decide the seeds for the ${esc(WC.name)}. Everyone who plays is in.${live ? ' <b>Seeds are provisional until Season 4 ends.</b>' : ''}</p><div class="wc-ss">${seasonsRow}</div></section>`;
   if (!seeds.length)
     return (
       head +

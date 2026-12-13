@@ -75,6 +75,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `minify.mjs` (esbuild, ins
 ## Power and Club (owner's list, 13 Dec 2026, afternoon)
 - **Power** lives in `js/app/29e-power.js` + `css/last/21-power-and-club.css`: Club has a **Power** tab (Trophy room | Hall of fame | Power | Rules | 2027; `S.av = 'power'`, `powerPage()` = the power table + peak power), and the career page's "1st of 10" is a button (`data-pwr-pop`) that opens the ranking in a pop-up (`pwrPop`, your row outlined; × / Escape / tap outside; "Open in Club"). Not ranked and can't make it this season = "Next season". On phones the Club tabs swipe sideways.
 - Results rows' power chip (`pwrChg`, 02) is green up / red down with "power" spelt out above 760px.
+- Phones: the 2027 page keeps the Club tab strip on top (`.wc-club`, desktop hides it); the strip scrolls the chosen tab into view (hook in `27`). Club's Power table has its own panel and league-table rows (`#app .pwp-page` in `21-power-and-club.css`).
 - Trophy room: centred intro; signed out, "Sign in to see your progress" (`data-tr-signin`) opens sign-in.
 - The weekly trophy leans 5° **away from the winner's card** (works out which side the card is on: top-left on desktop, top-right on phones).
 - The Hand on Home: 1st place's card is ~12% bigger than 2nd/3rd and lifted higher (`09-hand.js`).
