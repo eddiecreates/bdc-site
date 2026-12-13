@@ -1,0 +1,31 @@
+/* Grain and depth (owner, 13 Dec 2026).
+   Grain: a still film grain over the whole site (pop-ups included), one small tile, no blend mode so it costs nothing to scroll.
+   Not in photos the site takes of cards (prints, share images): it is its own layer, not part of the card.
+   Depth: a faint glow in the season colour behind everything, so the background has something to move; parallax
+   (18c-parallax.js) moves it most, headings a little, panels least. */
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  /* !important: the flat look (00-mixed-look) strips background images */
+  background: url(assets/grain.png) 0 0 / 160px 160px repeat !important;
+  opacity: 0.09;
+}
+#bgfx {
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 18% 8%, color-mix(in srgb, var(--acc, #888) 9%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 85% 70%, color-mix(in srgb, var(--acc, #888) 6%, transparent), transparent 70%) !important;
+  translate: calc(var(--plx, 0) * -7px) calc(var(--ply, 0) * -7px);
+}
+#app :is(.pg-t, .hero-t, .rs-ttl, .cp-n) { translate: calc(var(--plx, 0) * 2.5px) calc(var(--ply, 0) * 2.5px); }
+#app .stack > :is(section, .lt, .box, .fld, .wkbox, .binder) { translate: calc(var(--plx, 0) * 1.2px) calc(var(--ply, 0) * 1.2px); }
+@media (prefers-reduced-motion: reduce) {
+  #bgfx,
+  #app :is(.pg-t, .hero-t, .rs-ttl, .cp-n),
+  #app .stack > :is(section, .lt, .box, .fld, .wkbox, .binder) { translate: none; }
+}

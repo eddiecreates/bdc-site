@@ -2,6 +2,16 @@
    Only transform and opacity; nothing moves for people who ask for reduced motion. ---------- */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   const EASE = 'cubic-bezier(.2,.75,.25,1)';
+  /* first load comes in by importance (owner, 13 Dec 2026): the headline and winner card first, then the table, then the
+     rest, all inside about a second. After that, blocks simply rise in as they come on screen. */
+  const T0 = (window.__bdcT0 = window.__bdcT0 || performance.now());
+  let late = 0;
+  const firstDelay = el => {
+    if (performance.now() - T0 > 1600) return 0;
+    if (el.matches('.hero, .chb, .stack > :first-child')) return 0;
+    if (el.matches('.lt')) return 220;
+    return Math.min(700, 380 + 70 * late++);
+  };
   const seen = new IntersectionObserver(
     es => es.forEach(e => {
       if (!e.isIntersecting) return;
@@ -37,7 +47,11 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
     app.querySelectorAll('.stack > section, .stack > .lt, .ppanel, .pp-sec, .plw-r, .fld-body, .box, .wkbox, .rs-card, .nxf').forEach(el => {
       if (el._mv || el.closest('.pcard')) return;
       el.classList.add('mo');
-      watch(el, () => el.classList.add('mo-in'));
+      watch(el, () => {
+        const d = firstDelay(el);
+        if (d) el.style.transitionDelay = d + 'ms, ' + d + 'ms';
+        el.classList.add('mo-in');
+      });
     });
     const lt = app.querySelector('.lt');
     if (lt && !lt._sh) {
