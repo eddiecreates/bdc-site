@@ -6,7 +6,7 @@
 .rs-ghost {
   position: absolute;
   top: -40px;
-  right: -18px;
+  right: -16px; /* to the screen edge, not past it (the page must not wobble sideways; never put overflow-x: clip on html: with body's it blanks the page in Safari) */
   width: min(62vw, 340px);
   height: auto;
   z-index: -1;
