@@ -174,7 +174,7 @@ function meSignIn() {
     if (f) setTimeout(() => f.focus(), 30);
   };
   const step2 = who => {
-    o.innerHTML = `<form class="pin-b me-b"><button type="button" class="me-x" aria-label="Close">✕</button><div class="me-who">${meAv(who, 'me-nav')}<b>${esc(who)}</b></div><p>Your 4-digit PIN. You only type it once on this device.</p><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" required><p class="me-err" aria-live="polite"></p><div><button type="button" class="pin-x">Back</button><button type="submit">Sign in</button></div><p class="me-forgot">Forgot it? Ask Eddie.</p></form>`;
+    o.innerHTML = `<form class="pin-b me-b"><button type="button" class="me-x" aria-label="Close">✕</button><div class="me-who">${meAv(who, 'me-nav')}<b>${esc(who)}</b></div><p>Your 4-digit PIN. You only type it once on this device.</p><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN" required><p class="me-err" aria-live="polite"></p><div><button type="button" class="pin-x">Back</button><button type="submit">Sign in</button></div><p class="me-forgot">${who === 'Eddie' ? 'Forgot it? It’s in the PIN sheet in your Drive.' : 'Forgot it? Ask Eddie.'}</p></form>`;
     const i = o.querySelector('input'),
       err = o.querySelector('.me-err'),
       go = o.querySelector('[type=submit]');

@@ -50,7 +50,7 @@ function weekStickers(w, max) {
     third = by(x => x.f === 3);
   const hiPts = Math.max(0, ...r.map(x => x.tot || 0)),
     level = by(x => x.tot === hiPts);
-  if (level.length > 1) add(1, 'ticket', { l: 'Shared points', t: names(level), n: `level on ${hiPts} pts` });
+  if (level.length > 1) add(1, 'ticket', { l: 'Shared points', t: names(level), n: `level on ${ptsW(hiPts)}` });
   else if (second.length) {
     const d = w1.tot - second[0].tot;
     add(
@@ -61,7 +61,7 @@ function weekStickers(w, max) {
         : { l: 'Winning margin', v: d, u: 'pts', n: `${w1.p} over ${second[0].p}` }
     );
   }
-  if (second.length) add(0, 'silver', { l: 'Runner-up', t: names(second), n: `${second[0].tot} pts this week` });
+  if (second.length) add(0, 'silver', { l: 'Runner-up', t: names(second), n: `${ptsW(second[0].tot)} this week` });
   if (win.length && second.length && third.length) add(0, 'pod', { pod: [second[0].p, win[0].p, third[0].p] });
   const gs = (w.games || []).filter(g => g.w && !/tie/i.test(g.t || ''));
   if (gs.length > 1) {

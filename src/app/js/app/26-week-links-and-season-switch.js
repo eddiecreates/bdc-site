@@ -113,9 +113,15 @@ setInterval(cdTick, 1000);
 function nextFriday() {
   if (!N || !L.total || N >= L.total) return '';
   const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
-  const when = base
-    ? new Date(base.getTime() + 7 * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm'
-    : 'Friday, 1pm';
+  // never show a Friday that has already gone: if it has, that week has been played and its results just aren't in yet
+  const now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
+    due = base ? new Date(base.getTime() + 7 * 864e5) : null,
+    gone = due && now - due > 864e5;
+  const when = gone
+    ? 'results coming soon'
+    : due
+      ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm'
+      : 'Friday, 1pm';
   const R = L.total - N,
     P = L.points || [],
     M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0); // the most one player can gain on another in a week

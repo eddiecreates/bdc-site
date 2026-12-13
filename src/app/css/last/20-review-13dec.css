@@ -1,0 +1,22 @@
+/* review fixes (owner's list, 13 Dec 2026) */
+
+/* messages sit at the bottom, clear of the menu */
+.toast { top: auto !important; bottom: calc(env(safe-area-inset-bottom) + 86px) !important; transform: translate(-50%, 20px); }
+.toast.in { transform: translate(-50%, 0); }
+
+/* Results on desktop: the card's column is never narrower than the card, so it can't overlap the report or hang off the edge */
+@media (min-width: 1001px) {
+  .rs-top:has(.rs-card) { grid-template-columns: minmax(0, 760px) minmax(max-content, 1fr) !important; }
+}
+
+/* Who owns who: under 5 meetings is greyed (doesn't count yet); a swipe hint where the grid is wider than the screen */
+.rvl-r i.few { color: #6b7180 !important; background: #ffffff08 !important; }
+.rvl-note { margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+.rvl-swipe { display: none; margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
+@media (max-width: 760px) {
+  .rvl-swipe { display: block; }
+  .rvl-sc { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+}
+
+/* career page: one plain line under the power graph saying what power measures */
+#app .pw-why { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }

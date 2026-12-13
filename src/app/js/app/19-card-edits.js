@@ -81,39 +81,3 @@
   };
 })();
 
-function pkRise() {
-  if (typeof PWR_WEEKS === 'undefined' || N < 2 || typeof standings === 'undefined') return '';
-  const k = Math.min(4, N - 1),
-    key = p => PWR_AKA[p] || p,
-    at = (i, p) => {
-      const o = PWR_WEEKS[i] || {};
-      return o[key(p)] == null ? 1000 : o[key(p)];
-    };
-  const played = p => L.nights.slice(N - k).some(n => n.r.some(r => r.p === p));
-  const ups = standings
-    .map(s => s.name)
-    .filter(played)
-    .map(p => ({ p, d: Math.round(at(N - 1, p) - at(N - 1 - k, p)), now: Math.round(at(N - 1, p)) }))
-    .filter(x => x.d > 0)
-    .sort((a, b) => b.d - a.d)
-    .slice(0, 3);
-  if (!ups.length) return '';
-  return `<div class="pkp-rise"><small>On the rise</small><em>Power gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`;
-}
-function peakPowerHTML() {
-  const seen = new Set(),
-    pk = Object.keys(PWR)
-      .filter(p => !PWR_AKA[p])
-      .map(p => ({ p, ...PWR[p].pk }))
-      .filter(x => x.w)
-      .sort((a, b) => b.v - a.v)
-      .slice(0, 6);
-  if (!pk.length) return '';
-  const t = pk[0];
-  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
-<div class="pkp-g pkp-3"><div class="pkp-top" data-open="${esc(t.p)}"><div class="pkp-tx"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>${ST[t.p] || IMAGES[t.p] ? `<div class="pkp-card">${cardHTML(cardOf(t.p), 132, { compact: true })}</div>` : ''}</div>${pkRise()}
-<div class="pkp-l">${pk
-    .slice(1)
-    .map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`)
-    .join('')}</div></div></section>`;
-}

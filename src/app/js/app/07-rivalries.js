@@ -25,6 +25,8 @@ function rivalsHTML() {
     if (a === b) return '<i class="me"></i>';
     const x = meet(a, b, RV_TL);
     if (!x.m) return '<i class="nm">–</i>';
+    // under 5 meetings it's shown but greyed: like Nemesis, nobody "owns" anyone until they've met 5 times
+    if (x.m < 5) return `<i data-rv-a="${esc(a)}" data-rv-b="${esc(b)}" role="button" tabindex="0" title="${esc(a)} v ${esc(b)}: ${x.w}–${x.l} all-time (needs 5 meetings to count)" class="few">${x.w}–${x.l}</i>`;
     const v = ((x.w - x.l) / x.m) * Math.min(1, x.m / 8);
     return `<i data-rv-a="${esc(a)}" data-rv-b="${esc(b)}" role="button" tabindex="0" title="${esc(a)} v ${esc(b)}: ${x.w}–${x.l} all-time" class="${v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'ev'}" style="--v:${Math.min(1, Math.abs(v) * 1.4).toFixed(2)}">${x.w}–${x.l}</i>`;
   };
@@ -91,7 +93,7 @@ ${ps.map(a => `<div class="rvl-r" role="row"><span role="rowheader">${esc(a)}</s
       ? `<div class="rvl-f rvl-o"><small>Most one-sided, all-time</small><div class="rvl-vs"><b>${esc(one.a)}</b><span>${one.w}<i>–</i>${one.l}</span><b>${esc(one.b)}</b></div><p>${esc(one.a)} has finished above ${esc(one.b)} in ${Math.round((one.w / one.m) * 100)}% of their ${one.m} meetings. ${esc(one.b)} might want to look away now.</p><button type="button" class="rvl-go" data-rv-a="${esc(one.a)}" data-rv-b="${esc(one.b)}">Compare them</button></div>`
       : '';
   return `<section class="rvl"><div><h2 class="pg-t wk-t">Rivalries</h2><div class="kick" style="margin-top:10px">Who owns who, every season counted</div></div>
-<div class="rvl-fs">${feat}${os}</div><div class="rvl-gw"><h3>Who owns who</h3>${grid}</div></section>`;
+<div class="rvl-fs">${feat}${os}</div><div class="rvl-gw"><h3>Who owns who</h3><p class="rvl-note">Greyed out: fewer than 5 weeks against each other, too few to count (same rule as Nemesis).</p>${grid}<p class="rvl-swipe">Swipe for everyone →</p></div></section>`;
 }
 
 /* clicks: rivalry squares */
@@ -195,7 +197,7 @@ function archive() {
         ['Total points', c.pts],
         ['Weeks won', c.wins],
         ['Weeks played', c.played],
-        ['Best week', c.bestNight + ' pts'],
+        ['Best week', ptsW(c.bestNight)],
         ['Points per week', +c.ppn]
       ],
       current: true
@@ -230,7 +232,7 @@ function archive() {
       ['Points', a.pts != null ? a.pts : me.pts],
       ['Weeks won', me.wins],
       ['Weeks played', me.played],
-      ['Best week', me.best != null ? me.best + ' pts' : null],
+      ['Best week', me.best != null ? ptsW(me.best) : null],
       ['Points per week', me.ppn != null ? me.ppn.toFixed(2) : null]
     ]
       .filter(r => r[1] != null && r[1] !== '')
@@ -243,7 +245,7 @@ function archive() {
       ? `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>Season ${sno(a)} Champion</span><b>★</b></div>`
       : `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>${esc(a.champion)} · ${esc(a.season)}</span><b>${a.pts != null ? esc(String(a.pts)) : ''}</b></div>`;
   const champs = arch.length
-    ? `<div class="hof">${arch.map((a, i) => `<div class="hof-i rise" style="animation-delay:${i * 90}ms"><div class="slab3d" role="button" aria-label="Flip ${esc(a.champion)}'s case"><div class="slab-in"><div class="slab slab-f">${lab(a)}${cardHTML(champCard(a), 200)}<span class="slab-glare"></span></div><div class="slab slab-b">${lab(a, true)}${slabBack(a)}<span class="slab-glare"></span></div></div></div><div class="hof-p"><div class="hof-no">Season ${sno(a)} · ${esc(String(a.year || ''))}</div><div class="hof-s" style="color:${esc((H[a.season] || {}).acc || 'var(--acc)')}">${esc(a.season)}</div><div class="hof-n">${esc(a.champion)}</div><div class="hof-y">${a.pts != null ? `${esc(String(a.pts))} pts` : ''}</div></div></div>`).join('')}</div>${
+    ? `<div class="hof">${arch.map((a, i) => `<div class="hof-i rise" style="animation-delay:${i * 90}ms"><div class="slab3d" role="button" aria-label="Flip ${esc(a.champion)}'s case"><div class="slab-in"><div class="slab slab-f">${lab(a)}${cardHTML(champCard(a), 200)}<span class="slab-glare"></span></div><div class="slab slab-b">${lab(a, true)}${slabBack(a)}<span class="slab-glare"></span></div></div></div><div class="hof-p"><div class="hof-no">Season ${sno(a)} · ${esc(String(a.year || ''))}</div><div class="hof-s" style="color:${esc((H[a.season] || {}).acc || 'var(--acc)')}">${esc(a.season)}</div><div class="hof-n">${esc(a.champion)}</div><div class="hof-y">${a.pts != null ? `${esc(ptsW(+a.pts))}` : ''}</div></div></div>`).join('')}</div>${
         arch.some(a => a.note)
           ? `<p style="text-align:center;color:#6c7280;font-size:12px;margin:0">${arch
               .filter(a => a.note)
@@ -272,7 +274,7 @@ function archive() {
     .join('');
   const asw = `<div class="seg2" role="tablist"><button data-av="champs" class="${S.av !== 'trophy' ? 'on' : ''}">Champions</button><button data-av="trophy" class="${S.av === 'trophy' ? 'on' : ''}">Trophy room</button></div>`;
   if (S.av === 'trophy') return `<div class="stack" style="gap:28px">${asw}${trophyRoom()}</div>`;
-  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${((k * 0.37) % 2.6).toFixed(2)}s;--z:${6 + ((k * 7) % 10)}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ST[L.champion].pts} pts` : N ? `Week ${N} of ${L.total || '?'}${standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
+  return `<div class="stack" style="gap:32px">${asw}${champs ? `<section style="display:flex;flex-direction:column;gap:18px"><div class="hoc"><h1 class="hoc-t">Hall of champions</h1>${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 53) % 100}%;top:${(k * 37) % 100}%;animation-delay:${((k * 0.37) % 2.6).toFixed(2)}s;--z:${6 + ((k * 7) % 10)}px"></i>`).join('')}</div>${champs}</section>` : ''}${S.av === 'trophy' ? '' : ''}${past && S.av !== 'trophy' ? `<section style="display:flex;flex-direction:column;gap:12px"><h2 class="pg-t wk-t">Past seasons</h2>${past}</section>` : ''}${done ? '' : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div class="box" style="position:relative;overflow:hidden;padding:20px;border-color:var(--acc)"><span style="position:absolute;left:0;top:0;right:0;height:4px;background:var(--acc)"></span><span style="display:flex;justify-content:space-between"><span class="lbl">Season ${L.seasonNo || 1} · ${L.year || 2026}</span><span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">${done ? 'Finished' : N ? 'Live' : 'Up next'}</span></span><span style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;margin-top:10px">${esc(SEASON)}</span><span style="display:block;font-size:14px;color:var(--soft);margin-top:4px">${done ? `Champion: ${esc(L.champion)} · ${ptsW(ST[L.champion].pts)}` : N ? `Week ${N} of ${L.total || '?'}${L.sealed ? ` · Champion: ${esc(L.sealed)}, can't be caught` : standings[1] ? ` · ${esc(standings[0].name)} leads by ${standings[0].pts - standings[1].pts}` : ''}` : `Starts ${esc(L.start || 'soon')}`}</span></div></div>`}
 ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);border-radius:18px;padding:56px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px"><div style="font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--acc)">GGPWDC</div><h2 style="font-size:34px">Still being written</h2><p style="margin:0;color:var(--soft);max-width:520px">The champion's card, the final table and the season story land here the moment the finale on 18 December is over.</p><a href="#home" style="margin-top:8px;padding:12px 18px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-weight:600">Go to the live table</a></section>`}</div>`;
 }
 function rules() {
@@ -312,7 +314,7 @@ ${(() => {
 <p>Every week, each player you finish above counts as a win against them, and each one you finish below counts as a loss. A win against someone rated higher than you earns more; a loss to someone rated lower costs more. Beating the top player is worth a lot, beating the bottom player barely moves it.</p>
 <div class="rl-t">${row('Start', '1000', 'Everyone begins here')}${row('One week', '±48', 'The most it can move in a week')}${row('New season', 'Kept', 'It never resets')}${row('Missed week', '±0', 'Not playing never costs you')}</div></section>
 <section><h2>Stickers</h2><p class="rl-m">No points, just bragging rights. Or shame.</p><div class="rl-g">
-${st({ kind: 'flame', label: 'STREAK', n: 2, plain: true }, 'Two or more wins in a row')}${st({ kind: 'clutch', label: 'CLUTCH' }, 'Won a tiebreak')}${st({ kind: 'paper', label: '180' }, 'Hit a 180')}${st({ kind: 'paper', label: 'FLAIR' }, 'Won the flair point')}${st({ kind: 'holo', label: 'BEST AVG' }, 'Best average of the week')}${st({ kind: 'shard', label: '50+ AVG' }, 'Averaged 50 or more')}${st({ kind: 'ton', label: 'TON CLUB' }, 'Three or more 100+ visits')}${st({ kind: 'bull', label: 'BULLSEYE' }, 'Checked out on the bull')}${st({ kind: 'bounty', label: 'BOUNTY' }, 'Finished above the table leader')}${st({ kind: 'paper', label: 'NEW' }, 'First week in the league')}${st({ kind: 'spoon', label: 'WOODEN SPOON' }, 'Lowest average of the week')}
+${st({ kind: 'flame', label: 'STREAK', n: 2, plain: true }, 'Two or more wins in a row')}${st({ kind: 'clutch', label: 'CLUTCH' }, 'Won a tiebreak')}${st({ kind: 'paper', label: '180' }, 'Hit a 180')}${st({ kind: 'paper', label: 'FLAIR' }, 'Won the flair point')}${st({ kind: 'holo', label: 'BEST AVG' }, 'Best average of the week')}${st({ kind: 'shard', label: '50+ AVG' }, 'Averaged 50 or more')}${st({ kind: 'ton', label: 'TON CLUB' }, 'Three or more 100+ visits')}${st({ kind: 'bull', label: 'BULLSEYE' }, 'Checked out on the bull')}${st({ kind: 'bounty', label: 'BOUNTY' }, 'Finished above the table leader')}${st({ kind: 'paper', label: 'NEW' }, 'First week in the league')}${st({ kind: 'spoon', label: 'WOODEN SPOON' }, '<b>Wooden spoon</b>: lowest average of the week')}
 </div></section>${INSTALLED ? '' : `<section><h2>On your phone</h2><div class="inst"><img src="assets/icon-192.png" alt=""><p style="flex:1 1 220px;margin:0">Put the league on your home screen. It opens full screen like an app, no browser bars.</p><button class="btn" data-install>Add to home screen</button></div></section>`}</div>`;
 }
 

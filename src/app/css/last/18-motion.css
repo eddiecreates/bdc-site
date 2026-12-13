@@ -1,6 +1,6 @@
 /* motion: see js/app/18b-motion.js. Subtle and quick. */
-#app .mo { opacity: 0; transform: translateY(14px); }
-#app .mo.mo-in { opacity: 1; transform: none; transition: opacity .38s ease, transform .42s cubic-bezier(.2,.75,.25,1); }
+#app .mo { opacity: 0; transform: translateY(12px); }
+#app .mo.mo-in { opacity: 1; transform: none; transition: opacity .26s ease, transform .32s cubic-bezier(.2,.75,.25,1); }
 /* headlines settle in slightly whenever a page is drawn */
 #app :is(.hero-t, .pg-t, .rs-ttl, .cp-n) { animation: mvhd .45s cubic-bezier(.2,.75,.25,1) both; }
 @keyframes mvhd { from { opacity: 0; transform: translateY(6px); } }

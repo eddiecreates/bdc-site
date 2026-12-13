@@ -13,17 +13,17 @@ function meLiveSummary(me) {
   const gap =
     s.rank === 1
       ? below
-        ? { l: `Lead over ${meOrd(2)} (${below.name})`, v: below.pts === s.pts ? 'Level' : `${s.pts - below.pts} pts` }
+        ? { l: `Lead over ${meOrd(2)} (${below.name})`, v: below.pts === s.pts ? 'Level' : `${ptsW(s.pts - below.pts)}` }
         : null
-      : { l: `Gap to ${meOrd(above.rank)} (${above.name})`, v: above.pts === s.pts ? 'Level' : `${above.pts - s.pts} pts` };
+      : { l: `Gap to ${meOrd(above.rank)} (${above.name})`, v: above.pts === s.pts ? 'Level' : `${ptsW(above.pts - s.pts)}` };
   let vd = '';
   for (let i = L.nights.length - 1; i >= 0 && !vd; i--) {
     const r = L.nights[i].r.find(x => x.p === me);
     if (r && r.vd) vd = r.vd;
   }
   const left = L.total ? Math.max(0, L.total - N) : null;
-  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${s.pts} pts${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
-<div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${mine.tot} pts` : "Didn't play"}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
+  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${ptsW(s.pts)}${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
+<div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${ptsW(mine.tot)}` : "Didn't play"}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
 ${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a></div></section>`;
 }
 /* between seasons: how your last season went, with your Wrapped */
@@ -45,7 +45,7 @@ function mePrevSummary(me) {
   const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0],
     vd = P.verdicts[me] || '';
   const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
-  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${row.pts} pts · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
+  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${ptsW(row.pts)} · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
 <div class="me-st"><div><small>Best week</small><b>${best ? `+${best.r.tot} (wk ${best.n.n})` : '–'}</b></div><div><small>${next ? 'Next season' : 'Wins'}</small><b>${next ? esc(next) : row.wins || 0}</b></div></div>
 ${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
 }

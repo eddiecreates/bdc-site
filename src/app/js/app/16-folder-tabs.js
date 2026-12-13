@@ -100,7 +100,7 @@ function seasonRecs() {
   const pool = [
     hn && [
       'Best single week',
-      hn.tot + ' pts',
+      ptsW(hn.tot),
       tops.length === 1 ? `${hn.p} · Week ${hn.n}` : `${[...new Set(tops.map(r => r.p))].joinAnd()} · ${tops.length} times`
     ],
     sec.mx && ['Always the bridesmaid', sec.mx, `${sec.who.joinAnd()} · 2nd place finishes`],

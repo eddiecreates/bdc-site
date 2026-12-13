@@ -33,8 +33,8 @@
   background: var(--acc);
   color: var(--acc-ink);
 }
-/* calmer motion */
-.pcard.off,
+/* calmer motion: off-screen cards pause their idle loops, but their entrance (cardIn, on the card itself) still plays,
+   so a card scrolled to later is already there instead of arriving late (owner's list, 13 Dec) */
 .pcard.off * {
   animation-play-state: paused !important;
 }

@@ -337,7 +337,7 @@ function careerPanel(p) {
     })
     .filter(Boolean);
   const tot = k => rows.reduce((a, r) => a + r[k], 0),
-    titles = rows.filter(r => r.pos === 1 && !r.live).length;
+    titles = rows.filter(r => r.pos === 1 && (!r.live || L.sealed === p)).length; // a sealed title counts before the last week
   let bw = null;
   seasons.forEach(se =>
     se.nights.forEach(n => {
@@ -387,7 +387,7 @@ function careerPanel(p) {
     ['Weeks played', tot('played'), ''],
     ['Weeks won', tot('wins'), ''],
     ['Podiums', tot('pod'), ''],
-    ['Best week', bw ? bw.v + ' pts' : '—', bw ? `S${bw.s} · week ${bw.n}` : ''],
+    ['Best week', bw ? ptsW(bw.v) : '—', bw ? `S${bw.s} · week ${bw.n}` : ''],
     ['Best finish', bestFin ? ordn(bestFin.pos) : '—', bestFin ? bestFin.name : 'Season in progress'],
     ['180s', t180, t180 ? 'the good stuff' : 'Not yet'],
     ['26s', b26, (L.seasonNo || 1) < 2 ? 'Counted from Season 2' : b26 ? 'bed and breakfast' : 'Clean plate']
@@ -567,7 +567,7 @@ function wxCard(h, w, size) {
       ['1st places', w.wins],
       ['Podiums', w.pod],
       ['Weeks played', w.played],
-      ['Best week', w.hi + ' pts'],
+      ['Best week', ptsW(w.hi)],
       ['Points per week', w.ppw.toFixed(2)]
     ],
     spark,

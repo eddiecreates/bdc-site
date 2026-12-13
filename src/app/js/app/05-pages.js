@@ -261,6 +261,13 @@ function heroTitle(P, w) {
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
   return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
+/* the title is mathematically won before the last week: a gold banner leads Home until the season ends */
+function sealedBanner() {
+  if (!L.sealed || !standings[1]) return '';
+  const left = (L.total || N) - N,
+    lead = standings[0].pts - standings[1].pts;
+  return `<a class="chb" href="#player/${encodeURIComponent(L.sealed)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 12v4M8.5 20h7M9.5 16h5v4h-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="chb-t"><small>${esc(SEASON)} champion</small><b>${esc(L.sealed)}</b><em>Can't be caught: ${lead} points clear with ${left} week${left === 1 ? '' : 's'} left.</em></span><span class="chb-go">Career</span></a>`;
+}
 function home0() {
   const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p,
     prev = N > 1 ? tableAt(N - 1) : [];
@@ -273,7 +280,7 @@ function home0() {
   const t2 = L.full && byAvg.length ? ['Wooden spoon', `${spoon.p} · ${spoon.avg}`] : ['Players', last.r.length];
   const t3 = L.full
     ? ['Best visit', `${last.tv} · ${(last.by || []).joinAnd()}`]
-    : ['Lead at the top', `${standings[0].pts - (standings[1] ? standings[1].pts : 0)} pts · ${standings[0].name}`];
+    : ['Lead at the top', `${ptsW(standings[0].pts - (standings[1] ? standings[1].pts : 0))} · ${standings[0].name}`];
   const pod = [standings[1], standings[0], standings[2]]
     .filter(Boolean)
     .map(
@@ -310,7 +317,7 @@ function home0() {
     })
     .join('');
   const recs = seasonRecs();
-  return `<div class="stack">
+  return `<div class="stack">${sealedBanner()}
 <section class="hero" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
 <div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
 <div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * 0.59))), { delay: 150, pop: true })}</div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
@@ -396,7 +403,7 @@ function drawRace() {
   box.innerHTML = `<div class="rc-bar"><span class="rc-mode" role="tablist"><button data-rm="pts" role="tab" aria-selected="${!PW}" class="${PW ? '' : 'on'}">Points</button><button data-rm="pwr" role="tab" aria-selected="${PW}" class="${PW ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Power</button></span><button data-race="all" class="${S.race === 'all' ? 'on' : ''}">Everyone</button></div><svg viewBox="0 0 ${VW} ${BOT + 30}" role="img" aria-label="${PW ? 'Power rating' : 'Points'} by week" style="width:100%;height:auto;margin-top:8px"><line x1="40" y1="${BOT}" x2="${VW - 20}" y2="${BOT}" stroke="#262B35"/><line x1="40" y1="${MID}" x2="${VW - 20}" y2="${MID}" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="${BOT + 4}" fill="#7E8593" font-size="11">${minY}</text><text x="8" y="${MID + 4}" fill="#7E8593" font-size="11">${Math.round((minY + maxY) / 2)}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="${BOT}" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
   {
     const k = document.getElementById('rck');
-    if (k) k.textContent = PW ? 'Power rating by week' : 'Points by week';
+    if (k) k.textContent = PW ? 'Power rating by week' : 'Total points';
   }
   const lg = document.getElementById('legend');
   lg.className = 'legend rc-lg';
@@ -462,7 +469,7 @@ function deck() {
   const sleeves = order
     .map(
       (p, i) =>
-        `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${youT(p)}${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ST[p].pts} pts</b></div></div>`
+        `<div class="sl rise ${i < 3 ? 'sl-' + (i + 1) : ''}" data-p="${esc(p)}" style="animation-delay:${60 + i * 50}ms">${youT(p)}${cardHTML(cardOf(p), cw, { delay: 80 + i * 60 })}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(p)}">Full career</a><b>${ptsW(ST[p].pts)}</b></div></div>`
     )
     .concat(
       ghosts.map(
@@ -476,7 +483,7 @@ function deck() {
           .filter(i => order[i])
           .map(
             i =>
-              `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}">${youT(order[i])}<div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * 0.76)) : i === 0 ? Math.round(cw * 1.25) : cw)}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ST[order[i]].pts} pts</b></div></div>`
+              `<div class="dk-pc dk-p${i + 1}" data-p="${esc(order[i])}">${youT(order[i])}<div class="dk-pm">${['1st', '2nd', '3rd'][i]}</div>${cardHTML(cardOf(order[i]), cw < 160 ? (i === 0 ? cw : Math.round(cw * 0.76)) : i === 0 ? Math.round(cw * 1.25) : cw)}<div class="sl-tag sl-tag3"><span>#${i + 1}</span><a class="sl-full" href="${playerHref(order[i])}">Full career</a><b>${ptsW(ST[order[i]].pts)}</b></div></div>`
           )
           .join('')
       : '';
@@ -521,7 +528,7 @@ function nights() {
     const w = (cur.r.find(r => r.f === 1) || {}).p;
     if (w && innerWidth <= 1000 && CUT[w]) return `<img class="rs-ghost" src="${IMG_BASE}players/${CUT[w]}-cut.webp" alt="" aria-hidden="true" decoding="async">`; // phones: no room for the card, so the winner fades in behind the title (owner, 10 Dec)
     return w && innerWidth > 1000
-      ? `<div class="rs-card">${cardHTML(Object.assign(cardOf(w), { sub: `Week ${cur.n} winner`, backNote: sel < N - 1 ? 'Current season stats' : '' }), Math.round(Math.min(340, Math.max(250, innerWidth * 0.2))), { pop: true, delay: 120 })}</div>`
+      ? `<div class="rs-card">${cardHTML(Object.assign(cardAt(w, sel + 1), { sub: `Week ${cur.n} winner`, backNote: sel < N - 1 ? `As of week ${cur.n}` : '' }), Math.round(Math.min(340, Math.max(250, innerWidth * 0.2))), { pop: true, delay: 120 })}</div>`
       : '';
   })()}</div>
 ${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
@@ -662,11 +669,12 @@ ${(() => {
     const ra = n.r.find(r => r.p === a),
       rb = n.r.find(r => r.p === b);
     if (!ra || !rb) return;
-    sh++;
+    // only weeks where one finished above the other count; a shared place doesn't (owner)
     if (+ra.f < +rb.f) fa++;
     else if (+rb.f < +ra.f) fb++;
   });
-  return `<div class="wfin"><div class="wfin-k">Weekly finishes <span>who finished higher, in the ${sh} week${sh === 1 ? '' : 's'} both played this season</span></div><div class="wfin-s"><span>${esc(a)}</span><b class="${fa >= fb ? 'on' : ''}">${fa}</b><i>–</i><b class="${fb >= fa ? 'on' : ''}">${fb}</b><span>${esc(b)}</span></div>${sh - fa - fb ? `<div class="wfin-l">${sh - fa - fb} level</div>` : ''}</div>`;
+  sh = fa + fb;
+  return `<div class="wfin"><div class="wfin-k">Weekly finishes <span>who finished higher, in the ${sh} week${sh === 1 ? '' : 's'} this season where one beat the other</span></div><div class="wfin-s"><span>${esc(a)}</span><b class="${fa >= fb ? 'on' : ''}">${fa}</b><i>–</i><b class="${fb >= fa ? 'on' : ''}">${fb}</b><span>${esc(b)}</span></div></div>`;
 })()}
 <div class="cmpm" role="group" aria-label="Which weeks to compare"><button type="button" data-cmpm="all" aria-pressed="${!MET}">All weeks</button><button type="button" data-cmpm="met" aria-pressed="${MET}">Both played <i>${NM}</i></button></div>
 ${
@@ -680,7 +688,7 @@ ${
           if (+ra.f < +rb.f) wa2++;
           else if (+rb.f < +ra.f) wb2++;
         });
-        return `<p class="cmpm-s">${NM ? `In their ${NM} shared week${NM > 1 ? 's' : ''}, ${esc(a)} finished higher ${wa2} time${wa2 === 1 ? '' : 's'} and ${esc(b)} ${wb2}${NM - wa2 - wb2 ? `, with ${NM - wa2 - wb2} level` : ''}.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`;
+        return `<p class="cmpm-s">${wa2 + wb2 ? `${esc(a)} has finished above ${esc(b)} ${wa2} time${wa2 === 1 ? '' : 's'}, and ${esc(b)} above ${esc(a)} ${wb2}.` : NM ? `${esc(a)} and ${esc(b)} have never finished apart yet.` : `${esc(a)} and ${esc(b)} haven't played the same week yet.`}</p>`;
       })()
     : ''
 }

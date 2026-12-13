@@ -17,7 +17,7 @@ function plpBetween(p) {
         .filter(x => x.r)
         .sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0],
       vd = (F.verdicts || {})[p] || '';
-    top = `<div class="pb-h"><small>Your ${esc(label)}</small><b>${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${row.pts} pts · ${row.played} week${row.played === 1 ? '' : 's'} · ${row.wins || 0} win${row.wins === 1 ? '' : 's'}${best ? ` · best week +${best.r.tot} (wk ${best.n.n})` : ''}</span></div>${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<a class="btn me-go pb-w" href="#wrapped/${encodeURIComponent(p)}">Your ${esc(label)} wrapped</a>`;
+    top = `<div class="pb-h"><small>Your ${esc(label)}</small><b>${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${ptsW(row.pts)} · ${row.played} week${row.played === 1 ? '' : 's'} · ${row.wins || 0} win${row.wins === 1 ? '' : 's'}${best ? ` · best week +${best.r.tot} (wk ${best.n.n})` : ''}</span></div>${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<a class="btn me-go pb-w" href="#wrapped/${encodeURIComponent(p)}">Your ${esc(label)} wrapped</a>`;
   } else if (F) top = `<div class="pb-h"><small>${esc(label)}</small><b>Sat it out</b><span>Didn't play last season.</span></div>`;
   const H = Object.assign({}, HISTORY || {}, L.history || {}),
     mine = Object.values(H)

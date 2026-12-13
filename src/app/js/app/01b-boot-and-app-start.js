@@ -71,7 +71,7 @@ async function boot() {
         same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
       save(d);
       setLS(KK, keys);
-      if (!same) bdcFresh(T0);
+      if (!same) bdcFresh(T0, d);
     } catch (e) {
       bdcStale(getLS(CK + '_t'));
     }
@@ -129,16 +129,20 @@ function bdcStale(t) {
   el.onclick = () => location.reload();
   document.body.appendChild(el);
 }
-/* newer data arrived after a cached draw: swap it in quietly if the visitor has only just arrived, otherwise offer it */
-function bdcFresh(T0) {
+/* newer data arrived after a cached draw: swap it in by itself unless the visitor is busy (a pop-up open, or they've
+   started reading: tapped, typed or scrolled down). Once per new data set, so it can never loop. Otherwise offer it. */
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => (window.__bdcTouched = 1), { once: true, capture: true }));
+addEventListener('scroll', () => scrollY > 300 && (window.__bdcTouched = 1), { passive: true });
+function bdcFresh(T0, d) {
   const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]');
+  const sig = ((d && d.nights) || []).length + ':' + JSON.stringify(d || '').length;
   let tried = '';
   try {
     tried = sessionStorage.getItem('bdc_fresh') || '';
   } catch (e) {}
-  if (!busy && Date.now() - T0 < 8000 && !tried) {
+  if (!busy && tried !== sig && (Date.now() - T0 < 8000 || !window.__bdcTouched)) {
     try {
-      sessionStorage.setItem('bdc_fresh', '1');
+      sessionStorage.setItem('bdc_fresh', sig);
     } catch (e) {}
     location.reload();
     return;

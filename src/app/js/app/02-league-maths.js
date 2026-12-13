@@ -170,13 +170,37 @@ const collectionOf = p => {
     )
     .filter(x => x.n > 0);
 };
-const cardOf = p => {
-  const s = ST[p],
-    tally = n => String(n || 0);
-  /* card back (owner, 10 Dec): seven stats that tell the story, then the player's darts like a TV graphic */
-  const kit = (L.kit || {})[p] || {},
-    pwr = PWR[p] ? PWR[p].r : '—';
-  const stats = (
+/* a player's card as it stood after week index k (old weeks on Results show that week's stats, not today's) */
+const cardAt = (p, k) => {
+  const c = cardOf(p);
+  if (!ST[p] || k >= N) return c;
+  const upto = L.nights[k - 1] ? L.nights[k - 1].n : 0,
+    rs = ST[p].rs.filter(r => r.n <= upto);
+  if (!rs.length) return c;
+  const sum = f => rs.reduce((a, r) => a + (r[f] || 0), 0),
+    av = rs.filter(r => r.avg != null),
+    tb = tableAt(k),
+    me = tb.find(x => x.name === p),
+    riv = me ? tb.filter(x => x.name !== p).sort((a, b) => Math.abs(a.pts - me.pts) - Math.abs(b.pts - me.pts))[0] : null;
+  const at = {
+    wins: rs.filter(r => r.f === 1).length,
+    avg: av.length ? (av.reduce((x, r) => x + r.avg, 0) / av.length).toFixed(1) : 0,
+    best: Math.max(...rs.map(r => r.v || 0)),
+    co: Math.max(...rs.map(r => r.co || 0)),
+    t180: sum('t180'),
+    ton: sum('ton'),
+    rs,
+    ppn: (sum('tot') / rs.length).toFixed(2),
+    bestNight: Math.max(...rs.map(r => r.tot)),
+    played: rs.length,
+    rival: riv ? riv.name : '—'
+  };
+  return Object.assign(c, { stats: backStats(p, at, Math.round(__pwrAt(k, p))) });
+};
+const backStats = (p, s, pwr) => {
+  const tally = n => String(n || 0),
+    kit = (L.kit || {})[p] || {};
+  return (
     L.full
       ? [
           ['Week wins', s.wins],
@@ -191,7 +215,7 @@ const cardOf = p => {
           ['Week wins', s.wins],
           ['Podiums', s.rs.filter(r => r.f && r.f <= 3).length],
           ['Points per week', s.ppn],
-          ['Best week', s.bestNight + ' pts'],
+          ['Best week', ptsW(s.bestNight)],
           ['Weeks played', s.played],
           ['Power rating', pwr],
           ['Rival', s.rival]
@@ -200,6 +224,12 @@ const cardOf = p => {
     ['Darts', kit.darts || '–'],
     ['Weight', kit.weight ? kit.weight + 'g' : '–']
   ]);
+};
+const ptsW = n => n + (n === 1 ? ' pt' : ' pts');
+const cardOf = p => {
+  const s = ST[p];
+  /* card back (owner, 10 Dec): seven stats that tell the story, then the player's darts like a TV graphic */
+  const stats = backStats(p, s, PWR[p] ? PWR[p].r : '—');
   const vals = s.rs.map(r => (L.full ? r.avg : r.tot)),
     mx = Math.max(...vals, 1),
     mn = L.full ? Math.min(...vals) - 2 : 0;
@@ -317,7 +347,7 @@ function pwrSec(p) {
 <div class="pw-top"><div class="pw-v"><small>Power rating</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${x.r}</b></div>
 <div class="pw-m"><span><i>${ordn(x.rank)}</i> of ${x.of}</span><span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span></div></div>
 <svg class="pw-g" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3A404C" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-<div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div></div>`;
+<div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div><p class="pw-why">Power rates who you beat, not how many points you score: finishing above strong players lifts it most, and losing to lower-rated players drops it, even in a good week.</p></div>`;
 }
 /* how much a player's power moved in a week of this season (index into L.nights): +⚡12 */
 function pwrChg(p, ix) {
@@ -329,64 +359,6 @@ function pwrChg(p, ix) {
   if (!d) return '';
   return `<span class="pdl ${d > 0 ? 'up' : 'dn'}" title="Power rating ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} this week">${d > 0 ? '+' : '−'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${Math.abs(d)}</span>`;
 }
-/* power table on Home: everyone in this season's table, ranked by power rating */
-function pwrTable() {
-  if (!N || typeof PWR_WEEKS === 'undefined') return '';
-  const key = p => PWR_AKA[p] || p,
-    at = (k, p) => {
-      const o = PWR_WEEKS[k] || {};
-      return o[key(p)] == null ? 1000 : Math.round(o[key(p)]);
-    };
-  const win = Math.min(10, N),
-    need = Math.ceil((win * 5) / 10),
-    recent = L.nights.slice(-win),
-    got = p => recent.filter(n => n.r.some(r => r.p === p)).length;
-  const winP = Math.min(10, N - 1),
-    needP = Math.ceil((winP * 5) / 10),
-    gotP = p => L.nights.slice(Math.max(0, N - 1 - winP), N - 1).filter(n => n.r.some(r => r.p === p)).length;
-  const all = standings.map(s => s.name),
-    now = p => (PWR[p] ? PWR[p].r : 1000),
-    was = p => (N > 1 ? at(N - 2, p) : 1000);
-  const ps = all.filter(p => got(p) >= need),
-    out = all.filter(p => got(p) < need).sort((a, b) => now(b) - now(a));
-  const rk = ps.slice().sort((a, b) => now(b) - now(a)),
-    rkPrev = all.filter(p => N > 1 && gotP(p) >= needP).sort((a, b) => was(b) - was(a));
-  const raw = (k, p) => {
-    const o = k < 0 ? PWR_WEEKS.pre || {} : PWR_WEEKS[k] || {};
-    return o[key(p)] == null ? 1000 : o[key(p)];
-  };
-  const rows = rk
-    .map((p, i) => {
-      const d = N > 1 ? Math.round(raw(N - 1, p) - raw(N - 2, p)) : 0,
-        pi = rkPrev.indexOf(p),
-        mv = N > 1 && pi > -1 ? pi - i : 0,
-        x = PWR[p];
-      const ser = PWR_WEEKS.slice(0, N).map((_, k) => at(k, p)),
-        mx = Math.max(...ser),
-        mn = Math.min(...ser),
-        sp = Math.max(8, mx - mn);
-      const line = ser
-        .map(
-          (v, k) =>
-            `${((k * 60) / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + ((mx - v) / sp) * 18 + ((sp - (mx - mn)) / sp) * 9).toFixed(1)}`
-        )
-        .join(' ');
-      return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
-<span class="p">${i + 1}</span><span class="n">${esc(p)}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
-<svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-<span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`;
-    })
-    .join('');
-  const outRows = out
-    .map((p, i) => {
-      const k = need - got(p);
-      return `<div class="pwr pwr-out" data-open="${esc(p)}" role="button" tabindex="0" aria-label="${esc(p)}, not ranked, needs ${k} more week${k > 1 ? 's' : ''}" style="--d:${120 + (rk.length + i) * 45}ms"><span class="p">–</span><span class="n">${esc(p)}</span><span class="pwo">Needs ${k} more week${k > 1 ? 's' : ''}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`;
-    })
-    .join('');
-  return `<section class="pwt"><div class="pwt-h"><div><h2 class="pg-t wk-t">Power table</h2><div class="kick" style="margin-top:10px">Who's actually best right now · ranked among players with ${need} of the last ${win} weeks</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
-<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Season</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
-}
-
 /* the power rating "?" stays open until its × is tapped, so there's time to read it (owner, 7 Dec) */
 document.addEventListener('click', e => {
   const q = e.target.closest && e.target.closest('.pw-q');

@@ -97,7 +97,14 @@ function toast(html, ms) {
     setTimeout(() => t.remove(), 400);
   };
   t.querySelector('button').onclick = go;
-  if (ms) setTimeout(go, ms);
+  if (ms) {
+    setTimeout(go, ms);
+    // and any tap or scroll after a moment clears it, so it never sits over the page
+    setTimeout(() => {
+      addEventListener('pointerdown', go, { once: true, capture: true });
+      addEventListener('scroll', go, { once: true, passive: true });
+    }, 700);
+  }
 }
 function ochre() {
   const hd = document.querySelector('.brand');

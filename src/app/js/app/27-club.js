@@ -84,7 +84,8 @@ const trBar = (id, pr) => {
 };
 
 /* trophies that need visit/checkout/average stats, which GGPWDC (Season 1) didn't record */
-const TR_STATS = ['ton', 'ton40', 'max', 'tonclub', 'bullseye', 'bigco', 'fifty', 'fulleng'];
+// trophies that need the full board stats (Season 2 on). Ton up, Ton-forty and Maximum count in Season 1 too, from the recorded top scores (owner, 13 Dec 2026)
+const TR_STATS = ['tonclub', 'bullseye', 'bigco', 'fifty', 'fulleng'];
 function trophyRoom() {
   const M = lifetimeMedals(),
     ps = Object.keys(M).filter(p => !PWR_AKA[p]);

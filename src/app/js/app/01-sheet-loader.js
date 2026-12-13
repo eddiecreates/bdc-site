@@ -253,11 +253,12 @@ async function loadSheet(S) {
             .map(r => ({
               p: r.Player,
               f: num(r.Finish),
-              tv: num(r['Top score pt']) || 0,
+              // the week's top scorer gets the point even where the row doesn't say so (Season 1 only recorded it on the Weeks tab)
+              tv: num(r['Top score pt']) || (by.some(x => x.trim() === r.Player) && num(n['Top score']) !== null ? 1 : 0),
               fp: num(r['Flair pt']) || 0,
               tot: num(r['Total pts']) || 0,
               gw: num(r['Game wins']) || 0,
-              v: num(r['Best visit']) || 0,
+              v: Math.max(num(r['Best visit']) || 0, by.some(x => x.trim() === r.Player) ? num(n['Top score']) || 0 : 0),
               t180: num(r['180s']) || 0,
               b26: num(r['26s']) || 0,
               ton: num(r['100+ visits']) || 0,
@@ -308,6 +309,19 @@ async function loadSheet(S) {
       });
       s.nights = [...by.values()].sort((a, b) => a.n - b.n);
     } // a week entered twice counts once
+    {
+      // weeks with no date (most of Season 1) count back a Friday per week from the nearest later dated week (owner, 13 Dec 2026)
+      const parse = v => {
+        const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/.exec(v || '');
+        const mo = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 : -1;
+        return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]);
+      };
+      for (let i = s.nights.length - 1, ref = null; i >= 0; i--) {
+        const n = s.nights[i], t = parse(n.date);
+        if (t) ref = { t, n: n.n };
+        else if (ref) n.date = sheetDate(new Date(ref.t - (ref.n - n.n) * 7 * 864e5).toISOString().slice(0, 10));
+      }
+    }
     s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total);
   });
   const tableOf = ns => {
@@ -341,6 +355,15 @@ async function loadSheet(S) {
     if (!s.done) return null;
     const t = tableOf(s.nights);
     return t[0] ? t[0].name : null;
+  };
+  /* the title is sealed before the end once nobody can catch the leader: their lead is more than the most anyone can gain
+     on them in the weeks left (1st place plus both bonus points, every week) */
+  const sealedOf = s => {
+    if (s.done || !s.total || !s.nights.length) return null;
+    const t = tableOf(s.nights),
+      P = s.points || [],
+      most = (P[0] || 5) + (P[4] || 0) + (P[5] || 0);
+    return t[1] && t[0].pts - t[1].pts > (s.total - s.nights.length) * most ? t[0].name : null;
   };
   const lineOf = (s, c) => {
     if (s.line) return s.line;
@@ -416,7 +439,7 @@ async function loadSheet(S) {
           ['Total points', me.pts ?? '—'],
           ['Weeks won', me.wins ?? '—'],
           ['Weeks played', me.played ?? '—'],
-          ['Best week', me.best != null ? me.best + ' pts' : '—'],
+          ['Best week', me.best != null ? me.best + (me.best === 1 ? ' pt' : ' pts') : '—'],
           ['Points per week', me.ppn ?? '—']
         ],
         line: lineOf(s, c),
@@ -480,7 +503,8 @@ async function loadSheet(S) {
     flairCounts,
     archive,
     titles,
-    champion: champOf(cur),
+    champion: champOf(cur) || sealedOf(cur),
+    sealed: sealedOf(cur),
     history,
     points: cur.points,
     moment: cur.moment || '',

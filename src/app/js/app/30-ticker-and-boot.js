@@ -178,7 +178,7 @@
             return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`;
           })
           .join('');
-        return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n"><span class="n-nm">${esc(s.name)}</span>${(t => (t ? `<span class="n-tg">${t}</span>` : ''))(mv + pwrChg(s.name, N - 1) + attTags(s.name))}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`;
+        return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n"><span class="n-nm">${esc(s.name)}</span>${(t => (t ? `<span class="n-tg">${t}</span>` : ''))(mv + attTags(s.name))}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`;
       })
       .join('');
     return `<section class="lt">${podFan()}
@@ -189,7 +189,7 @@
   function watchCards() {
     if (!('IntersectionObserver' in window)) return;
     if (CARD_IO) CARD_IO.disconnect();
-    CARD_IO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '120px' });
+    CARD_IO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '400px' });
     document.querySelectorAll('#app .pcard').forEach(c => CARD_IO.observe(c));
   }
   document.addEventListener('click', e => {
@@ -235,6 +235,11 @@
           S.b = ab[1];
         }
       }
+    }
+    // a link to a week this season doesn't have gets the "That week isn't here" page, not some other week
+    if (/^week-\d+$/.test(HK) && !L.nights.some(n => n.n === +HK.slice(5))) {
+      window.__hk = 'past/' + curNo() + '/' + HK.slice(5);
+      key = 'past';
     }
     if (!N && key === 'nights') key = 'archive';
     if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world') key = 'home';

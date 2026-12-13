@@ -8,7 +8,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
       seen.unobserve(e.target);
       e.target._mv?.();
     }),
-    { rootMargin: '0px 0px -8% 0px' }
+    { rootMargin: '0px 0px 15% 0px' } // starts just before a block comes on screen, so nothing is ever seen empty
   );
   const watch = (el, fn) => {
     if (el._mv) return;
