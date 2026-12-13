@@ -123,6 +123,7 @@ Then freeze the season's data once the review and verdicts are in and the nightl
 `python3 src/build/freeze_season.py ../bdc-inbox/backups/master.json ../bdc-assets SEASON_NO`, push bdc-assets. The loader then reads that season from `bdc-assets/seasons/frozen.json` instead of the sheet (sheet edits to it no longer show).
 
 ## Rules from the owner
+- **Never put `overflow-x: clip` (or hidden) on `html`:** with body's own clip it blanks the whole page in Safari on every iPhone (13 Dec 2026). Keep things inside the screen instead.
 - **Wording:** say "weeks", never "nights".
 - **Colours:** each season has its own colour (a finished season keeps its colour until the countdown). Gold is only for champions and trophies.
 - **Season 1:** it is GGPWDC (points only, no stats). Will and Ange appear as Willy and Anj.
