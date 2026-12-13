@@ -50,46 +50,140 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
-  /* badge positions: champion badge (ch) and place rosette (ro), preset spots and sizes (BDG in 04-card-styles.js) */
-  var SPOT = { tr: 'Top right', ml: 'Left', mr: 'Right', br: 'By the name' },
-    SIZE = ['Small', 'Medium', 'Large'];
+  /* badge positions: drag the champion badge (ch) and place rosette (ro) on the preview card; three sizes (BDG in 04) */
+  var SIZE = ['Small', 'Medium', 'Large'];
   function bdgStr(o) {
-    var out = [];
-    if (o.ch.s !== 'tr' || o.ch.n !== 2) out.push('ch=' + o.ch.s + o.ch.n);
-    if (o.ro.s !== 'br' || o.ro.n !== 2) out.push('ro=' + o.ro.s + o.ro.n);
-    return out.join(',');
+    return ['ch', 'ro']
+      .map(function (k) {
+        var b = o[k];
+        if (b.x != null) return k + '=x' + b.x + 'y' + b.y + 's' + b.n;
+        return b.n !== 2 ? k + '=s' + b.n : '';
+      })
+      .filter(Boolean)
+      .join(',');
   }
   function bdgHTML() {
     var card = document.getElementById('czm-card'),
       has = { ch: !!card.querySelector('.pc-ros'), ro: !!card.querySelector('.pc-medal') },
-      B = BDC.bdg(),
-      o = B.parse(sel.bdg);
-    return ['ch', 'ro']
-      .filter(function (k) {
-        return has[k];
-      })
-      .map(function (k) {
-        var other = k === 'ch' ? 'ro' : 'ch';
-        return (
-          '<div class="czm-bdg"><h4>' +
-          (k === 'ch' ? 'Champion badge' : 'Place rosette') +
-          '</h4><div class="czm-chips">' +
-          B.BDG[k].spots
-            .map(function (sp) {
-              var clash = has[other] && o[other].s === sp;
-              return '<button data-bdk="' + k + '" data-bds="' + sp + '" class="' + (o[k].s === sp ? 'on' : '') + '"' + (clash ? ' disabled title="The other badge is there"' : '') + '>' + SPOT[sp] + '</button>';
-            })
-            .join('') +
-          '</div><div class="czm-chips">' +
-          SIZE.map(function (lb, i) {
-            var no = k === 'ro' && o.ro.s === 'br' && i === 2;
-            return '<button data-bdk="' + k + '" data-bdz="' + (i + 1) + '" class="' + (o[k].n === i + 1 ? 'on' : '') + '"' + (no ? ' disabled title="Too big beside the name"' : '') + '>' + lb + '</button>';
-          }).join('') +
-          '</div></div>'
-        );
-      })
-      .join('');
+      o = BDC.bdg().parse(sel.bdg);
+    if (!has.ch && !has.ro) return '';
+    return (
+      '<div class="czm-bdg"><h4>Badges</h4><p>Drag a badge on the card to move it. It won’t go over your name, stats or stickers.</p></div>' +
+      ['ch', 'ro']
+        .filter(function (k) {
+          return has[k];
+        })
+        .map(function (k) {
+          return (
+            '<div class="czm-bdg"><h4>' +
+            (k === 'ch' ? 'Champion badge' : 'Place rosette') +
+            '</h4><div class="czm-chips">' +
+            SIZE.map(function (lb, i) {
+              var no = k === 'ro' && o.ro.x == null && i === 2;
+              return '<button data-bdk="' + k + '" data-bdz="' + (i + 1) + '" class="' + (o[k].n === i + 1 ? 'on' : '') + '"' + (no ? ' disabled title="Too big beside the name: drag it somewhere else first"' : '') + '>' + lb + '</button>';
+            }).join('') +
+            (o[k].x != null ? '<button data-bdk="' + k + '" data-bdr="1">Put it back</button>' : '') +
+            '</div></div>'
+          );
+        })
+        .join('')
+    );
   }
+  /* dragging: the badge follows the finger; anywhere it would cover text, stickers or the other badge, or hang off the
+     card, it shows red and drops back to the last good spot */
+  var drag = null;
+  function hit(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+  function inset(r, f) {
+    var dx = (r.right - r.left) * f,
+      dy = (r.bottom - r.top) * f;
+    return { left: r.left + dx, right: r.right - dx, top: r.top + dy, bottom: r.bottom - dy };
+  }
+  /* what a badge must not cover: the name, nickname and place line (their text, not their boxes), the power chip,
+     stickers, the shiny tag and the other badge */
+  function blocksFor(k) {
+    var card = document.getElementById('czm-card'),
+      face = card.querySelector('.pc-front'),
+      other = card.querySelector(k === 'ch' ? '.pc-medal' : '.pc-ros'),
+      blocks = [];
+    ['.pc-n1', '.pc-n2', '.pc-n3'].forEach(function (s) {
+      var t = face.querySelector(s);
+      if (!t || !t.textContent.trim()) return;
+      var rg = document.createRange();
+      rg.selectNodeContents(t);
+      blocks.push(rg.getBoundingClientRect());
+    });
+    face.querySelectorAll('.pc-pr, .pc-stk > *, .shiny-tag').forEach(function (x) {
+      blocks.push(x.getBoundingClientRect());
+    });
+    if (other) blocks.push(inset(other.getBoundingClientRect(), 0.1));
+    return blocks;
+  }
+  function fits(k) {
+    var card = document.getElementById('czm-card'),
+      el = card.querySelector(k === 'ch' ? '.pc-ros' : '.pc-medal');
+    if (!el) return true;
+    var R = card.querySelector('.pc-front').getBoundingClientRect(),
+      r = inset(el.getBoundingClientRect(), k === 'ch' ? 0.12 : 0.06),
+      bl = blocksFor(k);
+    if (r.left < R.left || r.right > R.right || r.top < R.top || r.bottom > R.bottom) return false;
+    for (var i = 0; i < bl.length; i++) if (hit(r, bl[i])) return false;
+    return true;
+  }
+  document.getElementById('czm-card').addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('.pc-ros, .pc-medal');
+    if (!el || e.button > 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var card = document.getElementById('czm-card'),
+      face = card.querySelector('.pc-front'),
+      k = el.classList.contains('pc-ros') ? 'ch' : 'ro',
+      blocks = blocksFor(k);
+    if (k === 'ro' && !el.classList.contains('bdg-f')) {
+      el.classList.add('bdg-f');
+      face.appendChild(el);
+    }
+    var R = face.getBoundingClientRect(),
+      b = el.getBoundingClientRect(),
+      o = BDC.bdg().parse(sel.bdg),
+      start = { x: ((b.left + b.right) / 2 - R.left) / R.width * 100, y: ((b.top + b.bottom) / 2 - R.top) / R.height * 100 };
+    el.classList.add('bdg-xy', 'bdg-drag');
+    el.style.setProperty('--bx', start.x);
+    el.style.setProperty('--by', start.y);
+    drag = { el: el, k: k, R: R, blocks: blocks, dx: e.clientX - (b.left + b.right) / 2, dy: e.clientY - (b.top + b.bottom) / 2, good: start, o: o, moved: false, id: e.pointerId };
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    drag.moved = true;
+    var R = drag.R,
+      x = (e.clientX - drag.dx - R.left) / R.width * 100,
+      y = (e.clientY - drag.dy - R.top) / R.height * 100;
+    drag.el.style.setProperty('--bx', x);
+    drag.el.style.setProperty('--by', y);
+    var r = inset(drag.el.getBoundingClientRect(), drag.k === 'ch' ? 0.12 : 0.06),
+      bad = r.left < R.left || r.right > R.right || r.top < R.top || r.bottom > R.bottom;
+    for (var i = 0; !bad && i < drag.blocks.length; i++) bad = hit(r, drag.blocks[i]);
+    drag.el.classList.toggle('bdg-bad', bad);
+    if (!bad) drag.good = { x: x, y: y };
+  });
+  function dragEnd(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    if (!d.moved && d.o[d.k].x == null) return draw();
+    d.o[d.k].x = Math.round(d.good.x);
+    d.o[d.k].y = Math.round(d.good.y);
+    sel.bdg = bdgStr(d.o);
+    how.innerHTML = 'Badge moved. Save to keep it.';
+    draw();
+  }
+  document.addEventListener('pointerup', dragEnd);
+  document.addEventListener('pointercancel', dragEnd);
   function draw() {
     var un = BDC.czUnlocked(who);
     document.getElementById('czm-card').innerHTML = BDC.card(who, 190, { cz: sel, nowear: 1 });
@@ -171,12 +265,19 @@
       if (bd.disabled) return;
       var o = BDC.bdg().parse(sel.bdg),
         k = bd.getAttribute('data-bdk');
-      if (bd.hasAttribute('data-bds')) o[k].s = bd.getAttribute('data-bds');
       if (bd.hasAttribute('data-bdz')) o[k].n = +bd.getAttribute('data-bdz');
-      if (k === 'ro' && o.ro.s === 'br' && o.ro.n === 3) o.ro.n = 2;
+      if (bd.hasAttribute('data-bdr')) o[k].x = o[k].y = null;
+      if (k === 'ro' && o.ro.x == null && o.ro.n === 3) o.ro.n = 2;
+      var before = sel.bdg;
       sel.bdg = bdgStr(o);
-      how.innerHTML = 'Move or resize your badges. They never cover your name or stats.';
-      return draw();
+      draw();
+      // a moved badge made bigger must still clear the text: if it doesn't, keep the old size
+      if (bd.hasAttribute('data-bdz') && o[k].x != null && !fits(k)) {
+        sel.bdg = before;
+        draw();
+        how.innerHTML = 'No room for that size there. Drag the badge somewhere with more space first.';
+      }
+      return;
     }
     var c = e.target.closest('[data-czs]');
     if (!c) return;

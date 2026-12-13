@@ -1,18 +1,19 @@
-/* Badge positions (04-card-styles.js, BDG): the champion badge (.pc-ros) and place rosette (.pc-medal) sized by
-   --bz (font-size, so offsets scale with them) and moved to preset spots that keep clear of the name block (lower ~40%)
-   and the sticker row and CHAMPION tag (top left and top middle). */
+/* Badge positions (04-card-styles.js, BDG): the champion badge (.pc-ros) and place rosette (.pc-medal) sized by --bz
+   (font-size, so the badge and its offsets scale together) and, once dragged, centred on --bx/--by (% of the card). */
 .pc-ros { font-size: calc(1em * var(--bz, 1)); }
-.pc-ros.bdg-mr { top: 20%; }
-.pc-ros.bdg-ml { right: auto; left: 0.1em; top: 20%; transform: rotate(-8deg); }
 .pc-medal { font-size: calc(1em * var(--bz, 1)); }
-.pc-medal.bdg-f { z-index: 31; bottom: auto; }
-.pc-medal.bdg-tr { right: 0.6em; top: 0.6em; }
-.pc-medal.bdg-mr { right: 0.6em; top: 42%; }
-.pc-medal.bdg-ml { right: auto; left: 0.6em; top: 42%; }
+.pc-ros.bdg-xy { right: auto; left: calc(var(--bx) * 1% - 2.7em); top: calc(var(--by) * 1% - 3.375em); }
+.pc-medal.bdg-f { z-index: 31; }
+.pc-medal.bdg-xy { right: auto; bottom: auto; left: calc(var(--bx) * 1% - 1.25em); top: calc(var(--by) * 1% - 1.25em); }
 
-/* Card style pop-up: the Badges controls */
+/* Card style pop-up: drag the badges on the preview card */
+#czm .czm-card .pc-ros,
+#czm .czm-card .pc-medal { pointer-events: auto; cursor: grab; touch-action: none; }
+#czm .czm-card .bdg-drag { cursor: grabbing; animation: none; outline: 2px dashed rgb(255 255 255 / 0.7); outline-offset: 2px; border-radius: 50%; }
+#czm .czm-card .bdg-drag.bdg-bad { outline-color: #ff4d5e; }
 .czm-bdg { display: grid; gap: 8px; margin-top: 14px; }
 .czm-bdg h4 { margin: 0; font: 700 13px/1.2 Inter, sans-serif; color: #9aa0ab; }
+.czm-bdg p { margin: 0; font-size: 13px; color: #9aa0ab; }
 .czm-bdg .czm-chips button[disabled] { opacity: 0.35; cursor: not-allowed; }
 /* phones: the preview card stays in view while you scroll down to the Badges controls */
 @media (max-width: 760px) {
