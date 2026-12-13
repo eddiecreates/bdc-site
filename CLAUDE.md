@@ -101,7 +101,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `minify.mjs` (esbuild, ins
 - **Countdown** is 1pm UK time on any phone (`cdTarget`, 26). **Reveal** under reduced motion: no flash, no confetti (29c).
 - **Sign-in nudges:** Home banner "Sign in to see what's at stake for you…" (24); Trophy room "Sign in to track your next trophy".
 - **Print cards** `29f-print.js` + `css/last/23-print.css`: "Print the Deck" (Deck) and "Print this card" (player pages), for anyone. Pop-up: this card / whole Deck, backs on/off, Test sheet, Make PDF. Each face is photographed with modern-screenshot (square corners, no paper grain, faces' inline radius cleared), given bleed by stretching its edges (see-through corners filled with the frame colour), and placed by a small hand-written PDF writer: 63 × 88 mm, A3 landscape 6 × 3, 4 mm gaps (2 mm bleed each side, 3 mm round the outside), crop marks in the margins, labels between the marks. Each front sheet is followed by its back sheet with columns swapped (print double-sided, flip on short edge). The test sheet numbers 1–18 both sides. `window.__prtShoot(name, back)` photographs one face (testing).
-- Not done (owner agreed): the Deck stays closed between 1 Jan and Season 2's first results.
+- Not done (optional, left out as not worth the risk): the Deck stays closed between 1 Jan and Season 2's first results.
 
 ## 26s (owner, 7 Dec 2026; counted from Season 2)
 - Every 26 (bed and breakfast) from every game that week, main, side and play-offs, goes in the Results tab's **26s** column (one number per player per week; blank = none). The owner sends the counts with the week's results.
