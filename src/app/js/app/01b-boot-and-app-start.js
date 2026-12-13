@@ -163,6 +163,7 @@ function app(L) {
     czItems: s => czItems(s),
     czUnlocked: p => czUnlocked(p),
     czLook: (p, o) => czLook(p, o),
+    bdg: () => ({ BDG, parse: bdgParse }),
     rerender: () => render(),
     openCard: p => openCard(p),
     photo: p => (IMAGES[p] || {}).sm || ''

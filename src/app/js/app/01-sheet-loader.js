@@ -451,7 +451,7 @@ async function loadSheet(S) {
   /* card customisation: unlocks come from trophies (worked out on the page); players choose their style in the Players tab */
   const looks = {};
   players.forEach(p => {
-    if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim() };
+    if (p.Player) looks[p.Player] = { bg: (p.Background || '').trim(), fin: (p.Finish || '').trim(), gl: (p.Glow || '').trim(), bdg: (p.Badges || '').trim() };
   });
   const cz = { looks, seasons: seasons.filter(s => s.nights.length).map(s => ({ no: s.no, name: s.name, acc: s.acc })) };
   const all = cur.nights.flatMap(n => n.r),

@@ -152,7 +152,27 @@ function czLook(name, opt = {}) {
       o = un.filter(i => i.startsWith('bg:'));
     bg = o.length && R() < 0.85 ? o[Math.floor(R() * o.length)] : '';
   }
-  return { bg: ok(bg), fin: '', gl: '' };
+  const bdg = opt.cz ? opt.cz.bdg : (((L.cz || {}).looks || {})[name] || {}).bdg;
+  return { bg: ok(bg), fin: '', gl: '', bdg: bdgParse(bdg) };
+}
+/* Badge positions (owner, 13 Dec 2026): each player can move and size their champion badge (ch) and place rosette (ro)
+   on their own card, from preset spots that never cover the name, nickname, stats or stickers. Stored in the Players
+   tab's Badges column as e.g. "ch=ml2,ro=mr3" (spot + size 1/2/3); blank = as designed (ch top right, ro by the name). */
+const BDG = {
+  ch: { def: 'tr', spots: ['tr', 'ml', 'mr'], z: [0.75, 1, 1.2] },
+  ro: { def: 'br', spots: ['br', 'tr', 'ml', 'mr'], z: [0.8, 1, 1.4] }
+};
+function bdgParse(v) {
+  const o = { ch: { s: 'tr', n: 2 }, ro: { s: 'br', n: 2 } };
+  String(v || '')
+    .split(',')
+    .forEach(x => {
+      const m = /^(ch|ro)=([a-z]{2})([123])$/.exec(x.trim());
+      if (m && BDG[m[1]].spots.includes(m[2])) o[m[1]] = { s: m[2], n: +m[3] };
+    });
+  if (o.ro.s === 'br' && o.ro.n === 3) o.ro.n = 2; // large by the name would cover the text
+  if (o.ro.s === o.ch.s) o.ro = { s: 'br', n: o.ro.n === 3 ? 2 : o.ro.n }; // never on top of each other
+  return o;
 }
 const czKey = id => (id || '').split(':')[1] || '',
   czBase = id => czKey(id).replace(/\d+$/, ''),
@@ -648,6 +668,7 @@ function cardHTML(c, w = 230, opt = {}) {
       ).join('')
     : '';
   const gloss = t ? '<div class="pc-gloss"></div>' : '';
+  const medal = t ? `<div class="pc-medal bdg-${LK.bdg.ro.s}${LK.bdg.ro.s === 'br' ? '' : ' bdg-f'}" style="--bz:${BDG.ro.z[LK.bdg.ro.n - 1]}"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${FOIL[t][1]}"/><stop offset=".45" stop-color="${FOIL[t][3]}"/><stop offset=".7" stop-color="${FOIL[t][2]}"/><stop offset="1" stop-color="${FOIL[t][1]}"/></linearGradient></defs><path d="${ROSETTE}" fill="url(#${gid})" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle cx="20" cy="20" r="11.5" fill="url(#${gid})" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle cx="20" cy="20" r="9.6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".6"/><text x="18.5" y="20" text-anchor="middle" dominant-baseline="central" font-family="Kanit, sans-serif" font-weight="900" font-style="italic" font-size="35" fill="${DARK[t]}" stroke="url(#${gid})" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${c.rank}</text></svg></div>` : '';
   return `<button ${compact || opt.pop ? `data-pop="${esc(c.name)}"` : ''} class="pcard ${q >= 0 ? 'base q' + q : ''} ${c.shiny ? 'is-shiny' : ''} ${c.champ || L.champion === c.name ? 'is-champ' : ''} ${t ? 'tg' : ''} ${c.img ? 'has-img' : ''} ${compact ? 'compact' : ''}" data-t="${t}" aria-label="Flip ${esc(c.name)}'s card" style="width:${w}px;height:${Math.round(w * 1.4)}px;font-size:${16 * k}px;${anim}${t ? '--tint:' + TINT[t][0] + ';--tint2:' + TINT[t][1] + ';--gc:' + GC[t] + ';--nf:linear-gradient(110deg,' + FOIL[t][1] + ',' + FOIL[t][3] + ' 25%,' + FOIL[t][2] + ' 45%,' + FOIL[t][1] + ' 62%,' + FOIL[t][3] + ' 80%,' + FOIL[t][1] + ');' : ''}">
 <div class="pc-idle" style="animation-delay:${lag}s"><div class="pc-card">
 <div class="pc-face pc-front" style="${q > 1 ? 'clip-path:' + wearClip(c.name, q) + ';' : ''}border-radius:${r}px;background:${t ? grad(FOIL[t], 50) : '#E4DDCB'};box-shadow:0 ${20 * k}px ${40 * k}px rgba(0,0,0,.45)">${q === 0 ? '<div class="gl"></div>' : ''}${q > 0 ? wearHTML(c.name, q) : ''}<div class="pc-stk">${stickers}</div>${
@@ -665,7 +686,7 @@ function cardHTML(c, w = 230, opt = {}) {
       : ''
   }${
     c.champ || L.champion === c.name
-      ? `<div class="pc-ros"><svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="rg-${esc(c.name)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1f"/><stop offset=".35" stop-color="#f7e08a"/><stop offset=".55" stop-color="#fff4c9"/><stop offset=".8" stop-color="#b8892c"/><stop offset="1" stop-color="#f3d67a"/></linearGradient></defs><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M76 70 L94 146 L80 136 L70 148 L58 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="rgba(255,255,255,.18)"/><polygon points="${Array.from(
+      ? `<div class="pc-ros bdg-${LK.bdg.ch.s}" style="--bz:${BDG.ch.z[LK.bdg.ch.n - 1]}"><svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="rg-${esc(c.name)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6a1f"/><stop offset=".35" stop-color="#f7e08a"/><stop offset=".55" stop-color="#fff4c9"/><stop offset=".8" stop-color="#b8892c"/><stop offset="1" stop-color="#f3d67a"/></linearGradient></defs><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M76 70 L94 146 L80 136 L70 148 L58 76Z" fill="${esc(c.acc || 'var(--acc)')}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M44 70 L26 146 L40 136 L50 148 L62 76Z" fill="rgba(255,255,255,.18)"/><polygon points="${Array.from(
           { length: 48 },
           (_, i) => {
             const a = (i / 48) * Math.PI * 2,
@@ -676,8 +697,8 @@ function cardHTML(c, w = 230, opt = {}) {
           ' '
         )}" fill="url(#rg-${esc(c.name)})" stroke="#7a5a18" stroke-width="1"/><circle cx="60" cy="60" r="42" fill="#fff8e1" stroke="#b8892c" stroke-width="2"/>${L.logo === false && !c.logo ? `<text x="60" y="70" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#3a2600">${esc((c.season || SEASON).slice(0, 1))}</text>` : `<image href="${esc(c.logo || (typeof L.logo === 'string' ? L.logo : IMG_BASE + 'seasons/ggpwdc-logo.webp'))}" x="16" y="14" width="88" height="88" preserveAspectRatio="xMidYMid meet"/>`}<rect x="18" y="90" width="84" height="17" rx="2" fill="#1a1406"/><text x="60" y="102.5" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="12" letter-spacing="1.5" fill="#f7e08a">CHAMPION</text></svg></div>`
       : ''
-  }${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${img}<div class="pc-photo">${sil}</div>
-<div class="pc-name"><div class="pc-n1" style="font-size:${Math.min(2.8, 14 / Math.max(1, c.name.length)).toFixed(2)}em">${esc(c.name)}</div><div class="pc-n2">${esc(c.nick)}</div><div class="pc-n3">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${ptsW(c.pts)}`}</div>${!c.sub && c.pwr ? `<div class="pc-pr" title="Power rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${c.pwr.r}</div>` : ''}${t ? `<div class="pc-medal"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${FOIL[t][1]}"/><stop offset=".45" stop-color="${FOIL[t][3]}"/><stop offset=".7" stop-color="${FOIL[t][2]}"/><stop offset="1" stop-color="${FOIL[t][1]}"/></linearGradient></defs><path d="${ROSETTE}" fill="url(#${gid})" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle cx="20" cy="20" r="11.5" fill="url(#${gid})" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle cx="20" cy="20" r="9.6" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".6"/><text x="18.5" y="20" text-anchor="middle" dominant-baseline="central" font-family="Kanit, sans-serif" font-weight="900" font-style="italic" font-size="35" fill="${DARK[t]}" stroke="url(#${gid})" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${c.rank}</text></svg></div>` : ''}</div>${t ? '<div class="pc-frame"></div>' : ''}</div>
+  }${LK.bdg.ro.s !== 'br' ? medal : ''}${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${img}<div class="pc-photo">${sil}</div>
+<div class="pc-name"><div class="pc-n1" style="font-size:${Math.min(2.8, 14 / Math.max(1, c.name.length)).toFixed(2)}em">${esc(c.name)}</div><div class="pc-n2">${esc(c.nick)}</div><div class="pc-n3">${c.sub ? esc(c.sub) : `${ordn(c.rank)} · ${ptsW(c.pts)}`}</div>${!c.sub && c.pwr ? `<div class="pc-pr" title="Power rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${c.pwr.r}</div>` : ''}${LK.bdg.ro.s === 'br' ? medal : ''}</div>${t ? '<div class="pc-frame"></div>' : ''}</div>
 ${gloss}${sparkles}${czStars(c, opt)}${t ? `<div class="pc-sheen" style="--sh:${c.img ? 0.2 : 0.45};animation-delay:${lag}s"></div><div class="pc-shine"></div>` : ''}</div>
 <div class="pc-face pc-back" style="${q > 1 ? 'clip-path:' + wearClip(c.name, q, 1) + ';' : ''}border-radius:${r}px;background:${t ? grad(FOIL[t], 50) : '#E4DDCB'}">${q > 0 ? wearHTML(c.name, q, 1) : ''}${gloss}${t ? '' : '<div class="pc-paper"></div>'}<div class="pc-in">${c.img ? `<img class="pc-bimg" src="${esc(c.img)}" alt="" decoding="async" loading="lazy">` : ''}<div class="pc-bk"><div class="pc-bh">${esc(c.name)} <span>${esc(c.season || SEASON)}</span>${c.backNote ? `<em class="pc-note">${esc(c.backNote)}</em>` : ''}</div>${stats}${extra}</div></div>${t ? '<div class="pc-shine"></div>' : ''}</div>
 </div></div></button>`;

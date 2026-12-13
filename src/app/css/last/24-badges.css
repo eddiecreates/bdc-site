@@ -1,0 +1,20 @@
+/* Badge positions (04-card-styles.js, BDG): the champion badge (.pc-ros) and place rosette (.pc-medal) sized by
+   --bz (font-size, so offsets scale with them) and moved to preset spots that keep clear of the name block (lower ~40%)
+   and the sticker row and CHAMPION tag (top left and top middle). */
+.pc-ros { font-size: calc(1em * var(--bz, 1)); }
+.pc-ros.bdg-mr { top: 20%; }
+.pc-ros.bdg-ml { right: auto; left: 0.1em; top: 20%; transform: rotate(-8deg); }
+.pc-medal { font-size: calc(1em * var(--bz, 1)); }
+.pc-medal.bdg-f { z-index: 31; bottom: auto; }
+.pc-medal.bdg-tr { right: 0.6em; top: 0.6em; }
+.pc-medal.bdg-mr { right: 0.6em; top: 42%; }
+.pc-medal.bdg-ml { right: auto; left: 0.6em; top: 42%; }
+
+/* Card style pop-up: the Badges controls */
+.czm-bdg { display: grid; gap: 8px; margin-top: 14px; }
+.czm-bdg h4 { margin: 0; font: 700 13px/1.2 Inter, sans-serif; color: #9aa0ab; }
+.czm-bdg .czm-chips button[disabled] { opacity: 0.35; cursor: not-allowed; }
+/* phones: the preview card stays in view while you scroll down to the Badges controls */
+@media (max-width: 760px) {
+  #czm .czm-card { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; width: auto; align-self: stretch; padding: 8px 0; background: rgb(18 22 28); box-shadow: 0 10px 14px -10px rgb(0 0 0 / 0.8); }
+}

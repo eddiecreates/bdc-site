@@ -50,6 +50,46 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  /* badge positions: champion badge (ch) and place rosette (ro), preset spots and sizes (BDG in 04-card-styles.js) */
+  var SPOT = { tr: 'Top right', ml: 'Left', mr: 'Right', br: 'By the name' },
+    SIZE = ['Small', 'Medium', 'Large'];
+  function bdgStr(o) {
+    var out = [];
+    if (o.ch.s !== 'tr' || o.ch.n !== 2) out.push('ch=' + o.ch.s + o.ch.n);
+    if (o.ro.s !== 'br' || o.ro.n !== 2) out.push('ro=' + o.ro.s + o.ro.n);
+    return out.join(',');
+  }
+  function bdgHTML() {
+    var card = document.getElementById('czm-card'),
+      has = { ch: !!card.querySelector('.pc-ros'), ro: !!card.querySelector('.pc-medal') },
+      B = BDC.bdg(),
+      o = B.parse(sel.bdg);
+    return ['ch', 'ro']
+      .filter(function (k) {
+        return has[k];
+      })
+      .map(function (k) {
+        var other = k === 'ch' ? 'ro' : 'ch';
+        return (
+          '<div class="czm-bdg"><h4>' +
+          (k === 'ch' ? 'Champion badge' : 'Place rosette') +
+          '</h4><div class="czm-chips">' +
+          B.BDG[k].spots
+            .map(function (sp) {
+              var clash = has[other] && o[other].s === sp;
+              return '<button data-bdk="' + k + '" data-bds="' + sp + '" class="' + (o[k].s === sp ? 'on' : '') + '"' + (clash ? ' disabled title="The other badge is there"' : '') + '>' + SPOT[sp] + '</button>';
+            })
+            .join('') +
+          '</div><div class="czm-chips">' +
+          SIZE.map(function (lb, i) {
+            var no = k === 'ro' && o.ro.s === 'br' && i === 2;
+            return '<button data-bdk="' + k + '" data-bdz="' + (i + 1) + '" class="' + (o[k].n === i + 1 ? 'on' : '') + '"' + (no ? ' disabled title="Too big beside the name"' : '') + '>' + lb + '</button>';
+          }).join('') +
+          '</div></div>'
+        );
+      })
+      .join('');
+  }
   function draw() {
     var un = BDC.czUnlocked(who);
     document.getElementById('czm-card').innerHTML = BDC.card(who, 190, { cz: sel, nowear: 1 });
@@ -88,7 +128,7 @@
           .join('') +
         '</div></div>'
       );
-    }).join('');
+    }).join('') + bdgHTML();
     go.disabled = JSON.stringify(sel) === was;
   }
   function close() {
@@ -99,7 +139,7 @@
     if (!window.BDC || !BDC.st()[p]) return;
     who = p;
     var lk = BDC.czLook(p);
-    sel = { bg: lk.bg };
+    sel = { bg: lk.bg, bdg: bdgStr(lk.bdg) };
     was = JSON.stringify(sel);
     document.getElementById('czm-t').textContent = p;
     msg.textContent = '';
@@ -126,6 +166,18 @@
   );
   m.addEventListener('click', function (e) {
     if (e.target === m) return close();
+    var bd = e.target.closest('[data-bdk]');
+    if (bd) {
+      if (bd.disabled) return;
+      var o = BDC.bdg().parse(sel.bdg),
+        k = bd.getAttribute('data-bdk');
+      if (bd.hasAttribute('data-bds')) o[k].s = bd.getAttribute('data-bds');
+      if (bd.hasAttribute('data-bdz')) o[k].n = +bd.getAttribute('data-bdz');
+      if (k === 'ro' && o.ro.s === 'br' && o.ro.n === 3) o.ro.n = 2;
+      sel.bdg = bdgStr(o);
+      how.innerHTML = 'Move or resize your badges. They never cover your name or stats.';
+      return draw();
+    }
     var c = e.target.closest('[data-czs]');
     if (!c) return;
     var id = c.getAttribute('data-czi'),
@@ -170,7 +222,7 @@
       try {
         var cz = (BDC.L.cz = BDC.L.cz || {});
         cz.looks = cz.looks || {};
-        cz.looks[who] = { bg: sel.bg || '' };
+        cz.looks[who] = { bg: sel.bg || '', bdg: sel.bdg || '' };
         (globalThis.__CZ_SAVED = globalThis.__CZ_SAVED || {})[who] = 1;
       } catch (_) {}
       go.textContent = 'Saved';
@@ -190,12 +242,15 @@
       }, 900);
     };
     if (globalThis.__CZ_DEMO) return done();
-    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, look: { bg: sel.bg || '' } }) })
+    var bdgChanged = JSON.parse(was).bdg !== sel.bdg;
+    fetch(URL_, { method: 'POST', body: JSON.stringify({ player: who, look: { bg: sel.bg || '', badges: sel.bdg || '' } }) })
       .then(function (r) {
         return r.json();
       })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && j.error) || 'failed');
+        // an older sheet script saves the style but not badge positions (it doesn't answer with them)
+        if (bdgChanged && j.badges === undefined) throw new Error('badge positions can’t be saved yet, ask Eddie');
         done();
       })
       .catch(function (e) {
