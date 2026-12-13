@@ -50,7 +50,7 @@ function mePrevSummary(me) {
 ${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
 }
 function meBanner() {
-  return `<section class="me-ban" role="note"><span>${ME_ICON}</span><p>Playing this season? Sign in to see your summary.</p><button type="button" class="btn me-go" data-me-signin>Sign in</button><button type="button" class="me-bx" data-me-banx aria-label="Hide this">✕</button></section>`;
+  return `<section class="me-ban" role="note"><span>${ME_ICON}</span><p>Playing this season? Sign in to see what's at stake for you: where you stand and who you can catch on Friday.</p><button type="button" class="btn me-go" data-me-signin>Sign in</button><button type="button" class="me-bx" data-me-banx aria-label="Hide this">✕</button></section>`;
 }
 function meHome() {
   const app = document.getElementById('app');

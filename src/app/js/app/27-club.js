@@ -4,7 +4,7 @@
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('power', 'Power')}${b('rules', 'Rules')}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">2027</button></div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophies')}${b('hof', 'Hall of fame')}${b('power', 'Power rankings')}${b('rules', 'Rules')}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">Worlds 2027</button></div></div>`;
 }
 function rvSeg(key) {
   return key === 'nights' ? '' : clubSeg(S.av === 'trophy' || S.av === 'power' ? S.av : 'hof');
@@ -95,7 +95,7 @@ function trophyRoom() {
     return { a, k, who };
   }).sort((x, y) => (x.who.length || 999) - (y.who.length || 999) || x.k - y.k);
   const me = typeof meName === 'function' ? meName() : null;
-  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p>${meName() ? '' : '<button type="button" class="tr-sin" data-tr-signin>Sign in to see your progress →</button>'}<div class="tr-l">${rows
+  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p>${meName() ? '' : '<button type="button" class="tr-sin" data-tr-signin>Sign in to track your next trophy →</button>'}<div class="tr-l">${rows
     .map(({ a, who }) => {
       const myM = me && M[me] ? M[me].find(x => x.id === a[0]) : null,
         stOk = L.full || !TR_STATS.includes(a[0]);

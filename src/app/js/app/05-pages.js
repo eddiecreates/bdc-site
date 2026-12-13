@@ -327,7 +327,7 @@ ${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''
 </div>
 <div class="hero-c hero-big d-only">${weekTrophyHTML(winner, last.n)}${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))), { delay: 150, pop: true })}</div>
 </section>
-${sinceHTML()}${leadTable()}${seasonPanels()}
+${sinceHTML()}${stillToPlay()}${leadTable()}${seasonPanels()}
 
 </div>`;
 }
@@ -490,7 +490,7 @@ function deck() {
   if (over) sleeves.splice(0, Math.min(3, order.length));
   const pad = (3 - (sleeves.length % 3)) % 3;
 
-  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
+  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>${N ? `<div class="prt-wrap"><button type="button" class="prt-go" data-print="">${PRT_ICON}Print the Deck</button></div>` : ''}${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
 <div class="binder" style="--cw:${cw}px"><div class="bd-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="bd-grid">${sleeves.join('')}</div></div></div>`;
 }
 function nights() {

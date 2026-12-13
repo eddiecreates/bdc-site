@@ -87,7 +87,11 @@ document.addEventListener(
 const CD_T0 = Date.now();
 function cdTarget() {
   const st = startDate(L.start);
-  return st ? new Date(st.getFullYear(), st.getMonth(), st.getDate(), 13, 0, 0) : null;
+  if (!st) return null;
+  // 1pm UK time, whatever time zone the phone is in
+  const t = Date.UTC(st.getFullYear(), st.getMonth(), st.getDate(), 13),
+    uk = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hourCycle: 'h23' }).format(new Date(t));
+  return new Date(t - (uk - 13) * 36e5);
 }
 function cdHTML() {
   return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : '';

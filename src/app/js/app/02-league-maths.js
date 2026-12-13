@@ -253,6 +253,7 @@ const cardOf = p => {
    beating someone rated above you earns more. Everyone starts at 1000; one week moves a rating by 48 at most. */
 const PWR_AKA = { Will: 'Willy', Ange: 'Anj' }; /* same person under another name: keep one rating */
 const PWR_WEEKS = []; /* ratings after each week of this season, for the race chart */
+const PWR_ALL = []; /* every week of every season, oldest first: { r: ratings after it, ps: who played, s: season, w: week } (Power page) */
 const PWR = (() => {
   const R = {},
     before = {},
@@ -270,6 +271,7 @@ const PWR = (() => {
     snaps.push(Object.assign({}, R));
     const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: r.f }));
     if (rs.length < 2) return;
+    const wk = { ps: rs.map(r => r.p), s: SN.get(n) || L.seasonNo || 1, w: n.n };
     const k = 48 / (rs.length - 1),
       d = {};
     rs.forEach(r => {
@@ -294,6 +296,7 @@ const PWR = (() => {
       if (!pk[r.p] || v > pk[r.p].v) pk[r.p] = { v, s: SN.get(n) || L.seasonNo || 1, w: n.n };
     });
     snaps[snaps.length - 1] = Object.assign({}, R);
+    PWR_ALL.push(Object.assign(wk, { r: snaps[snaps.length - 1] }));
   });
   const NW = (L.nights || []).length;
   PWR_WEEKS.push(...snaps.slice(-NW));

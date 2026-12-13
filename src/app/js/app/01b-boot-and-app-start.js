@@ -1,7 +1,6 @@
 /* ---------- start-up: cache-first boot, then app(L) draws the site (app() closes at the end of 30-ticker-and-boot.js) ---------- */
 async function boot() {
-  const T0 = Date.now(),
-    CK = 'darts_cache',
+  const CK = 'darts_cache',
     KK = 'bdc_keys';
   const getLS = k => {
     try {
@@ -71,7 +70,7 @@ async function boot() {
         same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
       save(d);
       setLS(KK, keys);
-      if (!same) bdcFresh(T0, d);
+      if (!same) bdcFresh(d);
     } catch (e) {
       bdcStale(getLS(CK + '_t'));
     }
@@ -133,14 +132,14 @@ function bdcStale(t) {
    started reading: tapped, typed or scrolled down). Once per new data set, so it can never loop. Otherwise offer it. */
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => (window.__bdcTouched = 1), { once: true, capture: true }));
 addEventListener('scroll', () => scrollY > 300 && (window.__bdcTouched = 1), { passive: true });
-function bdcFresh(T0, d) {
+function bdcFresh(d) {
   const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]');
   const sig = ((d && d.nights) || []).length + ':' + JSON.stringify(d || '').length;
   let tried = '';
   try {
     tried = sessionStorage.getItem('bdc_fresh') || '';
   } catch (e) {}
-  if (!busy && tried !== sig && (Date.now() - T0 < 8000 || !window.__bdcTouched)) {
+  if (!busy && tried !== sig && !window.__bdcTouched) {
     try {
       sessionStorage.setItem('bdc_fresh', sig);
     } catch (e) {}

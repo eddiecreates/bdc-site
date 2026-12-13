@@ -56,7 +56,9 @@ function fridayPack() {
     }
     if (st.classList.contains('done') && !e.target.closest('.fp-cbox, .fp-cap')) close();
   });
+  // reduced motion: no flash, no confetti; the card just turns round (owner, 13 Dec 2026)
   const burst = (n, col, spread) => {
+    if (RM) return;
     for (let i = 0; i < n; i++) {
       const s = document.createElement('i');
       s.className = 'fp-spk';
@@ -88,7 +90,7 @@ function fridayPack() {
     cback.style.display = 'none';
     cbox.classList.add('on');
     $('.fp-rays').classList.add('on');
-    anim($('.fp-flash'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(10)' }], { duration: 900 });
+    if (!RM) anim($('.fp-flash'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(10)' }], { duration: 900 });
     burst(40, '#f6dc8a', 260);
     burst(22, '#ffffff', 200);
     burst(14, 'var(--acc)', 230);

@@ -203,4 +203,7 @@
   .fp-rays.on {
     animation: none;
   }
+  .fp-rays.on {
+    opacity: 0.5;
+  }
 }

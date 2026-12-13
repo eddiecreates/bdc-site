@@ -34,7 +34,7 @@ function rulesSettled() {
     ],
     [
       'Power table',
-      'To be ranked you need to have played 5 of the last 10 weeks. Card backs rank everyone who has ever played (all-time), so the two numbers can differ.'
+      'To be ranked you need to have played 5 of the last 10 weeks (counting back into last season if needed), so the ranking stays up between seasons. Card backs rank everyone who has ever played (all-time), so the two numbers can differ.'
     ],
     [
       'GGPWDC (Season 1)',
