@@ -4,10 +4,10 @@
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('rules', 'Rules')}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">2027</button></div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophy room')}${b('hof', 'Hall of fame')}${b('power', 'Power')}${b('rules', 'Rules')}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">2027</button></div></div>`;
 }
 function rvSeg(key) {
-  return key === 'nights' ? '' : clubSeg(S.av === 'trophy' ? 'trophy' : 'hof');
+  return key === 'nights' ? '' : clubSeg(S.av === 'trophy' || S.av === 'power' ? S.av : 'hof');
 }
 document.addEventListener(
   'click',
@@ -95,7 +95,7 @@ function trophyRoom() {
     return { a, k, who };
   }).sort((x, y) => (x.who.length || 999) - (y.who.length || 999) || x.k - y.k);
   const me = typeof meName === 'function' ? meName() : null;
-  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p><div class="tr-l">${rows
+  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p>${meName() ? '' : '<button type="button" class="tr-sin" data-tr-signin>Sign in to see your progress →</button>'}<div class="tr-l">${rows
     .map(({ a, who }) => {
       const myM = me && M[me] ? M[me].find(x => x.id === a[0]) : null,
         stOk = L.full || !TR_STATS.includes(a[0]);
@@ -247,3 +247,8 @@ function whenHref(w) {
   const m = /S(\d+) · Week (\d+)/.exec(w || '');
   return m ? wkHash(+m[2], +m[1]) : '';
 }
+
+/* signed out, the Trophy room offers sign-in so you can see your own ticks and progress bars */
+document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('[data-tr-signin]')) meSignIn();
+});

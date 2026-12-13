@@ -25,7 +25,7 @@ function handHTML() {
     order
       .map(([s, i], j) => {
         const pod = i < 3,
-          w = ph ? 150 : pod ? 140 : 132;
+          w = i === 0 ? (ph ? 168 : 157) : ph ? 150 : pod ? 140 : 132; // 1st ~12% bigger than 2nd and 3rd (owner, 13 Dec)
         return `<div class="hd-c${pod ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${Math.abs(j - mid)}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="${set}"${set === 3 ? '' : ' aria-hidden="true"'}>${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), w, { compact: true })}</div>`;
       })
       .join('');
@@ -34,7 +34,7 @@ function handHTML() {
     ? standings
         .map(
           (s, i) =>
-            `<div class="hd-c${i < 3 ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${i}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="3">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), 150, { compact: true })}</div>`
+            `<div class="hd-c${i < 3 ? ' hd-pod' : ''}${s.name === me ? ' hd-me' : ''}" style="--i:${i};--n:${n};--d:${i}" data-rank="${i + 1}" data-hd="${esc(s.name)}" data-set="3">${s.name === me ? '<span class="hd-you">You</span>' : ''}${cardHTML(cardOf(s.name), i === 0 ? 168 : 150, { compact: true })}</div>`
         )
         .join('')
     : one(3);
@@ -64,7 +64,7 @@ function handHTML() {
         f = d < 0 ? d / Math.max(l, 1) : d / Math.max(r, 1),
         x = d < 0 ? d * sl : d * sr;
       c.style.setProperty('--x', x.toFixed(1) + 'px');
-      c.style.setProperty('--y', (f * f * 30 - (+c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px');
+      c.style.setProperty('--y', (f * f * 30 - (c.dataset.rank === '1' ? 16 : +c.dataset.rank <= 3 ? 6 : 0)).toFixed(1) + 'px'); // 1st stands proud
       c.style.setProperty('--r', (f * 9).toFixed(2) + 'deg');
       c.style.zIndex = 50 - Math.abs(d) * 2 + (d < 0 ? 0 : -1);
     });

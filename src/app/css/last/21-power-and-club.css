@@ -1,0 +1,41 @@
+/* owner's list, 13 Dec (afternoon): power gets a home in Club and a pop-up from the career page; Trophy room intro */
+
+/* power change on a week's results: green up, red down, "power" spelt out where there's room */
+.pdl.up { color: #3ddc84 !important; background: rgba(61, 220, 132, 0.12) !important; }
+.pdl.dn { color: #ff6b6b !important; background: rgba(255, 107, 107, 0.12) !important; }
+.pdl em { font-style: normal; font-weight: 600; opacity: 0.8; margin-left: 3px; }
+@media (max-width: 760px) { .pdl em { display: none; } }
+
+/* career page: the rank is a button that opens the ranking */
+.pw-rk { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 4px; border-bottom: 1px dashed currentColor; }
+.pw-rk b { font-weight: 700; color: var(--acc); }
+.pw-rk:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 3px; }
+
+/* the power ranking pop-up */
+.pwpop { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; padding: 18px; background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(6px); animation: pwpin 0.2s ease both; }
+.pwpop-c { position: relative; width: min(720px, 100%); max-height: min(86vh, 900px); overflow: auto; padding: 22px 20px 18px; border-radius: 18px; background: var(--card, #171a20); border: 1px solid var(--line, #2a2f38); }
+.pwpop-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-size: 24px; color: var(--ink); background: #ffffff10; }
+.pwpop-x:focus-visible { outline: 2px solid var(--acc); }
+.pwpop .pwt-q { display: none; }
+.pwpop .pwr-me { outline: 2px solid var(--acc); outline-offset: -2px; border-radius: 10px; }
+.pwpop-all { display: block; margin-top: 14px; text-align: right; font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acc); text-decoration: none; }
+@keyframes pwpin { from { opacity: 0; } }
+
+/* Club's Power page */
+.pwp-page { display: flex; flex-direction: column; gap: 32px; }
+.pwp-page .pg-t { text-align: center; }
+.pwp-page .pwt-h { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+#app .pwp-page .pw-why, .pwpop .pw-why { max-width: 620px; margin: 6px auto 14px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* Club tabs: six don't fit a phone, so they swipe sideways instead of squashing */
+@media (max-width: 560px) {
+  .rv-w { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .rv-w::-webkit-scrollbar { display: none; }
+  .rv-seg { width: auto !important; flex: none; }
+  .rv-seg button { flex: none !important; padding: 10px 12px !important; }
+}
+
+/* Trophy room: centred intro, and a sign-in nudge when signed out */
+.tr-sub { text-align: center; }
+.tr-sin { all: unset; cursor: pointer; display: block; margin: -4px auto 18px; padding: 8px 14px; border-radius: 999px; font: 600 14px/1.2 Inter, sans-serif; color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.tr-sin:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
