@@ -2222,19 +2222,6 @@ body.shake {
   transition: filter 0.3s;
 }
 
-.stk.k-bounty .face,
-.k-bounty .face {
-  background: linear-gradient(135deg, #f6e6bd, #d9b673);
-  color: #5b2a12;
-  font-family: Kanit, sans-serif;
-  font-style: italic;
-  letter-spacing: 0.06em;
-  box-shadow: inset 0 0 0 1.5px rgba(91, 42, 18, 0.55);
-}
-.wr-t.k-bounty {
-  background: #2e2414;
-  color: #f0cf8a;
-}
 .pp-nm {
   display: grid;
   grid-template-columns: 1fr 1fr;

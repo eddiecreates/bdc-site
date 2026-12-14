@@ -87,27 +87,6 @@ const streakOf = p => {
 const byAvg = last.r.filter(r => r.avg != null).sort((a, b) => a.avg - b.avg),
   spoon = byAvg[0] || {};
 const placeLabel = f => (f === 1 ? 'Won' : f === 2 ? '2nd' : f === 3 ? '3rd' : f + 'th');
-const BOUNTY = (() => {
-  const out = [],
-    cum = {};
-  L.nights.forEach((n, k) => {
-    const set = new Set();
-    if (k > 0) {
-      const mx = Math.max(...Object.values(cum)),
-        leaders = Object.keys(cum).filter(q => cum[q] === mx),
-        here = n.r.filter(r => leaders.includes(r.p));
-      if (here.length) {
-        const lf = Math.min(...here.map(r => r.f));
-        n.r.forEach(r => {
-          if (!leaders.includes(r.p) && r.f < lf) set.add(r.p);
-        });
-      }
-    }
-    out.push(set);
-    n.r.forEach(r => (cum[r.p] = (cum[r.p] || 0) + r.tot));
-  });
-  return out;
-})();
 const stickersFor = p => {
   const lr = last.r.find(x => x.p === p),
     s = streakOf(p),
@@ -124,7 +103,6 @@ const stickersFor = p => {
   if (lr && (last.hiAvg ? last.hiAvg.p === p : L.full && byAvg.length && byAvg[byAvg.length - 1].p === p))
     out.push({ kind: 'holo', label: 'BEST AVG' });
   if ((last.games || []).some(g => g.t === 'Tiebreak' && g.w === p)) out.push({ kind: 'clutch', label: 'CLUTCH' });
-  if (N && BOUNTY[N - 1] && BOUNTY[N - 1].has(p)) out.push({ kind: 'bounty', label: 'BOUNTY' });
   return out;
 };
 const hsh = t => {
@@ -161,7 +139,6 @@ const collectionOf = p => {
     { kind: 'spoon', label: 'SPOON', n: sp },
     { kind: 'clutch', label: 'CLUTCH', n: HAS_GAMES ? tbWins(p) : 0 }
   ]
-    .concat([{ kind: 'bounty', label: 'BOUNTY', n: BOUNTY.filter(b => b.has(p)).length }])
     .concat(
       ((L.titles || {})[p] || []).map(t => {
         const sn = (((L.cz || {}).seasons || []).find(x => x.name === t) || {}).no;

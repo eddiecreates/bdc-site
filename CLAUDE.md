@@ -43,6 +43,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `minify.mjs` (esbuild, ins
 - **Router** `28-router.js`: `render()`; between seasons only Home, Club, player pages and old weeks are open. **Trophies** `29-trophies.js` (`ACH`, `lifetimeMedals`). `30-ticker-and-boot.js`: the bottom ticker and start-up.
 - **Speed** (boot code in `00-setup.js`/`30`): skeleton screen, cache-first boot (last results drawn instantly, refreshed in the background), the sheet gets 15 s before the last saved results show with "Last updated …" and Try again; fonts load without blocking the first paint.
 - **Removed (owner, 6 Dec 2026): Baddy Power betting and TV mode.** Both are in git history; don't rebuild them unasked.
+- **Removed (owner, 14 Dec 2026): the Bounty sticker** (finished above the table leader): too common with everyone so close. Gone from cards, card backs and the Rules sticker list; in git history.
 
 ## Review batch (7 Dec 2026) — where things are
 - Home: "Read the full week" is the main button, Share beside it; `nextFriday()` (26) prints the Next Friday line (date, 1pm, what's at stake). The ticker shows only on Home, with a pause button (`bdc_tkr_paused`).
