@@ -9,5 +9,5 @@
   /* !important: the flat look (00-mixed-look) strips background images */
   background: url(assets/grain.png) 0 0 / 100px 100px repeat !important;
   background-position: 0 var(--gy, 0) !important;
-  opacity: 0.055;
+  opacity: 0.072;
 }
