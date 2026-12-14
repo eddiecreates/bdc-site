@@ -860,7 +860,8 @@ function flipCard(el) {
 }
 function openCard(p) {
   const m = document.getElementById('modal');
-  m.innerHTML = `<div class="modal" id="mb"><div class="mwrap"><div class="mcard">${cardHTML(cardOf(p), Math.min(300, innerWidth - 60))}${fullBtn(p)}<button class="btn" id="mclose" style="background:#14161C">Close</button></div></div></div>`;
+  m.innerHTML = `<div class="modal" id="mb"><div class="mwrap"><div class="mcard">${cardHTML(cardOf(p), Math.min(300, innerWidth - 60))}${fullBtn(p)}<button hidden id="blitzBest"></button><button class="btn" id="mclose" style="background:#14161C">Close</button></div></div></div>`;
+  window.blitzClub?.card(document.getElementById('blitzBest'), p);
   document.getElementById('mb').onclick = ev => {
     if (ev.target.id === 'mb' || ev.target.id === 'mclose') closeCard();
   };

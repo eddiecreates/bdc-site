@@ -1,0 +1,64 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Bad Darts Blitz • Three minute rush</title>
+<style>
+@font-face{font-family:B;src:url(font.ttf)}
+*{box-sizing:border-box;user-select:none}body{margin:0;background:#120e19;color:white;font:clamp(16px,2.45vh,32px) B,Arial;overflow:hidden}main{position:relative;height:100dvh;overflow:hidden;background:linear-gradient(#080612a3,transparent 32%,#08061210 70%,#05030dd9),url(lounge.webp) center/cover}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:.55em}
+header{position:absolute;top:3%;left:2.4%;right:2.4%;pointer-events:none}nav,button{pointer-events:auto}
+strong{font:italic 1000 min(2.65vw,4.6vh) Arial;letter-spacing:-.045em;transform:skew(-5deg);text-shadow:1px 3px #110813}
+strong b{display:inline-block;transform:rotate(-5deg);background:#ec1434;padding:.13em .21em;clip-path:polygon(0 0,100% 0,100% 77%,85% 100%,0 100%);text-shadow:none}
+button,select{font:inherit;color:white;border:1px solid #ffffff52;background:#0b0c16ee;border-radius:.42em;cursor:pointer;padding:.39em .82em;display:flex;gap:.45em;align-items:center;justify-content:center;text-transform:uppercase}
+button:hover,button:focus-visible{border-color:#62ffdf;color:#64ffde}svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#area{position:absolute;top:47%;left:50%;width:min(82dvh,56vw);aspect-ratio:1;transform:translate(-50%,-50%);touch-action:none;cursor:none}
+canvas{position:absolute;width:100%;height:100%;pointer-events:none}#board{filter:drop-shadow(0 15px 14px #000b)}
+#rack{position:absolute;pointer-events:none;width:min(17vw,28vh);bottom:9%;right:3%;display:flex;justify-content:center;filter:drop-shadow(4px 7px 3px #0009)}
+aside{position:absolute;top:25%;left:3%;width:min(18vw,32vh);background:#0d0c16f5;border-radius:.8em;border:1px solid #ffffff35;border-top:4px solid #57f5d6;padding:1em;box-shadow:0 .6em 2em #0007;font-size:min(1.65vw,2.7vh);pointer-events:none}
+small{font-size:.78em;color:#c5c6d1;letter-spacing:.09em;text-transform:uppercase}
+#score{font:italic 1000 3.3em/1.12 Arial;letter-spacing:-.07em;margin:.06em 0 .17em}
+hr{border:0;border-top:1px solid #ffffff32;margin:.8em 0}
+#slots{display:flex;gap:.3em;margin:.45em 0 .7em}#slots i{background:#252431;flex:1;text-align:center;font-size:1.26em;border-radius:.2em;padding:.23em 0}#slots .hit{color:#64ffde}
+#feedback{position:absolute;right:3%;top:24%;width:18%;text-align:center;font-style:italic;pointer-events:none;text-shadow:2px 3px 4px black}
+#result{font-size:min(7vw,11vh);line-height:1}#rating{color:#66ffde;font-size:1.22em}
+footer{position:absolute;bottom:2%;width:100%;justify-content:center;pointer-events:none}
+#tip{background:#0a0912ed;padding:.55em 1em;border-radius:2em;box-shadow:0 0 0 1px #fff3;text-align:center}em{color:#64ffde}
+#mode{position:absolute;left:50%;transform:translateX(-50%);top:1%;font:italic 1em B;background:#0e101a;border:2px solid #64ffde;border-radius:2em;padding:.19em 1.2em;letter-spacing:.06em;pointer-events:none}
+dialog{color:white;background:#13121efc;border:1px solid #504659;border-radius:16px;width:min(420px,95vw);padding:1.2em;font:20px B;max-height:96dvh}dialog::backdrop{background:#060414af;backdrop-filter:blur(5px)}
+input{width:100%;accent-color:#53eacb;cursor:pointer}label{display:block;margin:.72em 0}output{float:right;color:#64ffde}h2{margin:0;font-style:italic}p{font:16px/1.4 Arial;color:#ddd}#done{background:#dc1035;border:none;flex:1}
+@media(max-aspect-ratio:1.25){#area{width:min(67vw,74dvh);left:53%}aside{font-size:1.55vw;left:1%}#rack{width:14vw;bottom:12%;right:1%}#feedback{right:0;width:14%;font-size:1.5vw}}
+@media(max-aspect-ratio:1){#area{top:49%;width:min(98vw,61dvh);left:50%}strong{font-size:4.3vw}header{top:2%}nav{font-size:14px;gap:4px}button{padding:.5em}aside{display:flex;align-items:center;justify-content:space-around;width:95%;left:2.5%;top:9%;padding:.25em;font-size:clamp(12px,3.4vw,19px)}#score{font-size:2em}aside hr,aside .sub,#mode{display:none}#slots{margin:0;width:34%}#rack{bottom:7%;width:25vw;max-width:19vh}#feedback{top:auto;bottom:9%;left:4%;width:50%;font-size:16px}#tip{font-size:14px}#result{font-size:34px}}
+#rack svg{width:33%;height:auto;stroke:none;overflow:visible;transition:opacity .14s,transform .14s}
+#rack svg.spent{opacity:0;transform:translateY(-28px)}
+@media(max-width:600px){#tip{font-size:12px}}
+@media(max-aspect-ratio:1){#mode{display:block;top:21.5%;font-size:12px}}
+</style><link rel=stylesheet href=perks.css><link rel=stylesheet href=rush.css>
+<main><div id=area><canvas id=board width=1600 height=1600></canvas><canvas id=fx></canvas></div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<linearGradient id="silver"><stop stop-color="#555565"/><stop offset=".34" stop-color="white"/><stop offset=".65" stop-color="#c2c3d5"/><stop offset="1" stop-color="#363647"/></linearGradient>
+<g id="dart" transform="rotate(12 30 100)" stroke="#0e0913" stroke-width="2" stroke-linejoin="round">
+<path fill="#dddfe9" d="M27 139L30 195 33 139Z"/>
+<path fill="#151321" d="M26 33H34V98H26Z"/>
+<path fill="url(#silver)" d="M26 81H34L37 95V140L33 154H27L23 140V95Z"/>
+<path stroke="#201723" stroke-width="3" d="M23 97h14m-14 6h14m-14 6h14m-14 6h14m-14 6h14m-14 6h14m-14 6h14m-14 6h14"/>
+<path fill="var(--paint,#ff1838)" d="M30 68L6 43 10 14 30 4 50 14 54 43Z"/>
+<path fill="#af092b" d="M30 68V4L50 14 54 43Z"/>
+<path stroke="#ff9779" d="M10 40L13 17 26 10"/><path stroke="#260918" d="M7 42L30 34 54 42"/>
+<path fill="#ffeddf" stroke="none" d="M15 27L24 20 20 29 25 28 14 38 18 29Z"/>
+</g></defs></svg>
+<div id=rack aria-label="Remaining darts"><svg viewBox="0 0 60 200"><use href="#dart"/></svg><svg viewBox="0 0 60 200"><use href="#dart"/></svg><svg viewBox="0 0 60 200"><use href="#dart"/></svg></div>
+<header><strong><b>BAD</b> DARTS BLITZ</strong><nav>
+<button id=sound aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id=waves d="M17 8Q21 12 17 16M20 5Q26 12 20 19"/></svg></button>
+<button id=tune><svg viewBox="0 0 24 24"><path d="M2 6H7M12 6H22M2 17H13M18 17H22"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg> Tune</button>
+<button id=pause title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" style="stroke-width:4"/></svg>Pause</button><button id=reset title="Restart and clear upgrades" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5 17M4 4V10H10"/></svg></button></nav></header>
+<div id=ready></div><div id=mode>03:00</div>
+<aside><small>Total score</small><div id=score>0</div><div class="line sub"><small>Best visit</small><span id=best>0</span></div><div class="line sub"><small>Local best</small><span id=pb>0</span></div><hr>
+<div class=line><small>Visit <span id=visit>1</span></small><em id=sum>0</em></div><div id=slots></div><hr>
+<div class="line sub"><small>Darts</small><span id=count>0</span></div><div class="line sub"><small>3-dart avg</small><span id=avg>—</span></div><div class="line sub"><small>T20 hits</small><span id=rate>—</span></div></aside>
+<div id=feedback aria-live=polite><div id=result></div><div id=rating></div><div id=details></div></div>
+<div id=perks></div><button title="See upgrades" id=meter><i class=pack><span style="font-family:Arial">★</span></i><span id=packTitle>Next pack</span><b><span id=fill></span></b><span id=points></span></button><footer><div id=tip></div></footer></main>
+<dialog id=panel><div class=line><h2>THROW SETTINGS</h2><button id=closeBtn aria-label=Close>×</button></div>
+<p>Press anywhere on the board and drag from the bull. Aim drag controls how far the ring lags behind your movement. Release as the ring turns mint. Early throws land low, late throws land high. Esc frees the mouse. T opens settings while locked. In Direct Aim, hold over your target instead.</p>
+<div id=settings></div><p>These are base settings. Cards apply on top. Restart to compare a fresh set.</p>
+<div class=line><button id=defaults>Defaults</button><button id=done>Back to board</button></div></dialog>
+<dialog id=cards aria-labelledby=title><div id=intro></div><h2 id=title></h2><div id=choices></div><div id=active></div><div id=actions><button id=practice>Untimed practice</button><button id=roll></button><button id=back>Back to board</button></div><p id=notes></p><div id=clubMenu><span id=who></span><button id=login>Sign in</button><button class=showBoard>Leaderboard</button><button class=exitGame>Exit</button></div></dialog><dialog id=summary><small id=outcome></small><div id=final></div><div id=stats></div><div id=build></div><div id=saving role=status></div><button id=retry>Retry save</button><button class=showBoard>Leaderboard</button><button class=exitGame>Back to club</button><button id=again>Play again</button></dialog>
+<dialog id=breakBox><h2>PAUSED</h2><p>Hold and drag from the bull. Release on mint. Press P to pause or resume, Esc to release the mouse and U to see your upgrades.</p><button id=resume>Resume</button><button id=newRun>Restart run</button><button class=exitGame>Exit to club</button></dialog><dialog id=rankings><div class=line><h2>LEADERBOARD</h2><button id=rankBack>Back</button></div>
+<div id=periods><button data-period=day>Today</button><button data-period=week>Week</button><button data-period=season>Season</button><button data-period=all>All time</button></div><small id=rangeInfo></small><div id=ranks></div><div class=line><div id=sync role=status></div><button id=refresh>Refresh</button></div></dialog>
+<script src=game.js></script></html>

@@ -1,0 +1,45 @@
+.art{background-image:var(--sheet,url(upgrades.webp))}
+#mode{font:italic 1.4em B;padding:.08em 1em;font-variant-numeric:tabular-nums}
+#mode.urgent{border-color:#ff2546;color:#ff596c;box-shadow:0 0 16px #ff233868}
+#mode.iced{color:#91ebff;border-color:#78deff;box-shadow:0 0 22px #47dcff}
+#perks{bottom:3%;gap:.2em}
+#perks button{width:22%;max-width:6.5vh}
+#ready{position:absolute;right:2%;width:20%;bottom:39%;text-align:center;font:italic 1.28em B;pointer-events:none;text-shadow:0 2px 5px #000,0 1px 12px black}
+#ready small{font-size:.56em;color:#fff}
+#details{font-size:.9em;color:#ffdb87}
+aside{font-size:min(1.56vw,2.45vh);top:16%}
+#score{font-size:2.8em}
+#active{font-size:.81em}
+#cards{overflow:auto;scrollbar-width:thin}
+#cards.starter::backdrop{background:#080712b8;backdrop-filter:blur(4px)}
+#summary,#breakBox{text-align:center;background:linear-gradient(155deg,#241933,#0b0b16 60%);border-top:4px solid #57f5d6;width:min(470px,94vw)}
+#summary button,#breakBox button{width:100%;margin-top:.55em}
+#summary small{color:#ffdd86}
+#final{font:italic 1000 3.3em Arial;letter-spacing:-.05em}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+#stats div{background:#ffffff0b;padding:.4em;border-radius:.4em}
+#build{display:flex;gap:.2em;justify-content:center;flex-wrap:wrap;margin:.8em 0}
+#build div{width:12%;border:2px solid var(--col);border-radius:5px;text-align:right}
+#build span{background:#000c}
+#again,#resume{background:#d71135}
+#tune{display:none}
+@media(max-aspect-ratio:1){#mode{top:16.4%;left:13%;padding:.1em .5em;font-size:17px}#meter{left:61%;top:16.4%}#ready{bottom:8%;right:32%;width:26%;font-size:14px}#feedback{width:33%;font-size:13px}aside{top:9%;font-size:14px}#tip{font-size:12px}#cards h2{font-size:1.75em}#cards .card .desc{font-size:.88em}}
+@media(max-width:400px){nav{font-size:12px}#pause{padding:.35em}}
+@media(min-aspect-ratio:1.25){#ready{max-height:12vh;font-size:min(1.95vw,3vh);bottom:40%}} #mode.iced{font-family:Arial;font-weight:bold;font-size:1.15em} #cards .desc{font-size:.8em}
+[hidden]{display:none!important}
+#clubMenu{display:flex;gap:.55em;justify-content:center;align-items:center;margin-top:.7em;flex-wrap:wrap;font-size:.83em}
+#who,#saving{color:#79ffdd}
+#rankings{width:min(94vw,555px);padding:1.2em;border-top:4px solid #60f8db}
+#periods{display:flex;gap:.36em;margin:.8em 0}
+#periods button{flex:1;padding:.5em .2em;font-size:.86em}
+#periods [aria-pressed=true]{color:#10101c;background:#65f8d7}
+#ranks{max-height:55dvh;overflow:auto;margin:.65em 0}
+#ranks button{display:grid;grid-template-columns:1.3em 2.2em auto 3.4em;width:100%;text-align:left;margin:.3em 0;padding:.35em .6em}
+#ranks button.mine{border-color:#62f5dc;background:#123233}
+#ranks small{display:block;font-size:.62em}
+#ranks b{text-align:right;color:#ffdc83;font-size:1.32em}
+#ranks span{height:2em;width:2em;background:#28253a;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+#ranks img{width:100%;height:100%;object-fit:cover;object-position:top}
+#sync{font-size:.8em;color:#c2c3d6}
+#summary #saving{font:16px B;margin:.6em 0}
+@media(max-width:600px){#rankings{font-size:16px}#clubMenu{font-size:14px}}

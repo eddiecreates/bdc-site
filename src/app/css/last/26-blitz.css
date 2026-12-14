@@ -1,0 +1,9 @@
+#blitzLaunch{cursor:pointer;position:fixed;right:18px;bottom:calc(50px + env(safe-area-inset-bottom));z-index:35;width:54px;height:54px;border-radius:50%;border:4px solid #14151d;background:repeating-conic-gradient(from -9deg,#191821 0 18deg,#ffe5b7 18deg 36deg);box-shadow:0 0 0 2px #f7c354,0 6px 24px #000b;display:grid;place-items:center;transition:transform .2s}
+#blitzLaunch:hover{transform:scale(1.1)}
+#blitzLaunch span{display:grid;place-items:center;background:#d61936;border:2px solid #121219;width:28px;height:28px;border-radius:50%}
+#blitzLaunch span:after{content:'';margin-left:3px;border-left:10px solid white;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#blitzFrame{position:fixed;inset:0;width:100%;height:100dvh;background:#100e18;border:0;z-index:2147483600}
+#blitzFrame[hidden],#blitzBest[hidden]{display:none}
+#blitzBest{color:#ffe29a;background:#181721;border:1px solid #c39046;border-radius:6px;font:700 14px system-ui;padding:8px;cursor:pointer}
+@media(max-width:760px){#blitzLaunch{bottom:calc(85px + env(safe-area-inset-bottom));right:12px;width:46px;height:46px}}
+@media print{#blitzLaunch,#blitzFrame{display:none}}
