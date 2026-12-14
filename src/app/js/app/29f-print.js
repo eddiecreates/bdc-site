@@ -259,12 +259,16 @@ function prtOpen(one) {
   const opt = (v, t, on) => `<label><input type="radio" name="prt-w" value="${v}"${on ? ' checked' : ''}><span>${t}</span></label>`;
   o.innerHTML = `<div class="prt-b"><button type="button" class="prt-x" aria-label="Close">×</button><h2>Print cards</h2>
 <p class="prt-sub">A PDF at real trading-card size (63 × 88 mm), 18 to an A3 sheet, with crop marks and bleed.</p>
-<div class="prt-o">${one ? opt('one', `${esc(one)}'s card`, true) : ''}${opt('deck', `The whole Deck (${deckPs.length} cards)`, !one)}</div>
+<div class="prt-o">${opt('deck', `The whole Deck (${deckPs.length} cards)`, !one)}<label class="prt-one"><input type="radio" name="prt-w" value="one"${one ? ' checked' : ''}><span>One card</span><select id="prt-p" aria-label="Which player's card">${deckPs
+    .map(p => `<option${p === one ? ' selected' : ''}>${esc(p)}</option>`)
+    .join('')}</select></label></div>
 <label class="prt-chk"><input type="checkbox" id="prt-bk" checked><span>Include the backs</span></label>
 <ol class="prt-how"><li>Print the <b>test sheet</b> first, on plain paper.</li><li>Choose <b>A3</b>, <b>landscape</b>, <b>Actual size / 100%</b> (not "Fit to page").</li><li>Double-sided: <b>Flip on short edge</b>. Each number should sit behind the same number.</li><li>Then print the cards the same way, and cut along the crop marks.</li></ol>
 <div class="prt-a"><button type="button" class="btn" data-prt="test">Test sheet</button><button type="button" class="btn me-go" data-prt="go">Make PDF</button></div>
 <p class="prt-msg" aria-live="polite"></p></div>`;
   document.body.appendChild(o);
+  // picking a player switches to One card
+  o.querySelector('#prt-p').addEventListener('change', () => (o.querySelector('input[value="one"]').checked = true));
   const msg = o.querySelector('.prt-msg'),
     close = () => {
       o.remove();
@@ -293,11 +297,12 @@ function prtOpen(one) {
           return;
         }
         const w = (o.querySelector('input[name="prt-w"]:checked') || {}).value,
-          ps = w === 'one' ? [one] : deckPs;
+          pick = o.querySelector('#prt-p').value,
+          ps = w === 'one' ? [pick] : deckPs;
         o.querySelectorAll('[data-prt]').forEach(x => (x.disabled = true));
         try {
           const pdf = await prtCards(ps, o.querySelector('#prt-bk').checked, t => (msg.textContent = t));
-          save(pdf, w === 'one' ? `bad-darts-${one.toLowerCase()}-card.pdf` : 'bad-darts-deck.pdf');
+          save(pdf, w === 'one' ? `bad-darts-${pick.toLowerCase()}-card.pdf` : 'bad-darts-deck.pdf');
           msg.textContent = 'PDF saved. Print it at 100% on A3, flip on short edge.';
         } catch (e) {
           console.warn('Print failed', e);

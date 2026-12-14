@@ -42,3 +42,10 @@
 #app .prt-go:hover { color: #fff; border-color: #3a4250; }
 #app .prt-go:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #app .prt-wrap { display: flex; justify-content: center; }
+.prt-one select { margin-left: auto; min-width: 0; max-width: 55%; padding: 6px 10px; border-radius: 8px; border: 1px solid #2c323d; background: #232832; color: #e8eaee; font: 600 14px/1.2 Inter, sans-serif; }
+/* card backs in the photo: a stat row never wraps (if the photo's fonts come out a touch wider, a wrapped label ran
+   into the next row); a label that still doesn't fit is shortened rather than overlapping */
+.prt-snap .pc-row { gap: 0.4em; }
+.prt-snap .pc-row > span { white-space: nowrap; }
+.prt-snap .pc-row > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.prt-snap .pc-row > span:last-child { flex: none; }
