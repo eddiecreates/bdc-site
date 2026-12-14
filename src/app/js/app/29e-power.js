@@ -6,9 +6,9 @@ function pwrTable() {
   if (typeof PWR_ALL === 'undefined' || !PWR_ALL.length) return '';
   const T = PWR_ALL.length,
     win = Math.min(10, T),
-    need = Math.ceil((win * 5) / 10),
+    need = 5,
     winP = Math.min(10, T - 1),
-    needP = Math.ceil((winP * 5) / 10);
+    needP = 5;
   const cnt = (from, to, p) => PWR_ALL.slice(from, to).filter(w => w.ps.includes(p)).length,
     got = p => cnt(T - win, T, p),
     gotP = p => cnt(T - 1 - winP, T - 1, p),
@@ -56,8 +56,8 @@ function pwrTable() {
     })
     .join('');
   const asOf = N ? '' : ` · as of Season ${lw.s}, week ${lw.w}`;
-  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Power rankings</h1><div class="kick" style="margin-top:10px">Who's actually best right now · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div><p class="pw-why">Power rates who you beat, not how many points you score: finishing above strong players lifts it most, and losing to lower-rated players drops it, even in a good week. It carries over from season to season.</p>
-<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
+  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Power rankings</h1><div class="kick" style="margin-top:10px">Who's actually best right now · ranked among players with ${need} of the last 10 weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div><p class="pw-why">Power rates who you beat, not how many points you score: finishing above strong players lifts it most, and losing to lower-rated players drops it, even in a good week. It carries over from season to season.</p>
+<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last 10 weeks</div>${outRows}` : ''}</div></section>`;
 }
 
 function pkRise() {

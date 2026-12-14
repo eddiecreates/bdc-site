@@ -50,17 +50,29 @@ function covStory() {
   }
   return { ws, w, names: ws.map(nick).join(' & '), line, sum };
 }
+// A dartboard wire behind the physical card, with the regulation clockwise number order.
+function coverBoard() {
+  const numbers = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+  return `<svg class="wire" viewBox="-220 -220 440 440" aria-hidden="true">
+    <g transform="rotate(-13)" stroke="currentColor" stroke-width=".65" fill="none">
+      ${[6,16,99,107,162,170,203,205].map(r => `<circle r="${r}"/>`).join('')}
+      ${numbers.map((n,i) => `<g transform="rotate(${18*i})">
+        <path d="M0 -16V-170" transform="rotate(9)"/>
+        <text y="-179" fill="currentColor" stroke="none" text-anchor="middle">${n}</text>
+      </g>`).join('')}
+    </g></svg>`;
+}
 function covHero() {
   const s = covStory(),
     wide = innerWidth > 760,
-    cw = wide ? Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))) : Math.min(300, Math.round(innerWidth * 0.72));
-  const card = cardHTML(Object.assign(cardOf(s.w), { sub: `Week ${last.n} winner` }), cw, { delay: 150, pop: true });
+    cw = wide ? Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))) : Math.min(288, Math.round(innerWidth * 0.655));
+  const card = cardHTML(cardOf(s.w), cw, { delay: 150, pop: true });
   return `<section class="hero cov">
-<div class="cov-k">Week ${last.n}${last.date ? `<span> · ${esc(last.date)}</span>` : ''}</div>
+<div class="cov-k"><strong>Week ${last.n}</strong>${last.date ? `<span>${esc(last.date)}</span>` : ''}</div>
 <h1 class="cov-h"><span class="sr-o">Week ${last.n}: </span><span class="cov-nm" data-fit>${esc(s.names)}</span><span class="cov-l2">${esc(s.line)}</span></h1>
-<p class="cov-sum">${esc(s.sum)}</p>
-<div class="cov-fig">${weekTrophyHTML(s.w, last.n)}${card}</div>
-<div class="hx-act cov-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}" aria-label="Share this week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button></div>
+<p class="cov-sum">${s.ws.includes(meName()) ? (s.ws.length === 1 ? '<b>YOU won it!</b> ' : '<b>YOU shared it!</b> ') : ''}${esc(s.sum)}</p>
+<div class="cov-fig">${coverBoard()}${weekTrophyHTML(s.w, last.n)}${card}</div>
+<div class="hx-act cov-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}" aria-label="Share this week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button></div>
 </section>`;
 }
 /* the week in numbers: top visit (if the board was read) and the podium, each place spelt out */
@@ -84,6 +96,7 @@ function covNums() {
       const box = el.parentElement.clientWidth;
       if (!box || el._fw === box) return;
       el._fw = box;
+      el.classList.remove('cov-wrap');
       el.style.fontSize = '100px';
       const w = el.scrollWidth || 1,
         max = innerWidth > 760 ? 230 : 150,

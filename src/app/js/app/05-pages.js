@@ -240,7 +240,7 @@ function weekBox(n, isLast, title) {
         tier = rk === 1 ? 'g' : rk === 2 ? 's' : rk === 3 ? 'b' : '';
       const img = `<button class="wr-mini wr-res ${tier ? 'mt-' + tier : ''}" data-open="${esc(r.p)}" aria-label="${esc(r.p)}: full career">${IMAGES[r.p] ? `<img src="${IMAGES[r.p].sm}" loading="lazy" decoding="async" alt="">` : `<span>${esc(r.p[0])}</span>`}<i>${esc(r.p)}</i></button>`;
       const sub = L.full
-        ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${r.v}`
+        ? ` ${[placeLabel(r.f), r.avg != null && 'avg ' + r.avg, r.v && 'best ' + r.v].filter(Boolean).join(' · ')}`
         : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
       return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small>${ptsWhy(r)}</span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`;
     })

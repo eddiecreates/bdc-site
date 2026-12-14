@@ -52,7 +52,7 @@ function youWon() {
     'i'
   );
   document.querySelectorAll('#app h1, #app h2, #app h3, #app .pw-t, #app .hp-t').forEach(el => {
-    if (el.dataset.you) return;
+    if (el.dataset.you || el.matches('.cov-h')) return;
     const t = el.textContent.replace(/\s+/g, ' ').trim();
     let m;
     const sr = el.querySelector('.sr-o'),

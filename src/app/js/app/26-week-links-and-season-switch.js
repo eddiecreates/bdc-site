@@ -120,22 +120,28 @@ function nextFriday() {
   const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
   // never show a Friday that has already gone: if it has, that week has been played and its results just aren't in yet
   const now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
-    due = base ? new Date(base.getTime() + 7 * 864e5) : null,
+    due = (last.n + 1 === L.total && startDate(L.finale)) || (base ? new Date(base.getTime() + 7 * 864e5) : null),
     gone = due && now - due > 864e5;
   const when = gone
     ? 'results coming soon'
     : due
       ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm'
       : 'Friday, 1pm';
-  const R = L.total - N,
+  const R = L.total - last.n,
     P = L.points || [],
-    M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0); // the most one player can gain on another in a week
+    M = weeklyMaximum(P); // the most one player can gain on another in a week
   const [a, b, c] = standings,
     wk = n => (n === 1 ? 'Friday' : `${n} Fridays`),
     g = a && b ? a.pts - b.pts : 0;
   let stake = '';
   if (L.sealed && a && b) {
-    const c2 = c ? ` ${b.name} and ${c.name} fight it out for 2nd, ${ptsW(b.pts - c.pts)} apart.` : '';
+    const race = standings.findIndex((p,i) => i > 0 && i < 3 && standings[i+1] && p.pts - standings[i+1].pts <= R * M);
+    let c2 = ' The podium is settled.';
+    if (race !== -1) {
+      const up = standings[race], down = standings[race+1], gap = up.pts - down.pts;
+      c2 = gap ? ` ${down.name} trails ${up.name} by ${ptsW(gap)} in the race for ${ordn(race+1)}.`
+        : ` ${up.name} and ${down.name} are level for ${ordn(race+1)}.`;
+    }
     stake = `<b>${esc(L.sealed)} is champion</b>, ${g} point${g === 1 ? '' : 's'} clear with ${R === 1 ? 'one week' : R + ' weeks'} left.${esc(c2)}`;
   } else if (a && b) {
     if (g === 0) stake = `${a.name} and ${b.name} are level on ${a.pts} at the top with ${wk(R)} to go.`;
@@ -144,10 +150,12 @@ function nextFriday() {
         R <= 4
           ? `${b.name} needs to outscore ${a.name} by ${g + 1} over the last ${R === 1 ? 'Friday' : wk(R)} to win outright.`
           : `${a.name} leads ${b.name} by ${g} with ${wk(R)} left.`;
+    else if (g === R * M)
+      stake = `${b.name} can still draw level with ${a.name}. Every bonus counts.`;
     else if (c)
       stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
   }
-  const fin = N + 1 === L.total,
+  const fin = last.n + 1 === L.total,
     txt = L.sealed ? stake : esc(stake);
-  return `<section class="cov-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div class="cov-when"><b>${fin ? 'Season finale' : 'Next Friday'}</b><span>Week ${N + 1} · ${esc(when)}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
+  return `<section class="cov-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div class="cov-when"><b>${fin ? 'Season finale' : 'Next Friday'}</b><span>Week ${last.n + 1} · ${esc(when)}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
 }

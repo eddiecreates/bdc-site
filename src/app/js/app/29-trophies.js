@@ -184,13 +184,6 @@ function lifetimeMedals() {
       });
     });
   });
-  BDC_MANUAL_TROPHIES.forEach(m => {
-    const s = gp(m.p),
-      ids = m.id === 'max' ? ['max', 'ton40', 'ton'] : m.id === 'ton40' ? ['ton40', 'ton'] : [m.id];
-    ids.forEach(id => {
-      if (!s.got[id]) s.got[id] = m.when;
-    });
-  }); // a 180 is also a 140+ and a 100+
   Object.keys(st).forEach(p => {
     const s = st[p],
       pr = {
@@ -376,9 +369,6 @@ function careerPanel(p) {
       }
     })
   );
-  BDC_MANUAL_TROPHIES.forEach(m => {
-    if (m.p === p && m.id === 'max') t180++;
-  });
   const bestFin = rows.filter(r => !r.live).sort((a, b) => a.pos - b.pos)[0];
   const tiles = [
     ['Seasons', rows.length, ''],

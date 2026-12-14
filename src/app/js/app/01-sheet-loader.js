@@ -1,83 +1,3 @@
-/* ---------- master sheet loader: every season in one spreadsheet ---------- */
-const S1LIVE = { id: '1KCquKO9-8gVq9okGHgiHhPKBJf-4FdLUpSs3v9nTYPc', gid: 661126630, no: 1, names: { Will: 'Willy', Ange: 'Anj' } };
-function csvRows(text) {
-  const rows = [];
-  let row = [],
-    cell = '',
-    q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else q = false;
-      } else cell += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ',') {
-      row.push(cell);
-      cell = '';
-    } else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else cell += ch;
-  }
-  if (cell !== '' || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows;
-}
-/* Season 1's old sheet: used only to top up weeks the master sheet hasn't got yet */
-async function s1Grid() {
-  const base = `https://docs.google.com/spreadsheets/d/${S1LIVE.id}`;
-  for (const u of [
-    `${base}/gviz/tq?tqx=out:csv&gid=${S1LIVE.gid}&range=B6:BB20&headers=1`,
-    `${base}/export?format=csv&gid=${S1LIVE.gid}`
-  ]) {
-    try {
-      const ctl = new AbortController(),
-        t = setTimeout(() => ctl.abort(), 6000);
-      const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) continue;
-      const tx = await r.text();
-      if (/^\s*</.test(tx)) continue;
-      const rows = csvRows(tx),
-        hi = rows.findIndex(r => r.some(c => c.trim() === 'Player'));
-      if (hi < 0) continue;
-      const head = rows[hi],
-        pc = head.findIndex(c => c.trim() === 'Player'),
-        wk = [];
-      head.forEach((c, i) => {
-        const m = /^W(\d+)$/.exec(c.trim());
-        if (m) wk.push([i, +m[1]]);
-      });
-      const pl = [];
-      for (let i = hi + 1; i < rows.length; i++) {
-        const n = (rows[i][pc] || '').trim();
-        if (!n || /^\d+$/.test(n) || /^(week|cumulative|total)/i.test(n)) break;
-        pl.push({ p: S1LIVE.names[n] || n, v: rows[i] });
-      }
-      const out = [];
-      wk.forEach(([ci, w]) => {
-        const r = pl
-          .map(x => ({ p: x.p, tot: Number(String(x.v[ci] || '').replace(/,/g, '')) || 0 }))
-          .filter(x => x.tot > 0)
-          .sort((a, b) => b.tot - a.tot);
-        if (!r.length) return;
-        r.forEach((x, i) => (x.f = i && x.tot === r[i - 1].tot ? r[i - 1].f : i + 1));
-        out.push({ n: w, r });
-      });
-      return out;
-    } catch (e) {}
-  }
-  return null;
-}
 /* a date cell can come through as a raw serial (46395) or ISO; always show it as 'Fri 8 Jan 2027' */
 function sheetDate(v) {
   v = String(v == null ? '' : v).trim();
@@ -110,51 +30,25 @@ async function loadSheet(S) {
     ].filter(Boolean);
   const get = async (gid, optional) => {
     for (const u of urls(gid)) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), optional ? 1800 : 4700);
       try {
-        const r = await fetch(u, { cache: 'no-store' });
+        const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
         if (!r.ok) continue;
         const tx = await r.text();
         if (/^\s*</.test(tx)) continue;
         return parseCSV(tx);
-      } catch (e) {}
+      } catch (e) {} finally { clearTimeout(timer); }
     }
     if (optional) return [];
     throw new Error('Sheet ' + gid);
   };
-  /* finished seasons are frozen in bdc-assets (seasons/frozen.json): they load from there and never change */
-  const frozenP = (async () => {
-    try {
-      if (typeof IMG_BASE === 'undefined') return null;
-      const ctl = new AbortController(),
-        t = setTimeout(() => ctl.abort(), 4000);
-      const r = await fetch(IMG_BASE + 'seasons/frozen.json', { signal: ctl.signal });
-      clearTimeout(t);
-      return r.ok ? (await r.json()).seasons || null : null;
-    } catch (e) {
-      return null;
-    }
-  })();
-  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([
-    get(S.tabs.seasons),
-    get(S.tabs.players),
-    get(S.tabs.weeks),
-    get(S.tabs.games, true),
-    get(S.tabs.results),
-    get(S.tabs.rules, true),
-    s1Grid().catch(() => null),
-    frozenP
+  // All league data, including corrections to previous seasons, comes from the same document.
+  const [seasR, players, weeksR, gamesR, results, rulesR, matchesR] = await Promise.all([
+    get(S.tabs.seasons), get(S.tabs.players), get(S.tabs.weeks),
+    get(S.tabs.games), get(S.tabs.results), get(S.tabs.rules),
+    S.tabs.matches ? get(S.tabs.matches, true) : []
   ]);
-  const matchesR = S.tabs.matches ? await get(S.tabs.matches, true) : []; // World Championship results (owner, 10 Dec)
-  if (frozen)
-    Object.keys(frozen).forEach(k => {
-      const no = +k,
-        f = frozen[k],
-        keep = rows => rows.filter(r => num(r.Season) !== no);
-      if (f.season) seasR = keep(seasR).concat([f.season]);
-      if (f.weeks) weeksR = keep(weeksR).concat(f.weeks);
-      if (f.games) gamesR = keep(gamesR).concat(f.games);
-      if (f.results) results = keep(results).concat(f.results);
-    });
   const sn = r => num(r.Season),
     wkn = r => num(r.Week),
     jn = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1]);
@@ -230,7 +124,7 @@ async function loadSheet(S) {
       .sort((a, b) => wkn(a) - wkn(b))
       .map(n => {
         const w = wkn(n),
-          rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
+          rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) > 0 && num(r['Total pts']) !== null);
         const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
         return {
           n: w,
@@ -254,7 +148,7 @@ async function loadSheet(S) {
               p: r.Player,
               f: num(r.Finish),
               // the week's top scorer gets the point even where the row doesn't say so (Season 1 only recorded it on the Weeks tab)
-              tv: num(r['Top score pt']) || (by.some(x => x.trim() === r.Player) && num(n['Top score']) !== null ? 1 : 0),
+              tv: num(r['Top score pt']) ?? (by.some(x => x.trim() === r.Player) && num(n['Top score']) !== null ? 1 : 0),
               fp: num(r['Flair pt']) || 0,
               tot: num(r['Total pts']) || 0,
               gw: num(r['Game wins']) || 0,
@@ -270,31 +164,9 @@ async function loadSheet(S) {
             .sort((a, b) => a.f - b.f)
         };
       })
-      .filter(n => n.r.length);
-  const bare = (w, r) => ({
-    n: w,
-    date: '',
-    game: '',
-    side: '',
-    head: '',
-    report: '',
-    moment: '',
-    tv: null,
-    by: [],
-    top: null,
-    hiAvg: null,
-    flair: null,
-    flairWhy: '',
-    games: [],
-    r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' }))
-  });
+      .filter(n => n.r.some(r => r.f === 1));
   seasons.forEach(s => {
     s.nights = nightsOf(s);
-    if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) {
-      const have = new Set(s.nights.map(n => n.n));
-      grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r)));
-      s.nights.sort((a, b) => a.n - b.n);
-    }
     s.nights.forEach(n => {
       if (!n.head || n.head === `Week ${n.n}`) {
         const w = n.r.filter(r => r.f === 1).map(r => r.p);
@@ -309,22 +181,17 @@ async function loadSheet(S) {
       });
       s.nights = [...by.values()].sort((a, b) => a.n - b.n);
     } // a week entered twice counts once
-    {
-      // weeks with no date (most of Season 1) count back a Friday per week from the nearest later dated week (owner, 13 Dec 2026)
-      const parse = v => {
-        const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/.exec(v || '');
-        const mo = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 : -1;
-        return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]);
-      };
-      for (let i = s.nights.length - 1, ref = null; i >= 0; i--) {
-        const n = s.nights[i], t = parse(n.date);
-        if (t) ref = { t, n: n.n };
-        else if (ref) n.date = sheetDate(new Date(ref.t - (ref.n - n.n) * 7 * 864e5).toISOString().slice(0, 10));
-      }
-    }
     s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total);
   });
+  // Retain unrounded ratings at each season boundary for archive and Worlds tie breaks.
+  const ratings = {}, atEnd = new Map();
+  for (const season of seasons) {
+    for (const week of season.nights) advanceRatings(ratings, week.r);
+    atEnd.set(season.nights, { ...ratings });
+  }
   const tableOf = ns => {
+    const power = atEnd.get(ns) || {};
+
     const T = {};
     ns.forEach(n =>
       n.r.forEach(r => {
@@ -335,7 +202,7 @@ async function loadSheet(S) {
         x.best = Math.max(x.best, r.tot);
       })
     );
-    const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played);
+    const t = Object.values(T).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.played - b.played || (power[b.name] ?? 1000) - (power[a.name] ?? 1000));
     t.forEach(x => (x.ppn = Math.round((x.pts / x.played) * 100) / 100));
     return t;
   };
@@ -362,8 +229,8 @@ async function loadSheet(S) {
     if (s.done || !s.total || !s.nights.length) return null;
     const t = tableOf(s.nights),
       P = s.points || [],
-      most = (P[0] || 5) + (P[4] || 0) + (P[5] || 0);
-    return t[1] && t[0].pts - t[1].pts > (s.total - s.nights.length) * most ? t[0].name : null;
+      most = weeklyMaximum(P);
+    return t[1] && t[0].pts - t[1].pts > (s.total - s.nights.at(-1).n) * most ? t[0].name : null;
   };
   const lineOf = (s, c) => {
     if (s.line) return s.line;
@@ -458,10 +325,6 @@ async function loadSheet(S) {
     full = all.some(
       r => r.avg !== null
     ); /* a season has stats if any week does: weeks without a board photo keep avg null and are left out of averages */
-  if (!full)
-    all.forEach(r => {
-      if (r.avg === null) r.avg = 0;
-    });
   const flairCounts = {};
   cur.nights.forEach(n => {
     if (n.flair) flairCounts[n.flair] = (flairCounts[n.flair] || 0) + 1;
@@ -476,7 +339,8 @@ async function loadSheet(S) {
     logo: cur.logo,
     total: cur.total,
     start: cur.start,
-    next: (n => (n ? { name: n.name, no: n.no, start: n.start, acc: n.acc } : null))(seasons.find(s => s.no > cur.no)),
+    next: (n => (n ? { name: n.name, no: n.no, start: n.start, acc: n.acc, side: n.side, points: n.points } : null))(seasons.find(s => s.no > cur.no)),
+    finale: cur.finale,
     finaleLabel: fin ? 'Last week ' + fin : '',
     sideGames: cur.side,
     nicks,
@@ -544,51 +408,4 @@ function bdcAcc(c, save) {
     try {
       localStorage.setItem('bdc_demo_acc', c);
     } catch (e) {}
-}
-function demoData() {
-  if (!SNAPSHOT) return null;
-  let m = 'mid';
-  try {
-    m = localStorage.getItem('darts_demo') || 'mid';
-  } catch (e) {}
-  const bar = document.createElement('div');
-  bar.className = 'demo-bar';
-  bar.innerHTML = `<span>Preview data</span><button data-demo="mid" class="${m === 'mid' ? 'on' : ''}">Mid-season</button><button data-demo="fin" class="${m === 'fin' ? 'on' : ''}">Season finished</button><button data-pack>Friday pack</button><span class="sws">${[
-    ['#2FBF85', 'Green'],
-    ['#4C7DFF', 'Blue'],
-    ['#9B6BFF', 'Purple'],
-    ['#FF6B3D', 'Orange'],
-    ['#E8457A', 'Pink']
-  ]
-    .map(([c, n]) => `<button class="sw" data-acc="${c}" style="--c:${c}" title="${n}" aria-label="Try ${n}"></button>`)
-    .join('')}</span>`;
-  bar.onclick = e => {
-    const sw = e.target.closest('[data-acc]');
-    if (sw) {
-      bdcAcc(sw.dataset.acc, true);
-      return;
-    }
-    if (e.target.closest('[data-pack]')) {
-      if (m === 'fin') {
-        try {
-          localStorage.setItem('darts_demo', 'mid');
-          sessionStorage.setItem('bdc_open_pack', '1');
-        } catch (x) {}
-        location.hash = 'home';
-        location.reload();
-        return;
-      }
-      if (window.__fp) window.__fp();
-      return;
-    }
-    const b = e.target.closest('[data-demo]');
-    if (!b) return;
-    try {
-      localStorage.setItem('darts_demo', b.dataset.demo);
-    } catch (x) {}
-    location.hash = 'home';
-    location.reload();
-  };
-  document.body.appendChild(bar);
-  return m === 'fin' ? Object.assign({}, SNAPSHOT, { nights: [], start: 'Fri 8 Jan 2027', total: 17 }) : SNAPSHOT;
 }

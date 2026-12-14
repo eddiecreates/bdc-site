@@ -50,23 +50,13 @@ async function boot() {
     if (d.history) Object.assign(HISTORY, d.history);
     app(d);
   };
-  if (!LIVE) {
-    const d = demoData(),
-      k = await keysP;
-    if (!d || !d.nights) {
-      waiting(d);
-      return;
-    }
-    start(d, k || keysNow);
-    return;
-  }
   const cached = getLS(CK);
-  if (cached && cached.nights && keysNow) {
+  if (cached && cached.nights) {
     /* repeat visit: draw straight away from the last saved data, then check the sheet behind the scenes */
     start(cached, keysNow);
     try {
       const [d, k] = await Promise.all([sheet(), keysP]);
-      const keys = k || keysNow,
+      const keys = k || keysNow || ASSET_KEYS,
         same = JSON.stringify(d) === JSON.stringify(cached) && JSON.stringify(keys) === JSON.stringify(keysNow);
       save(d);
       setLS(KK, keys);
@@ -171,32 +161,8 @@ function app(L) {
   document.body.classList.remove('boot');
   const IMAGES = {},
     CUT = {};
-  Object.keys(
-    (L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || {
-      Eddie: 'eddie',
-      Willy: 'will',
-      Mike: 'mike',
-      Jai: 'jai',
-      Ed: 'ed',
-      Dunky: 'dunky',
-      Darren: 'darren',
-      Barry: 'barry',
-      Anj: 'anj',
-      Alan: 'alan'
-    }
-  ).forEach(p => {
-    const k = ((L.imgKeys && Object.keys(L.imgKeys).length ? L.imgKeys : null) || {
-      Eddie: 'eddie',
-      Willy: 'will',
-      Mike: 'mike',
-      Jai: 'jai',
-      Ed: 'ed',
-      Dunky: 'dunky',
-      Darren: 'darren',
-      Barry: 'barry',
-      Anj: 'anj',
-      Alan: 'alan'
-    })[p];
+  Object.entries(L.imgKeys || {}).forEach(([p, k]) => {
+    if (!/^[a-z0-9_-]+$/i.test(k)) return;
     if (ASSET_KEYS.indexOf(k) < 0) return;
     IMAGES[p] = {
       img: `${IMG_BASE}players/${k}-card.webp`,

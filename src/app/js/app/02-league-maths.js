@@ -28,9 +28,6 @@ const tableAt = k => {
         (window.__pwrAt ? window.__pwrAt(k, b.name) - window.__pwrAt(k, a.name) : 0)
     );
 };
-/* Hand-awarded trophies: things that happened but never made the sheet (owner says, we add a line). A Maximum also counts as
-   a Ton-forty and a Ton up, and as a 180 in that season's tally. */
-const BDC_MANUAL_TROPHIES = [{ p: 'Willy', id: 'max', season: 'GGPWDC', when: 'GGPWDC · witnessed, not logged' }];
 const ST = {};
 P.forEach(p => {
   const rs = [];
@@ -41,7 +38,7 @@ P.forEach(p => {
   const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
   ST[p] = {
     name: p,
-    nick: (L.nicks[p] || '[NICKNAME]').toUpperCase(),
+    nick: (L.nicks[p] || p).toUpperCase(),
     rs,
     played: rs.length,
     wins: rs.filter(r => r.f === 1).length,
@@ -60,9 +57,6 @@ P.forEach(p => {
     bestNight: Math.max(...rs.map(r => r.tot))
   };
 });
-BDC_MANUAL_TROPHIES.forEach(m => {
-  if (m.id === 'max' && m.season === L.season && ST[m.p]) ST[m.p].t180 = (ST[m.p].t180 || 0) + 1;
-}); // a hand-awarded 180 counts in this season's tally
 let SHINY = (() => {
   const q = new URLSearchParams(location.search).get('shiny');
   if (q !== null) return P.find(p => p.toLowerCase() === q.toLowerCase()) || P[Math.floor(Math.random() * P.length)];
@@ -207,7 +201,7 @@ const cardOf = p => {
   const s = ST[p];
   /* card back (owner, 10 Dec): seven stats that tell the story, then the player's darts like a TV graphic */
   const stats = backStats(p, s, PWR[p] ? PWR[p].r : '—');
-  const vals = s.rs.map(r => (L.full ? r.avg : r.tot)),
+  const vals = s.rs.map(r => (L.full ? r.avg : r.tot)).filter(v => v != null),
     mx = Math.max(...vals, 1),
     mn = L.full ? Math.min(...vals) - 2 : 0;
   const spark = vals
@@ -247,26 +241,11 @@ const PWR = (() => {
   weeks.forEach(n => {
     snaps.push(Object.assign({}, R));
     const rs = (n.r || []).filter(r => r && r.p && r.f != null && r.f !== '').map(r => ({ p: PWR_AKA[r.p] || r.p, f: r.f }));
-    if (rs.length < 2) return;
+    if (!rs.length) return;
     const wk = { ps: rs.map(r => r.p), s: SN.get(n) || L.seasonNo || 1, w: n.n };
-    const k = 48 / (rs.length - 1),
-      d = {};
+    rs.forEach(r => { before[r.p] = R[r.p] ?? 1000; });
+    advanceRatings(R, rs);
     rs.forEach(r => {
-      if (R[r.p] == null) R[r.p] = 1000;
-      before[r.p] = R[r.p];
-      d[r.p] = 0;
-    });
-    for (let i = 0; i < rs.length; i++)
-      for (let j = i + 1; j < rs.length; j++) {
-        const a = rs[i],
-          b = rs[j],
-          e = 1 / (1 + Math.pow(10, (R[b.p] - R[a.p]) / 400)),
-          sc = +a.f < +b.f ? 1 : +a.f === +b.f ? 0.5 : 0;
-        d[a.p] += k * (sc - e);
-        d[b.p] -= k * (sc - e);
-      }
-    rs.forEach(r => {
-      R[r.p] += d[r.p];
       games[r.p] = (games[r.p] || 0) + 1;
       (hist[r.p] || (hist[r.p] = [1000])).push(Math.round(R[r.p]));
       const v = Math.round(R[r.p]);

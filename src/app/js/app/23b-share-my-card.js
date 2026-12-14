@@ -187,12 +187,10 @@ function msLoad() {
 let FONT_CSS = null;
 async function fontCss() {
   if (FONT_CSS !== null) return FONT_CSS;
-  const l = document.querySelector('link[href*="fonts.googleapis.com/css"]');
-  try {
-    FONT_CSS = l ? await (await fetch(l.href)).text() : '';
-  } catch (e) {
-    FONT_CSS = '';
-  }
+  const link = document.getElementById('club-fonts');
+  if (link.tagName === 'STYLE') return link.textContent;
+  const css = await (await fetch(link.href)).text();
+  FONT_CSS = css.replace(/url\(([^)]+)\)/g, (_, path) => 'url(' + new URL(path, link.href).href + ')');
   return FONT_CSS;
 }
 function shareStoryHTML(p) {

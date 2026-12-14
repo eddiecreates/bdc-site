@@ -7,8 +7,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e1014">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kanit:ital,wght@1,800;1,900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" id="club-fonts" href="assets/fonts/fonts.css">
 <style>
 /* Week sheet v2: one column, everything a tap, numbered steps, a sticky Send that says what's missing. */
 :root{color-scheme:dark;--bg:#0b0e14;--card:#131720;--card2:#191e29;--line:#252b37;--ink:#eef0f4;--muted:#99a0ad;--dim:#6c7280;--acc:#2FBF85;--acc-ink:#04241A;--bc:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -93,6 +94,7 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 .done p{color:var(--muted);margin:0 0 18px}
 .done .send{width:100%}
 </style>
+
 </head>
 <body>
 <div class="top"><div class="top-in"><a class="brand" href="./" aria-label="Bad Darts Club home"><span class="bad">BAD</span><span class="dc">Darts Club</span></a><a class="back" href="./">Back to the site</a></div></div>
@@ -119,6 +121,7 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <section class="step" id="s3"><div class="sh"><i>3</i><h2>Places</h2></div>
 <div class="pl"><div id="pl1"><span>1st</span><b></b></div><div id="pl2"><span>2nd</span><b></b></div><div id="pl3"><span>3rd</span><b></b></div></div>
 <div class="chips" id="places"></div>
+<div id="calculated" aria-live="polite" style="margin:14px 0;color:var(--acc);font-weight:700"></div>
 <p class="hint">Tap 1st, then 2nd, then 3rd. Tap a name again to take it off.</p>
 <div id="tbs"></div>
 <button class="more" type="button" id="addtb">+ A place needed a bull-off or play-off</button></section>
@@ -146,20 +149,24 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <div class="done" id="done" hidden><div class="done-in"><div class="tick">✓</div><h2>Sent</h2><p id="doneTxt">Sent. The results go live once they’re added to the table.</p><button class="send" id="doneOk" type="button">Done</button></div></div>
 
 <script>
+<!-- include: js/app/00-setup.js js/app/00b-scoring.js js/app/01-sheet-loader.js -->
+</script>
+<script>
 {
 const SITE = (() => { try { return JSON.parse(localStorage.getItem('darts_cache') || 'null') || {}; } catch (e) { return {}; } })();
-const DEFAULT = [...new Set((Array.isArray(SITE.players) ? SITE.players : []).concat(['Eddie', 'Mike', 'Willy', 'Darren', 'Barry', 'Jai', 'Ed', 'Dunky', 'Anj', 'Alan']))];
+const DEFAULT = Array.isArray(SITE.players) ? SITE.players : [];
 /* which season and week this is: the next week of the current season, or week 1 of the next one once it's finished */
-const SEA = (() => { const played = (SITE.nights || []).length, done = SITE.total && played >= SITE.total, nx = SITE.next;
+function seasonHeader(SITE) { const played = (SITE.nights || []).reduce((max,w) => Math.max(max,w.n),0), done = SITE.total && played >= SITE.total, nx = SITE.next;
   const sea = done && nx ? { name: nx.name, acc: nx.acc, wk: 1 } : SITE.season ? { name: SITE.season, acc: SITE.acc, wk: played + 1 } : null; if (!sea) return null;
   const el = document.getElementById('ssn'); el.textContent = `${sea.name} · Week ${sea.wk}`; el.hidden = false;
   if (/^#[0-9a-f]{6}$/i.test(sea.acc || '')) { const h = sea.acc, rgb = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)), lum = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
     document.documentElement.style.setProperty('--acc', h); document.documentElement.style.setProperty('--acc-ink', lum > .3 ? '#0b0e14' : '#fff'); }
-  return sea; })();
+  return sea; }
+let SEA = seasonHeader(SITE), scoring = SITE.points;
 const KEY = 'darts_week_sheet';
 const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '', extra: [], b26: {} });
-const SIDES = (String(SITE.sideGames || '').split(',').map(x => x.trim()).filter(Boolean).length ? String(SITE.sideGames).split(',').map(x => x.trim()).filter(Boolean) : ['Follow the leader', 'Halve it', 'Killer']);
-const GAMES = ['501', '301', ...SIDES, 'Other'];
+let SIDES = (String(SITE.sideGames || '').split(',').map(x => x.trim()).filter(Boolean).length ? String(SITE.sideGames).split(',').map(x => x.trim()).filter(Boolean) : ['Follow the leader', 'Halve it', 'Killer']);
+let GAMES = ['501', '301', ...SIDES, 'Other'];
 let S = fresh(DEFAULT.slice());
 const $ = id => document.getElementById(id);
 const fields = ['sideOther', 'ts', 'flWhy', 'notes'];
@@ -168,7 +175,8 @@ function save() { try { const v = {}; fields.forEach(f => v[f] = $(f).value); lo
 function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S = Object.assign(fresh(DEFAULT.slice()), d); if (!Array.isArray(S.places)) S.places = [d.v && d.v.p1, d.v && d.v.p2, d.v && d.v.p3].filter(Boolean); return d; } } catch (e) {} return {}; }
 const pl = () => S.played.length ? S.played : S.roster;
 const chip = (attr, p, on, extra) => `<button class="c" type="button" ${attr}="${esc(p)}" aria-pressed="${!!on}">${esc(p)}${extra || ''}</button>`;
-document.getElementById('sideType').innerHTML = SIDES.concat(['__other']).map(v => `<button class="c" type="button" data-v="${esc(v)}">${v === '__other' ? 'Other' : esc(v)}</button>`).join('');
+const showSides = () => document.getElementById('sideType').innerHTML = SIDES.concat(['__other']).map(v => `<button class="c" type="button" data-v="${esc(v)}">${v === '__other' ? 'Other' : esc(v)}</button>`).join('');
+showSides();
 function render() {
   $('players').innerHTML = S.roster.map(p => chip('data-p', p, S.played.includes(p))).join('') + `<button class="c add" type="button" id="newBtn">+ New player</button>`;
   const L = pl();
@@ -229,13 +237,31 @@ function build() {
   if (!S.played.length) w.push('who played');
   if (!S.mainW || !S.sideW || !side) w.push('both games and winners');
   if ((S.extra || []).some(g => !g.type || !g.w || (g.type === 'Other' && !(g.name || '').trim()))) w.push('the extra game' + (S.extra.length > 1 ? 's' : ''));
-  if (S.places.length < 3) w.push('1st, 2nd and 3rd');
+  if (S.places.length < Math.min(3, S.played.length)) w.push('1st, 2nd and 3rd');
   if (!v('ts') || !S.tsBy.length) w.push('the top score');
   S.tbs.forEach(t => { if (!t.w || !(t.l || []).length) w.push(`the tiebreak for ${t.place}`); });
   const soft = [];
-  const winners = [S.mainW, S.sideW, ...(S.extra || []).map(g => g.w)].filter(Boolean);
-  if (S.places[0] && S.mainW && S.sideW && !winners.includes(S.places[0])) soft.push('1st didn’t win a game');
-  if (S.mainW && S.sideW && !S.tbs.some(t => t.place === '1st')) { const c = {}; winners.forEach(p => c[p] = (c[p] || 0) + 1); const top = Math.max(...Object.values(c)); if (Object.values(c).filter(v => v === top).length > 1) soft.push('two players won the same number of games, which usually means a tiebreak for 1st'); }
+  const summary = $('calculated');
+  summary.textContent = '';
+  if (S.mainW && S.sideW && S.played.length && !S.extra.some(g => !g.w)) {
+    const score = scoreFriday(S, scoring);
+    if (score.message) {
+      soft.push(score.message);
+      summary.textContent = score.message;
+    } else {
+      const expected = score.rows.slice(0,3).map(r => r.player);
+      summary.textContent = 'Points so far · ' + score.rows.map(r => r.player + ' +' + r.total).join(' · ');
+      if (expected.some((p,i) => p !== S.places[i])) {
+        const apply = document.createElement('button');
+        apply.className = 'c';
+        apply.type = 'button';
+        apply.textContent = 'Use finish order · ' + expected.join(', ');
+        apply.onclick = () => { S.places = expected; render(); };
+        summary.append(document.createElement('br'), apply);
+        soft.push('podium differs from game wins and play-offs');
+      }
+    }
+  }
   $('out').textContent = L.join('\n');
   $('warn').textContent = w.length ? 'Still to add: ' + w.join(', ') + '.' : soft.length ? 'Check: ' + soft.join('; ') + '.' : 'All there. Tap Send.';
   $('warn').className = 'todo' + (w.length || soft.length ? '' : ' ok'); $('warn').dataset.miss = w.length || soft.length ? '1' : '';
@@ -253,7 +279,7 @@ document.addEventListener('click', e => { const t = e.target.closest('button'); 
   if (d.p != null) { const i = S.played.indexOf(d.p); i > -1 ? S.played.splice(i, 1) : S.played.push(d.p); render(); return; }
   if (d.mw != null) { S.mainW = S.mainW === d.mw ? '' : d.mw; render(); return; }
   if (d.sw != null) { S.sideW = S.sideW === d.sw ? '' : d.sw; render(); return; }
-  if (d.pl != null) { const i = S.places.indexOf(d.pl); if (i > -1) S.places.splice(i, 1); else if (S.places.length < 3) S.places.push(d.pl); render(); return; }
+  if (d.pl != null) { const i = S.places.indexOf(d.pl); if (i > -1) S.places.splice(i, 1); else if (S.places.length < Math.min(3, S.played.length)) S.places.push(d.pl); render(); return; }
   if (d.ts != null) { const i = S.tsBy.indexOf(d.ts); i > -1 ? S.tsBy.splice(i, 1) : S.tsBy.push(d.ts); render(); return; }
   if (d.b26 != null) { S.b26 = S.b26 || {}; S.b26[d.b26] = Math.max(0, (S.b26[d.b26] || 0) + (+d.d)); render(); return; }
   if (d.fl != null) { S.fl = d.fl === 'Nobody' ? '' : d.fl; render(); return; }
@@ -296,13 +322,32 @@ $('upload').onclick = async () => { const b = $('upload'); if (b.disabled) retur
   b.dataset.sure = ''; b.disabled = true; b.textContent = 'Sending…';
   try { const image = PHOTO ? await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(PHOTO); }) : '';
     const data = Object.assign({}, S, { games: [{ kind: 'Main', type: S.main, w: S.mainW }, { kind: 'Side', type: S.side === '__other' ? $('sideOther').value : S.side, w: S.sideW }, ...(S.extra || []).map(g => ({ kind: 'Extra', type: g.type === 'Other' ? g.name || '' : g.type, w: g.w }))], v: { p1: S.places[0] || '', p2: S.places[1] || '', p3: S.places[2] || '', mainW: S.mainW, sideW: S.sideW, fl: S.fl, ts: $('ts').value, flWhy: $('flWhy').value, notes: $('notes').value, sideOther: $('sideOther').value } });
-    const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ weekSheet: { date: $('dt').value, text: $('out').textContent, data }, image }) });
+    const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ weekSheet: { season: SEA?.name, week: SEA?.wk, date: $('dt').value, text: $('out').textContent, data }, image }) });
     const j = await res.json(); if (!j || !j.ok) throw new Error(j && j.error || 'failed');
     $('doneTxt').textContent = 'Sent' + (PHOTO ? ' with the ' + (PHOTO_KIND.startsWith('rec') ? 'recording' : 'photo') : '') + '. The results go on the site once they’ve been checked and added.'; $('done').hidden = false;
   } catch (e) { b.textContent = 'Didn’t send. Try again'; setTimeout(() => b.textContent = 'Send', 4000); }
   finally { b.disabled = false; if (b.textContent === 'Sending…') b.textContent = 'Send'; } };
 $('doneOk').onclick = () => { $('done').hidden = true; clearAll(); };
 render();
+// Opening week.html directly must work without a prior visit to Home. Keep a draft during refresh.
+const initial = new Set(DEFAULT);
+loadSheet(SHEET).then(live => {
+  SEA = seasonHeader(live);
+  scoring = SEA?.name === live.next?.name ? live.next?.points : live.points;
+  const custom = S.roster.filter(p => !initial.has(p) || S.played.includes(p));
+  S.roster = [...new Set([...live.players, ...custom])];
+  const sides = SEA?.wk === 1 && live.next?.name === SEA.name ? live.next.side : live.sideGames;
+  if (sides?.length) {
+    SIDES = [...new Set([...sides, ...(S.side && S.side !== '__other' ? [S.side] : [])])];
+    GAMES = ['501','301', ...SIDES, 'Other'];
+    showSides();
+  }
+  render();
+  try { localStorage.setItem('darts_cache', JSON.stringify(live)); } catch {}
+}).catch(() => {
+  $('ssn').hidden = false;
+  $('ssn').textContent = S.roster.length ? 'Offline · saved roster' : 'Roster unavailable · add players manually';
+});
 }
 </script>
 </body>

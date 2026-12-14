@@ -273,7 +273,7 @@ function wtStart(el, { T, parts }) {
     cam.lookAt(0, 6.85, 0);
     cam.updateProjectionMatrix();
   };
-  const ro = new ResizeObserver(fit);
+  const ro = new ResizeObserver(() => { fit(); go(); });
   ro.observe(el);
   fit();
   // drag to turn, with a little momentum
@@ -315,7 +315,7 @@ function wtStart(el, { T, parts }) {
     if (sweep > 7) sweep = 0;
     U.value = still ? -50 : sweep < 2 ? -2 + sweep * 9 : -50;
     R.render(sc, cam);
-    if (el._vis && !document.hidden) go();
+    if (!still && el._vis && !document.hidden) go();
   }
   function go() {
     if (!raf) raf = requestAnimationFrame(t => frame(t));
@@ -325,6 +325,7 @@ function wtStart(el, { T, parts }) {
     el._dead = 1;
     if (raf) cancelAnimationFrame(raf);
     ro.disconnect();
+    document.removeEventListener('visibilitychange', resume);
     el._io && el._io.disconnect();
     WT_LIVE.delete(el);
     mats.concat(plateMat).forEach(m => m.dispose());
@@ -336,7 +337,8 @@ function wtStart(el, { T, parts }) {
     t0 = performance.now();
     go();
   };
-  document.addEventListener('visibilitychange', () => !document.hidden && el._vis && el._kick());
+  function resume() { if (!document.hidden && el._vis) el._kick(); }
+  document.addEventListener('visibilitychange', resume);
   el.classList.add('wt-on');
   go();
 }
@@ -350,7 +352,16 @@ function wtMount(el) {
         el._go = 1;
         wtLib()
           .then(lib => wtStart(el, lib))
-          .catch(() => el.classList.add('wt-off'));
+          .catch(() => {
+            // Older Safari and devices with WebGL disabled still get a named trophy.
+            el.classList.add('wt-on');
+            el.innerHTML = `<svg viewBox="0 0 120 230" width="100%" height="100%" aria-hidden="true">
+              <defs><linearGradient id="cupGold"><stop stop-color="#916121"/><stop offset=".23" stop-color="#ffec96"/><stop offset=".42" stop-color="#ba7721"/><stop offset=".72" stop-color="#fff4bf"/><stop offset="1" stop-color="#ad701a"/></linearGradient></defs>
+              <g fill="url(#cupGold)"><path d="M33 35H5Q5 104 54 106V95Q15 88 16 46H33M87 35H115Q115 104 66 106V95Q105 88 104 46H87"/>
+              <path d="M24 23H96Q95 106 68 110L73 158H91V171H29V158H47L52 110Q25 106 24 23"/><rect x="18" y="170" width="84" height="43" rx="5"/></g>
+              <rect x="22" y="176" width="76" height="32" rx="2" fill="#251908"/>
+              <g fill="#ffe998" text-anchor="middle" font-family="Barlow Condensed" font-weight="700"><text x="60" y="190" font-size="${Math.min(11,110/el.dataset.wtn.length)}">${esc(el.dataset.wtn)}</text><text x="60" y="202" font-size="9">${esc(el.dataset.wk)}</text></g></svg>`;
+          });
       } else if (el._kick) el._kick();
     },
     { rootMargin: '120px' }

@@ -9,5 +9,6 @@ def build(name):
     return re.sub(r'\n<!-- include: ([^>]*?) -->\n', lambda m: ''.join(open(os.path.join(app, f), encoding='utf-8').read() for f in m.group(1).split()), s)
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
 open(out + '/index.html', 'w', encoding='utf-8').write(build('index.html'))
-for f in ['week.html', 'manifest.webmanifest']: shutil.copy(os.path.join(app, f), out)
+open(out + '/week.html', 'w', encoding='utf-8').write(build('week.html'))
+for f in ['manifest.webmanifest']: shutil.copy(os.path.join(app, f), out)
 shutil.copytree(os.path.join(app, 'assets'), out + '/assets')   # icons, preview image, vendor/ (loaded on demand)

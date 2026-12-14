@@ -64,3 +64,39 @@
   #app .cov-pl span { align-items: center; }
   #app .cov-pl i { font-size: 15px; }
 }
+
+/* The winner occupies the only illuminated part of the cover. */
+#app .cov-fig { position:relative; isolation:isolate; }
+#app .cov-fig::before, #app .cov-fig .wire {
+  position:absolute; pointer-events:none; z-index:-1; left:54%; top:48%;
+  transform:translate(-50%,-50%); width:130%; aspect-ratio:1;
+}
+#app .cov-fig::before {
+  content:""; background:radial-gradient(closest-side, color-mix(in srgb,var(--acc) 32%,transparent), transparent);
+}
+#app .cov-fig .wire { color:var(--acc); opacity:.35; font:600 17px "Barlow Condensed",sans-serif;
+  mask-image:linear-gradient(150deg,transparent 8%,black 40%,transparent 86%);
+  -webkit-mask-image:linear-gradient(150deg,transparent 8%,black 40%,transparent 86%); }
+#app .cov-fig .pcard { filter:drop-shadow(0 18px 15px #0009); }
+#app .cov-fig .wtro { z-index:2; }
+#app .cov-k { display:flex; align-items:center; gap:16px }
+#app .cov-k strong { font:italic 900 21px/1 Kanit,sans-serif; padding:6px 14px; color:var(--acc-ink);
+  background:var(--acc); clip-path:polygon(7% 0,100% 0,93% 100%,0 100%); }
+#app .cov-k span { text-transform:uppercase; font:700 17px "Barlow Condensed",sans-serif; letter-spacing:.12em; }
+#app .cov-h { overflow-wrap:anywhere; }
+#app .cov-sum b {color:var(--acc)}
+#app .cov-act .hx-main {display:inline-flex; gap:14px;align-items:center;justify-content:center}
+#app .cov-fig .pcard:focus-visible { outline:3px solid var(--acc); outline-offset:6px; }
+#app .cov-bar {border:1px solid #333842; border-left:5px solid var(--acc); border-radius:8px}
+#app .cov-pl i {white-space:normal; overflow-wrap:anywhere}
+@media(max-width:760px) {
+  #app .cov-k strong {font-size:16px}
+  #app .cov-k span {font-size:14px}
+  #app .cov-fig .wire,#app .cov-fig::before {left:50%;width:min(100%,435px)}
+  #app .hero.cov {row-gap:14px}
+  #app .cov-fig {padding:9px 0}
+  #app .cov-act .hx-main {gap:8px}
+}
+@media(min-width:761px) and (max-width:1480px) {
+  #app .cov-fig .wire,#app .cov-fig::before {width:100%;left:50%}
+}

@@ -1,4 +1,3 @@
-const SNAPSHOT = null;
 const SHEET = {
   id: '1fhWWX016CjgRKcLO-qekAEg-VQvSdADKI9Tb_yDpvqE',
   pub: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSa4gFJZ5jcqahogFlLBzFsgNIFO6R-syD-aj4P_zCSWaQ5XjqaxpWLLU74fdFV7qQSH-qmcq7szyf6/pub',
@@ -12,7 +11,7 @@ const SHEET = {
     matches: 2027001
   }
 };
-const LIVE = /(^|\.)baddarts\.club$|\.github\.io$/.test(location.hostname);
+const LIVE = true;
 const HISTORY = {};
 const IMG_BASE = 'https://eddiecreates.github.io/bdc-assets/';
 let ASSET_KEYS = ['eddie', 'will', 'mike', 'jai', 'ed', 'dunky', 'darren', 'barry', 'anj', 'alan'];
