@@ -113,7 +113,8 @@ function cdTick() {
 }
 setInterval(cdTick, 1000);
 
-/* "Next Friday" line under the Home hero (owner, 7 Dec): the date, 1pm, and one thing at stake, worked out from the table */
+/* The Next Friday / Season finale bar under the Home cover (owner, 7 and 14 Dec): the date, 1pm, and what's at stake,
+   worked out from the table; a title that's already sealed is said here (it used to be its own gold banner) */
 function nextFriday() {
   if (!N || !L.total || N >= L.total) return '';
   const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
@@ -133,7 +134,10 @@ function nextFriday() {
     wk = n => (n === 1 ? 'Friday' : `${n} Fridays`),
     g = a && b ? a.pts - b.pts : 0;
   let stake = '';
-  if (a && b) {
+  if (L.sealed && a && b) {
+    const c2 = c ? ` ${b.name} and ${c.name} fight it out for 2nd, ${ptsW(b.pts - c.pts)} apart.` : '';
+    stake = `<b>${esc(L.sealed)} is champion</b>, ${g} point${g === 1 ? '' : 's'} clear with ${R === 1 ? 'one week' : R + ' weeks'} left.${esc(c2)}`;
+  } else if (a && b) {
     if (g === 0) stake = `${a.name} and ${b.name} are level on ${a.pts} at the top with ${wk(R)} to go.`;
     else if (g + 1 <= R * M)
       stake =
@@ -143,5 +147,7 @@ function nextFriday() {
     else if (c)
       stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
   }
-  return `<div class="nxf"><b>Next Friday</b><span>Week ${N + 1} · ${esc(when)}</span>${stake ? `<p>${esc(stake)}</p>` : ''}</div>`;
+  const fin = N + 1 === L.total,
+    txt = L.sealed ? stake : esc(stake);
+  return `<section class="cov-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div class="cov-when"><b>${fin ? 'Season finale' : 'Next Friday'}</b><span>Week ${N + 1} · ${esc(when)}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
 }

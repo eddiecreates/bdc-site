@@ -44,7 +44,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
     const app = document.getElementById('app');
     if (!app) return;
     // panels and sections rise in as they come on screen
-    app.querySelectorAll('.stack > section, .stack > .lt, .ppanel, .pp-sec, .plw-r, .fld-body, .box, .wkbox, .rs-card, .nxf').forEach(el => {
+    app.querySelectorAll('.stack > section, .stack > .lt, .ppanel, .pp-sec, .plw-r, .fld-body, .box, .wkbox, .rs-card').forEach(el => {
       if (el._mv || el.closest('.pcard')) return;
       el.classList.add('mo');
       watch(el, () => {

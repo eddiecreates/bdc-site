@@ -1,13 +1,11 @@
 /* Home hero (owner, 7 Dec): Read the full week is the main button, Share sits beside it */
-.hx-act,
-.hp-act {
+.hx-act {
   display: flex !important;
   flex-wrap: wrap;
   gap: 10px !important;
   align-items: center;
 }
-.hx-act .hx-main,
-.hp-act .hx-main {
+.hx-act .hx-main {
   background: var(--acc) !important;
   color: var(--acc-ink) !important;
   border-color: transparent !important;
@@ -19,62 +17,15 @@
   justify-content: center;
   text-align: center;
 }
-.hx-act .hx-share,
-.hp-act .hx-share {
+.hx-act .hx-share {
   background: transparent !important;
   color: var(--ink) !important;
   border: 1.5px solid #3a404b !important;
   min-height: 46px;
 }
-.hx-act .hx-share svg,
-.hp-act .hx-share svg {
+.hx-act .hx-share svg {
   width: 17px !important;
   height: 17px !important;
-}
-.hp-act {
-  justify-content: center;
-}
-/* Next Friday line */
-.nxf {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 10px;
-  row-gap: 4px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #171a20;
-  border-left: 4px solid var(--acc);
-  max-width: 560px;
-}
-.nxf b {
-  font:
-    800 14px/1 "Barlow Condensed",
-    sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--acc);
-}
-.nxf span {
-  font:
-    600 14px/1.2 Inter,
-    sans-serif;
-  color: var(--ink);
-}
-.nxf p {
-  flex-basis: 100%;
-  margin: 0;
-  font:
-    500 14px/1.45 Inter,
-    sans-serif;
-  color: var(--soft);
-}
-@media (max-width: 760px) {
-  .nxf {
-    margin: 12px auto 0;
-    text-align: left;
-  }
 }
 /* ticker: pause button */
 .tkr-p {

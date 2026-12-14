@@ -255,9 +255,10 @@ function wtStart(el, { T, parts }) {
   tro.add(plate);
   // on Home it leans 5° away from the winner's card (top to the left when the card is on its right, as on desktop;
   // top to the right when the card is on its left, as on phones); upright in the showcase
-  // (decided by the layout, not by measuring: on first load the card may not be laid out yet, which flipped it)
+  // (decided by the layout, not by measuring: on first load the card may not be laid out yet, which flipped it:
+  // the Home cover puts the trophy left of the card on desktop, right of it on phones)
   const lean = new T.Group(),
-    away = el.closest('.hp') ? -1 : 1;
+    away = innerWidth <= 760 ? -1 : 1;
   lean.rotation.z = el.closest('.wts') ? 0 : (away * 5 * Math.PI) / 180;
   lean.add(tro);
   sc.add(lean);

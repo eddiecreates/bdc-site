@@ -67,7 +67,8 @@ function meHome() {
     if (!x || window.BDC_TEST_ME === null) html = meBanner();
   }
   if (!html) return;
-  const hero = app.querySelector('.hero, .hp-hero, .fin-hero, .fn-hero') || app.querySelector('section');
+  // after the cover's numbers strip when there is one (the cover's story comes first), else after the hero
+  const hero = app.querySelector('.cov-nums') || app.querySelector('.hero, .fin-hero, .fn-hero') || app.querySelector('section');
   if (hero) hero.insertAdjacentHTML('afterend', html);
   else app.insertAdjacentHTML('afterbegin', html);
 }

@@ -261,72 +261,9 @@ function heroTitle(P, w) {
   t = P.reduce((h, p) => h.replace(new RegExp(`\\b${p}\\b`), `<span class="hl">${p}</span>`), t);
   return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
-/* the title is mathematically won before the last week: a gold banner leads Home until the season ends */
-function sealedBanner() {
-  if (!L.sealed || !standings[1]) return '';
-  const left = (L.total || N) - N,
-    lead = standings[0].pts - standings[1].pts;
-  return `<a class="chb" href="#player/${encodeURIComponent(L.sealed)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4zM7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10M12 12v4M8.5 20h7M9.5 16h5v4h-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="chb-t"><small>${esc(SEASON)} champion</small><b>${esc(L.sealed)}</b><em>Can't be caught: ${lead} points clear with ${left} week${left === 1 ? '' : 's'} left.</em></span><span class="chb-go">Career</span></a>`;
-}
-function home0() {
-  const winner = last.r.slice().sort((a, b) => a.f - b.f)[0].p,
-    prev = N > 1 ? tableAt(N - 1) : [];
-  const t1 =
-    L.full && byAvg.length
-      ? ['Highest average', `${byAvg[byAvg.length - 1].avg} · ${byAvg[byAvg.length - 1].p}`]
-      : last.top
-        ? ['Top score', `${last.top.p} · ${last.top.v}`]
-        : ['Top of the table', `${(standings[0] || {}).name || ''} · ${(standings[0] || {}).pts || 0}`];
-  const t2 = L.full && byAvg.length ? ['Wooden spoon', `${spoon.p} · ${spoon.avg}`] : ['Players', last.r.length];
-  const t3 = L.full
-    ? ['Best visit', `${last.tv} · ${(last.by || []).joinAnd()}`]
-    : ['Lead at the top', `${ptsW(standings[0].pts - (standings[1] ? standings[1].pts : 0))} · ${standings[0].name}`];
-  const pod = [standings[1], standings[0], standings[2]]
-    .filter(Boolean)
-    .map(
-      (s, i) =>
-        `<div class="fan-c ${['l', 'm', 'r'][i]}">${cardHTML(cardOf(s.name), { 1: 180, 2: 162, 3: 144 }[s.rank] * (innerWidth < 560 ? 0.7 : 1), { compact: true, delay: 300 + i * 120 })}</div>`
-    )
-    .join('');
-  const rows = standings
-    .map((s, i) => {
-      const pi = prev.findIndex(x => x.name === s.name),
-        d = pi < 0 ? null : pi - i;
-      const mv =
-        d === null
-          ? N > 1
-            ? '<span class="mv nw">NEW</span>'
-            : ''
-          : d > 0
-            ? `<span class="mv up">▲${d}</span>`
-            : d < 0
-              ? `<span class="mv dn">▼${-d}</span>`
-              : '';
-      const form = L.nights
-        .slice(-5)
-        .map(n => {
-          const r = n.r.find(x => x.p === s.name);
-          return !r
-            ? '<span class="x"></span>'
-            : r.f === 1
-              ? '<span class="w">W</span>'
-              : `<span class="${r.f <= 3 ? 'p' : ''}">${r.f}</span>`;
-        })
-        .join('');
-      return `<tr class="rise" style="animation-delay:${200 + i * 45}ms"><td style="padding-left:16px;color:var(--muted)">${s.rank}</td><td style="white-space:nowrap">${nameBtn(s.name, 'font-weight:600')}${mv}</td><td class="r hsm" style="color:var(--soft)">${s.wins}</td><td><div class="form">${form}</div></td><td class="r gap">${i ? '−' + (standings[0].pts - s.pts) : '—'}</td><td class="r num" style="padding-right:16px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px" data-count="${s.pts}">${s.pts}</td></tr>`;
-    })
-    .join('');
-  const recs = seasonRecs();
-  return `<div class="stack">${sealedBanner()}
-<section class="hero" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div class="hero-x" style="flex:999 1 520px;display:flex;flex-direction:column;gap:22px">
-<div class="m-only hero-fc">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.max(148, Math.min(240, Math.floor((Math.min(innerWidth, 560) - 42) * 0.59))), { delay: 150, pop: true })}</div><div class="m-only hero-k">${[last.date ? esc(last.date) : '', L.full && last.game ? last.game : ''].filter(Boolean).join(' · ')}</div>
-${heroTitle(P)}${last.games && last.games.length ? `<div class="gms hgms">${last.games.map(gameRow).join('')}</div>` : ''}
-${last.report ? `<div class="hx-lede">${esc(firstLine(last.report))}</div>` : ''}<div class="hx-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button></div>${nextFriday()}
-<div class="tks wst"><div class="wst-card">${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), 140, { pop: true })}</div>${weekStickers(last)}</div>
-</div>
-<div class="hero-c hero-big d-only">${weekTrophyHTML(winner, last.n)}${cardHTML(Object.assign(cardOf(winner), { sub: `Week ${last.n} winner` }), Math.round(Math.min(374, Math.max(224, innerWidth * 0.2465))), { delay: 150, pop: true })}</div>
-</section>
+function home() {
+  return `<div class="stack">${covHero()}
+${nextFriday()}${covNums()}
 ${sinceHTML()}${leadTable()}${seasonPanels()}
 
 </div>`;
