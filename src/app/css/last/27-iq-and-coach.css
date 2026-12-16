@@ -124,3 +124,12 @@
 #app .hb summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 #app .hb p { margin: 0 0 10px; color: var(--soft); }
 #app .hb p.coach-goal { color: var(--ink); }
+/* optional home score log + progress line */
+#app .hl-f { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 6px 0 12px; }
+#app .hl-f label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; flex: 1 1 180px; }
+#app .hl-f small { color: var(--soft); }
+#app .hl-f input { min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid #343a46; background: #0e1015; color: var(--ink); font: 600 16px Inter, sans-serif; }
+#app .hl-f .btn { min-height: 44px; }
+#app .hl-m { flex-basis: 100%; font-size: 13px; color: var(--soft); min-height: 1em; }
+#app .hl-c { width: 100%; max-width: 320px; height: auto; display: block; margin: 4px 0; }
+#app .hl-n, #app .hl-none { margin: 0 0 6px; font-size: 13px; color: var(--soft); }

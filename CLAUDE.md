@@ -142,6 +142,7 @@ Then freeze the season's data once the review and verdicts are in and the nightl
 - **Switches** (`js/app/00b-flags.js`, `BDC_FLAGS`): iq, coach, ranked, each Off / Owner preview (Eddie only) / Public, set in the private PIN sheet's **Flags** tab and answered by the sheet script (`feat: 'flags'`). With no answer everything new stays hidden. The site only shows/hides entry points; the script enforces coach and ranked.
 - `js/app/29h-iq-coach.js` + `css/last/27-iq-and-coach.css`: Club › Bad Darts IQ (`#iq`), ranked daily Dartle and Daily IQ (marked by the script, one go a day, preview games never shown to others), club board, Ask Coach panel under your summary (and in the profile menu). IQ and Dartle points never touch the league.
 - Server code is in bdc-inbox: `club-features.gs`, `iq-engine.gs` (generated from the game's engine), `apps-script.gs` routes `feat`. Tests: bdc-inbox `tests/server/server.test.js`.
+- Club › Bad Darts IQ: Dartle first (folds to a bar until tomorrow), Practice, **Games for your board** (`HOME_DRILLS`, optional score log with a progress line, feat homeLog/homeGet), ranked Daily IQ, board. Ranked Dartle is played in the game's own Dartle screen (`dartle('ranked')` in assets/iq, marked by the script). Ask Coach opens inside your summary, has an ask box (darts only) and a darts-into-a-board thinking animation; answers lead with a game for your board.
 - `js/app/24c-welcome-and-help.js`: first-visit welcome card (signed out, once) and How it works on Rules.
 
 ## Rules from the owner
