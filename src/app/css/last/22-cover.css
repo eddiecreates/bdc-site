@@ -64,3 +64,10 @@
   #app .cov-pl span { align-items: center; }
   #app .cov-pl i { font-size: 15px; }
 }
+
+/* P0 (16 Dec 2026): a title play-off is not a champion: no gold until it's settled */
+#app .cov-po p b { color: var(--ink); }
+#app .cov-po > svg { color: var(--soft); }
+#app .cov-upd { color: var(--soft); }
+#app .ltr.lt-po .p { color: var(--ink); }
+#app .ltr .n-tg em.po { font-style: normal; font: 700 10px/1 Inter, sans-serif; letter-spacing: .06em; padding: 3px 6px; border-radius: 4px; border: 1px solid currentColor; color: var(--acc); }

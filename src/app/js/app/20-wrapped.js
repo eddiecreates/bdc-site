@@ -75,8 +75,12 @@ function wrappedSlides(d) {
           ? 'Part-timer, full-time excuses.'
           : 'Rarer than a nine-darter.';
   const posLine =
-    d.pos === 1
+    L.champion === d.p && L.done
       ? 'Champion. Unbearable from here on.'
+      : L.title && L.title.status === 'playoff' && (L.title.leaders || []).includes(d.p)
+        ? 'Level at the top. The play-off decides it.'
+        : d.pos === 1
+          ? 'Top of the table. Not crowned yet.'
       : d.pos <= 3
         ? 'On the podium. Not the top of it.'
         : d.pos === d.of

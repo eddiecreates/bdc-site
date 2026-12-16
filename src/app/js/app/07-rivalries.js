@@ -182,7 +182,7 @@ function champCard(a) {
 }
 function archive() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
-  const done = L.champion && ST[L.champion] && N >= (L.total || N),
+  const done = L.done && L.title && L.title.status === 'won' && ST[L.champion],
     arc0 = (L.archive || []).slice();
   if (done && !arc0.some(a => a.season === SEASON)) {
     const c = ST[L.champion];

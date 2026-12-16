@@ -116,38 +116,31 @@ setInterval(cdTick, 1000);
 /* The Next Friday / Season finale bar under the Home cover (owner, 7 and 14 Dec): the date, 1pm, and what's at stake,
    worked out from the table; a title that's already sealed is said here (it used to be its own gold banner) */
 function nextFriday() {
-  if (!N || !L.total || N >= L.total) return '';
-  const base = startDate(last.date) || (startDate(L.start) ? new Date(startDate(L.start).getTime() + (N - 1) * 7 * 864e5) : null);
-  // never show a Friday that has already gone: if it has, that week has been played and its results just aren't in yet
-  const now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
-    due = base ? new Date(base.getTime() + 7 * 864e5) : null,
-    gone = due && now - due > 864e5;
-  const when = gone
-    ? 'results coming soon'
-    : due
-      ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm'
-      : 'Friday, 1pm';
-  const R = L.total - N,
-    P = L.points || [],
-    M = (P[0] || 5) + (P[4] || 0) + (P[5] || 0); // the most one player can gain on another in a week
-  const [a, b, c] = standings,
-    wk = n => (n === 1 ? 'Friday' : `${n} Fridays`),
-    g = a && b ? a.pts - b.pts : 0;
-  let stake = '';
-  if (L.sealed && a && b) {
-    const c2 = c ? ` ${b.name} and ${c.name} fight it out for 2nd, ${ptsW(b.pts - c.pts)} apart.` : '';
-    stake = `<b>${esc(L.sealed)} is champion</b>, ${g} point${g === 1 ? '' : 's'} clear with ${R === 1 ? 'one week' : R + ' weeks'} left.${esc(c2)}`;
-  } else if (a && b) {
-    if (g === 0) stake = `${a.name} and ${b.name} are level on ${a.pts} at the top with ${wk(R)} to go.`;
-    else if (g + 1 <= R * M)
-      stake =
-        R <= 4
-          ? `${b.name} needs to outscore ${a.name} by ${g + 1} over the last ${R === 1 ? 'Friday' : wk(R)} to win outright.`
-          : `${a.name} leads ${b.name} by ${g} with ${wk(R)} left.`;
-    else if (c)
-      stake = `${a.name} can't be caught. ${b.name} and ${c.name} fight for 2nd, ${b.pts - c.pts} pt${b.pts - c.pts === 1 ? '' : 's'} apart.`;
-  }
-  const fin = N + 1 === L.total,
-    txt = L.sealed ? stake : esc(stake);
-  return `<section class="cov-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><div class="cov-when"><b>${fin ? 'Season finale' : 'Next Friday'}</b><span>Week ${N + 1} · ${esc(when)}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
+  const T = L.title || { status: 'open' },
+    sch = L.schedule || [],
+    ico = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    bar = (b, sub, txt, cls) => `<section class="cov-bar ${cls || ''}">${ico}<div class="cov-when"><b>${b}</b><span>${sub}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
+  /* the season is over but the title isn't settled: say so, never crown anyone (P0, 16 Dec 2026) */
+  if (L.done && T.status === 'playoff')
+    return bar('Title play-off', `${esc(T.leaders.joinAnd())} level`, `<b>${esc(T.leaders.joinAnd())}</b> finished level on ${(standings[0] || {}).pts} points. The title goes to a play-off; nobody is champion until it's played.`, 'cov-po');
+  if (L.done && T.status === 'error') return bar('Title on hold', 'Being checked', 'The final result is being checked. The champion shows here once it is confirmed.', 'cov-po');
+  if (!N || !L.total || L.done) return '';
+  // the next week to be played or filled in, from the season's schedule (never a week that's already in)
+  const top = Math.max(0, ...L.nights.map(n => n.n)),
+    nx = sch.find(x => x.st !== 'done' && x.n > top) || sch.find(x => x.st !== 'done') || { n: top + 1, st: 'future', date: '' },
+    upd = sch.filter(x => x.st === 'updating'),
+    miss = sch.filter(x => x.st === 'awaiting' && x.n < top),
+    due = startDate(nx.date) || (startDate(last.date) ? new Date(startDate(last.date).getTime() + 7 * 864e5) : null),
+    now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
+    gone = nx.st === 'awaiting' || (due && now - due > 864e5);
+  const when = upd.some(x => x.n === nx.n) ? 'results being updated' : gone ? 'awaiting results' : due ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm' : 'Friday, 1pm';
+  const st = BDC_RACE.stakes(standings, L.left == null ? L.total - N : L.left, L.points, T),
+    head = T.status === 'sealed' && st.lead.startsWith(T.champion + ' is champion') ? `<b>${esc(T.champion)} is champion</b>${esc(st.lead.slice((T.champion + ' is champion').length))}` : esc(st.lead),
+    txt = [head, ...st.places.map(esc)].filter(Boolean).join(' ');
+  const fin = nx.n === L.total,
+    others = upd.filter(x => x.n !== nx.n),
+    note =
+      (others.length ? ` <span class="cov-upd">Week ${others.map(x => x.n).join(', ')}: results being updated.</span>` : '') +
+      (miss.length ? ` <span class="cov-upd">Week ${miss.map(x => x.n).join(', ')}: awaiting results.</span>` : '');
+  return bar(fin ? 'Season finale' : 'Next Friday', `Week ${nx.n} · ${esc(when)}`, txt + note);
 }

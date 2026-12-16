@@ -6,9 +6,16 @@ function weekPicker(sel) {
         .filter(r => r.f === 1)
         .map(r => r.p)
         .join(' & ');
-      return `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>`;
+      return { n: n.n, h: `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>` };
     })
-    .reverse()
+    // weeks that were played but aren't in yet (or are being corrected) stay in the list, greyed out (P0, 16 Dec 2026)
+    .concat(
+      (L.schedule || [])
+        .filter(x => x.st === 'updating' || (x.st === 'awaiting' && x.n < Math.max(0, ...L.nights.map(n => n.n))))
+        .map(x => ({ n: x.n, h: `<option value="" disabled>Week ${x.n} · ${x.st === 'updating' ? 'results being updated' : 'awaiting results'}</option>` }))
+    )
+    .sort((a, b) => b.n - a.n)
+    .map(x => x.h)
     .join('');
   return `<div class="wkp-all"><label><select data-night-sel aria-label="Pick a week">${opt}</select></label></div>`;
 }

@@ -337,7 +337,8 @@ function careerPanel(p) {
     })
     .filter(Boolean);
   const tot = k => rows.reduce((a, r) => a + r[k], 0),
-    titles = rows.filter(r => r.pos === 1 && (!r.live || L.sealed === p)).length; // a sealed title counts before the last week
+    // titles come only from the season's title decision (won outright, won the play-off, or sealed early), never from table order
+    titles = ((L.titles || {})[p] || []).filter(s => s !== L.season).length + (L.champion === p ? 1 : 0);
   let bw = null;
   seasons.forEach(se =>
     se.nights.forEach(n => {
@@ -758,7 +759,7 @@ document.addEventListener('click', e => {
 
 function finishedSeason() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
-  if (N && L.champion && ST[L.champion] && N >= (L.total || N)) {
+  if (N && L.done && L.title && L.title.status === 'won' && ST[L.champion]) {
     const c = ST[L.champion];
     return {
       key: SEASON,

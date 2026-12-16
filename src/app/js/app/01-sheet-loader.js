@@ -224,13 +224,48 @@ async function loadSheet(S) {
     }))
     .sort((a, b) => a.no - b.no);
   if (!seasons.length) throw new Error('No seasons');
+  /* Results are checked before they count (P0, 16 Dec 2026). A week only scores when every row has a Finish and Total pts,
+     no player appears twice with different numbers (an exact repeat counts once), and, where the Weeks tab's Players
+     column says how many played, that many players are there. Anything else is "results being updated": the week is
+     left out of the table (the last good standings stay) and never guessed at. A blank Players cell = as before. */
+  const KEYF = ['Finish', 'Place pts', 'Top score pt', 'Flair pt', 'Total pts', 'Game wins', 'Tiebreaks won', 'Best visit', '180s', '100+ visits', 'Checkout', 'Average', 'Bullseye finish', '26s', 'Verdict'];
+  const weekRows = (no, w) => {
+    const by = new Map(),
+      clash = new Set();
+    results
+      .filter(r => sn(r) === no && wkn(r) === w && String(r.Player || '').trim())
+      .forEach(r => {
+        const p = String(r.Player).trim(),
+          sig = KEYF.map(k => String(r[k] == null ? '' : r[k]).trim()).join('|'),
+          o = by.get(p);
+        if (!o) by.set(p, { r: Object.assign({}, r, { Player: p }), sig });
+        else if (o.sig !== sig) clash.add(p);
+      });
+    const rows = [...by.values()].map(x => x.r),
+      gaps = rows.filter(r => num(r.Finish) === null || num(r['Total pts']) === null).map(r => r.Player);
+    return { rows, clash: [...clash], gaps };
+  };
   const nightsOf = s =>
     weeksR
       .filter(r => sn(r) === s.no && wkn(r) !== null)
       .sort((a, b) => wkn(a) - wkn(b))
       .map(n => {
         const w = wkn(n),
-          rs = results.filter(r => sn(r) === s.no && wkn(r) === w && r.Player && num(r.Finish) !== null);
+          chk = weekRows(s.no, w),
+          dec = num(n.Players);
+        if (!chk.rows.length) return { n: w, r: [] };
+        const why = chk.clash.length
+          ? `${chk.clash.join(', ')} entered twice with different numbers`
+          : chk.gaps.length
+            ? `${chk.gaps.join(', ')} missing a finish or points`
+            : dec !== null && dec !== chk.rows.length
+              ? `${chk.rows.length} of ${dec} players in`
+              : '';
+        if (why) {
+          (s.pending = s.pending || []).push({ n: w, why });
+          return { n: w, r: [] };
+        }
+        const rs = chk.rows;
         const by = [n['Top score by'], n['Top score by (2)']].filter(Boolean);
         return {
           n: w,
@@ -265,7 +300,11 @@ async function loadSheet(S) {
               co: num(r.Checkout) || 0,
               avg: num(r.Average),
               bull: /^y/i.test(r['Bullseye finish'] || ''),
-              vd: r.Verdict || ''
+              vd: r.Verdict || '',
+              // optional board stats left blank (not zero): shown as a dash, never as a 0 (P0, 16 Dec 2026)
+              nil: [['v', 'Best visit'], ['t180', '180s'], ['ton', '100+ visits'], ['co', 'Checkout'], ['b26', '26s']]
+                .filter(([, k]) => String(r[k] == null ? '' : r[k]).trim() === '')
+                .map(([x]) => x)
             }))
             .sort((a, b) => a.f - b.f)
         };
@@ -289,9 +328,14 @@ async function loadSheet(S) {
     r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' }))
   });
   seasons.forEach(s => {
+    s.pending = [];
     s.nights = nightsOf(s);
+    // results with no Weeks row yet are being entered
+    [...new Set(results.filter(r => sn(r) === s.no && wkn(r) !== null && String(r.Player || '').trim()).map(wkn))]
+      .filter(w => !weeksR.some(r => sn(r) === s.no && wkn(r) === w) && !s.pending.some(x => x.n === w))
+      .forEach(w => s.pending.push({ n: w, why: 'no Weeks row yet' }));
     if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) {
-      const have = new Set(s.nights.map(n => n.n));
+      const have = new Set(s.nights.map(n => n.n).concat(s.pending.map(x => x.n)));
       grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r)));
       s.nights.sort((a, b) => a.n - b.n);
     }
@@ -322,7 +366,29 @@ async function loadSheet(S) {
         else if (ref) n.date = sheetDate(new Date(ref.t - (ref.n - n.n) * 7 * 864e5).toISOString().slice(0, 10));
       }
     }
-    s.done = !!(s.total && s.nights.length && Math.max(...s.nights.map(n => n.n)) >= s.total);
+    s.pending = s.pending.filter(x => !s.nights.some(n => n.n === x.n)).sort((a, b) => a.n - b.n);
+    /* the schedule: every week of the season, from Total weeks and the dates, classified before anything is scored */
+    {
+      const now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
+        day = v => {
+          const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(v || '');
+          const mo = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase()) / 3 : -1;
+          return mo < 0 ? null : Date.UTC(+m[3], mo, +m[1]);
+        },
+        st = day(s.start),
+        fi = day(s.finale),
+        topN = s.nights.length ? Math.max(...s.nights.map(n => n.n)) : 0;
+      s.schedule = [];
+      for (let w = 1; w <= (s.total || topN); w++) {
+        const n = s.nights.find(x => x.n === w),
+          t = (n && day(n.date)) || (st !== null ? st + (w - 1) * 7 * 864e5 : fi !== null && s.total ? fi - (s.total - w) * 7 * 864e5 : null),
+          played = t !== null ? now.getTime() > t + 13 * 36e5 : w < topN;
+        s.schedule.push({ n: w, date: t !== null ? sheetDate(new Date(t).toISOString().slice(0, 10)) : '', st: n ? 'done' : s.pending.some(x => x.n === w) ? 'updating' : played || w < topN ? 'awaiting' : 'future' });
+      }
+    }
+    // a season is over only when every scheduled week has checked results (a date or a late week alone can't close it)
+    s.done = !!(s.total && s.schedule.length === s.total && s.schedule.every(x => x.st === 'done'));
+    s.left = s.total ? s.total - s.nights.length : 0;
   });
   const tableOf = ns => {
     const T = {};
@@ -340,7 +406,8 @@ async function loadSheet(S) {
     return t;
   };
   /* current season = the first one not finished yet (the next season takes over as soon as the last one ends) */
-  let cur = seasons.find(s => !s.done) || seasons[seasons.length - 1];
+  // (a season with missing results stays on until they're in, unless a later season has already started)
+  let cur = seasons.find(s => !s.done && !seasons.some(t => t.no > s.no && t.nights.length)) || seasons[seasons.length - 1];
   /* ...but a season that has just finished stays on (its colours, table, Deck, Results) until the 1st of the month the next
      season starts, or until the next season's first results go in, whichever comes first (owner, 7 Dec 2026) */
   {
@@ -350,21 +417,14 @@ async function loadSheet(S) {
       flip = isNaN(st) ? null : new Date(st.getFullYear(), st.getMonth(), 1);
     if (prev && !cur.nights.length && flip && now < flip) cur = prev;
   }
-  const champOf = s => {
-    if (s.champion) return s.champion;
-    if (!s.done) return null;
-    const t = tableOf(s.nights);
-    return t[0] ? t[0].name : null;
-  };
-  /* the title is sealed before the end once nobody can catch the leader: their lead is more than the most anyone can gain
-     on them in the weeks left (1st place plus both bonus points, every week) */
-  const sealedOf = s => {
-    if (s.done || !s.total || !s.nights.length) return null;
-    const t = tableOf(s.nights),
-      P = s.points || [],
-      most = (P[0] || 5) + (P[4] || 0) + (P[5] || 0);
-    return t[1] && t[0].pts - t[1].pts > (s.total - s.nights.length) * most ? t[0].name : null;
-  };
+  /* the title, decided once per season (BDC_RACE.decide): a sole leader at the end wins; leaders level on points need a
+     play-off, recorded by hand in Seasons › Champion, which must name exactly one of them; anything else is flagged and
+     no title is shown. Before the end the title is sealed only when the lead is more than anyone can still gain. */
+  seasons.forEach(s => {
+    s.title = BDC_RACE.decide({ done: s.done, t: tableOf(s.nights), k: s.left, M: BDC_RACE.most(s.points), field: s.champion, nicks });
+  });
+  const champOf = s => (s.title.status === 'won' ? s.title.champion : null);
+  const sealedOf = s => (s.title.status === 'sealed' ? s.title.champion : null);
   const lineOf = (s, c) => {
     if (s.line) return s.line;
     const t = tableOf(s.nights),
@@ -372,7 +432,8 @@ async function loadSheet(S) {
       b = t.find(x => x.name !== c);
     if (!a || !b) return '';
     const m = a.pts - b.pts;
-    return m > 0 ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${b.name}.` : `Level on points with ${b.name}, settled on the tiebreak.`;
+    const lv = t.filter(x => x.name !== c && x.pts === a.pts).map(x => x.name);
+    return m > 0 ? `Won it by ${m} point${m === 1 ? '' : 's'} from ${b.name}.` : `Level on points with ${jn(lv)}, won the play-off.`;
   };
   const archive = [],
     titles = {},
@@ -413,7 +474,9 @@ async function loadSheet(S) {
         season: s.name,
         seasonNo: s.no,
         year: s.year,
-        status: s.done ? '' : 'in progress',
+        status: s.title.status === 'playoff' ? 'play-off to come' : s.title.status === 'error' ? 'title on hold' : s.done ? '' : 'in progress',
+        title: s.title,
+        schedule: s.schedule,
         acc: s.acc || '#D9B64E',
         collection: {},
         weeks: ns.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })),
@@ -505,6 +568,11 @@ async function loadSheet(S) {
     titles,
     champion: champOf(cur) || sealedOf(cur),
     sealed: sealedOf(cur),
+    title: cur.title,
+    done: cur.done,
+    left: cur.left,
+    schedule: cur.schedule,
+    pending: cur.pending,
     history,
     points: cur.points,
     moment: cur.moment || '',
@@ -528,7 +596,7 @@ function waiting(d) {
   if (fl && d) fl.textContent = d.season + ' · Updated every Friday';
   app.innerHTML = d
     ? `<section style="text-align:center;padding:80px 0;display:flex;flex-direction:column;align-items:center;gap:18px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(d.season)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(d.start || 'soon')}</span></h1><p style="color:var(--soft);max-width:520px;margin:0">${d.total ? esc(d.total) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(d.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div></section>`
-    : `<section style="text-align:center;padding:80px 0"><h1>Couldn't load the results</h1><p style="color:var(--soft)">Check your connection and refresh.</p></section>`;
+    : `<section style="text-align:center;padding:80px 0"><h1>Couldn't load the results</h1><p style="color:var(--soft)">Check your connection and try again.</p><button type="button" class="btn" onclick="location.reload()">Try again</button></section>`;
 }
 function bdcAcc(c, save) {
   const h = c.replace('#', ''),
