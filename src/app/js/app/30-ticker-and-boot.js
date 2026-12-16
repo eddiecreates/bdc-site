@@ -249,7 +249,7 @@
       key = 'past';
     }
     if (!N && key === 'nights') key = 'archive';
-    if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world') key = 'home';
+    if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world' && key !== 'iq') key = 'home';
     const FIN = key === 'home' ? finishedSeason() : null;
     document.getElementById('app').innerHTML = FIN
       ? finishedHome(FIN)
@@ -277,7 +277,7 @@
                 ? a.closest('#tabbar')
                   ? 'club'
                   : 'world'
-                : key === 'archive' || key === 'rules'
+                : key === 'archive' || key === 'rules' || key === 'iq'
                   ? 'club'
                   : key === 'past'
                     ? 'nights'

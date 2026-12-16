@@ -133,7 +133,7 @@ function bdcStale(t) {
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => (window.__bdcTouched = 1), { once: true, capture: true }));
 addEventListener('scroll', () => scrollY > 300 && (window.__bdcTouched = 1), { passive: true });
 function bdcFresh(d) {
-  const busy = document.querySelector('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]');
+  const busy = [...document.querySelectorAll('.modal,.pull,.wx,.fp,.phm,.pin-ov,.me-menu,[aria-modal="true"]')].some(x => !x.hidden && x.offsetParent !== null);
   const sig = ((d && d.nights) || []).length + ':' + JSON.stringify(d || '').length;
   let tried = '';
   try {
