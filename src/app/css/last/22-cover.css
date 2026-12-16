@@ -1,8 +1,10 @@
-/* Home: the weekly cover (05c-cover.js; owner, 14 Dec 2026). Desktop: words left, card + trophy right.
-   Phones: words, then card + trophy, then the buttons. The nickname's size is set by the fit hook. */
-#app .hero.cov { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto auto 1fr;
-  grid-template-areas: ". fig" "k fig" "h fig" "s fig" "a fig" ". fig"; column-gap: 56px; row-gap: 20px; padding: 28px 0 8px; background: none; border: 0; }
-#app .cov-k { grid-area: k; font: italic 800 24px/1 Kanit, sans-serif; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+/* Home: the weekly cover (05c-cover.js; owner, 14 Dec 2026; scene, podium strip and race from the owner's handoff,
+   16 Dec 2026, in the site's own fonts and colours). Desktop: words left, the scene right (53/47).
+   Phones (800px and under): week, headline, scene, sentence, buttons. The nickname's size is set by the fit hook. */
+#app .hero.cov { display: grid; grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); grid-template-rows: 1fr auto auto auto auto 1fr;
+  grid-template-areas: ". fig" "k fig" "h fig" "s fig" "a fig" ". fig"; column-gap: 40px; row-gap: 20px; padding: 20px 0 8px; background: none; border: 0; }
+#app .cov-k { grid-area: k; display: flex; align-items: center; gap: 12px; font: italic 800 24px/1 Kanit, sans-serif; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+#app .cov-k::before { content: ""; width: 44px; height: 4px; border-radius: 2px; background: var(--acc); }
 #app .cov-k span { font: 600 15px/1 Inter, sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
 #app .cov-h { grid-area: h; margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .04em;
   font-family: Kanit, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
@@ -11,63 +13,78 @@
 #app .cov-l2 { display: block; font-size: clamp(48px, 6vw, 92px); line-height: .92; color: var(--ink); }
 #app .cov-sum { grid-area: s; margin: 0; max-width: 560px; font: 500 20px/1.45 Inter, sans-serif; color: var(--soft); }
 #app .cov-act { grid-area: a; margin-top: 6px; }
-#app .cov-fig { grid-area: fig; align-self: center; display: flex; align-items: flex-end; }
-#app .cov-fig .wtro { width: clamp(130px, 10.5vw, 190px); aspect-ratio: .5; margin-right: -12px; z-index: 1; }
 
-/* Next Friday / Season finale bar */
-#app .cov-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px 22px; padding: 18px 24px;
-  border: 2px solid var(--acc); border-radius: 14px; background: #171a20; }
-#app .cov-bar > svg { width: 30px; height: 30px; color: var(--acc); }
-#app .cov-when b { display: block; font: italic 800 24px/1 Kanit, sans-serif; text-transform: uppercase; color: var(--ink); }
-#app .cov-when span { display: block; margin-top: 6px; font: 500 15px/1.2 Inter, sans-serif; color: var(--soft); white-space: nowrap; }
-#app .cov-bar p { margin: 0; padding-left: 22px; border-left: 1px solid #2c323d; font: 500 16px/1.45 Inter, sans-serif; color: var(--ink); }
-#app .cov-bar p b { color: #e8c35a; }
+/* the scene (assets/scene): it styles itself in its own shadow root; the card inside is the winner's real card */
+#app .cov-fig { grid-area: fig; align-self: center; position: relative; min-width: 0; }
+#app .cov-scene { display: block; width: 100%; }
+#app .cov-slot { display: block; width: 100%; height: 100%; }
+#app .cov-slot .pc-idle { animation: none; }
+#app .cov-cup { all: unset; position: absolute; left: 0; bottom: 0; width: 46%; height: 82%; cursor: pointer; border-radius: 12px; }
+#app .cov-cup:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
-/* The week in numbers */
-#app .cov-nums { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; }
-#app .cov-nums:not(:has(.cov-tv)) { grid-template-columns: minmax(0, 1fr); }
-#app .cov-tv,
-#app .cov-pod { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 18px 22px; border-radius: 14px; background: #171a20; border: 1px solid #252a33; }
-#app .cov-nums small { font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
-#app .cov-tv b { font: italic 900 64px/1 Kanit, sans-serif; color: var(--ink); }
-#app .cov-tv span { font: 700 17px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--soft); }
-#app .cov-pod > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-#app .cov-pl { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1c2028; cursor: pointer; min-width: 0; }
-#app .cov-pl:hover { background: #232832; }
-#app .cov-pl:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-#app .cov-pl.p1 { box-shadow: inset 0 0 0 1px var(--acc); }
-#app .cov-pl b { font: italic 900 34px/1 Kanit, sans-serif; color: #c9ced6; }
-#app .cov-pl.p1 b { color: var(--acc); }
-#app .cov-pl.p3 b { color: #c08a5a; }
-#app .cov-pl span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-#app .cov-pl i { font: 600 16px/1.2 Inter, sans-serif; font-style: normal; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#app .cov-pl span small { font: 500 13px/1 Inter, sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+/* podium strip: the week, 1st / 2nd / 3rd, the top visit */
+#app .cov-strip { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; align-items: center; padding: 18px 24px;
+  border-radius: 14px; background: #171a20; border: 1px solid #252a33; }
+#app .cov-strip > * { padding: 0 22px; border-left: 1px solid #2c323d; min-width: 0; }
+#app .cov-strip > :first-child { padding-left: 0; border-left: 0; }
+#app .cov-strip > :last-child { padding-right: 0; }
+#app .cs-wk { font: italic 900 26px/1 Kanit, sans-serif; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+#app .cs-p { all: unset; box-sizing: border-box; display: flex; align-items: baseline; justify-content: center; gap: 12px; cursor: pointer; border-left: 1px solid #2c323d; }
+#app .cs-p:hover span { color: var(--acc); }
+#app .cs-p:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 6px; }
+#app .cs-p b { font: italic 900 26px/1 Kanit, sans-serif; color: #c9ced6; }
+#app .cs-p.p1 b { color: var(--acc); }
+#app .cs-p.p3 b { color: #c08a5a; }
+#app .cs-p span { font: 600 17px/1.2 Inter, sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .cs-p i { font: 500 15px/1 Inter, sans-serif; font-style: normal; color: var(--muted); white-space: nowrap; }
+#app .cs-tv { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+#app .cs-tv small { font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+#app .cs-tv b { font: italic 900 34px/1 Kanit, sans-serif; color: var(--ink); }
 
-@media (max-width: 760px) {
-  #app .hero.cov { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "k" "h" "s" "fig" "a"; row-gap: 16px; padding-top: 18px; }
+/* the race: when the next week is, the fight that matters in a few words, and only the rows in it */
+#app .cov-race { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: 24px 64px; padding: 12px 0; }
+#app .cov-rk { display: flex; align-items: center; gap: 10px; font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+#app .cov-rk span { color: var(--muted); }
+#app .cov-rh { margin: 12px 0 0; font: italic 900 clamp(40px, 4.4vw, 68px)/.95 Kanit, sans-serif; text-transform: uppercase; letter-spacing: -.01em; color: var(--ink); }
+#app .cov-rs { margin: 14px 0 0; max-width: 620px; font: 500 18px/1.45 Inter, sans-serif; color: var(--soft); }
+#app .cov-rs b { color: #e8c35a; font-weight: 600; }
+#app .cov-rr { list-style: none; margin: 0; padding: 0; }
+#app .cov-rr li { border-bottom: 1px solid #2c323d; }
+#app .cov-rr button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; padding: 14px 6px; cursor: pointer; }
+#app .cov-rr button:hover span { color: var(--acc); }
+#app .cov-rr button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
+#app .cov-rr b { font: italic 900 26px/1 Kanit, sans-serif; color: var(--acc); }
+#app .cov-rr span { font: 600 19px/1.2 Inter, sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .cov-rr i { font: italic 800 24px/1 Kanit, sans-serif; color: var(--ink); }
+#app .cov-upd { color: var(--soft); }
+/* P0 (16 Dec 2026): a title play-off is not a champion: no gold until it's settled */
+#app .cov-po .cov-rs b { color: var(--ink); }
+
+@media (max-width: 800px) {
+  #app .hero.cov { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "k" "h" "fig" "s" "a"; row-gap: 16px; padding-top: 18px; }
   #app .cov-k { font-size: 18px; }
+  #app .cov-k::before { width: 32px; }
   #app .cov-l2 { font-size: clamp(34px, 11vw, 58px); }
-  #app .cov-sum { font-size: 16px; }
-  #app .cov-fig { flex-direction: row-reverse; justify-content: center; }
-  #app .cov-fig .wtro { width: min(26vw, 110px); margin: 0 0 0 -14px; }
+  #app .cov-sum { font-size: 16px; text-align: center; }
+  #app .cov-fig { justify-self: center; width: 100%; max-width: 460px; }
   #app .cov-act { display: grid !important; grid-template-columns: minmax(0, 1fr) 52px; margin: 0; }
   #app .cov-act .hx-share span { display: none; }
   #app .cov-act .hx-share { justify-content: center; padding: 0; }
-  #app .cov-bar { grid-template-columns: auto minmax(0, 1fr); padding: 14px 16px; }
-  #app .cov-bar p { grid-column: 1 / -1; padding-left: 0; border-left: 0; font-size: 15px; }
-  #app .cov-nums { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  #app .cov-tv { flex-direction: row; align-items: baseline; justify-content: space-between; }
-  #app .cov-tv b { font-size: 40px; }
-  #app .cov-pod > div { gap: 8px; }
-  #app .cov-pl { flex-direction: column; text-align: center; gap: 4px; padding: 10px 6px; }
-  #app .cov-pl b { font-size: 24px; }
-  #app .cov-pl span { align-items: center; }
-  #app .cov-pl i { font-size: 15px; }
+  #app .cov-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px 8px; }
+  #app .cs-wk, #app .cs-tv { display: none; }
+  #app .cs-p { flex-direction: column; align-items: center; gap: 5px; padding: 0 6px; text-align: center; }
+  #app .cs-p.p1 { border-left: 0; }
+  #app .cs-p b { font-size: 22px; }
+  #app .cs-p span { font-size: 15px; max-width: 100%; }
+  #app .cs-p i { font-size: 14px; }
+  #app .cov-race { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 0; }
+  #app .cov-rh { font-size: clamp(34px, 10vw, 52px); }
+  #app .cov-rs { font-size: 16px; }
+  #app .cov-rr button { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 12px 4px; }
+  #app .cov-rr b { font-size: 22px; }
+  #app .cov-rr span { font-size: 17px; }
+  #app .cov-rr i { font-size: 21px; }
 }
-
-/* P0 (16 Dec 2026): a title play-off is not a champion: no gold until it's settled */
-#app .cov-po p b { color: var(--ink); }
-#app .cov-po > svg { color: var(--soft); }
-#app .cov-upd { color: var(--soft); }
-#app .ltr.lt-po .p { color: var(--ink); }
-#app .ltr .n-tg em.po { font-style: normal; font: 700 10px/1 Inter, sans-serif; letter-spacing: .06em; padding: 3px 6px; border-radius: 4px; border: 1px solid currentColor; color: var(--acc); }
+/* the scene's lightning and floor bleed to the screen edge: clipped at the full-width page on Home, never on the scene
+   or its column (never on html: see the owner's rules) */
+body.at-home main { overflow-x: clip; }

@@ -115,15 +115,29 @@ setInterval(cdTick, 1000);
 
 /* The Next Friday / Season finale bar under the Home cover (owner, 7 and 14 Dec): the date, 1pm, and what's at stake,
    worked out from the table; a title that's already sealed is said here (it used to be its own gold banner) */
+/* Home's race section (owner's handoff, 16 Dec 2026): when the next week is, a short headline for the fight that matters
+   ("Three chasing bronze"), one plain line, and only the rows in that fight. All claims come from BDC_RACE. */
 function nextFriday() {
   const T = L.title || { status: 'open' },
     sch = L.schedule || [],
-    ico = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    bar = (b, sub, txt, cls) => `<section class="cov-bar ${cls || ''}">${ico}<div class="cov-when"><b>${b}</b><span>${sub}</span></div>${txt ? `<p>${txt}</p>` : ''}</section>`;
+    NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'],
+    MED = { 2: 'silver', 3: 'bronze' },
+    ORD = ['first', 'second', 'third'],
+    jn = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const rows = names =>
+    names
+      .map(n => {
+        const i = standings.findIndex(x => x.name === n);
+        if (i < 0) return '';
+        return `<li><button type="button" data-open="${esc(n)}"><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(n)}</span><i>${standings[i].pts}</i></button></li>`;
+      })
+      .join('');
+  const sec = (kick, head, sub, list, cls) =>
+    `<section class="cov-race ${cls || ''}"><div class="cov-rw"><div class="cov-rk">${kick}</div><h2 class="cov-rh">${head}</h2>${sub ? `<p class="cov-rs">${sub}</p>` : ''}</div>${list ? `<ol class="cov-rr">${list}</ol>` : ''}</section>`;
   /* the season is over but the title isn't settled: say so, never crown anyone (P0, 16 Dec 2026) */
   if (L.done && T.status === 'playoff')
-    return bar('Title play-off', `${esc(T.leaders.joinAnd())} level`, `<b>${esc(T.leaders.joinAnd())}</b> finished level on ${(standings[0] || {}).pts} points. The title goes to a play-off; nobody is champion until it's played.`, 'cov-po');
-  if (L.done && T.status === 'error') return bar('Title on hold', 'Being checked', 'The final result is being checked. The champion shows here once it is confirmed.', 'cov-po');
+    return sec('Season over', 'Title play-off', `${esc(T.leaders.joinAnd())} finished level on ${(standings[0] || {}).pts} points. Nobody is champion until it's played.`, rows(T.leaders), 'cov-po');
+  if (L.done && T.status === 'error') return sec('Season over', 'Title on hold', 'The final result is being checked. The champion shows here once it is confirmed.', '', 'cov-po');
   if (!N || !L.total || L.done) return '';
   // the next week to be played or filled in, from the season's schedule (never a week that's already in)
   const top = Math.max(0, ...L.nights.map(n => n.n)),
@@ -133,14 +147,40 @@ function nextFriday() {
     due = startDate(nx.date) || (startDate(last.date) ? new Date(startDate(last.date).getTime() + 7 * 864e5) : null),
     now = window.BDC_TEST_NOW ? new Date(window.BDC_TEST_NOW) : new Date(),
     gone = nx.st === 'awaiting' || (due && now - due > 864e5);
-  const when = upd.some(x => x.n === nx.n) ? 'results being updated' : gone ? 'awaiting results' : due ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', 1pm' : 'Friday, 1pm';
-  const st = BDC_RACE.stakes(standings, L.left == null ? L.total - N : L.left, L.points, T),
-    head = T.status === 'sealed' && st.lead.startsWith(T.champion + ' is champion') ? `<b>${esc(T.champion)} is champion</b>${esc(st.lead.slice((T.champion + ' is champion').length))}` : esc(st.lead),
-    txt = [head, ...st.places.map(esc)].filter(Boolean).join(' ');
+  const when = upd.some(x => x.n === nx.n) ? 'results being updated' : gone ? 'awaiting results' : due ? due.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · 1pm' : 'Friday · 1pm';
   const fin = nx.n === L.total,
-    others = upd.filter(x => x.n !== nx.n),
-    note =
-      (others.length ? ` <span class="cov-upd">Week ${others.map(x => x.n).join(', ')}: results being updated.</span>` : '') +
-      (miss.length ? ` <span class="cov-upd">Week ${miss.map(x => x.n).join(', ')}: awaiting results.</span>` : '');
-  return bar(fin ? 'Season finale' : 'Next Friday', `Week ${nx.n} · ${esc(when)}`, txt + note);
+    kick = `${fin ? 'Season finale' : 'Next Friday'}<span>/</span>${fin ? '' : `Week ${nx.n} · `}${esc(when)}`;
+  const k = L.left == null ? L.total - N : L.left,
+    M = BDC_RACE.most(L.points),
+    tb = standings.map(x => ({ name: x.name, pts: x.pts })),
+    pl = BDC_RACE.places(tb, k, M, 3),
+    st = BDC_RACE.stakes(standings, k, L.points, T);
+  let head, sub, list;
+  if (T.status === 'sealed') {
+    // settled from the top down (champion first), then the first place still open
+    const done = [];
+    for (const p of pl) {
+      if (!p.settled) break;
+      done.push(p.settled);
+    }
+    const open = pl.find(p => p.pos > 1 && !p.settled && p.who.length > 1),
+      gap = standings.length > 1 ? standings[0].pts - standings[1].pts : 0;
+    sub =
+      done.length > 1
+        ? `${jn(done.map((n, i) => (i ? esc(n) : `<b>${esc(n)}</b>`)))} have sealed ${jn(ORD.slice(0, done.length))}.`
+        : `<b>${esc(T.champion)}</b> is champion, ${gap} point${gap === 1 ? '' : 's'} clear.`;
+    head = open ? `${NUM[open.who.length] || open.who.length} chasing ${MED[open.pos]}` : 'All settled';
+    list = rows(open ? open.who.map(x => x.name) : standings.slice(0, 3).map(x => x.name));
+  } else {
+    const who = pl[0] ? pl[0].who.map(x => x.name) : [],
+      level = standings.length > 1 && standings[0].pts === standings[1].pts;
+    head = level ? 'Level at the top' : who.length === 2 ? 'Two-horse race' : who.length <= 4 ? `${NUM[who.length]} in the hunt` : `${esc(standings[0].name)} sets the pace`;
+    sub = esc(st.lead);
+    list = rows(who.length <= 4 ? who : standings.slice(0, 3).map(x => x.name));
+  }
+  const others = upd.filter(x => x.n !== nx.n);
+  sub +=
+    (others.length ? ` <span class="cov-upd">Week ${others.map(x => x.n).join(', ')}: results being updated.</span>` : '') +
+    (miss.length ? ` <span class="cov-upd">Week ${miss.map(x => x.n).join(', ')}: awaiting results.</span>` : '');
+  return sec(kick, head, sub, list);
 }

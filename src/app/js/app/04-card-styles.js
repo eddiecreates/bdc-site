@@ -784,7 +784,8 @@ document.addEventListener('pointermove', e => {
     }
     return;
   }
-  const el = e.target.closest && e.target.closest('.pcard');
+  // the card in Home's scene is tilted by the scene itself (05c), not by the pointer
+  const el = e.target.closest && !e.target.closest('.cov-slot') && e.target.closest('.pcard');
   if (el && !el.classList.contains('on')) burst(el);
   document.querySelectorAll('.pcard.on').forEach(o => {
     if (o !== el) {
