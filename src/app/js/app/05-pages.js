@@ -262,15 +262,8 @@ function heroTitle(P, w) {
   return `<div class="hero-w"><div class="hw-n" aria-hidden="true"><small>Week</small><b>${w.n}</b></div><h1 class="hero-t"><span class="sr-o">Week ${w.n}: </span>${t}</h1></div>`;
 }
 function home() {
-  // owner preview (16 Dec 2026): the new cover (05d) only for Eddie, signed in, until he approves it
-  if (meName() === 'Eddie')
-    return `<div class="stack cv2">${covHero2()}
-${covStrip()}${covRace()}
-${sinceHTML()}${leadTable()}${seasonPanels()}
-
-</div>`;
   return `<div class="stack">${covHero()}
-${nextFriday()}${covNums()}
+${covStrip()}${nextFriday()}
 ${sinceHTML()}${leadTable()}${seasonPanels()}
 
 </div>`;

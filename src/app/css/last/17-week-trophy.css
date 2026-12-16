@@ -1,18 +1,16 @@
-/* Weekly trophy beside the week winner's card on Home (09b-week-trophy.js) */
+/* Weekly trophy showcase (09b-week-trophy.js): tap the trophy in Home's scene */
 .wtro{position:relative;flex:none;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .8s}
-.wtro.wt-on{opacity:1}.wtro.wt-off{display:none}.wtro.grab{cursor:grabbing}
+.wtro.wt-on,.wtro.wt-poster{opacity:1}
+.wtro.wt-poster{background:url(assets/scene/poster.webp) center/contain no-repeat !important}
 .wtro canvas{position:relative;display:block;width:100%;height:100%}
 .wtro-glow{position:absolute;left:10%;right:10%;bottom:1%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,90,.32),transparent);pointer-events:none}
-/* desktop: trophy stands to the left of the big card, bottoms lined up */
-/* phone poster (10-phone-hero.js): trophy stands at the bottom right of the card */
-/* showcase: tap the trophy */
 .wts{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;overflow:hidden;background:rgba(8,6,9,.6);-webkit-backdrop-filter:blur(18px) saturate(.75);backdrop-filter:blur(18px) saturate(.75);animation:wts-in .3s ease both}
 .wts.out{animation:wts-out .25s ease both}
 @keyframes wts-in{from{opacity:0}}@keyframes wts-out{to{opacity:0}}
 .wts-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;animation:wts-up .45s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes wts-up{from{transform:translateY(24px) scale(.92);opacity:0}}
-.wts .wts-t{height:min(72vh,150vw);width:auto;aspect-ratio:.5}
-.wts .wts-t .wtro-glow{height:12%;background:radial-gradient(closest-side,rgba(255,196,90,.4),transparent)}
+.wts .wts-t{height:min(72vh,150vw);width:auto;aspect-ratio:2/3}
+.wts .wts-t .wtro-glow{height:10%;bottom:3%;background:radial-gradient(closest-side,rgba(255,196,90,.4),transparent)}
 .wts-cap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 16px}
 .wts-cap small{font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2c14e}
 .wts-cap b{font:900 italic clamp(28px,6vw,44px)/1.05 Kanit,sans-serif;color:#fff;text-transform:uppercase}
