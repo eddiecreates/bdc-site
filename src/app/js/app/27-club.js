@@ -4,7 +4,7 @@
    Player pages: a Trophies panel with what they've won and what's nearly there (including card styles it unlocks). */
 function clubSeg(on) {
   const b = (k, t) => `<button data-rv="${k}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${t}</button>`;
-  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophies')}${b('hof', 'Hall of fame')}${BDC_ARCHIVED.power ? '' : b('power', 'Power rankings')}${b('rules', 'Rules')}${BDC_FLAGS.on('iq') ? b('iq', 'Bad Darts IQ') : ''}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">Worlds 2027</button></div></div>`;
+  return `<div class="rv-w"><div class="seg2 rv-seg" role="tablist" aria-label="Club">${b('trophy', 'Trophies')}${b('hof', 'Hall of fame')}${BDC_ARCHIVED.power ? '' : b('power', 'Ratings')}${b('rules', 'Rules')}${BDC_FLAGS.on('iq') ? b('iq', 'Bad Darts IQ') : ''}<button data-rv="world" role="tab" aria-selected="${on === 'world'}" class="rv-wc${on === 'world' ? ' on' : ''}">Worlds 2027</button></div></div>`;
 }
 function rvSeg(key) {
   return key === 'nights' ? '' : clubSeg(S.av === 'trophy' || (S.av === 'power' && !BDC_ARCHIVED.power) ? S.av : 'hof');

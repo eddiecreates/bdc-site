@@ -112,7 +112,7 @@ function wrappedSlides(d) {
     d.pw
       ? {
           cls: 'swr-wh',
-          html: `<small>Your power</small><b class="swr-big">${d.pw.r}</b><p>Peak <b>${d.pw.pk.v}</b>. Best single week: <b>+${d.bigJump}</b>.</p><p class="swr-r">${d.pw.r >= d.pw.pk.v ? 'Finished the season at your best. Suspicious.' : d.pw.pk.v - d.pw.r > 40 ? 'Peaked early. Then gravity happened.' : 'Hovering near your best. Annoyingly consistent.'}</p>`
+          html: `<small>Your club rating</small><b class="swr-big">${d.pw.r}</b><p>Peak <b>${d.pw.pk.v}</b>. Best single week: <b>+${d.bigJump}</b>.</p><p class="swr-r">${d.pw.r >= d.pw.pk.v ? 'Finished the season at your best. Suspicious.' : d.pw.pk.v - d.pw.r > 40 ? 'Peaked early. Then gravity happened.' : 'Hovering near your best. Annoyingly consistent.'}</p>`
         }
       : null,
     {

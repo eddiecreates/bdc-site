@@ -1,6 +1,6 @@
 /* ---------- 2027 World Rankings and World Championship (owner, 10 Dec 2026) ----------
    Seasons 2, 3 and 4 decide the seeds. Each season's finishing position earns hidden ranking points (RPTS; anyone else who played
-   gets 1); the site only ever shows the seed. Ties: best single-season finish, then power rating. Season 1 doesn't count.
+   gets 1); the site only ever shows the seed. Ties: best single-season finish, then club rating. Season 1 doesn't count.
    Everyone who plays a counting season is in, so seeds, groups and bracket redraw themselves whenever someone new turns up.
    Groups of 3 (an extra player makes a group of 4), seeds snaked across the groups so the top half is spread out.
    Top two in each group go through; group winners meet a runner-up from another group; spare places are byes for the best seeds.

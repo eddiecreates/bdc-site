@@ -20,6 +20,7 @@ const ACH = [
   ['sweep', 'Clean sweep', 'Win both games in a week, no tiebreak needed', 'sweep'],
   ['podium', 'Podium regular', 'Finish top 3 five times', 'medal'],
   ['giant', 'Giant killer', 'Finish above the leader while in the bottom half', 'giant'],
+  ['upset', 'Upset special', 'Finish above someone rated 150 or more higher than you', 'giant'],
   ['main', 'Main event', 'Win 3 main games', 'dart'],
   ['side', 'Side hustle', 'Win 3 side games', 'dice'],
   ['jack', 'Jack of all trades', 'Win Follow the leader, Halve it and Killer at least once each', 'jack'],
@@ -133,6 +134,12 @@ function lifetimeMedals() {
         const ri = before.findIndex(x => x.p === p),
           lr = leader && n.r.find(x => x.p === leader.p);
         if (ri >= half && lr && leader.p !== p && r.f < lr.f) un('giant');
+        // Upset special: finished above someone rated 150+ higher going into the week (club rating)
+        if (!BDC_ARCHIVED.power) {
+          const RB = ratingsBefore(se.no, n.n),
+            rt = q => (RB[PWR_AKA[q] || q] == null ? 1000 : RB[PWR_AKA[q] || q]);
+          if (n.r.some(o => o.p !== p && r.f < o.f && rt(o.p) - rt(p) >= 150)) un('upset');
+        }
         if (gs.some(g => g.t === 'Main' && g.w === p) && gs.some(g => g.t === 'Side' && g.w === p)) un('sweep');
         gs.forEach(g => {
           if (g.w !== p) return;

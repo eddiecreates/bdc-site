@@ -119,7 +119,7 @@ function weekStickers(w, max) {
       key = p => (typeof PWR_AKA !== 'undefined' && PWR_AKA[p]) || p,
       rt = (o, p) => (o[key(p)] == null ? 1000 : o[key(p)]);
     const mv = r.map(x => ({ p: x.p, d: Math.round(rt(now, x.p) - rt(pre, x.p)) })).sort((a, b) => b.d - a.d)[0];
-    if (mv && mv.d > 0) add(0, 'elec', { l: 'Power mover', v: '+' + mv.d, n: `${mv.p} · now ${Math.round(rt(now, mv.p))}` });
+    if (mv && mv.d > 0) add(0, 'elec', { l: 'Rating riser', v: '+' + mv.d, n: `${mv.p} · now ${Math.round(rt(now, mv.p))}` });
     /* upset of the week: the biggest rating gap where the lower-rated player finished above the higher-rated one */
     let up = null;
     r.forEach(a =>

@@ -37,10 +37,10 @@ function rulesSettled() {
   const it = [
     [
       'Level on points',
-      'Level for any place: most weeks won goes higher, then fewer weeks played, then the higher power rating that week. Level at the top after the last week: nobody is champion until a play-off (bull-off or highest score) is played. The winner keeps the same points.'
+      'Level for any place: most weeks won goes higher, then fewer weeks played, then the higher club rating that week. Level at the top after the last week: nobody is champion until a play-off (bull-off or highest score) is played. The winner keeps the same points.'
     ],
     [
-      'Power table',
+      'Rating list',
       'To be ranked you need to have played 5 of the last 10 weeks (counting back into last season if needed), so the ranking stays up between seasons. Card backs rank everyone who has ever played (all-time), so the two numbers can differ.'
     ],
     [

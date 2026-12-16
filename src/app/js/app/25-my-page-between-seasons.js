@@ -30,7 +30,7 @@ function plpBetween(p) {
     )
     .join('');
   return `<section class="pb">${top}
-<div class="pb-c"><b>Carries over</b><span>Power rating, trophies, unlocked card styles, career stats and rivals: all below.</span></div>
+<div class="pb-c"><b>Carries over</b><span>Club rating, trophies, unlocked card styles, career stats and rivals: all below.</span></div>
 <div class="pb-c pb-r"><b>Starts again</b><span>Points and the table reset ${starts}.</span></div>
 <div class="pb-l">${hist ? `<span>Week by week:</span>${hist}` : ''}<a class="pb-s pb-x" href="#club">Trophy room</a><a class="pb-s pb-x" href="#archive" data-rv-hof>Hall of fame</a></div></section>`;
 }

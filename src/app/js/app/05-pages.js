@@ -291,7 +291,7 @@ function drawRace() {
     col = p => RC[all.indexOf(p) % RC.length];
   if (!S.race) S.race = 'all';
   const shown = S.race === 'all' || !Array.isArray(S.race) ? all : all.filter(p => S.race.includes(p));
-  const PW = S.rm === 'pwr' && PWR_WEEKS.length >= N;
+  const PW = false; // the race chart is points only: the club rating lives on its own page (owner, 16 Dec 2026)
   const cum = {};
   all.forEach(p => (cum[p] = []));
   for (let k = 1; k <= N; k++) {
@@ -337,10 +337,10 @@ function drawRace() {
   const cols = L.nights
     .map((n, i) => `<rect data-hw="${i}" x="${X(i) - step / 2}" y="30" width="${step}" height="${BOT - 20}" fill="transparent"/>`)
     .join('');
-  box.innerHTML = `<div class="rc-bar"><span class="rc-mode" role="tablist"><button data-rm="pts" role="tab" aria-selected="${!PW}" class="${PW ? '' : 'on'}">Points</button><button data-rm="pwr" role="tab" aria-selected="${PW}" class="${PW ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Power</button></span><button data-race="all" class="${S.race === 'all' ? 'on' : ''}">Everyone</button></div><svg viewBox="0 0 ${VW} ${BOT + 30}" role="img" aria-label="${PW ? 'Power rating' : 'Points'} by week" style="width:100%;height:auto;margin-top:8px"><line x1="40" y1="${BOT}" x2="${VW - 20}" y2="${BOT}" stroke="#262B35"/><line x1="40" y1="${MID}" x2="${VW - 20}" y2="${MID}" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="${BOT + 4}" fill="#7E8593" font-size="11">${minY}</text><text x="8" y="${MID + 4}" fill="#7E8593" font-size="11">${Math.round((minY + maxY) / 2)}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="${BOT}" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
+  box.innerHTML = `<div class="rc-bar"><button data-race="all" class="${S.race === 'all' ? 'on' : ''}">Everyone</button></div><svg viewBox="0 0 ${VW} ${BOT + 30}" role="img" aria-label="Points by week" style="width:100%;height:auto;margin-top:8px"><line x1="40" y1="${BOT}" x2="${VW - 20}" y2="${BOT}" stroke="#262B35"/><line x1="40" y1="${MID}" x2="${VW - 20}" y2="${MID}" stroke="#1A1E26"/><line x1="40" y1="60" x2="${VW - 20}" y2="60" stroke="#1A1E26"/><text x="8" y="${BOT + 4}" fill="#7E8593" font-size="11">${minY}</text><text x="8" y="${MID + 4}" fill="#7E8593" font-size="11">${Math.round((minY + maxY) / 2)}</text><text x="8" y="64" fill="#7E8593" font-size="11">${maxY}</text>${labels}${lines}<line id="hl" x1="0" y1="40" x2="0" y2="${BOT}" stroke="#4A505C" stroke-dasharray="3 3" style="display:none"/>${cols}</svg>`;
   {
     const k = document.getElementById('rck');
-    if (k) k.textContent = PW ? 'Power rating by week' : 'Total points';
+    if (k) k.textContent = 'Total points';
   }
   const lg = document.getElementById('legend');
   lg.className = 'legend rc-lg';
@@ -468,7 +468,7 @@ function nights() {
       ? `<div class="rs-card">${cardHTML(Object.assign(cardAt(w, sel + 1), { sub: `Week ${cur.n} winner`, backNote: sel < N - 1 ? `As of week ${cur.n}` : '' }), Math.round(Math.min(340, Math.max(250, innerWidth * 0.2))), { pop: true, delay: 120 })}</div>`
       : '';
   })()}</div>
-${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
+${BDC_ARCHIVED.power ? '' : upsetLine(L.seasonNo || 1, cur)}${cur.games && cur.games.length ? `<div class="box" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div class="lbl" style="letter-spacing:.08em;font-weight:600">How the week went</div><div class="gms gms-flow">${cur.games.map(gameRow).join('')}</div></div>` : ''}${weekBox(cur, sel === N - 1, 'Results')}
 </div></div>`;
 }
 function compare() {
@@ -537,7 +537,7 @@ function compare() {
       return s && s.p === p;
     }).length;
   let rows = [
-    ['Power rating', p => (PWR[p] ? PWR[p].r : 1000), false, true],
+    ['Club rating', p => (PWR[p] ? PWR[p].r : 1000), false, true],
     ['Total points', p => XS[p].pts],
     ['1st places', p => XS[p].wins],
     ['Podiums', pod],
@@ -594,7 +594,7 @@ ${(() => {
     rb = PWR[b] ? PWR[b].r : 1000,
     pa = Math.round(100 / (1 + Math.pow(10, (rb - ra) / 400))),
     pb = 100 - pa;
-  return `<div class="odds"><div class="odds-k">Win odds <button type="button" class="odds-q" aria-expanded="false" aria-controls="odds-x" aria-label="What are the odds?">?</button></div><p class="odds-x" id="odds-x" hidden>The chance each finishes above the other on a Friday, from their power ratings (every week played, all seasons).</p>
+  return `<div class="odds"><div class="odds-k">Win odds <button type="button" class="odds-q" aria-expanded="false" aria-controls="odds-x" aria-label="What are the odds?">?</button></div><p class="odds-x" id="odds-x" hidden>The chance each finishes above the other on a Friday, from their club ratings (every week played, all seasons).</p>
 <div class="odds-row"><b class="${pa >= pb ? 'on' : ''}">${pa}%</b><div class="odds-bar"><i style="width:${pa}%"></i><i style="width:${pb}%"></i></div><b class="${pb > pa ? 'on' : ''}">${pb}%</b></div>
 <div class="odds-n"><span>${esc(a)}</span><span>${pa === pb ? 'Coin flip' : `${esc(pa > pb ? a : b)} is the favourite`}</span><span>${esc(b)}</span></div></div>`;
 })()}

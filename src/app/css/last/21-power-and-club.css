@@ -55,3 +55,25 @@
 #app .pwp-page .pwr-h .p, .pwpop .pwr-h .p { background: none; }
 @media (max-width: 560px) { #app .pwp-page .pwt { padding: 16px 12px; } }
 .rv-w.rv-end { -webkit-mask-image: none; mask-image: none; }
+
+/* Club rating (16 Dec 2026): titles like chess titles, the week's upset, the Friday favourite. Season colour, never gold. */
+.rt-t { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-left: 8px; border-radius: 4px; font: 700 10px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; border: 1px solid #3a404c; color: var(--soft); font-style: normal; }
+.rt-t.rt-tour-card { border-color: color-mix(in srgb, var(--acc) 45%, #3a404c); color: var(--ink); }
+.rt-t.rt-premier-league { background: color-mix(in srgb, var(--acc) 22%, transparent); border-color: var(--acc); color: var(--ink); }
+.rt-t.rt-world-class { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.pw-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; font-size: 13px; color: var(--soft); }
+.pw-title .rt-t { margin-left: 0; }
+#app .ups { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 16px; border-radius: 12px; border: 1px solid #2c323d; background: #12151b; }
+#app .ups b { font: italic 800 15px/1.2 Kanit, sans-serif; text-transform: uppercase; color: var(--acc); }
+#app .ups span { color: var(--ink); }
+#app .lnk-n { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#app .rtn { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 18px 0; }
+#app .rtn-f { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid #2c323d; background: #12151b; cursor: pointer; }
+#app .rtn-f small { color: var(--soft); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+#app .rtn-f b { font: italic 800 22px/1.1 Kanit, sans-serif; text-transform: uppercase; }
+#app .rtn-f span { color: var(--soft); }
+#app .rtn-f .rt-t { margin-left: 0; }
+#app .rl-h3 { margin: 18px 0 8px; font-size: 16px; }
+/* the title sits under the name in the rating list, so names are never cut short */
+#app .pwr .n { display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+#app .pwr .n .rt-t { margin-left: 0; }

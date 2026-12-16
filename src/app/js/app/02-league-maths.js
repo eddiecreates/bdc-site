@@ -185,7 +185,7 @@ const backStats = (p, s, pwr) => {
           ['Best visit', s.best || '—'],
           ['Best checkout', s.co || '—'],
           ['180s · 100+', `${tally(s.t180)} · ${tally(s.ton)}`],
-          ['Power rating', pwr],
+          ['Club rating', pwr],
           ['Rival', s.rival]
         ]
       : [
@@ -194,7 +194,7 @@ const backStats = (p, s, pwr) => {
           ['Points per week', s.ppn],
           ['Best week', ptsW(s.bestNight)],
           ['Weeks played', s.played],
-          ['Power rating', pwr],
+          ['Club rating', pwr],
           ['Rival', s.rival]
         ]
   ).concat([
@@ -309,7 +309,21 @@ window.__pwrAt = (k, p) => {
   standings.forEach((x, i) => (x.rank = i + 1));
 } /* the table was made before the ratings existed: settle exact ties now */
 const PWR_TIP =
-  'A skill rating across every season. Each week, finishing above someone counts as a win against them, below as a loss. Beating higher-rated players earns more. Everyone starts at 1000 and one week moves it 48 at most.';
+  'A skill rating like chess Elo, across every season. Each week, finishing above someone counts as a win against them, below as a loss. Beating higher-rated players earns more. Everyone starts at 1000 and one week moves it 48 at most. It never resets.';
+/* club rating titles (owner, 16 Dec 2026), like chess titles: a band people can chase. Nobody starts above Tour Card. */
+const RATING_TITLES = [
+  [1100, 'World Class'],
+  [1050, 'Premier League'],
+  [1000, 'Tour Card'],
+  [950, 'County'],
+  [-Infinity, 'Pub Thrower']
+];
+const ratingTitle = r => RATING_TITLES.find(([m]) => r >= m)[1];
+const ratingNext = r => {
+  const i = RATING_TITLES.findIndex(([m]) => r >= m);
+  return i > 0 ? { t: RATING_TITLES[i - 1][1], need: RATING_TITLES[i - 1][0] - r } : null;
+};
+const titleChip = r => `<span class="rt-t rt-${ratingTitle(r).toLowerCase().replace(/ /g, '-')}">${ratingTitle(r)}</span>`;
 function pwrSec(p) {
   const x = PWR[p];
   if (!x) return '';
@@ -323,11 +337,11 @@ function pwrSec(p) {
   const line = h.map(pt).join(' '),
     base = (2 + ((mx - 1000) / sp) * (Hh - 4)).toFixed(1),
     peak = Math.max(...h);
-  return `<div class="pw-sec"><button class="pw-q" type="button" aria-expanded="false" aria-label="What is the power rating?"><i class="pw-qi" aria-hidden="true">?</i><span class="pw-tip" role="tooltip">${PWR_TIP}</span></button>
-<div class="pw-top"><div class="pw-v"><small>Power rating</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${x.r}</b></div>
-<div class="pw-m">${BDC_ARCHIVED.power ? `<span class="pw-rk"><i>${ordn(x.rank)}</i> of ${x.of}</span>` : `<button type="button" class="pw-rk" data-pwr-pop="${esc(p)}" aria-label="${ordn(x.rank)} of ${x.of}: see the power ranking"><i>${ordn(x.rank)}</i> of ${x.of} <b aria-hidden="true">›</b></button>`}<span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span></div></div>
+  return `<div class="pw-sec"><button class="pw-q" type="button" aria-expanded="false" aria-label="What is the club rating?"><i class="pw-qi" aria-hidden="true">?</i><span class="pw-tip" role="tooltip">${PWR_TIP}</span></button>
+<div class="pw-top"><div class="pw-v"><small>Club rating</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${x.r}</b></div>
+<div class="pw-m">${BDC_ARCHIVED.power ? `<span class="pw-rk"><i>${ordn(x.rank)}</i> of ${x.of}</span>` : `<button type="button" class="pw-rk" data-pwr-pop="${esc(p)}" aria-label="${ordn(x.rank)} of ${x.of}: see the rating list"><i>${ordn(x.rank)}</i> of ${x.of} <b aria-hidden="true">›</b></button>`}<span class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + Math.abs(x.d) : 'No change'}<em> last week</em></span><span>Peak <i>${x.pk.v}</i>${x.pk.w ? `<em> · S${x.pk.s} wk ${x.pk.w}</em>` : ''}</span></div></div>
 <svg class="pw-g" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#3A404C" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-<div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div><p class="pw-why">Power rates who you beat, not how many points you score: finishing above strong players lifts it most, and losing to lower-rated players drops it, even in a good week.</p></div>`;
+<div class="pw-ax"><span>Start · 1000</span><span>${x.n} week${x.n === 1 ? '' : 's'} played</span><span>Now</span></div><p class="pw-title">${titleChip(x.r)}${(n => (n ? `<span>${n.need} to ${n.t}</span>` : '<span>The top title</span>'))(ratingNext(x.r))}</p><p class="pw-why">Like a chess rating: it counts who you beat, not how many points you score. Finishing above strong players lifts it most; losing to lower-rated players drops it, even in a good week.</p></div>`;
 }
 /* how much a player's power moved in a week of this season (index into L.nights): +⚡12 */
 function pwrChg(p, ix) {
@@ -337,7 +351,7 @@ function pwrChg(p, ix) {
     b = PWR_WEEKS[ix][key],
     d = Math.round((b == null ? 1000 : b) - (a == null ? 1000 : a));
   if (!d) return '';
-  return `<span class="pdl ${d > 0 ? 'up' : 'dn'}" title="Power rating ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} this week">${d > 0 ? '+' : '−'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${Math.abs(d)}<em> power</em></span>`; // "power" spelt out on wider screens so it doesn't read as points
+  return `<span class="pdl ${d > 0 ? 'up' : 'dn'}" title="Club rating ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} this week">${d > 0 ? '+' : '−'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${Math.abs(d)}<em> rating</em></span>`; // "rating" spelt out on wider screens so it doesn't read as points
 }
 /* the power rating "?" stays open until its × is tapped, so there's time to read it (owner, 7 Dec) */
 document.addEventListener('click', e => {
@@ -346,6 +360,6 @@ document.addEventListener('click', e => {
   const on = !q.classList.contains('on');
   q.classList.toggle('on', on);
   q.setAttribute('aria-expanded', String(on));
-  q.setAttribute('aria-label', on ? 'Close the explanation' : 'What is the power rating?');
+  q.setAttribute('aria-label', on ? 'Close the explanation' : 'What is the club rating?');
   q.querySelector('.pw-qi').textContent = on ? '×' : '?';
 });

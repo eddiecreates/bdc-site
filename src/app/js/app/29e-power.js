@@ -1,5 +1,37 @@
-/* ---------- Power (owner, 13 Dec 2026): the power ranking lives in Club (its own tab) and in a pop-up from the
-   career page's "1st of 10". Home is the league table only. ---------- */
+/* ---------- Club rating (owner, 13 Dec 2026; renamed from Power on 16 Dec): a chess-style (Elo) rating. The rating list
+   lives in Club › Ratings and in a pop-up from the career page's "1st of 10". Never on Home or the league table, so it
+   never competes with points. Titles (RATING_TITLES, 02), upsets, the Friday favourite. ---------- */
+/* ratings just before a week was played (season s, week w), from PWR_ALL; a name not rated yet = 1000 */
+function ratingsBefore(s, w) {
+  const i = PWR_ALL.findIndex(x => x.s === s && x.w === w);
+  return i > 0 ? PWR_ALL[i - 1].r : {};
+}
+/* the week's biggest upset: someone finished above a player rated at least 100 higher going into the week */
+function upsetOf(s, n) {
+  const R = ratingsBefore(s, n.n),
+    rt = p => Math.round(R[PWR_AKA[p] || p] == null ? 1000 : R[PWR_AKA[p] || p]);
+  let best = null;
+  (n.r || []).forEach(a =>
+    (n.r || []).forEach(b => {
+      if (a.f < b.f && rt(b.p) - rt(a.p) >= 100 && (!best || rt(b.p) - rt(a.p) > best.gap)) best = { a: a.p, b: b.p, ra: rt(a.p), rb: rt(b.p), gap: rt(b.p) - rt(a.p) };
+    })
+  );
+  return best;
+}
+function upsetLine(s, n) {
+  const u = upsetOf(s, n);
+  return u
+    ? `<div class="ups"><b>Upset of the week</b><span><button class="lnk-n" data-open="${esc(u.a)}">${esc(u.a)}</button> (${u.ra}) finished above <button class="lnk-n" data-open="${esc(u.b)}">${esc(u.b)}</button> (${u.rb}): rated ${u.gap} lower going in.</span></div>`
+    : '';
+}
+/* who the ratings expect to win on Friday: the highest-rated player on the list */
+function ratingFavourite() {
+  if (typeof PWR_ALL === 'undefined' || !PWR_ALL.length) return null;
+  const R = PWR_ALL[PWR_ALL.length - 1].r,
+    recent = new Set(PWR_ALL.slice(-10).flatMap(w => w.ps)),
+    p = [...recent].sort((a, b) => (R[b] || 1000) - (R[a] || 1000))[0];
+  return p ? { p, r: Math.round(R[p] || 1000) } : null;
+}
 /* the ranking runs on the last 10 weeks played across every season (PWR_ALL), so it stays up between seasons
    and Season 2 opens with someone as the top-rated player (owner, 13 Dec 2026) */
 function pwrTable() {
@@ -41,8 +73,8 @@ function pwrTable() {
             `${((k * 60) / Math.max(1, ser.length - 1)).toFixed(1)},${(2 + ((mx - v) / sp) * 18 + ((sp - (mx - mn)) / sp) * 9).toFixed(1)}`
         )
         .join(' ');
-      return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(nm(p))}" role="button" tabindex="0" aria-label="${esc(p)}, power ${now(p)}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
-<span class="p">${i + 1}</span><span class="n">${esc(p)}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
+      return `<div class="pwr ${i < 3 ? 'pt' + (i + 1) : ''}" data-open="${esc(nm(p))}" role="button" tabindex="0" aria-label="${esc(p)}, rating ${now(p)}, ${ratingTitle(now(p))}, ${ordn(i + 1)}" style="--d:${120 + i * 45}ms">
+<span class="p">${i + 1}</span><span class="n">${esc(p)}${titleChip(now(p))}${mv > 0 ? `<em class="up">▲${mv}</em>` : mv < 0 ? `<em class="dn">▼${-mv}</em>` : ''}</span>
 <svg class="sp" viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
 <span class="d ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0'}</span><span class="pk hsm">${x ? x.pk.v : 1000}</span><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${now(p)}</span></div>`;
     })
@@ -56,8 +88,8 @@ function pwrTable() {
     })
     .join('');
   const asOf = N ? '' : ` · as of Season ${lw.s}, week ${lw.w}`;
-  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Power rankings</h1><div class="kick" style="margin-top:10px">Who's actually best right now · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div><p class="pw-why">Power rates who you beat, not how many points you score: finishing above strong players lifts it most, and losing to lower-rated players drops it, even in a good week. It carries over from season to season.</p>
-<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Power</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
+  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Club ratings</h1><div class="kick" style="margin-top:10px">Who's actually best right now, rated like chess · updated every week · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div><p class="pw-why">Like a chess rating, it counts who you beat, not how many points you score: finishing above strong players lifts it most, losing to lower-rated players drops it. It carries over from season to season. Titles: ${RATING_TITLES.slice().reverse().map(([m, t]) => t).join(' → ')}.</p>
+<div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Rating</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
 }
 
 function pkRise() {
@@ -77,7 +109,7 @@ function pkRise() {
     .sort((a, b) => b.d - a.d)
     .slice(0, 3);
   if (!ups.length) return '';
-  return `<div class="pkp-rise"><small>On the rise</small><em>Power gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`;
+  return `<div class="pkp-rise"><small>On the rise</small><em>Rating gained, last ${k} week${k > 1 ? 's' : ''}</em>${ups.map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 1}</i><span>${esc(x.p)}<em>now ${x.now}</em></span><b>+${x.d}</b></div>`).join('')}</div>`;
 }
 function peakPowerHTML() {
   const seen = new Set(),
@@ -89,16 +121,25 @@ function peakPowerHTML() {
       .slice(0, 6);
   if (!pk.length) return '';
   const t = pk[0];
-  return `<section class="pkp"><div><h2 class="pg-t wk-t">Peak power</h2><div class="kick" style="margin-top:10px">The highest power rating anyone has ever reached</div></div>
-<div class="pkp-g pkp-3"><div class="pkp-top" data-open="${esc(t.p)}"><div class="pkp-tx"><small>Highest power ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>${ST[t.p] ? `<div class="pkp-card">${cardHTML(cardOf(t.p), 132, { compact: true })}</div>` : ''}</div>${pkRise()}
+  return `<section class="pkp"><div><h2 class="pg-t wk-t">Highest ratings</h2><div class="kick" style="margin-top:10px">The highest club rating anyone has ever reached</div></div>
+<div class="pkp-g pkp-3"><div class="pkp-top" data-open="${esc(t.p)}"><div class="pkp-tx"><small>Highest rating ever</small><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.v}</b><span>${esc(t.p)} · Season ${t.s}, week ${t.w}</span></div>${ST[t.p] ? `<div class="pkp-card">${cardHTML(cardOf(t.p), 132, { compact: true })}</div>` : ''}</div>${pkRise()}
 <div class="pkp-l">${pk
     .slice(1)
     .map((x, i) => `<div data-open="${esc(x.p)}"><i>${i + 2}</i><span>${esc(x.p)}<em>S${x.s} · wk ${x.w}</em></span><b>${x.v}</b></div>`)
     .join('')}</div></div></section>`;
 }
 
+function ratingNews() {
+  const f = ratingFavourite(),
+    lw = PWR_ALL.length ? PWR_ALL[PWR_ALL.length - 1] : null,
+    H = Object.assign({}, HISTORY || {}, L.history || {}),
+    n = lw ? (lw.s === (L.seasonNo || 1) ? L.nights : (Object.values(H).find(h => h.seasonNo === lw.s) || {}).nights || []).find(x => x.n === lw.w) : null,
+    u = n ? upsetLine(lw.s, n) : '';
+  if (!f && !u) return '';
+  return `<div class="rtn">${f ? `<div class="rtn-f" data-open="${esc(f.p)}"><small>Friday favourite</small><b>${esc(f.p)}</b><span>${titleChip(f.r)} ${f.r}</span></div>` : ''}${u}</div>`;
+}
 function powerPage() {
-  return `<div class="pwp-page">${pwrTable()}<div class="pk-under">${peakPowerHTML()}</div></div>`;
+  return `<div class="pwp-page">${pwrTable()}${ratingNews()}<div class="pk-under">${peakPowerHTML()}</div></div>`;
 }
 /* the career page's rank opens the ranking in a pop-up, with that player's row marked */
 function pwrPop(p) {
@@ -108,7 +149,7 @@ function pwrPop(p) {
   box.className = 'pwpop';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Power ranking');
+  box.setAttribute('aria-label', 'Club rating list');
   box.innerHTML = `<div class="pwpop-c"><button type="button" class="pwpop-x" aria-label="Close">×</button>${pwrTable()}<a class="pwpop-all" href="#archive" data-rv="power">Open in Club →</a></div>`;
   box.querySelectorAll('.pwr[data-open]').forEach(r => r.classList.toggle('pwr-me', r.dataset.open === p));
   const close = () => {
