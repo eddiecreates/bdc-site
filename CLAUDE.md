@@ -17,7 +17,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `minify.mjs` (esbuild, ins
 ## How the source is laid out (`src/app/`)
 - `index.html`: the page markup (head, header, menu, tab bar, the edit pop-ups). Each `<!-- include: … -->` line is replaced by those files, in that order.
 - `css/main/*.css`: the base styles, in cascade order. `css/last/*.css`: the final layer (the flat "mixed" look, then the 7 Dec features); it comes last so it wins. **Change the look in `css/last/`**, in the file for that feature; add a new numbered file for a new feature and add it to the include line.
-- `js/app/*.js`: one script, split by feature, in order. `01b-boot-and-app-start.js` boots and opens `function app(L) { … }`, which closes at the end of `30-ticker-and-boot.js`; files 02–30 run inside it, so they share its variables (`L`, `N`, `S`, `standings`, `ST`, `last`, `PWR`…). `js/modal-*.js`: the photo, nickname and card-style pop-ups.
+- `js/app/*.js`: one script, split by feature, in order (00b-flags and 01a-race-maths sit outside `app()`, like the loader). `01b-boot-and-app-start.js` boots and opens `function app(L) { … }`, which closes at the end of `30-ticker-and-boot.js`; files 02–30 run inside it, so they share its variables (`L`, `N`, `S`, `standings`, `ST`, `last`, `PWR`…). `js/modal-*.js`: the photo, nickname and card-style pop-ups.
 - `week.html`: the week sheet (its own small page). `assets/`: icons and the social preview image. `manifest.webmanifest`.
 - **Page hook:** `BDC_HOOK` (in `00-setup.js`) is the one watcher for the whole site: anything that must react after a page renders calls `BDC_HOOK.on(fn)` (runs once per frame after DOM changes; `fn` must be safe to run repeatedly). Don't add new page-wide MutationObservers.
 - Rules for changes: edit the real code in place (no find-and-replace patch layers); keep one feature per file; remove code that stops being used; run `bash build/build.sh` and check the private test page (bdc-inbox `test-page/`) before pushing.
@@ -130,6 +130,19 @@ The Hall of champions case is a time capsule. When a season's champion is decide
 push bdc-assets, and paste the printed text into that season's **Champion card** cell (Seasons tab).
 Then freeze the season's data once the review and verdicts are in and the nightly backup has run:
 `python3 src/build/freeze_season.py ../bdc-inbox/backups/master.json ../bdc-assets SEASON_NO`, push bdc-assets. The loader then reads that season from `bdc-assets/seasons/frozen.json` instead of the sheet (sheet edits to it no longer show).
+
+## Title, results checks and race maths (P0, 16 Dec 2026)
+- **One title decision per season** (`BDC_RACE.decide`, `js/app/01a-race-maths.js`, used by the loader): a season is over only when every scheduled week (1..Total weeks) has checked results. Sole leader at the end = champion. Leaders level on points = **title play-off**: nobody is champion, Home says so, the table shows "=1" and PLAY-OFF, no trophy, badge, Hall of fame entry or title count. Record the play-off winner by typing their name (or nickname) in Seasons › **Champion**; it must match exactly one tied leader, otherwise the title is "on hold" (`L.title.status === 'error'`). A Champion cell is ignored until the season is over. Early clinch (`sealed`) only when the lead is more than k × (1st + top-score + flair points), k = weeks not yet in. Titles are never taken from table order.
+- **Results are checked before they count** (loader `weekRows`): every row needs Finish and Total pts; a player twice with different numbers blocks the week; an exact repeat counts once; the Weeks tab's **Players** column (how many played) must match the rows. A blocked week is "results being updated" and left out of the table (last good standings stay). **When entering a week, always fill Weeks › Players.** Blank optional stats are kept as blank (`r.nil`), never as 0.
+- **Schedule** (`L.schedule`): every week of the season is done / updating / awaiting (played, nothing in) / future. The finale bar, Results picker and table read it.
+- **All race claims** (finale bar, ticker, play-off text) come from `BDC_RACE.stakes`/`places`. Fixtures: bdc-inbox `tests/p0/p0.test.js` (C1–C7, R1–R10, M1–M2, H2, Week 31 example); private test page moments p0po, p0err, p0won, p0gap and "Real sheet".
+
+## Bad Darts IQ, feature switches, Ask Coach, ranked games (16 Dec 2026)
+- The game (owner's RC package) is `src/app/assets/iq/` (served at `/assets/iq/`, trailing slash). Don't edit it except: `?start=MODE` opens a practice drill (coach links); bump `CACHE` in `sw.js` when its files change.
+- **Switches** (`js/app/00b-flags.js`, `BDC_FLAGS`): iq, coach, ranked, each Off / Owner preview (Eddie only) / Public, set in the private PIN sheet's **Flags** tab and answered by the sheet script (`feat: 'flags'`). With no answer everything new stays hidden. The site only shows/hides entry points; the script enforces coach and ranked.
+- `js/app/29h-iq-coach.js` + `css/last/27-iq-and-coach.css`: Club › Bad Darts IQ (`#iq`), ranked daily Dartle and Daily IQ (marked by the script, one go a day, preview games never shown to others), club board, Ask Coach panel under your summary (and in the profile menu). IQ and Dartle points never touch the league.
+- Server code is in bdc-inbox: `club-features.gs`, `iq-engine.gs` (generated from the game's engine), `apps-script.gs` routes `feat`. Tests: bdc-inbox `tests/server/server.test.js`.
+- `js/app/24c-welcome-and-help.js`: first-visit welcome card (signed out, once) and How it works on Rules.
 
 ## Rules from the owner
 - **Never put `overflow-x: clip` (or hidden) on `html`:** with body's own clip it blanks the whole page in Safari on every iPhone (13 Dec 2026). Keep things inside the screen instead.
