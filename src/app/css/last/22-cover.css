@@ -24,6 +24,7 @@
 #app .cov-slot { display: block; width: 100%; height: 100%; position: relative; }
 /* the trophy's gold light falling on the card's left edge (owner, 16 Dec 2026) */
 #app .cov-slot::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; mix-blend-mode: screen;
+  border-radius: 6.96% / 4.97%; /* the card's own corners (16px at 230px wide), so the glow never shows past them (owner, 16 Dec 2026) */
   background: linear-gradient(90deg, rgba(255, 178, 64, .42), rgba(255, 178, 64, .14) 18%, transparent 42%),
     radial-gradient(ellipse 30% 45% at 0% 58%, rgba(255, 196, 96, .35), transparent 70%); }
 #app .cov-slot .pc-idle { animation: none; }
