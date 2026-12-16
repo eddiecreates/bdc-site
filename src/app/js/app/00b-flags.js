@@ -3,6 +3,9 @@
    private PIN sheet; the sheet script answers what this visitor may use and enforces it for everything private (Ask Coach,
    ranked scores). Here they only show or hide the way in. Until the script answers, the last answer on this device is
    used; with none, everything new stays hidden. */
+/* Friday 18 Dec release = fixes only (owner): the new features stay parked, so no switch calls go out. To open them,
+   revert the commit 'Release: fixes only' (puts back assets/iq and sets this to true), then redeploy. */
+const BDC_FEATURES_LIVE = false;
 const BDC_FEAT_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
 const BDC_FLAGS = (() => {
   const K = 'bdc_flags',
@@ -43,6 +46,7 @@ const BDC_FLAGS = (() => {
     }
   };
   const refresh = async () => {
+    if (!BDC_FEATURES_LIVE) return;
     try {
       const r = await call({ feat: 'flags' }, 12000);
       if (!r || r.ok !== true || !r.flags) return;
