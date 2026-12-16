@@ -79,3 +79,12 @@
 #app .coach-ask input { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #343a46; background: #0e1015; color: var(--ink); font: 500 16px Inter, sans-serif; }
 #app .coach-ask .btn { min-height: 44px; }
 #app .coach-a .coach-you { color: var(--soft); font-size: 14px; }
+/* Dartle first, and its fold (owner, 16 Dec 2026) */
+#app .iqc-dt { border-color: color-mix(in srgb, var(--acc) 45%, #262b35); }
+#app .iqc-hx { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex: 1 1 100%; }
+#app .iqc-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #343a46; background: none; color: var(--soft); font-size: 22px; line-height: 1; cursor: pointer; }
+#app .iqc-x:hover { color: var(--ink); }
+#app .iqc-mini { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 18px; border: 1px solid #262b35; border-radius: 12px; background: #12151b; color: var(--ink); font: 500 15px Inter, sans-serif; text-align: left; cursor: pointer; }
+#app .iqc-mini b { font: italic 800 17px/1 Kanit, sans-serif; text-transform: uppercase; }
+#app .iqc-mini span { color: var(--soft); flex: 1; }
+#app .iqc-mini i { font-style: normal; color: var(--soft); }

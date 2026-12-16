@@ -621,6 +621,9 @@ button.on {
 .home-section {
   margin-bottom: 22px;
 }
+.edition-line .dt-hide { margin-left: 10px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; opacity: 0.75; }
+.edition-line .dt-hide:hover { opacity: 1; }
+.dt-mini small { display: block; opacity: 0.7; }
 .daily-feature {
   background: var(--card);
   border: 1px solid #74613b;
@@ -2822,6 +2825,13 @@ body {
     ['leg', '501 Lab', 'Simulated leg'],
     ['mistakes', 'Master Mistakes', 'Retry missed questions'],
   ];
+  function dtHidden() {
+    try {
+      return localStorage.getItem('bdiq-dt-hidden') === day();
+    } catch (_) {
+      return false;
+    }
+  }
   function home() {
     navEnter('home');
     stop();
@@ -2832,7 +2842,7 @@ body {
     const played = db.dartle[day()]?.result,
       iqDone = db.daily[day()],
       pending = db.pending[day()];
-    app.innerHTML = `<header class="home-brand"><div>${inClub ? '<a class="club-back" href="../../#home">← Bad Darts Club</a>' : ''}<h1>BAD DARTS <span class="gold">IQ.</span></h1><p class="tagline">${inClub && !owner ? 'Guest practice · saved on this device' : 'Good at maths. Shit at darts.'}</p></div><div class="home-actions"><button id="help" class="gear" aria-label="How to play" title="How to play">?</button><button id="settings" class="gear" aria-label="Player settings" title="Player settings">⚙</button></div></header><div class="home-overview"><div><span class="k">YOUR IQ</span><b class="gold">${currentIQ()}</b></div><div><span class="k">DAILY STREAK</span><b>${dailyStreak()}<small> days</small></b></div><div><span class="k">FAV. DOUBLE</span><b>${db.pref === 'any' ? '—' : db.pref}</b></div></div><section class="home-section"><div class="section-label"><span>DAILY</span><span class="muted">${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date())}</span></div><article class="daily-feature"><div class="edition-line"><span>THE DAILY EDITION</span><span>${played ? 'COMPLETED' : ''}</span></div><div class="dartle-hero"><div><h2>DARTLE<span class="gold">.</span></h2><p>Three darts. Ten guesses.<br>One checkout.</p></div><div class="dartle-mark" aria-hidden="true"><span>✓</span><span>↔</span><span>≈</span></div></div><button class="primary wide" id="daily-dt">${played ? 'VIEW TODAY’S RESULT' : 'PLAY TODAY’S DARTLE'} <span>→</span></button></article><button class="home-link daily-iq-link" id="daily-iq" ${iqDone ? 'disabled' : ''}><span class="link-symbol">IQ</span><span><strong>Daily IQ Challenge</strong>${iqDone || pending ? `<small>${iqDone ? 'Completed' : 'Resume · ' + pending.history.length + '/10'}</small>` : ''}</span><span class="link-arrow">${iqDone ? '✓' : '→'}</span></button></section><section class="home-section"><div class="section-label">PRACTICE</div><article class="practice-feature"><button class="primary wide" id="practice-start">SET UP A GAME <span>→</span></button></article></section><section class="home-utilities"><button class="home-link" id="stats"><span class="link-symbol">▥</span><span><strong>My statistics</strong></span><span class="link-arrow">→</span></button><button class="home-link" id="finder"><span class="link-symbol">◎</span><span><strong>Checkout finder</strong></span><span class="link-arrow">→</span></button></section>`;
+    app.innerHTML = `<header class="home-brand"><div>${inClub ? '<a class="club-back" href="../../#home">← Bad Darts Club</a>' : ''}<h1>BAD DARTS <span class="gold">IQ.</span></h1><p class="tagline">${inClub && !owner ? 'Guest practice · saved on this device' : 'Good at maths. Shit at darts.'}</p></div><div class="home-actions"><button id="help" class="gear" aria-label="How to play" title="How to play">?</button><button id="settings" class="gear" aria-label="Player settings" title="Player settings">⚙</button></div></header><div class="home-overview"><div><span class="k">YOUR IQ</span><b class="gold">${currentIQ()}</b></div><div><span class="k">DAILY STREAK</span><b>${dailyStreak()}<small> days</small></b></div><div><span class="k">FAV. DOUBLE</span><b>${db.pref === 'any' ? '—' : db.pref}</b></div></div><section class="home-section"><div class="section-label"><span>DAILY</span><span class="muted">${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date())}</span></div>${dtHidden() ? `<button class="home-link dt-mini" id="dt-show" aria-label="Show today's Dartle"><span class="link-symbol">✓</span><span><strong>Today's Dartle</strong><small>${played ? (played === 'win' ? 'Solved' : 'Done for today') : 'Ready to play'}</small></span><span class="link-arrow">⌄</span></button>` : `<article class="daily-feature"><div class="edition-line"><span>THE DAILY EDITION</span><span>${played ? 'COMPLETED' : ''}<button class="dt-hide" id="dt-hide" aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></span></div><div class="dartle-hero"><div><h2>DARTLE<span class="gold">.</span></h2><p>Three darts. Ten guesses.<br>One checkout.</p></div><div class="dartle-mark" aria-hidden="true"><span>✓</span><span>↔</span><span>≈</span></div></div><button class="primary wide" id="daily-dt">${played ? 'VIEW TODAY’S RESULT' : 'PLAY TODAY’S DARTLE'} <span>→</span></button></article>`}<button class="home-link daily-iq-link" id="daily-iq" ${iqDone ? 'disabled' : ''}><span class="link-symbol">IQ</span><span><strong>Daily IQ Challenge</strong>${iqDone || pending ? `<small>${iqDone ? 'Completed' : 'Resume · ' + pending.history.length + '/10'}</small>` : ''}</span><span class="link-arrow">${iqDone ? '✓' : '→'}</span></button></section><section class="home-section"><div class="section-label">PRACTICE</div><article class="practice-feature"><button class="primary wide" id="practice-start">SET UP A GAME <span>→</span></button></article></section><section class="home-utilities"><button class="home-link" id="stats"><span class="link-symbol">▥</span><span><strong>My statistics</strong></span><span class="link-arrow">→</span></button><button class="home-link" id="finder"><span class="link-symbol">◎</span><span><strong>Checkout finder</strong></span><span class="link-arrow">→</span></button></section>`;
     on('#practice-start', practiceSetup);
     on('#daily-iq', () => {
       format = 'daily';
@@ -2840,6 +2850,9 @@ body {
       start();
     });
     on('#daily-dt', () => dartle('daily'));
+    // Dartle's panel folds away until tomorrow (UK day) when closed; the slim bar brings it back (club, 16 Dec 2026)
+    on('#dt-hide', () => { try { localStorage.setItem('bdiq-dt-hidden', day()); } catch (_) {} home(); });
+    on('#dt-show', () => { try { localStorage.removeItem('bdiq-dt-hidden'); } catch (_) {} home(); });
     on('#settings', settings);
     on('#help', help);
     on('#stats', stats);
@@ -3792,7 +3805,8 @@ body {
     const want = new URLSearchParams(location.search).get('start');
     if (want) {
       browserNav.replaceState(browserNav.state, '', location.pathname + location.hash);
-      if (modes[want] && want !== 'leg') {
+      if (want === 'dartle') dartle('daily');
+      else if (modes[want] && want !== 'leg') {
         mode = want;
         format = 'practice';
         start();

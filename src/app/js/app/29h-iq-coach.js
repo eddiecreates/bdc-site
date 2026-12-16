@@ -14,23 +14,49 @@ const iqEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&
 const iqTag = k => (BDC_FLAGS.preview(k) ? '<span class="ftag" title="Only you can see this while it is in Owner preview">Owner preview</span>' : '');
 
 /* ---------- Club › Bad Darts IQ ---------- */
+/* Dartle gets the top of the page (owner, 16 Dec 2026): its own panel, which folds to a slim bar until tomorrow (UK day)
+   when closed. Then Practice, then the ranked Daily IQ and the board. */
+const ukToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dtFolded = () => {
+  try {
+    return localStorage.getItem('bdc_dt_hidden') === ukToday();
+  } catch (_) {
+    return false;
+  }
+};
 function iqPage() {
   if (!BDC_FLAGS.on('iq') && !BDC_FLAGS.on('ranked'))
     return `${clubSeg('iq')}<section class="iqc"><h1 class="pg-t">Bad Darts IQ</h1><p class="iqc-sub">Not open yet.</p></section>`;
   const me = meName(),
-    game = BDC_FLAGS.on('iq')
-      ? `<section class="iqc-card"><div><h2>Practice ${iqTag('iq')}</h2><p>Darts maths: totals, what's left, checkouts, setups and Dartle. Saved on this device only, and it never changes league points.</p></div><a class="btn iqc-go" href="./assets/iq/">Play Bad Darts IQ</a></section>`
-      : '';
+    rankedOn = BDC_FLAGS.on('ranked') && me;
+  const dartle = dtFolded()
+    ? `<button type="button" class="iqc-mini" data-dt-show aria-label="Show today's Dartle"><b>Today's Dartle</b><span>${RK.dt && RK.dt.result ? (RK.dt.result === 'win' ? `Solved · ${RK.dt.score} pts` : 'Done for today') : 'Ready to play'}</span><i aria-hidden="true">⌄</i></button>`
+    : rankedOn
+      ? `<section class="iqc-card iqc-r iqc-dt"><div class="iqc-h iqc-hx"><div><h2>Today's Dartle ${iqTag('ranked')}</h2><p>Three darts, ten guesses, one checkout. Marked by the club, one go a day: 11 points minus the guesses you needed.</p></div><button type="button" class="iqc-x" data-dt-hide aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></div><div id="rk-dt" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>`
+      : BDC_FLAGS.on('iq')
+        ? `<section class="iqc-card iqc-dt"><div class="iqc-hx"><div><h2>Today's Dartle</h2><p>Three darts, ten guesses, one checkout. A new one every day at midnight.</p></div><button type="button" class="iqc-x" data-dt-hide aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></div><a class="btn iqc-go" href="./assets/iq/?start=dartle">Play today's Dartle</a>${BDC_FLAGS.on('ranked') ? '<p class="iqc-sub">Sign in to play it ranked with the club.</p>' : ''}</section>`
+        : '';
+  const game = BDC_FLAGS.on('iq')
+    ? `<section class="iqc-card"><div><h2>Practice ${iqTag('iq')}</h2><p>Darts maths: totals, what's left, checkouts and setups. Saved on this device only, and it never changes league points.</p></div><a class="btn iqc-go" href="./assets/iq/">Play Bad Darts IQ</a></section>`
+    : '';
   const ranked = !BDC_FLAGS.on('ranked')
     ? ''
     : !me
-      ? `<section class="iqc-card"><div><h2>Ranked daily games</h2><p>Sign in to play today's verified Dartle and Daily IQ. Practice above works without signing in.</p></div><button type="button" class="btn" data-me-in>Sign in</button></section>`
-      : `<section class="iqc-card iqc-r"><div class="iqc-h"><h2>Today's ranked Dartle ${iqTag('ranked')}</h2><p>Marked by the club, one go a day. 11 points minus the guesses you needed.</p></div><div id="rk-dt" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>
-<section class="iqc-card iqc-r"><div class="iqc-h"><h2>Today's ranked Daily IQ ${iqTag('ranked')}</h2><p>Ten questions, marked one at a time. Your score is the average mark.</p></div><div id="rk-iq" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>
+      ? `<section class="iqc-card"><div><h2>Ranked daily games</h2><p>Sign in to play today's verified Dartle and Daily IQ. Practice works without signing in.</p></div><button type="button" class="btn" data-me-in>Sign in</button></section>`
+      : `<section class="iqc-card iqc-r"><div class="iqc-h"><h2>Today's ranked Daily IQ ${iqTag('ranked')}</h2><p>Ten questions, marked one at a time. Your score is the average mark.</p></div><div id="rk-iq" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>
 <section class="iqc-card iqc-r"><div class="iqc-h"><h2>Club board</h2><p>Verified scores only. Practice on your device never appears here.</p></div><div id="rk-bd" class="rk"><p class="iqc-sub">Loading…</p></div></section>`;
-  if (BDC_FLAGS.on('ranked') && me) setTimeout(rkLoad, 0);
-  return `${clubSeg('iq')}<div class="iqc"><h1 class="pg-t">Bad Darts IQ</h1>${game}${ranked}</div>`;
+  if (rankedOn) setTimeout(rkLoad, 0);
+  return `${clubSeg('iq')}<div class="iqc"><h1 class="pg-t">Bad Darts IQ</h1>${dartle}${game}${ranked}</div>`;
 }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-dt-hide],[data-dt-show]');
+  if (!t) return;
+  try {
+    if (t.matches('[data-dt-hide]')) localStorage.setItem('bdc_dt_hidden', ukToday());
+    else localStorage.removeItem('bdc_dt_hidden');
+  } catch (_) {}
+  render();
+});
 PAGES.iq = iqPage;
 
 /* ranked Dartle and Daily IQ: every guess and answer goes to the sheet script, which keeps the only copy */
@@ -57,10 +83,11 @@ function rkDraw() {
   const a = document.getElementById('rk-dt'),
     b = document.getElementById('rk-iq'),
     c = document.getElementById('rk-bd');
-  if (!a) return;
-  /* Dartle */
+  if (!b && !a) return;
+  /* Dartle (may be folded away until tomorrow) */
   const d = RK.dt;
-  if (!d || !d.ok) rkFail(a, d);
+  if (!a);
+  else if (!d || !d.ok) rkFail(a, d);
   else {
     const rows = d.attempts
       .map(
@@ -78,7 +105,8 @@ function rkDraw() {
   }
   /* Daily IQ */
   const q = RK.iq;
-  if (!q || !q.ok) rkFail(b, q);
+  if (!b);
+  else if (!q || !q.ok) rkFail(b, q);
   else {
     const done = q.marked
       .map(
@@ -111,7 +139,8 @@ function rkDraw() {
   }
   /* board */
   const B = RK.bd;
-  if (!B || !B.ok) rkFail(c, B);
+  if (!c);
+  else if (!B || !B.ok) rkFail(c, B);
   else {
     const li = (x, v) => `<li><span>${iqEsc(x.p)}${x.preview ? ' <small>(preview)</small>' : ''}</span> <b>${v}</b></li>`;
     c.innerHTML = `<div class="rk-bd"><div><h3>Today's Dartle</h3>${B.today.dartle.length ? `<ol>${B.today.dartle.map(x => li(x, x.s)).join('')}</ol>` : '<p class="iqc-sub">Nobody yet.</p>'}</div><div><h3>Today's Daily IQ</h3>${B.today.iq.length ? `<ol>${B.today.iq.map(x => li(x, x.s)).join('')}</ol>` : '<p class="iqc-sub">Nobody yet.</p>'}</div><div><h3>Season ${B.season} Dartle points</h3>${B.season_.length ? `<ol>${B.season_.map(x => li(x, x.dartle)).join('')}</ol>` : '<p class="iqc-sub">Nothing yet.</p>'}</div></div><p class="iqc-sub">Dartle and IQ points are just for fun: they never count in the league.</p>`;
