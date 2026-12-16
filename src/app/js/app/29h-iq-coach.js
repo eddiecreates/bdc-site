@@ -275,12 +275,19 @@ function coachOpen(after) {
   } else after.after(p);
   document.querySelectorAll('[data-coach]').forEach(b => b.setAttribute('aria-expanded', 'true'));
 }
+/* "Coach is thinking": a little board, three darts thud in one after another, get pulled out, again (owner, 16 Dec 2026).
+   Transform and opacity only; with reduced motion the darts just sit in the board. */
+function coachThinking() {
+  const ring = (r, w, a, b) => `<circle r="${r}" fill="none" stroke="${a}" stroke-width="${w}" stroke-dasharray="${((2 * Math.PI * r) / 20).toFixed(3)}"/><circle r="${r}" fill="none" stroke="${b}" stroke-width="${w}" stroke-dasharray="${((2 * Math.PI * r) / 20).toFixed(3)}" stroke-dashoffset="${((2 * Math.PI * r) / 20).toFixed(3)}"/>`;
+  const dart = (i, x, y) => `<g class="cth-d cth-d${i}" style="--x:${x}px;--y:${y}px"><g transform="rotate(-38) scale(1.5)"><path d="M0 0 L2.4 -1.2 L16 -1.2 L16 1.2 L2.4 1.2 Z" fill="#c9ced8"/><path d="M16 -1.6 h9 v3.2 h-9 Z" fill="#7d8594"/><path d="M25 0 l10 -6 l4 0 l-6 6 l6 6 l-4 0 Z" fill="var(--acc)"/></g></g>`;
+  return `<div class="cth" role="status"><svg class="cth-b" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="#111"/><circle r="44" fill="#ece4cf"/>${ring(41, 6, '#c2352b', '#2f7d4a')}<circle r="33" fill="#1c1c1c"/><circle r="33" fill="none" stroke="#ece4cf" stroke-width="33" stroke-dasharray="${((2 * Math.PI * 16.5) / 20).toFixed(3)}" transform="scale(0.5)"/><circle r="26" fill="none" stroke="#1c1c1c" stroke-width="0"/>${ring(25, 4, '#c2352b', '#2f7d4a')}<circle r="7" fill="#2f7d4a"/><circle r="3.2" fill="#c2352b"/>${dart(1, -9, -14)}${dart(2, 6, -4)}${dart(3, -2, 9)}</svg><span>Coach is thinking<i>.</i><i>.</i><i>.</i></span></div>`;
+}
 async function coachAsk(q, text) {
   const box = document.querySelector('.coach .coach-a'),
     me = meName();
   if (!box || !me) return;
   document.querySelectorAll('[data-coach-q],[data-coach-ask]').forEach(b => (b.disabled = true));
-  box.innerHTML = '<p class="coach-wait">Thinking…</p>';
+  box.innerHTML = coachThinking();
   const r = await BDC_FLAGS.call({ feat: 'coach', q, text: text || undefined, self: coachSelf(me) }, 30000).catch(() => null);
   document.querySelectorAll('[data-coach-q],[data-coach-ask]').forEach(b => (b.disabled = false));
   if (meName() !== me || !document.querySelector('.coach')) return; // signed out or switched while it was thinking

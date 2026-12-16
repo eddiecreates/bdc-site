@@ -90,3 +90,27 @@
 #app .iqc-mini i { font-style: normal; color: var(--soft); }
 /* Ask Coach opened inside your summary: a divider instead of a second box */
 #app .coach.coach-in { margin: 16px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid #2c323d; border-radius: 0; background: none; }
+/* Coach is thinking: darts thud into a board (owner, 16 Dec 2026) */
+#app .cth { display: flex; align-items: center; gap: 14px; padding: 6px 0; color: var(--soft); font-size: 15px; }
+#app .cth-b { width: 76px; height: 76px; flex: none; overflow: visible; }
+#app .cth-d { transform: translate(var(--x), var(--y)); transform-box: view-box; }
+#app .cth-d > g { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #app .cth-d { animation: cthIn 2.4s cubic-bezier(.2, .8, .3, 1) infinite both; }
+  #app .cth-d2 { animation-delay: .35s; }
+  #app .cth-d3 { animation-delay: .7s; }
+  #app .cth-d > g { animation: cthWob 2.4s ease-out infinite both; }
+  #app .cth-d2 > g { animation-delay: .35s; }
+  #app .cth-d3 > g { animation-delay: .7s; }
+  #app .cth i { font-style: normal; animation: cthDot 1.2s infinite; }
+  #app .cth i:nth-child(2) { animation-delay: .2s; }
+  #app .cth i:nth-child(3) { animation-delay: .4s; }
+}
+@keyframes cthIn {
+  0% { opacity: 0; transform: translate(calc(var(--x) + 50px), calc(var(--y) - 40px)) scale(1.5); }
+  14% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+  78% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1); }
+  92%, 100% { opacity: 0; transform: translate(calc(var(--x) + 12px), calc(var(--y) - 10px)) scale(1); }
+}
+@keyframes cthWob { 0%, 14% { transform: rotate(0); } 18% { transform: rotate(-7deg); } 23% { transform: rotate(4deg); } 28% { transform: rotate(-2deg); } 33%, 100% { transform: rotate(0); } }
+@keyframes cthDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
