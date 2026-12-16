@@ -53,3 +53,25 @@
 #app .coach-a .coach-win, #app .coach-a .coach-src, #app .coach-wait { color: var(--soft); font-size: 14px; }
 #app .coach-go { margin: 4px 0 10px; min-height: 44px; display: inline-flex; align-items: center; }
 #app .coach-a:empty { display: none; }
+/* first visit welcome and How it works (P1) */
+#app .wel { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: space-between; padding: 18px 22px; border: 1px solid #2c323d; border-radius: 14px; background: #12151b; }
+#app .wel > div:first-child { flex: 1 1 420px; }
+#app .wel b { font-size: 17px; }
+#app .wel p { margin: 6px 0 0; color: var(--soft); max-width: 70ch; }
+#app .wel p b { font-size: inherit; color: var(--ink); }
+#app .wel-a { display: flex; gap: 8px; }
+#app .wel-a .btn { min-height: 44px; display: inline-flex; align-items: center; }
+#app .how { margin: 8px 0 4px; }
+#app .how details { border-top: 1px solid #222731; }
+#app .how details:last-of-type { border-bottom: 1px solid #222731; }
+#app .how summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+#app .how details p { margin: 0 0 12px; color: var(--soft); max-width: 70ch; }
+#app .how-x { margin: 10px 0 0; }
+#app .lnk { background: none; border: 0; padding: 8px 0; min-height: 44px; color: var(--soft); text-decoration: underline; font: inherit; cursor: pointer; }
+/* every control shows where keyboard focus is (P1 accessibility) */
+:where(a, button, select, input, summary, [role='button'], [tabindex]):focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* phones: small links and buttons get a bigger invisible tap area, so nothing needs a precise thumb (P1: 44px targets) */
+@media (max-width: 760px) {
+  #app :is(.sl-full, .tr-f, .tr-dp a, .wk-go, .pw-rk, .flip-cue, .sts-t th button) { position: relative; }
+  #app :is(.sl-full, .tr-f, .tr-dp a, .wk-go, .pw-rk, .flip-cue, .sts-t th button)::after { content: ''; position: absolute; inset: -8px -4px; }
+}

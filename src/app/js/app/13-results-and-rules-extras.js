@@ -37,7 +37,7 @@ function rulesSettled() {
   const it = [
     [
       'Level on points',
-      'Most weeks won goes higher, then fewer weeks played, then the higher power rating that week. A tie for the title is settled by a play-off on the night.'
+      'Level for any place: most weeks won goes higher, then fewer weeks played, then the higher power rating that week. Level at the top after the last week: nobody is champion until a play-off (bull-off or highest score) is played. The winner keeps the same points.'
     ],
     [
       'Power table',
