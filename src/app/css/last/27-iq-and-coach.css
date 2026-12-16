@@ -114,3 +114,13 @@
 }
 @keyframes cthWob { 0%, 14% { transform: rotate(0); } 18% { transform: rotate(-7deg); } 23% { transform: rotate(4deg); } 28% { transform: rotate(-2deg); } 33%, 100% { transform: rotate(0); } }
 @keyframes cthDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+/* games for a real dartboard (coach answer and the Club list) */
+#app .coach-home { margin: 4px 0 12px; padding: 12px 14px; border-radius: 10px; background: #171b22; border-left: 3px solid var(--acc); }
+#app .coach-home small { display: block; color: var(--soft); font-size: 12px; }
+#app .coach-home b { display: block; font-size: 17px; margin: 2px 0 6px; }
+#app .coach-home p { margin: 0 0 6px; }
+#app .coach-goal { color: var(--ink); font-weight: 600; }
+#app .hb details { border-top: 1px solid #222731; }
+#app .hb summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+#app .hb p { margin: 0 0 10px; color: var(--soft); }
+#app .hb p.coach-goal { color: var(--ink); }

@@ -24,6 +24,17 @@ const dtFolded = () => {
     return false;
   }
 };
+/* the home-board games (same list as HOME in the sheet script's club-features file) */
+const HOME_DRILLS = [
+  ["Bob's 27", 'Start on 27. Three darts at D1, then D2, and so on to D20 and the bull. Each double hit adds its value (D5 = +10); a visit with no hit takes that double off. Stop if you drop below zero.', 'Finish above zero, then beat your best score.'],
+  ['Doubles round the clock', 'Hit D1, then D2, all the way to D20, then the bull, in order. Count every dart thrown.', 'Under 60 darts, then under 45.'],
+  ['Your double, 30 darts', 'Thirty darts at your favourite double (D16 or D20 if you have none). Count the hits.', '6 hits (20%), then 9 (30%).'],
+  ['Ton practice', 'Ten visits at treble 20. Add up each visit out loud before you check it, and note the total.', 'Average 45 a visit, then 60. Any 100+ counts as a ton.'],
+  ['Checkout ladder', 'Start on 41. Six darts to check it out; if you do, go up one (42), if not, try it again. Play for 15 minutes.', 'Reach 61, then 81.'],
+  ['121 game', 'Nine darts to check out 121. Do it and go up to 122; miss and stay. Ten goes.', 'Get to 125 in ten goes.'],
+  ['501 against a bot', 'Your bot scores a fixed amount each visit (try 40). Play 501, double out, taking turns: the bot finishes on the visit its total passes 501. Beat it, then raise it by 5.', 'Beat the 40 bot, then the 45 bot.'],
+  ['Around the clock', '1 to 20 then the bull, any part of each bed, in order. Count the darts.', 'Under 50 darts, then under 35.']
+];
 function iqPage() {
   if (!BDC_FLAGS.on('iq') && !BDC_FLAGS.on('ranked'))
     return `${clubSeg('iq')}<section class="iqc"><h1 class="pg-t">Bad Darts IQ</h1><p class="iqc-sub">Not open yet.</p></section>`;
@@ -46,7 +57,8 @@ function iqPage() {
       : `<section class="iqc-card iqc-r"><div class="iqc-h"><h2>Today's ranked Daily IQ ${iqTag('ranked')}</h2><p>Ten questions, marked one at a time. Your score is the average mark.</p></div><div id="rk-iq" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>
 <section class="iqc-card iqc-r"><div class="iqc-h"><h2>Club board</h2><p>Verified scores only. Practice on your device never appears here.</p></div><div id="rk-bd" class="rk"><p class="iqc-sub">Loading…</p></div></section>`;
   if (rankedOn) setTimeout(rkLoad, 0);
-  return `${clubSeg('iq')}<div class="iqc"><h1 class="pg-t">Bad Darts IQ</h1>${dartle}${game}${ranked}</div>`;
+  const home = `<section class="iqc-card iqc-r"><div class="iqc-h"><h2>Games for your board</h2><p>Practice for a real dartboard at home. Ask Coach picks one for you; these are all of them.</p></div><div class="hb">${HOME_DRILLS.map(([n, how, goal]) => `<details><summary>${esc(n)}</summary><p>${esc(how)}</p><p class="coach-goal">Goal: ${esc(goal)}</p></details>`).join('')}</div></section>`;
+  return `${clubSeg('iq')}<div class="iqc"><h1 class="pg-t">Bad Darts IQ</h1>${dartle}${game}${home}${ranked}</div>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-dt-hide],[data-dt-show]');
@@ -262,7 +274,9 @@ async function coachAsk(q, text) {
     return;
   }
   box.innerHTML = `${r.q === 'ask' ? `<p class="coach-you">You asked: ${iqEsc(r.question)}</p>` : `<p class="coach-win">${iqEsc(r.window || '')}</p>`}<p>${iqEsc(r.observation)}</p>${r.next_step ? `<p>${iqEsc(r.next_step)}</p>` : ''}${
-    BDC_FLAGS.on('iq') && r.drill ? `<a class="btn coach-go" href="./assets/iq/?start=${encodeURIComponent(r.drill.start)}">Start ${iqEsc(r.drill.name)}</a>` : ''
+    r.home ? `<div class="coach-home"><small>At your board</small><b>${iqEsc(r.home.name)}</b><p>${iqEsc(r.home.how)}</p><p class="coach-goal">Goal: ${iqEsc(r.home.goal)}</p></div>` : ''
+  }${
+    BDC_FLAGS.on('iq') && r.drill ? `<a class="btn coach-go" href="./assets/iq/?start=${encodeURIComponent(r.drill.start)}">${r.home ? 'Darts maths: ' : 'Start '}${iqEsc(r.drill.name)}</a>` : ''
   }<p class="coach-src">${r.source === 'ai' ? 'AI coach' : 'Free coach'}${r.saved ? ' · saved' : ''}${r.q === 'plan' ? ' · this plan stays until next Friday' : ''}${r.sample === 'self-reported' ? ' · practice from this device' : ''}${r.note ? ' · ' + iqEsc(r.note) : ''}</p>`;
 }
 document.addEventListener('submit', e => {
