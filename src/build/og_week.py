@@ -21,7 +21,7 @@ css = ''.join(f"@font-face{{font-family:'{f}';font-weight:{w};font-style:{s};src
 card = os.path.join(assets, 'players', wk['key'] + '-card.webp')
 img = 'data:image/webp;base64,' + b64(card) if os.path.exists(card) else ''
 win = sorted(wk['r'], key=lambda r: r['f'])[0]['p']
-js = open(os.path.join(D, 'share_week.js'), encoding='utf-8').read().split('async function shareWeek')[0]
+js = open(os.path.join(D, '..', 'app', 'js', 'app', '11-share-week.js'), encoding='utf-8').read().split('async function shareWeek')[0]  # the site's own drawing code
 acc = wk.get("acc", "#D9B64E")
 html = f"""<!doctype html><style>{css}:root{{--acc:{acc}}}</style><script>
 const L = {json.dumps({'nights': [{'n': wk['n'], 'head': wk['head'], 'moment': wk.get('moment', ''), 'r': wk['r']}], 'season': wk['season'], 'total': wk['total'], 'nicks': wk.get('nicks', {})})};
