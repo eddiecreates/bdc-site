@@ -2382,6 +2382,38 @@ body {
       return null;
     }
   }
+  /* Ranked Dartle (club, 16 Dec 2026): the same Dartle screen, but the puzzle and the marking come from the club's sheet
+     script, so the score counts on the club board. Signed-in club players with ranked switched on get it; everyone
+     else plays the practice daily as before. Guesses go one at a time; a retry of the same guess is replayed, never doubled. */
+  const CLUB_URL = 'https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec';
+  const clubPass = () => {
+    try {
+      const p = JSON.parse(localStorage.getItem('bdc_pass'));
+      return inClub && p?.pass && p.exp > Date.now() ? p.pass : '';
+    } catch {
+      return '';
+    }
+  };
+  const rankedOn = () => {
+    try {
+      const f = JSON.parse(localStorage.getItem('bdc_flags') || 'null');
+      return !!(clubPass() && f?.flags?.ranked && f.who === currentPlayer());
+    } catch {
+      return false;
+    }
+  };
+  const club = async (body) => {
+    const ctl = new AbortController(),
+      t = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(CLUB_URL, { method: 'POST', body: JSON.stringify(Object.assign({ pass: clubPass() }, body)), signal: ctl.signal });
+      return await r.json();
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  let rk = null,
+    rkIdem = '';
   const owner = currentPlayer(),
     key = 'bdiq-v1' + (inClub ? (owner ? ':player:' + encodeURIComponent(owner) : ':guest') : '');
   let db,
@@ -2720,6 +2752,7 @@ body {
     results: 'results',
     'dartle-daily': 'daily-dartle',
     'dartle-marathon': 'marathon',
+    'dartle-ranked': 'ranked-dartle',
   };
   function navUrl(route) {
     return window.location.pathname + window.location.search + (navHash[route] ? '#' + navHash[route] : '');
@@ -2779,6 +2812,9 @@ body {
           break;
         case 'dartle-daily':
           dartle('daily');
+          break;
+        case 'dartle-ranked':
+          dartle('ranked');
           break;
         case 'dartle-marathon':
           dartle('marathon');
@@ -2842,14 +2878,14 @@ body {
     const played = db.dartle[day()]?.result,
       iqDone = db.daily[day()],
       pending = db.pending[day()];
-    app.innerHTML = `<header class="home-brand"><div>${inClub ? '<a class="club-back" href="../../#home">← Bad Darts Club</a>' : ''}<h1>BAD DARTS <span class="gold">IQ.</span></h1><p class="tagline">${inClub && !owner ? 'Guest practice · saved on this device' : 'Good at maths. Shit at darts.'}</p></div><div class="home-actions"><button id="help" class="gear" aria-label="How to play" title="How to play">?</button><button id="settings" class="gear" aria-label="Player settings" title="Player settings">⚙</button></div></header><div class="home-overview"><div><span class="k">YOUR IQ</span><b class="gold">${currentIQ()}</b></div><div><span class="k">DAILY STREAK</span><b>${dailyStreak()}<small> days</small></b></div><div><span class="k">FAV. DOUBLE</span><b>${db.pref === 'any' ? '—' : db.pref}</b></div></div><section class="home-section"><div class="section-label"><span>DAILY</span><span class="muted">${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date())}</span></div>${dtHidden() ? `<button class="home-link dt-mini" id="dt-show" aria-label="Show today's Dartle"><span class="link-symbol">✓</span><span><strong>Today's Dartle</strong><small>${played ? (played === 'win' ? 'Solved' : 'Done for today') : 'Ready to play'}</small></span><span class="link-arrow">⌄</span></button>` : `<article class="daily-feature"><div class="edition-line"><span>THE DAILY EDITION</span><span>${played ? 'COMPLETED' : ''}<button class="dt-hide" id="dt-hide" aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></span></div><div class="dartle-hero"><div><h2>DARTLE<span class="gold">.</span></h2><p>Three darts. Ten guesses.<br>One checkout.</p></div><div class="dartle-mark" aria-hidden="true"><span>✓</span><span>↔</span><span>≈</span></div></div><button class="primary wide" id="daily-dt">${played ? 'VIEW TODAY’S RESULT' : 'PLAY TODAY’S DARTLE'} <span>→</span></button></article>`}<button class="home-link daily-iq-link" id="daily-iq" ${iqDone ? 'disabled' : ''}><span class="link-symbol">IQ</span><span><strong>Daily IQ Challenge</strong>${iqDone || pending ? `<small>${iqDone ? 'Completed' : 'Resume · ' + pending.history.length + '/10'}</small>` : ''}</span><span class="link-arrow">${iqDone ? '✓' : '→'}</span></button></section><section class="home-section"><div class="section-label">PRACTICE</div><article class="practice-feature"><button class="primary wide" id="practice-start">SET UP A GAME <span>→</span></button></article></section><section class="home-utilities"><button class="home-link" id="stats"><span class="link-symbol">▥</span><span><strong>My statistics</strong></span><span class="link-arrow">→</span></button><button class="home-link" id="finder"><span class="link-symbol">◎</span><span><strong>Checkout finder</strong></span><span class="link-arrow">→</span></button></section>`;
+    app.innerHTML = `<header class="home-brand"><div>${inClub ? '<a class="club-back" href="../../#home">← Bad Darts Club</a>' : ''}<h1>BAD DARTS <span class="gold">IQ.</span></h1><p class="tagline">${inClub && !owner ? 'Guest practice · saved on this device' : 'Good at maths. Shit at darts.'}</p></div><div class="home-actions"><button id="help" class="gear" aria-label="How to play" title="How to play">?</button><button id="settings" class="gear" aria-label="Player settings" title="Player settings">⚙</button></div></header><div class="home-overview"><div><span class="k">YOUR IQ</span><b class="gold">${currentIQ()}</b></div><div><span class="k">DAILY STREAK</span><b>${dailyStreak()}<small> days</small></b></div><div><span class="k">FAV. DOUBLE</span><b>${db.pref === 'any' ? '—' : db.pref}</b></div></div><section class="home-section"><div class="section-label"><span>DAILY</span><span class="muted">${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date())}</span></div>${dtHidden() ? `<button class="home-link dt-mini" id="dt-show" aria-label="Show today's Dartle"><span class="link-symbol">✓</span><span><strong>Today's Dartle</strong><small>${played ? (played === 'win' ? 'Solved' : 'Done for today') : 'Ready to play'}</small></span><span class="link-arrow">⌄</span></button>` : `<article class="daily-feature"><div class="edition-line"><span>THE DAILY EDITION</span><span>${played ? 'COMPLETED' : ''}<button class="dt-hide" id="dt-hide" aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></span></div><div class="dartle-hero"><div><h2>DARTLE<span class="gold">.</span></h2><p>Three darts. Ten guesses.<br>One checkout.</p></div><div class="dartle-mark" aria-hidden="true"><span>✓</span><span>↔</span><span>≈</span></div></div><button class="primary wide" id="daily-dt">${played ? 'VIEW TODAY’S RESULT' : rankedOn() ? 'PLAY TODAY’S RANKED DARTLE' : 'PLAY TODAY’S DARTLE'} <span>→</span></button></article>`}<button class="home-link daily-iq-link" id="daily-iq" ${iqDone ? 'disabled' : ''}><span class="link-symbol">IQ</span><span><strong>Daily IQ Challenge</strong>${iqDone || pending ? `<small>${iqDone ? 'Completed' : 'Resume · ' + pending.history.length + '/10'}</small>` : ''}</span><span class="link-arrow">${iqDone ? '✓' : '→'}</span></button></section><section class="home-section"><div class="section-label">PRACTICE</div><article class="practice-feature"><button class="primary wide" id="practice-start">SET UP A GAME <span>→</span></button></article></section><section class="home-utilities"><button class="home-link" id="stats"><span class="link-symbol">▥</span><span><strong>My statistics</strong></span><span class="link-arrow">→</span></button><button class="home-link" id="finder"><span class="link-symbol">◎</span><span><strong>Checkout finder</strong></span><span class="link-arrow">→</span></button></section>`;
     on('#practice-start', practiceSetup);
     on('#daily-iq', () => {
       format = 'daily';
       mode = 'mixed';
       start();
     });
-    on('#daily-dt', () => dartle('daily'));
+    on('#daily-dt', () => dartle(rankedOn() ? 'ranked' : 'daily'));
     // Dartle's panel folds away until tomorrow (UK day) when closed; the slim bar brings it back (club, 16 Dec 2026)
     on('#dt-hide', () => { try { localStorage.setItem('bdiq-dt-hidden', day()); } catch (_) {} home(); });
     on('#dt-show', () => { try { localStorage.removeItem('bdiq-dt-hidden'); } catch (_) {} home(); });
@@ -3576,6 +3612,25 @@ body {
     mult = 'S';
     none = false;
     dtNotice = '';
+    if (m === 'ranked') {
+      app.className = 'dartle-screen';
+      app.innerHTML = '<p class="muted" style="padding:40px 0;text-align:center">Loading today’s ranked Dartle…</p>';
+      const back = (why) => {
+        if (screen !== 'dartle' || dtMode !== 'ranked') return;
+        dartle('daily');
+        dtNotice = why;
+        renderDT();
+      };
+      club({ feat: 'dtStart' })
+        .then((r) => {
+          if (screen !== 'dartle' || dtMode !== 'ranked') return;
+          if (!r || !r.ok) return back(r?.error || 'Ranked Dartle isn’t open, so this is your practice Dartle.');
+          rkSet(r);
+          renderDT();
+        })
+        .catch(() => back('Can’t reach the club right now, so this is your practice Dartle.'));
+      return;
+    }
     if (m === 'daily') {
       secret = D.curatedPuzzle(Q.seeded('bdiq-checkout:' + dtDate));
       let old = db.dartle[dtDate];
@@ -3615,15 +3670,22 @@ body {
     }
     renderDT();
   }
+  function rkSet(r) {
+    rk = r;
+    dtDate = r.date;
+    dtRecord = { attempts: r.attempts, result: r.result, limit: D.MAX_ATTEMPTS };
+    secret = r.answer || null;
+  }
+  const dtTotal = () => (dtMode === 'ranked' ? rk.total : D.sum(secret));
   const symbols = { correct: '✓', move: '↔', number: '≈', absent: '×' },
     emoji = { correct: '🟩', move: '🟨', number: '🟦', absent: '⬛' };
   function renderDT() {
     app.className = 'dartle-screen';
     let over = dtRecord.result !== null,
-      target = D.sum(secret),
+      target = dtTotal(),
       n = dtRecord.attempts.length,
       limit = D.guessLimit(dtRecord);
-    app.innerHTML = `<div class="between dartle-head"><b>DARTLE<span class="gold">.</span></b><span class="k">${dtMode === 'daily' ? 'DAILY EDITION · ' + dtDate : 'MARATHON'}</span><button id="exit" class="mini">Exit</button></div><div class="dartle-board-area"><div class="between dartle-target"><div class="big" aria-label="Target total ${target}">${target}</div><span class="muted">${n}/${limit}</span></div><div class="board" aria-label="Guesses">${range(
+    app.innerHTML = `<div class="between dartle-head"><b>DARTLE<span class="gold">.</span></b><span class="k">${dtMode === 'daily' ? 'DAILY EDITION · ' + dtDate : dtMode === 'ranked' ? 'RANKED · CLUB BOARD · ' + dtDate : 'MARATHON'}</span><button id="exit" class="mini">Exit</button></div><div class="dartle-board-area"><div class="between dartle-target"><div class="big" aria-label="Target total ${target}">${target}</div><span class="muted">${n}/${limit}</span></div><div class="board" aria-label="Guesses">${range(
       0,
       limit - 1,
     )
@@ -3637,7 +3699,7 @@ body {
       )
       .join(
         '',
-      )}</div></div><div class="dartle-side">${over ? `<div class="question"><div class="k ${dtRecord.result === 'win' ? 'gold' : ''}">${dtRecord.result === 'win' ? 'SOLVED IN ' + n + '/' + limit : 'OUT OF GUESSES'}</div><h2>${dtNotice || (dtRecord.result === 'win' ? 'Mystery solved.' : 'Unlucky.')}</h2><p>${fmt(secret)}</p>${dtRecord.limit === D.MAX_ATTEMPTS ? `<div class="dartle-points"><b>${D.points(dtRecord)}</b><span>POINTS</span></div>` : ''}</div><button class="primary wide" id="dt-next">${dtMode === 'daily' ? 'Share' : 'Next puzzle'}</button><div id="share"></div>` : `<div class="between dt-potential"><span class="k">POINTS AVAILABLE</span><b class="gold">${limit - n}</b></div><div class="between dt-totals" id="dt-feedback"></div><div id="dt-controls"></div><div id="dt-notice" class="muted" aria-live="polite">${dtNotice}</div><button class="primary action" id="dt-submit">SUBMIT GUESS</button>`}${over ? (dtMode === 'marathon' ? stat('Streak', db.marathon.streak) + stat('Best streak', db.marathon.best) + stat('Solved', db.marathon.wins) + stat('Total points', db.marathon.points || 0) : '<p class="muted" id="dt-countdown">Next puzzle…</p>') : ''}</div><div class="clue-key" aria-label="Clue key"><span><b class="clue-green">✓</b> Exact</span><span><b class="clue-yellow">↔</b> Place</span><span><b class="clue-blue">≈</b> Ring</span><span><b class="clue-grey">×</b> Absent</span></div>`;
+      )}</div></div><div class="dartle-side">${over ? `<div class="question"><div class="k ${dtRecord.result === 'win' ? 'gold' : ''}">${dtRecord.result === 'win' ? 'SOLVED IN ' + n + '/' + limit : 'OUT OF GUESSES'}</div><h2>${dtNotice || (dtRecord.result === 'win' ? 'Mystery solved.' : 'Unlucky.')}</h2><p>${secret ? fmt(secret) : ''}</p>${dtRecord.limit === D.MAX_ATTEMPTS ? `<div class="dartle-points"><b>${D.points(dtRecord)}</b><span>POINTS</span></div>` : ''}</div><button class="primary wide" id="dt-next">${dtMode === 'marathon' ? 'Next puzzle' : 'Share'}</button><div id="share"></div>` : `<div class="between dt-potential"><span class="k">POINTS AVAILABLE</span><b class="gold">${limit - n}</b></div><div class="between dt-totals" id="dt-feedback"></div><div id="dt-controls"></div><div id="dt-notice" class="muted" aria-live="polite">${dtNotice}</div><button class="primary action" id="dt-submit">SUBMIT GUESS</button>`}${over ? (dtMode === 'marathon' ? stat('Streak', db.marathon.streak) + stat('Best streak', db.marathon.best) + stat('Solved', db.marathon.wins) + stat('Total points', db.marathon.points || 0) : '<p class="muted" id="dt-countdown">Next puzzle…</p>') : ''}</div><div class="clue-key" aria-label="Clue key"><span><b class="clue-green">✓</b> Exact</span><span><b class="clue-yellow">↔</b> Place</span><span><b class="clue-blue">≈</b> Ring</span><span><b class="clue-grey">×</b> Absent</span></div>`;
     const board = $('.board'),
       activeRow = board.children[Math.max(0, Math.min(over ? n - 1 : n, limit - 1)) * 3];
     if (activeRow && board.scrollHeight > board.clientHeight)
@@ -3675,7 +3737,7 @@ body {
             }
           }),
       );
-    } else if (dtMode === 'daily') {
+    } else if (dtMode === 'daily' || dtMode === 'ranked') {
       clearInterval(timer);
       const tick = () => {
         let el = $('#dt-countdown');
@@ -3700,7 +3762,7 @@ body {
   }
   function dtControls() {
     if (screen !== 'dartle') return;
-    let target = D.sum(secret);
+    let target = dtTotal();
     $('#dt-controls').innerHTML = targetControls(3, false, true);
     bindTargets(() => {
       dtNotice = '';
@@ -3722,6 +3784,40 @@ body {
         !confirm('Already guessed. Submit again?')
       )
         return;
+      if (dtMode === 'ranked') {
+        const b = $('#dt-submit'),
+          g = route.slice(),
+          idx = dtRecord.attempts.length;
+        b.disabled = true;
+        b.textContent = 'CHECKING…';
+        rkIdem = rkIdem || Math.random().toString(36).slice(2) + Date.now().toString(36);
+        club({ feat: 'dtGuess', date: dtDate, index: idx, idem: rkIdem, guess: g })
+          .then((r) => {
+            if (screen !== 'dartle' || dtMode !== 'ranked') return;
+            if (r?.stale) return dartle('ranked');
+            if (r?.attempts) rkSet(r);
+            if (!r?.ok) {
+              dtNotice = r?.error || 'Not accepted.';
+              if (r?.attempts) rkIdem = '';
+              return renderDT();
+            }
+            rkIdem = '';
+            route = [];
+            mult = 'S';
+            dtNotice = r.result ? phrase(r.result === 'win' ? 'win' : 'loss') : '';
+            signal(r.result === 'win' ? 'win' : r.result === 'loss' ? 'loss' : r.attempts.at(-1).clues.includes('correct') ? 'perfect' : 'guess');
+            renderDT();
+            const row = dtRecord.attempts.length - 1;
+            app.querySelectorAll('.tile').forEach((el, j) => {
+              if (Math.floor(j / 3) === row) el.classList.add('fx-reveal');
+            });
+          })
+          .catch(() => {
+            dtNotice = 'Couldn’t reach the club. Your guess wasn’t used yet: press Submit to try again.';
+            renderDT();
+          });
+        return;
+      }
       let x = D.submit(dtRecord, route, secret);
       if (!x.ok) return;
       dtRecord = x.record;
@@ -3805,7 +3901,7 @@ body {
     const want = new URLSearchParams(location.search).get('start');
     if (want) {
       browserNav.replaceState(browserNav.state, '', location.pathname + location.hash);
-      if (want === 'dartle') dartle('daily');
+      if (want === 'dartle') dartle(rankedOn() ? 'ranked' : 'daily');
       else if (modes[want] && want !== 'leg') {
         mode = want;
         format = 'practice';

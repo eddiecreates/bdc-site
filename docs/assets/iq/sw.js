@@ -1,4 +1,4 @@
-const CACHE = "bdc-iq-club-v14-3";
+const CACHE = "bdc-iq-club-v14-4";
 const scope = new URL(self.registration.scope);
 const entry = new URL("./", scope).href;
 self.addEventListener("install", (e) =>

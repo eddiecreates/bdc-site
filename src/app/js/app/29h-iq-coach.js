@@ -32,7 +32,7 @@ function iqPage() {
   const dartle = dtFolded()
     ? `<button type="button" class="iqc-mini" data-dt-show aria-label="Show today's Dartle"><b>Today's Dartle</b><span>${RK.dt && RK.dt.result ? (RK.dt.result === 'win' ? `Solved · ${RK.dt.score} pts` : 'Done for today') : 'Ready to play'}</span><i aria-hidden="true">⌄</i></button>`
     : rankedOn
-      ? `<section class="iqc-card iqc-r iqc-dt"><div class="iqc-h iqc-hx"><div><h2>Today's Dartle ${iqTag('ranked')}</h2><p>Three darts, ten guesses, one checkout. Marked by the club, one go a day: 11 points minus the guesses you needed.</p></div><button type="button" class="iqc-x" data-dt-hide aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></div><div id="rk-dt" class="rk" aria-live="polite"><p class="iqc-sub">Loading…</p></div></section>`
+      ? `<section class="iqc-card iqc-dt"><div class="iqc-hx"><div><h2>Today's Dartle ${iqTag('ranked')}</h2><p>Three darts, ten guesses, one checkout. Played in the game, marked by the club: 11 points minus the guesses you needed, on the club board.</p><p class="iqc-sub" id="rk-dts"></p></div><button type="button" class="iqc-x" data-dt-hide aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></div><a class="btn iqc-go" href="./assets/iq/?start=dartle">Play today's ranked Dartle</a></section>`
       : BDC_FLAGS.on('iq')
         ? `<section class="iqc-card iqc-dt"><div class="iqc-hx"><div><h2>Today's Dartle</h2><p>Three darts, ten guesses, one checkout. A new one every day at midnight.</p></div><button type="button" class="iqc-x" data-dt-hide aria-label="Hide Dartle until tomorrow" title="Hide until tomorrow">×</button></div><a class="btn iqc-go" href="./assets/iq/?start=dartle">Play today's Dartle</a>${BDC_FLAGS.on('ranked') ? '<p class="iqc-sub">Sign in to play it ranked with the club.</p>' : ''}</section>`
         : '';
@@ -67,9 +67,10 @@ async function rkLoad() {
   RK.dt = dt;
   RK.iq = iq;
   RK.bd = bd;
+  const st = document.getElementById('rk-dts');
+  if (st && dt && dt.ok) st.textContent = dt.result ? (dt.result === 'win' ? `Solved today in ${dt.attempts.length}: ${dt.score} points.` : 'Done for today: out of guesses.') : dt.attempts.length ? `${dt.attempts.length} of ${dt.limit} guesses used so far.` : 'Not played yet today.';
   rkDraw();
 }
-const RK_SYM = { correct: ['✓', 'Right dart, right place'], move: ['↔', 'Right dart, wrong place'], number: ['≈', 'Right number, wrong ring'], absent: ['×', 'Not in the answer'] };
 const RK_T = (() => {
   const o = [];
   for (let n = 20; n >= 1; n--) o.push('T' + n, 'D' + n, 'S' + n);
@@ -80,29 +81,9 @@ function rkFail(el, r) {
   el.innerHTML = `<p class="iqc-sub">${r && r.notYet ? iqEsc(r.error) : r && r.signedOut ? 'Signed out. Sign in again to play.' : r && r.off ? 'Not open.' : "Couldn't reach the club. Try again in a minute."}</p>${r && r.notYet ? '' : '<button type="button" class="btn" data-rk-retry>Try again</button>'}`;
 }
 function rkDraw() {
-  const a = document.getElementById('rk-dt'),
-    b = document.getElementById('rk-iq'),
+  const b = document.getElementById('rk-iq'),
     c = document.getElementById('rk-bd');
-  if (!b && !a) return;
-  /* Dartle (may be folded away until tomorrow) */
-  const d = RK.dt;
-  if (!a);
-  else if (!d || !d.ok) rkFail(a, d);
-  else {
-    const rows = d.attempts
-      .map(
-        x =>
-          `<div class="rk-row">${x.guess.map((g, i) => `<span class="rk-t ${x.clues[i]}" title="${RK_SYM[x.clues[i]][1]}">${iqEsc(g)}<i aria-label="${RK_SYM[x.clues[i]][1]}">${RK_SYM[x.clues[i]][0]}</i></span>`).join('')}</div>`
-      )
-      .join('');
-    const sel = i => `<select data-rk-d="${i}" aria-label="Dart ${i + 1}">${RK_T.filter(t => i < 2 || t[0] === 'D' || t === 'BULL').map(t => `<option>${t}</option>`).join('')}</select>`;
-    a.innerHTML = `<div class="rk-top"><span>Target <b>${d.total}</b></span><span>${d.attempts.length} of ${d.limit} guesses</span></div>${rows}${
-      d.result
-        ? `<p class="rk-end">${d.result === 'win' ? `Solved in ${d.attempts.length}: <b>${d.score} point${d.score === 1 ? '' : 's'}</b>.` : 'Out of guesses: 0 points.'} The answer was ${d.answer.map(iqEsc).join(' · ')}.</p>`
-        : `<div class="rk-in">${sel(0)}${sel(1)}${sel(2)}<span class="rk-sum" aria-live="polite"></span><button type="button" class="btn" data-rk-guess>Guess</button></div><p class="rk-msg" role="status">${iqEsc(RK.msg.dt || '')}</p><details class="rk-key"><summary>Clue key</summary>✓ right dart, right place · ↔ right dart, wrong place · ≈ right number, wrong ring · × not in it. The last dart is always a double or the bull.</details>`
-    }`;
-    rkSum();
-  }
+  if (!b) return;
   /* Daily IQ */
   const q = RK.iq;
   if (!b);
@@ -146,13 +127,6 @@ function rkDraw() {
     c.innerHTML = `<div class="rk-bd"><div><h3>Today's Dartle</h3>${B.today.dartle.length ? `<ol>${B.today.dartle.map(x => li(x, x.s)).join('')}</ol>` : '<p class="iqc-sub">Nobody yet.</p>'}</div><div><h3>Today's Daily IQ</h3>${B.today.iq.length ? `<ol>${B.today.iq.map(x => li(x, x.s)).join('')}</ol>` : '<p class="iqc-sub">Nobody yet.</p>'}</div><div><h3>Season ${B.season} Dartle points</h3>${B.season_.length ? `<ol>${B.season_.map(x => li(x, x.dartle)).join('')}</ol>` : '<p class="iqc-sub">Nothing yet.</p>'}</div></div><p class="iqc-sub">Dartle and IQ points are just for fun: they never count in the league.</p>`;
   }
 }
-function rkSum() {
-  const s = document.querySelector('.rk-sum');
-  if (!s || !RK.dt) return;
-  const g = [...document.querySelectorAll('[data-rk-d]')].map(x => x.value),
-    t = g.reduce((a, x) => a + rkVal(x), 0);
-  s.innerHTML = `Entered <b>${t}</b> · need ${RK.dt.total - t}`;
-}
 const rkNorm = s =>
   String(s || '')
     .toUpperCase()
@@ -163,7 +137,7 @@ const rkNorm = s =>
 async function rkSend(kind, body) {
   if (RK.busy) return;
   RK.busy = true;
-  document.querySelectorAll('[data-rk-guess],[data-rk-ans],[data-rk-none],[data-rk-bust]').forEach(x => (x.disabled = true));
+  document.querySelectorAll('[data-rk-ans],[data-rk-none],[data-rk-bust]').forEach(x => (x.disabled = true));
   const r = await BDC_FLAGS.call(body).catch(() => null);
   RK.busy = false;
   if (r && (r.ok || r.attempts || r.marked)) {
@@ -175,21 +149,13 @@ async function rkSend(kind, body) {
     return rkLoad();
   }
   RK.msg[kind] = r && !r.ok ? r.error || 'Not accepted.' : !r ? "Couldn't reach the club. Your guess wasn't used; try again." : '';
-  if (r && r.ok && kind === 'dt' && r.result) RK.bd = await BDC_FLAGS.call({ feat: 'board' }).catch(() => RK.bd);
   if (r && r.ok && kind === 'iq' && r.done) RK.bd = await BDC_FLAGS.call({ feat: 'board' }).catch(() => RK.bd);
   rkDraw();
 }
-document.addEventListener('change', e => e.target.matches && e.target.matches('[data-rk-d]') && rkSum());
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-rk-guess],[data-rk-ans],[data-rk-none],[data-rk-bust],[data-rk-retry]');
+  const t = e.target.closest && e.target.closest('[data-rk-ans],[data-rk-none],[data-rk-bust],[data-rk-retry]');
   if (!t) return;
   if (t.matches('[data-rk-retry]')) return rkLoad();
-  if (t.matches('[data-rk-guess]')) {
-    const g = [...document.querySelectorAll('[data-rk-d]')].map(x => x.value),
-      d = RK.dt;
-    if (d.attempts.some(a => a.guess.join() === g.join()) && !confirm('You already tried that visit. Use a guess on it again?')) return;
-    return rkSend('dt', { feat: 'dtGuess', date: d.date, index: d.attempts.length, idem: rkId(), guess: g });
-  }
   const q = RK.iq,
     Q = q && q.question;
   if (!Q) return;
