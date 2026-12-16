@@ -55,6 +55,7 @@ function pwrTable() {
       .filter(p => got(p) < need && cnt(Math.max(0, T - 20), T, p))
       .sort((a, b) => now(b) - now(a)),
     rkPrev = T > 1 ? all.filter(p => gotP(p) >= needP).sort((a, b) => was(b) - was(a)) : [];
+  RT_RANKED = rk.map(p => ({ p: nm(p), r: now(p) }));
   const lw = PWR_ALL[T - 1],
     left = N ? Math.max(0, (L.total || N) - N) : L.total || 0;
   const rows = rk
@@ -88,7 +89,7 @@ function pwrTable() {
     })
     .join('');
   const asOf = N ? '' : ` · as of Season ${lw.s}, week ${lw.w}`;
-  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Club ratings</h1><div class="kick" style="margin-top:10px">Who's actually best right now, rated like chess · updated every week · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div><p class="pw-why">Like a chess rating, it counts who you beat, not how many points you score: finishing above strong players lifts it most, losing to lower-rated players drops it. It carries over from season to season. Titles: ${RATING_TITLES.slice().reverse().map(([m, t]) => t).join(' → ')}.</p>
+  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Club ratings</h1><div class="kick" style="margin-top:10px">Who's actually best right now, rated like chess · updated every week · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
 <div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Rating</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
 }
 
@@ -129,6 +130,20 @@ function peakPowerHTML() {
     .join('')}</div></div></section>`;
 }
 
+/* the titles, as a staircase from Pub Thrower up to World Class, with who holds each one now (ranked players) */
+let RT_RANKED = [];
+function ratingTitlesHTML() {
+  const steps = RATING_TITLES.slice().reverse();
+  return `<section class="rtl" aria-label="Rating titles"><h2 class="pg-t wk-t">Titles</h2><div class="kick" style="margin-top:10px">Earned by rating, like chess titles. Win against stronger players to climb.</div>
+<ol class="rtl-s">${steps
+    .map(([m, t], i) => {
+      const hi = i < steps.length - 1 ? steps[i + 1][0] - 1 : null,
+        range = m === -Infinity ? `Under ${hi + 1}` : hi == null ? `${m}+` : `${m}–${hi}`,
+        who = RT_RANKED.filter(x => ratingTitle(x.r) === t);
+      return `<li class="rtl-i" style="--h:${i}"><div class="rtl-top">${who.length ? who.map(x => `<button type="button" data-open="${esc(x.p)}">${esc(x.p)}</button>`).join('') : '<span class="rtl-no">Nobody yet</span>'}</div><div class="rtl-b">${titleChip(m === -Infinity ? 0 : m)}<span>${range}</span></div></li>`;
+    })
+    .join('')}</ol></section>`;
+}
 function ratingNews() {
   const f = ratingFavourite(),
     lw = PWR_ALL.length ? PWR_ALL[PWR_ALL.length - 1] : null,
@@ -139,7 +154,7 @@ function ratingNews() {
   return `<div class="rtn">${f ? `<div class="rtn-f" data-open="${esc(f.p)}"><small>Friday favourite</small><b>${esc(f.p)}</b><span>${titleChip(f.r)} ${f.r}</span></div>` : ''}${u}</div>`;
 }
 function powerPage() {
-  return `<div class="pwp-page">${pwrTable()}${ratingNews()}<div class="pk-under">${peakPowerHTML()}</div></div>`;
+  return `<div class="pwp-page">${pwrTable()}${ratingTitlesHTML()}${ratingNews()}<div class="pk-under">${peakPowerHTML()}</div></div>`;
 }
 /* the career page's rank opens the ranking in a pop-up, with that player's row marked */
 function pwrPop(p) {

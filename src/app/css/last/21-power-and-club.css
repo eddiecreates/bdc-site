@@ -77,3 +77,31 @@
 /* the title sits under the name in the rating list, so names are never cut short */
 #app .pwr .n { display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 #app .pwr .n .rt-t { margin-left: 0; }
+
+/* owner, 16 Dec 2026: the rating list is a compact, centred panel; titles get their own staircase */
+#app .pwp-page .pwt, #app .pwp-page .rtl { width: 100%; max-width: 760px; margin-inline: auto; }
+@media (min-width: 641px) {
+  #app .pwp-page .pwr:not(.pwr-out) { grid-template-columns: 44px minmax(0, 1fr) 84px 56px 60px 88px; }
+  #app .pwp-page .pwr .n { font-size: 19px; }
+  #app .pwp-page .pwr .r { font-size: 22px; }
+}
+#app .rtl .pg-t::before { left: 50%; transform: translateX(-50%); }
+.rtl { text-align: center; }
+.rtl-s { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.rtl-i { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.rtl-top { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 20px; }
+.rtl-top button { all: unset; cursor: pointer; font: 700 16px/1.1 "Barlow Condensed", sans-serif; color: var(--ink); padding: 2px 6px; border-radius: 4px; }
+.rtl-top button:hover { color: var(--acc); }
+.rtl-top button:focus-visible { outline: 2px solid var(--acc); }
+.rtl-no { font-size: 12px; color: var(--muted); }
+.rtl-b { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 14px 6px; height: calc(64px + var(--h) * 22px); border-radius: 10px 10px 4px 4px; background: #1c2028; border: 1px solid #252a33; }
+.rtl-b .rt-t { margin-left: 0; white-space: normal; text-align: center; height: auto; min-height: 18px; padding: 3px 7px; line-height: 1.15; }
+.rtl-b > span { font: 700 15px/1 "Barlow Condensed", sans-serif; color: var(--soft); }
+@media (max-width: 640px) {
+  .rtl-s { grid-template-columns: 1fr; gap: 6px; }
+  .rtl-s { display: flex; flex-direction: column-reverse; align-items: stretch; }
+  .rtl-i { flex-direction: row-reverse; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; background: #1c2028; border: 1px solid #252a33; }
+  .rtl-b { height: auto; padding: 0; background: none; border: 0; flex-direction: row; gap: 10px; }
+  .rtl-top { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+}
+#app .pwp-page .rtn { width: 100%; max-width: 760px; margin-inline: auto; }
