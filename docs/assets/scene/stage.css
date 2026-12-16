@@ -74,3 +74,8 @@ mask-composite:intersect}
 :host([nobolt]) .stage .bolt{display:none}
 /* phones: the card a little smaller and standing on the floor (owner) */
 @media(max-width:800px){:host([framed]) .stage .card{width:50%;top:5%;right:7%}}
+/* site (16 Dec 2026): iPhone Safari drew a dark sliver at a corner of the clipped, blurred contact shadow (owner's bug).
+   The shadow is now a soft ellipse over the same footprint: no clip-path, no filter */
+:host([framed]) .contact{filter:none}
+:host([framed]) .contact:before,:host([framed]) .contact:after{clip-path:none;transform:none;filter:none;background:radial-gradient(ellipse 37% 4.2% at 50% 95%,#040201 35%,#04020199 60%,transparent 100%)}
+:host([framed]) .contact:after{background:radial-gradient(ellipse 44% 6% at 50% 95.5%,#0008,transparent 100%)}
