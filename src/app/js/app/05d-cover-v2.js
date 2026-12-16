@@ -57,7 +57,7 @@ function covHero2() {
   return `<section class="hero cov">
 <div class="cov-k">Week ${last.n}${last.date ? `<span> / ${esc(last.date)}</span>` : ''}</div>
 <h1 class="cov-h"><span class="sr-o">Week ${last.n}: </span><span class="cov-nm" data-fit>${esc(s.names)}</span><span class="cov-l2">${esc(s.line)}</span></h1>
-<div class="cov-fig"><div class="cov-scene" framed data-w="${esc(s.w)}" data-nick="${esc(nick)}" data-wk="${last.n}"><div class="cov-slot">${covCard(s.w, covCardW())}</div></div><button type="button" class="cov-cup" data-wtp="${esc(s.w)}" data-wtn="${esc(nick)}" data-wk="WEEK ${last.n}" aria-label="Weekly trophy: ${esc(nick)}, week ${last.n}. Open the showcase"></button></div>
+<div class="cov-fig"><div class="cov-wk" aria-hidden="true">${last.n}</div><div class="cov-scene" framed nobolt data-w="${esc(s.w)}" data-nick="${esc(nick)}" data-wk="${last.n}"><div class="cov-slot">${covCard(s.w, covCardW())}</div></div><button type="button" class="cov-cup" data-wtp="${esc(s.w)}" data-wtn="${esc(nick)}" data-wk="WEEK ${last.n}" aria-label="Weekly trophy: ${esc(nick)}, week ${last.n}. Open the showcase"></button></div>
 <p class="cov-sum">${esc(s.sum)}</p>
 <div class="hx-act cov-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}" aria-label="Share this week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button></div>
 </section>`;
@@ -68,11 +68,12 @@ function covCard(p, w) {
 }
 function covCardW() {
   const col = innerWidth > 800 ? Math.min(1380, innerWidth * 0.9, (document.querySelector('#app') || {}).clientWidth || 1e4) * 0.47 : Math.min(460, innerWidth - 32);
-  return Math.round(col * 0.56);
+  return Math.round(col * (innerWidth > 800 ? 0.56 : 0.5));
 }
 /* the podium strip: the week, 1st / 2nd / 3rd (shared places named together), the top visit */
 function covStrip() {
-  const tv = last.tv || (last.top && last.top.v);
+  const tv = last.tv || (last.top && last.top.v),
+    by = last.by && last.by.length ? last.by : last.top ? [last.top.p] : [];
   const pl = [1, 2, 3]
     .map(f => {
       const rs = last.r.filter(r => r.f === f);
@@ -80,7 +81,7 @@ function covStrip() {
       return `<button type="button" class="cs-p p${f}" data-open="${esc(rs[0].p)}"><b>${ordn(f)}</b><span>${esc(rs.map(r => r.p).join(' & '))}</span><i>${ptsW(rs[0].tot)}</i></button>`;
     })
     .join('');
-  return `<section class="cov-strip" aria-label="Week ${last.n} podium"><b class="cs-wk">Week ${last.n}</b>${pl}${tv ? `<div class="cs-tv"><small>Top visit</small><b>${tv}</b></div>` : ''}</section>`;
+  return `<section class="cov-strip" aria-label="Week ${last.n} podium"><b class="cs-wk">Week ${last.n}</b>${pl}${tv ? `<div class="cs-tv"><small>Top visit</small><b>${tv}</b>${by.length ? `<span>${esc(by.joinAnd())}</span>` : ''}</div>` : ''}</section>`;
 }
 /* the scene: three.js trophy + lightning in the season colour + the real card (assets/scene, from the owner's handoff,
    16 Dec 2026). The scene tilts the card; its angle drives the card's own foils and light (applyCard) so finishes
@@ -89,6 +90,7 @@ let COV_SCENE = null;
 function covScene() {
   if (COV_SCENE && !COV_SCENE.el.isConnected) {
     COV_SCENE.hero && COV_SCENE.hero.destroy();
+    COV_SCENE.ro && COV_SCENE.ro.disconnect();
     COV_SCENE = null;
   }
   const el = document.querySelector('.cov-scene:not([data-on])');
@@ -111,23 +113,37 @@ function covScene() {
       me.hero = hero;
       // the plate is engraved in Kanit: once the font is in, engrave it again
       document.fonts && document.fonts.load('800 60px Kanit').then(() => me.hero && me.hero.setWinner(opts()), () => {});
+      covFitCard();
     })
     .catch(() => el.classList.add('cov-flat'));
+  const slot = el.querySelector('.cov-slot');
+  if (window.ResizeObserver && slot) (me.ro = new ResizeObserver(() => window.__cov2.fit())).observe(slot);
   covFitCard();
 }
-/* the card is drawn at a pixel width: redraw it when the scene's width changes */
+/* the card is drawn at a pixel width, so it is fitted to its window in the scene (.cov-slot): redrawn when the size is
+   well off, then scaled to the exact width, so it can never be bigger than the window (owner's bug, 16 Dec 2026) */
 function covFitCard() {
-  const el = document.querySelector('.cov-scene');
-  if (!el || !el.clientWidth) return;
-  const w = Math.round(el.clientWidth * 0.56),
-    pc = el.querySelector('.pcard');
-  if (pc && Math.abs(pc.offsetWidth - w) > 2) el.querySelector('.cov-slot').innerHTML = covCard(el.dataset.w, w);
+  const el = document.querySelector('.cov-scene'),
+    slot = el && el.querySelector('.cov-slot');
+  if (!slot || !slot.offsetWidth) return;
+  const W = slot.offsetWidth;
+  let pc = slot.querySelector('.pcard');
+  if (pc && Math.abs(pc.offsetWidth - W) / W > 0.12) {
+    slot.innerHTML = covCard(el.dataset.w, Math.round(W));
+    pc = slot.querySelector('.pcard');
+  }
+  if (!pc) return;
+  const k = W / pc.offsetWidth;
+  pc.style.transformOrigin = '0 0';
+  pc.style.transform = Math.abs(k - 1) > 0.002 ? `scale(${k.toFixed(4)})` : '';
 }
-BDC_HOOK.on(covScene);
-addEventListener('resize', () => {
-  clearTimeout(covFitCard.t);
-  covFitCard.t = setTimeout(covFitCard, 150);
-});
+// app() runs again when fresh results arrive: the page-wide listeners are added once and always call this run's code
+window.__cov2 = { scene: covScene, fit: covFitCard };
+if (!window.__cov2on) {
+  window.__cov2on = 1;
+  BDC_HOOK.on(() => window.__cov2.scene());
+}
+
 
 
 /* Home's race section (owner's handoff, 16 Dec 2026): when the next week is, a short headline for the fight that matters

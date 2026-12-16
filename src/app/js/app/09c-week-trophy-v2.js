@@ -10,7 +10,7 @@ function wtShow2(src) {
   ov.setAttribute('aria-modal', 'true');
   ov.setAttribute('aria-label', 'Weekly trophy');
   ov.innerHTML = `<button type="button" class="wts-x" aria-label="Close">×</button>
-<div class="wts-in"><div class="wtro wts-t" role="img" aria-label="Weekly trophy: ${esc(src.dataset.wtn)}, ${esc(src.dataset.wk.toLowerCase())}"><i class="wtro-glow"></i></div>
+<div class="wts-in"><div class="wtro wts-t" data-on="v2" role="img" aria-label="Weekly trophy: ${esc(src.dataset.wtn)}, ${esc(src.dataset.wk.toLowerCase())}"><i class="wtro-glow"></i></div>
 <div class="wts-cap"><small>Weekly trophy</small><b>${esc(src.dataset.wtn)}</b><span>${esc(src.dataset.wk.replace('WEEK', 'Week'))} · drag to turn it</span></div></div>`;
   const t = ov.querySelector('.wtro');
   const close = () => {
@@ -32,10 +32,15 @@ function wtShow2(src) {
   ov.querySelector('.wts-x').focus({ preventScroll: true });
   wtStart2(t, src.dataset.wtn, +String(src.dataset.wk).replace(/\D/g, ''));
 }
-document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('.cov-cup');
-  if (t) wtShow2(t);
-});
+// added once (app() runs again when fresh results arrive; twice meant two showcases stacked, owner's bug 16 Dec 2026)
+window.__wt2 = wtShow2;
+if (!window.__wt2on) {
+  window.__wt2on = 1;
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.cov-cup');
+    if (t && !document.querySelector('.wts')) window.__wt2(t);
+  });
+}
 async function wtStart2(el, name, week) {
   let gpu;
   try {

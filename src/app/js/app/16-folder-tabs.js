@@ -8,7 +8,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-fld-t]');
   if (!t) return;
   const f = t.closest('[data-fld]'),
-    k = t.dataset.fldT;
+    k = t.dataset.fldT,
+    body = f.querySelector('.fld-body'),
+    y = t.getBoundingClientRect().top;
+  // switching panels never moves the page (owner, 16 Dec 2026): the box keeps at least the height it had (it may grow
+  // downwards), and the tab you tapped stays where it was on screen
+  if (body) body.style.minHeight = Math.max(body.offsetHeight, parseFloat(body.style.minHeight) || 0) + 'px';
   FOLD[f.dataset.fld] = k;
   f.querySelectorAll('[data-fld-t]').forEach(b => {
     const o = b.dataset.fldT === k;
@@ -23,6 +28,12 @@ document.addEventListener('click', e => {
       drawRace();
     } catch (x) {}
   }
+  const fix = () => {
+    const d = t.getBoundingClientRect().top - y;
+    if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' });
+  };
+  fix();
+  requestAnimationFrame(fix);
 });
 
 /* drag the corner to resize the Season graph (1x to 3x) */

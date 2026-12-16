@@ -16,7 +16,11 @@
 #app .cv2 .cov-act { grid-area: a; margin-top: 6px; }
 
 /* the scene (assets/scene): it styles itself in its own shadow root; the card inside is the winner's real card */
-#app .cv2 .cov-fig { grid-area: fig; align-self: center; position: relative; min-width: 0; }
+#app .cv2 .cov-fig { grid-area: fig; align-self: center; position: relative; min-width: 0; isolation: isolate; container-type: inline-size; }
+/* the week number behind the trophy and card, outlined in the season colour (owner's pick, 16 Dec 2026) */
+#app .cv2 .cov-wk { position: absolute; z-index: -1; left: -16%; top: 42%; transform: translateY(-50%); pointer-events: none; user-select: none;
+  font: italic 900 112cqw/.8 Kanit, sans-serif; letter-spacing: -.05em; white-space: nowrap;
+  color: color-mix(in srgb, var(--acc) 7%, transparent); -webkit-text-stroke: 2px color-mix(in srgb, var(--acc) 85%, transparent); }
 #app .cv2 .cov-scene { display: block; width: 100%; }
 #app .cv2 .cov-slot { display: block; width: 100%; height: 100%; }
 #app .cv2 .cov-slot .pc-idle { animation: none; }
@@ -41,6 +45,7 @@
 #app .cv2 .cs-tv { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
 #app .cv2 .cs-tv small { font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
 #app .cv2 .cs-tv b { font: italic 900 34px/1 Kanit, sans-serif; color: var(--ink); }
+#app .cv2 .cs-tv span { font: 600 17px/1.2 Inter, sans-serif; color: var(--ink); }
 
 /* the race: when the next week is, the fight that matters in a few words, and only the rows in it */
 #app .cv2 .cov-race { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: 24px 64px; padding: 12px 0; }
@@ -68,6 +73,7 @@
   #app .cv2 .cov-l2 { font-size: clamp(34px, 11vw, 58px); }
   #app .cv2 .cov-sum { font-size: 16px; text-align: center; }
   #app .cv2 .cov-fig { justify-self: center; width: 100%; max-width: 460px; }
+  #app .cv2 .cov-wk { left: -10%; top: 40%; -webkit-text-stroke-width: 1.5px; }
   #app .cv2 .cov-act { display: grid !important; grid-template-columns: minmax(0, 1fr) 52px; margin: 0; }
   #app .cv2 .cov-act .hx-share span { display: none; }
   #app .cv2 .cov-act .hx-share { justify-content: center; padding: 0; }

@@ -21,7 +21,7 @@ function upsetOf(s, n) {
 function upsetLine(s, n) {
   const u = upsetOf(s, n);
   return u
-    ? `<div class="ups"><b>Upset of the week</b><span><button class="lnk-n" data-open="${esc(u.a)}">${esc(u.a)}</button> (${u.ra}) finished above <button class="lnk-n" data-open="${esc(u.b)}">${esc(u.b)}</button> (${u.rb}): rated ${u.gap} lower going in.</span></div>`
+    ? `<div class="ups"><b>Ratings upset of the week</b><span><button class="lnk-n" data-open="${esc(u.a)}">${esc(u.a)}</button> (${u.ra}) finished above <button class="lnk-n" data-open="${esc(u.b)}">${esc(u.b)}</button> (${u.rb}): rated ${u.gap} lower going in.</span><a class="ups-go" href="#archive" data-rv="power">See the ratings →</a></div>`
     : '';
 }
 /* who the ratings expect to win on Friday: the highest-rated player on the list */
@@ -89,7 +89,7 @@ function pwrTable() {
     })
     .join('');
   const asOf = N ? '' : ` · as of Season ${lw.s}, week ${lw.w}`;
-  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Club ratings</h1><div class="kick" style="margin-top:10px">Who's actually best right now, rated like chess · updated every week · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
+  return `<section class="pwt"><div class="pwt-h"><div><h1 class="pg-t pg-deck">Club <span class="pg-acc">ratings</span></h1><div class="kick" style="margin-top:10px">Who's actually best right now, rated like chess · updated every week · ranked among players with ${need} of the last ${win} weeks${asOf}</div></div><a class="pwt-q" href="#rules" onclick="setTimeout(()=>{const e=document.getElementById('power');e&&e.scrollIntoView({behavior:'smooth'})},120)">How it works</a></div>
 <div class="pwt-l"><div class="pwr pwr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="sp">Last ${win}</span><span class="d">Week</span><span class="pk hsm">Peak</span><span class="r">Rating</span></div>${rows}${outRows ? `<div class="pwo-h">Not ranked: played fewer than ${need} of the last ${win} weeks</div>${outRows}` : ''}</div></section>`;
 }
 

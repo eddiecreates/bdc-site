@@ -105,3 +105,9 @@
   .rtl-top { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
 }
 #app .pwp-page .rtn { width: 100%; max-width: 760px; margin-inline: auto; }
+
+/* owner, 16 Dec 2026: the upset says where the ratings live; "ratings" in the heading in the season colour */
+#app .ups .ups-go { margin-left: auto; font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); text-decoration: none; white-space: nowrap; }
+#app .ups .ups-go:hover { text-decoration: underline; }
+#app .ups .ups-go:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
+#app .pg-t .pg-acc { color: var(--acc); }

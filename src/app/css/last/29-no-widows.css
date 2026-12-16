@@ -1,0 +1,4 @@
+/* no lonely words (owner, 16 Dec 2026): headings, kickers and labels share their words evenly across lines;
+   paragraphs never end on a single word */
+h1, h2, h3, h4, .pg-t, .kick, .cov-rh, .cov-l2, small, figcaption, .pw-why { text-wrap: balance; }
+p, li, blockquote, .cov-sum, .cov-rs { text-wrap: pretty; }
