@@ -568,6 +568,7 @@ a.tp-chip {
   .ltr .n {
     flex-direction: row;
     align-items: center;
+    justify-content: flex-start; /* names line up on the left (owner, 16 Dec) */
     gap: 10px;
   }
 }
