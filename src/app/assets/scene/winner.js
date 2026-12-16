@@ -8,6 +8,17 @@ export async function mountWinner(host,{name,week,seasonColour,auto=true,onTilt}
 <div class=cup><div class="halo wide"></div><div class=halo></div><div class="halo rim"></div><div class=contact></div><div class=metal></div></div></div>
 `
  const cup=root.querySelector('.cup'),card=root.querySelector('.card'),metal=root.querySelector('.metal')
+ // contact shadow as SVG (site, 16 Dec 2026): the CSS clip-path + blur version left a sliver on iPhone Safari.
+ // Blur matches the original: .29cqw on the footprint, plus a 4% larger copy at ~.49cqw (1 unit = .55cqw across, .825cqw down)
+ const SV='http://www.w3.org/2000/svg',contact=root.querySelector('.contact')
+ contact.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="cs1" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feGaussianBlur stdDeviation=".53 .35"/></filter><filter id="cs2" filterUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><feGaussianBlur stdDeviation=".9 .6"/></filter></defs><polygon class="f2" fill="#000" filter="url(#cs2)"/><polygon class="f1" fill="#040201" filter="url(#cs1)"/></svg>'
+ const f1=contact.querySelector('.f1'),f2=contact.querySelector('.f2')
+ function footPts(p){
+  f1.setAttribute('points',p.map(([u,v])=>u.toFixed(2)+','+v.toFixed(2)).join(' '))
+  const cx=p.reduce((a,[u])=>a+u,0)/p.length
+  f2.setAttribute('points',p.map(([u,v])=>(cx+(u-cx)*1.04).toFixed(2)+','+(94+(v-94)*1.04+.1).toFixed(2)).join(' '))
+ }
+ footPts([[17,93],[72,91],[84,96],[31,99]])
  let gpu=null,x=0,raf,phase=0,last=0,visible=false,playing=auto
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const profiles=[[258,1.15,1],[92,4,.51],[139,2.1,.65],[186,1.1,.86],[245,1.65,1],[196,2.9,.92],[76,3.6,.48],[127,2.6,.62],[128,1.4,.84],[205,1.1,.76],[81,3,.48],[103,1.9,.55]];
@@ -22,6 +33,7 @@ const spots=[[408,154,-.65,1],[253,328,-1,.68],[357,488,-.25,.8],[525,290,.15,.9
  if(gpu){
  const pts=[[-2.68,-2.68],[2.68,-2.68],[2.68,2.68],[-2.68,2.68]].map(([u,w])=>gpu.project(u,-7.97,w));
  cup.style.setProperty('--foot','polygon('+pts.map(([u,v])=>u+'% '+(v+.44)+'%').join(',')+')');
+ footPts(pts.map(([u,v])=>[u,v+.44]));
  }
  for(const {dot,peak,gain,x0,z,y0} of spots){
  if(gpu){const [sx,sy]=gpu.project((x0-512)*14.48/1536,(768-y0)*14.48/1536-1.28+.078*z*14.48/1536,z*14.48/1536);dot.style.left=sx+'%';dot.style.top=sy+'%'}
