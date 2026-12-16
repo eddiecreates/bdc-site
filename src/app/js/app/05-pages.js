@@ -160,7 +160,7 @@ function seenSave() {
   } catch (e) {}
 }
 function sinceHTML() {
-  if (!N) return '';
+  if (!N || BDC_ARCHIVED.since) return '';
   const o = seenGet();
   if (!o || o.season !== SEASON) {
     seenSave();

@@ -207,7 +207,7 @@
       location.hash = 'nights';
       return;
     }
-    S.av = k === 'trophy' || k === 'power' ? k : 'champs';
+    S.av = k === 'trophy' || (k === 'power' && !BDC_ARCHIVED.power) ? k : 'champs';
     if (location.hash === '#archive') {
       render();
       scrollTo(0, 0);

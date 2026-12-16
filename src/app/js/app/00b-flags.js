@@ -25,7 +25,7 @@ const BDC_FLAGS = (() => {
     };
   let F = read() || { who: who(), flags: {}, preview: {} };
   const fns = [];
-  const on = k => !!(F.who === who() && F.flags && F.flags[k] === true);
+  const on = k => !(typeof BDC_ARCHIVED !== 'undefined' && BDC_ARCHIVED[k]) && !!(F.who === who() && F.flags && F.flags[k] === true);
   const preview = k => !!(F.preview && F.preview[k]);
   /* one call to the sheet script; answers are plain JSON. The pass goes in the body, never the address. */
   const call = async (body, ms = 20000) => {
@@ -43,6 +43,7 @@ const BDC_FLAGS = (() => {
     }
   };
   const refresh = async () => {
+    if (typeof BDC_ARCHIVED !== 'undefined' && BDC_ARCHIVED.iq && BDC_ARCHIVED.coach && BDC_ARCHIVED.ranked) return; // nothing to ask about
     try {
       const r = await call({ feat: 'flags' }, 12000);
       if (!r || r.ok !== true || !r.flags) return;

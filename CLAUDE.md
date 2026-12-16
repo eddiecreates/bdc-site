@@ -145,6 +145,9 @@ Then freeze the season's data once the review and verdicts are in and the nightl
 - Club › Bad Darts IQ: Dartle first (folds to a bar until tomorrow), Practice, **Games for your board** (`HOME_DRILLS`, optional score log with a progress line, feat homeLog/homeGet), ranked Daily IQ, board. Ranked Dartle is played in the game's own Dartle screen (`dartle('ranked')` in assets/iq, marked by the script). Ask Coach opens inside your summary, has an ask box (darts only) and a darts-into-a-board thinking animation; answers lead with a game for your board.
 - `js/app/24c-welcome-and-help.js`: first-visit welcome card (signed out, once) and How it works on Rules.
 
+## Archived (owner, 16 Dec 2026): built, kept, hidden from everyone
+- `js/app/00c-archive.js` (`BDC_ARCHIVED`): **power** (Club › Power rankings and the career page's ranking pop-up; power ratings on cards stay), **iq** + **ranked** (Bad Darts IQ: Club tab, menu link, ranked games, board games), **coach** (Ask Coach), **since** (Home's "Since you last looked"). The owner isn't sure yet they're how he wants them: don't bring any back unasked. To restore one, set it to false; for IQ also move `src/archive/iq` back to `src/app/assets/iq`. With all three switch features archived, the site never asks the sheet script about switches. The private Flags tab is set to Off too.
+
 ## Rules from the owner
 - **Never put `overflow-x: clip` (or hidden) on `html`:** with body's own clip it blanks the whole page in Safari on every iPhone (13 Dec 2026). Keep things inside the screen instead.
 - **Wording:** say "weeks", never "nights".
