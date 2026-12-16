@@ -24,7 +24,7 @@ function meLiveSummary(me) {
   const left = L.total ? Math.max(0, L.total - N) : null;
   return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${ptsW(s.pts)}${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
 <div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${ptsW(mine.tot)}` : "Didn't play"}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
-${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a></div></section>`;
+${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a>${coachBtn()}</div></section>`;
 }
 /* between seasons: how your last season went, with your Wrapped */
 function mePrevSeason() {
@@ -47,7 +47,7 @@ function mePrevSummary(me) {
   const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
   return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${ptsW(row.pts)} · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
 <div class="me-st"><div><small>Best week</small><b>${best ? `+${best.r.tot} (wk ${best.n.n})` : '–'}</b></div><div><small>${next ? 'Next season' : 'Wins'}</small><b>${next ? esc(next) : row.wins || 0}</b></div></div>
-${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act">${coachBtn()}<button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
 }
 function meBanner() {
   return `<section class="me-ban" role="note"><span>${ME_ICON}</span><p>Playing this season? Sign in to see what's at stake for you: where you stand and who you can catch on Friday.</p><button type="button" class="btn me-go" data-me-signin>Sign in</button><button type="button" class="me-bx" data-me-banx aria-label="Hide this">✕</button></section>`;

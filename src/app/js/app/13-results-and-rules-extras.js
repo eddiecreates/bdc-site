@@ -6,9 +6,16 @@ function weekPicker(sel) {
         .filter(r => r.f === 1)
         .map(r => r.p)
         .join(' & ');
-      return `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>`;
+      return { n: n.n, h: `<option value="${i}"${i === sel ? ' selected' : ''}>Week ${n.n}${n.date ? ' · ' + esc(n.date.replace(/^\w+\s/, '')) : ''}${w ? ' · ' + esc(w) : ''}</option>` };
     })
-    .reverse()
+    // weeks that were played but aren't in yet (or are being corrected) stay in the list, greyed out (P0, 16 Dec 2026)
+    .concat(
+      (L.schedule || [])
+        .filter(x => x.st === 'updating' || (x.st === 'awaiting' && x.n < Math.max(0, ...L.nights.map(n => n.n))))
+        .map(x => ({ n: x.n, h: `<option value="" disabled>Week ${x.n} · ${x.st === 'updating' ? 'results being updated' : 'awaiting results'}</option>` }))
+    )
+    .sort((a, b) => b.n - a.n)
+    .map(x => x.h)
     .join('');
   return `<div class="wkp-all"><label><select data-night-sel aria-label="Pick a week">${opt}</select></label></div>`;
 }
@@ -30,7 +37,7 @@ function rulesSettled() {
   const it = [
     [
       'Level on points',
-      'Most weeks won goes higher, then fewer weeks played, then the higher power rating that week. A tie for the title is settled by a play-off on the night.'
+      'Level for any place: most weeks won goes higher, then fewer weeks played, then the higher power rating that week. Level at the top after the last week: nobody is champion until a play-off (bull-off or highest score) is played. The winner keeps the same points.'
     ],
     [
       'Power table',

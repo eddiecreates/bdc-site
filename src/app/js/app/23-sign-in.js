@@ -20,6 +20,8 @@ function meSignOut() {
   try {
     localStorage.removeItem('bdc_pass');
   } catch (_) {}
+  BDC_FLAGS.reset(); // switches and any coach answer belong to the old account
+  document.querySelectorAll('.coach').forEach(x => x.remove());
   meChrome();
   if (typeof render === 'function') render();
 }
@@ -109,6 +111,7 @@ function meMenu(anchor) {
   const wrap = over && F && (F.table || []).some(t => t.name === me);
   m.innerHTML = `<div class="me-mh">${meAv(me)}<div><b>${esc(me)}</b><small>Signed in</small></div></div>
 <a role="menuitem" href="${playerHref(me)}">My page</a>
+${BDC_FLAGS.on('iq') ? '<a role="menuitem" href="./assets/iq/">Bad Darts IQ</a>' : ''}${BDC_FLAGS.on('coach') ? '<button role="menuitem" type="button" data-coach-open>Ask Coach</button>' : ''}
 <button role="menuitem" type="button" data-nick="${esc(me)}">Edit profile</button>
 <button role="menuitem" type="button" data-cz="${esc(me)}">Customise</button>
 <a role="menuitem" href="${playerHref(me)}" data-me-troph>Trophies</a>
@@ -194,6 +197,7 @@ function meSignIn() {
         );
         if (!r || !r.ok || !r.pass) throw new Error((r && r.error) || "That didn't work");
         localStorage.setItem('bdc_pass', JSON.stringify({ player: r.player || who, pass: r.pass, exp: r.exp, admin: !!r.admin }));
+        BDC_FLAGS.reset();
         try {
           localStorage.setItem('bdc_me', r.player || who);
           localStorage.setItem('bdc_banner_x', '1');

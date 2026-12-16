@@ -182,7 +182,7 @@ function champCard(a) {
 }
 function archive() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
-  const done = L.champion && ST[L.champion] && N >= (L.total || N),
+  const done = L.done && L.title && L.title.status === 'won' && ST[L.champion],
     arc0 = (L.archive || []).slice();
   if (done && !arc0.some(a => a.season === SEASON)) {
     const c = ST[L.champion];
@@ -281,7 +281,7 @@ ${L.archive ? '' : `<section class="box" style="border-top:4px solid var(--acc);
 function rules() {
   const row = (l, v, d) => `<div class="rl-r"><b>${l}</b><span>${d}</span><i>${v}</i></div>`;
   const st = (x, d) => `<div class="rl-s"><span class="rl-c">${chipHTML(x, 'rules')}</span><span>${d}</span></div>`;
-  return `<div class="rl">${clubSeg('rules')}<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${rulesSettled()}${attRules()}
+  return `<div class="rl">${clubSeg('rules')}<h1 class="pg-t pg-deck">Rules</h1>${rulesGraphic()}${howItWorks()}${rulesSettled()}${attRules()}
 ${(() => {
   const R =
     L.rules && L.rules.length

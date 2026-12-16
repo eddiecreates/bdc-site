@@ -30,9 +30,14 @@
           ? `<span><b>Bed &amp; Breakfast</b>${esc(b.p)} · ${b.b26 > 1 ? b.b26 + ' breakfasts served' : 'one 26, toast on the side'}</span>`
           : '')(wk.filter(r => r.b26 > 0).sort((a, b) => b.b26 - a.b26)[0]),
       last.tv ? `<span><b>Top score</b>${last.tv} · ${esc((last.by || []).joinAnd())}</span>` : '',
-      standings[1]
-        ? `<span><b>Gap at the top</b>${esc(standings[0].name)} leads ${esc(standings[1].name)} by ${standings[0].pts - standings[1].pts}</span>`
-        : ''
+      (T =>
+        T.status === 'playoff'
+          ? `<span><b>Title play-off</b>${esc(T.leaders.joinAnd())} finished level</span>`
+          : T.status === 'sealed' || (T.status === 'won' && L.done)
+            ? `<span><b>Champion</b>${esc(T.champion)}</span>`
+            : standings[1]
+              ? `<span><b>Gap at the top</b>${standings[0].pts === standings[1].pts ? `${esc(standings[0].name)} and ${esc(standings[1].name)} level` : `${esc(standings[0].name)} leads ${esc(standings[1].name)} by ${standings[0].pts - standings[1].pts}`}</span>`
+              : '')(L.title || { status: 'open' })
     ];
     const html = items.filter(Boolean).join('');
     let t = document.getElementById('tkr');
@@ -154,7 +159,8 @@
     return `<div class="lt-fan">${top.map((x, i) => (x ? `<div class="fc ${['l', 'm', 'r'][i]}" style="--i:${i}">${cardHTML(cardOf(x.name), (i === 1 ? 196 : 176) * (sm ? 0.62 : 1), { compact: true, pop: true, delay: 250 + [1, 0, 2][i] * 140 })}</div>` : '')).join('')}</div>`;
   }
   function leadTable() {
-    const prev = N > 1 ? tableAt(N - 1) : [],
+    const PO = L.title && L.title.status === 'playoff' ? L.title.leaders : [],
+      prev = N > 1 ? tableAt(N - 1) : [],
       lead = standings[0],
       lp = lead.name;
     const rows = standings
@@ -178,11 +184,12 @@
             return `<i class="${!r ? 'x' : r.f === 1 ? 'w' : r.f <= 3 ? 'p2' : ''}">${!r ? '' : r.f === 1 ? 'W' : r.f}</i>`;
           })
           .join('');
-        return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${s.rank}</span><span class="n"><span class="n-nm">${esc(s.name)}</span>${(t => (t ? `<span class="n-tg">${t}</span>` : ''))(mv + attTags(s.name))}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`;
+        const po = PO.includes(s.name); // level at the top with the title to be settled by a play-off: shown as joint 1st
+        return `<div class="ltr ${i < 3 ? 't' + (i + 1) : ''} ${po ? 'lt-po' : ''}" data-open="${esc(s.name)}" role="button" tabindex="0" aria-label="${esc(s.name)}, ${po ? 'joint 1st, title play-off' : ordn(s.rank)}, ${s.pts} points" style="--d:${120 + i * 45}ms"><span class="p">${po ? '=1' : s.rank}</span><span class="n"><span class="n-nm">${esc(s.name)}</span>${(t => (t ? `<span class="n-tg">${t}</span>` : ''))(mv + attTags(s.name) + (po ? '<em class="po">PLAY-OFF</em>' : ''))}</span><span class="hsm">${ST[s.name].played}</span><span>${s.wins}</span><span class="f">${form}</span><span class="hsm">${i ? '−' + (lead.pts - s.pts) : '—'}</span><span class="pt">${s.pts}</span></div>`;
       })
       .join('');
     return `<section class="lt">${podFan()}
-<div class="lt-t"><h2 class="pg-t wk-t">The table</h2><div class="kick">After week <b>${N}</b> of ${L.total || N}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>`;
+<div class="lt-t"><h2 class="pg-t wk-t">The table</h2><div class="kick">After week <b>${last.n}</b> of ${L.total || last.n}</div><div class="ltr ltr-h" aria-hidden="true"><span>Pos</span><span>Player</span><span class="hsm">P</span><span>W</span><span>Form</span><span class="hsm">Gap</span><span>Pts</span></div>${rows}</div></section>`;
   }
 
   let CARD_IO = null;
@@ -242,7 +249,7 @@
       key = 'past';
     }
     if (!N && key === 'nights') key = 'archive';
-    if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world') key = 'home';
+    if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world' && key !== 'iq') key = 'home';
     const FIN = key === 'home' ? finishedSeason() : null;
     document.getElementById('app').innerHTML = FIN
       ? finishedHome(FIN)
@@ -270,7 +277,7 @@
                 ? a.closest('#tabbar')
                   ? 'club'
                   : 'world'
-                : key === 'archive' || key === 'rules'
+                : key === 'archive' || key === 'rules' || key === 'iq'
                   ? 'club'
                   : key === 'past'
                     ? 'nights'
