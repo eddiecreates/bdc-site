@@ -76,6 +76,9 @@ mask-composite:intersect}
 @media(max-width:800px){:host([framed]) .stage .card{width:50%;top:5%;right:7%}}
 /* site (16 Dec 2026): iPhone Safari drew a dark sliver at a corner of the clipped, blurred contact shadow (owner's bug).
    The shadow is now a soft ellipse over the same footprint: no clip-path, no filter */
-:host([framed]) .contact{filter:none}
-:host([framed]) .contact:before,:host([framed]) .contact:after{clip-path:none;transform:none;filter:none;background:radial-gradient(ellipse 37% 4.2% at 50% 95%,#040201 35%,#04020199 60%,transparent 100%)}
-:host([framed]) .contact:after{background:radial-gradient(ellipse 44% 6% at 50% 95.5%,#0008,transparent 100%)}
+:host([framed]) .contact{filter:none;inset:0 -20% -6% -20%}
+:host([framed]) .contact:before,:host([framed]) .contact:after{clip-path:none;transform:none;filter:none}
+/* owner, 16 Dec 2026: the trophy looked like it floated. A tight dark line where the plinth meets the floor, and a softer
+   shadow spreading round it (the shadow's box is the trophy's box widened 20% each side and 6% lower, so the soft edge is never cut off; the plinth's bottom edge is at ~92% of it) */
+:host([framed]) .contact:before{background:radial-gradient(ellipse 28.6% 2.45% at 44.3% 92.1%,#000 0%,#000 50%,#000b 72%,transparent 100%)}
+:host([framed]) .contact:after{background:radial-gradient(ellipse 40% 6.1% at 45.7% 92.5%,#000e 0%,#0009 45%,transparent 100%)}
