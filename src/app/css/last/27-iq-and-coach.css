@@ -88,3 +88,5 @@
 #app .iqc-mini b { font: italic 800 17px/1 Kanit, sans-serif; text-transform: uppercase; }
 #app .iqc-mini span { color: var(--soft); flex: 1; }
 #app .iqc-mini i { font-style: normal; color: var(--soft); }
+/* Ask Coach opened inside your summary: a divider instead of a second box */
+#app .coach.coach-in { margin: 16px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid #2c323d; border-radius: 0; background: none; }

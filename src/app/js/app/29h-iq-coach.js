@@ -268,7 +268,11 @@ function coachOpen(after) {
   p.className = 'coach';
   p.setAttribute('aria-label', 'Ask Coach');
   p.innerHTML = `<div class="coach-h"><b>Ask Coach</b>${iqTag('coach')}<small>Private to you. Uses your results${BDC_FLAGS.on('iq') ? ' and your Bad Darts IQ practice' : ''}.</small></div><div class="coach-q">${COACH_Q.map(([k, t]) => `<button type="button" class="btn" data-coach-q="${k}">${t}</button>`).join('')}</div><form class="coach-ask"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Or ask your own: darts and the league only" aria-label="Your own question about darts or the league"><button type="submit" class="btn" data-coach-ask>Ask</button></form><div class="coach-a" aria-live="polite"></div>`;
-  after.after(p);
+  // inside your summary box, under its buttons, so it's clearly part of the same thing (owner, 16 Dec 2026)
+  if (after.classList && after.classList.contains('me-sum')) {
+    p.classList.add('coach-in');
+    after.appendChild(p);
+  } else after.after(p);
   document.querySelectorAll('[data-coach]').forEach(b => b.setAttribute('aria-expanded', 'true'));
 }
 async function coachAsk(q, text) {
