@@ -238,27 +238,36 @@ function coachOpen(after) {
   p = document.createElement('section');
   p.className = 'coach';
   p.setAttribute('aria-label', 'Ask Coach');
-  p.innerHTML = `<div class="coach-h"><b>Ask Coach</b>${iqTag('coach')}<small>Private to you. Uses your results${BDC_FLAGS.on('iq') ? ' and your Bad Darts IQ practice' : ''}.</small></div><div class="coach-q">${COACH_Q.map(([k, t]) => `<button type="button" class="btn" data-coach-q="${k}">${t}</button>`).join('')}</div><div class="coach-a" aria-live="polite"></div>`;
+  p.innerHTML = `<div class="coach-h"><b>Ask Coach</b>${iqTag('coach')}<small>Private to you. Uses your results${BDC_FLAGS.on('iq') ? ' and your Bad Darts IQ practice' : ''}.</small></div><div class="coach-q">${COACH_Q.map(([k, t]) => `<button type="button" class="btn" data-coach-q="${k}">${t}</button>`).join('')}</div><form class="coach-ask"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Or ask your own: darts and the league only" aria-label="Your own question about darts or the league"><button type="submit" class="btn" data-coach-ask>Ask</button></form><div class="coach-a" aria-live="polite"></div>`;
   after.after(p);
   document.querySelectorAll('[data-coach]').forEach(b => b.setAttribute('aria-expanded', 'true'));
 }
-async function coachAsk(q) {
+async function coachAsk(q, text) {
   const box = document.querySelector('.coach .coach-a'),
     me = meName();
   if (!box || !me) return;
-  document.querySelectorAll('[data-coach-q]').forEach(b => (b.disabled = true));
+  document.querySelectorAll('[data-coach-q],[data-coach-ask]').forEach(b => (b.disabled = true));
   box.innerHTML = '<p class="coach-wait">Thinking…</p>';
-  const r = await BDC_FLAGS.call({ feat: 'coach', q, self: coachSelf(me) }, 30000).catch(() => null);
-  document.querySelectorAll('[data-coach-q]').forEach(b => (b.disabled = false));
+  const r = await BDC_FLAGS.call({ feat: 'coach', q, text: text || undefined, self: coachSelf(me) }, 30000).catch(() => null);
+  document.querySelectorAll('[data-coach-q],[data-coach-ask]').forEach(b => (b.disabled = false));
   if (meName() !== me || !document.querySelector('.coach')) return; // signed out or switched while it was thinking
   if (!r || !r.ok) {
     box.innerHTML = `<p>${r && (r.notYet || r.error) ? iqEsc(r.error) : r && r.signedOut ? 'Signed out. Sign in again.' : r && r.off ? 'Ask Coach is switched off.' : "Couldn't reach the coach. Try again in a minute."}</p>`;
     return;
   }
-  box.innerHTML = `<p class="coach-win">${iqEsc(r.window || '')}</p><p>${iqEsc(r.observation)}</p><p>${iqEsc(r.next_step)}</p>${
-    BDC_FLAGS.on('iq') ? `<a class="btn coach-go" href="./assets/iq/?start=${encodeURIComponent(r.drill.start)}">Start ${iqEsc(r.drill.name)}</a>` : ''
+  box.innerHTML = `${r.q === 'ask' ? `<p class="coach-you">You asked: ${iqEsc(r.question)}</p>` : `<p class="coach-win">${iqEsc(r.window || '')}</p>`}<p>${iqEsc(r.observation)}</p>${r.next_step ? `<p>${iqEsc(r.next_step)}</p>` : ''}${
+    BDC_FLAGS.on('iq') && r.drill ? `<a class="btn coach-go" href="./assets/iq/?start=${encodeURIComponent(r.drill.start)}">Start ${iqEsc(r.drill.name)}</a>` : ''
   }<p class="coach-src">${r.source === 'ai' ? 'AI coach' : 'Free coach'}${r.saved ? ' · saved' : ''}${r.q === 'plan' ? ' · this plan stays until next Friday' : ''}${r.sample === 'self-reported' ? ' · practice from this device' : ''}${r.note ? ' · ' + iqEsc(r.note) : ''}</p>`;
 }
+document.addEventListener('submit', e => {
+  const f = e.target.closest && e.target.closest('.coach-ask');
+  if (!f) return;
+  e.preventDefault();
+  const i = f.querySelector('input'),
+    t = (i.value || '').trim();
+  if (t.length < 3) return i.focus();
+  coachAsk('ask', t);
+});
 document.addEventListener('click', e => {
   const c = e.target.closest && e.target.closest('[data-coach],[data-coach-q],[data-coach-open]');
   if (!c) return;

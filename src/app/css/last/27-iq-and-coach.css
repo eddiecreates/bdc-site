@@ -75,3 +75,7 @@
   #app :is(.sl-full, .tr-f, .tr-dp a, .wk-go, .pw-rk, .flip-cue, .sts-t th button) { position: relative; }
   #app :is(.sl-full, .tr-f, .tr-dp a, .wk-go, .pw-rk, .flip-cue, .sts-t th button)::after { content: ''; position: absolute; inset: -8px -4px; }
 }
+#app .coach-ask { display: flex; gap: 8px; }
+#app .coach-ask input { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #343a46; background: #0e1015; color: var(--ink); font: 500 16px Inter, sans-serif; }
+#app .coach-ask .btn { min-height: 44px; }
+#app .coach-a .coach-you { color: var(--soft); font-size: 14px; }
