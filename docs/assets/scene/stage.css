@@ -73,7 +73,7 @@ mask-composite:intersect}
 /* site (16 Dec 2026): the owner swapped the halftone for the week number (drawn by the page, behind the scene) */
 :host([nobolt]) .stage .bolt{display:none}
 /* phones: the card a little smaller and standing on the floor (owner) */
-@media(max-width:800px){:host([framed]) .stage .card{width:50%;top:5%;right:7%}}
+@media(max-width:800px){:host([framed]) .stage .card{width:50%;top:8%;right:7%}}
 /* site (16 Dec 2026): iPhone Safari drew a dark sliver at a corner of the clipped, blurred contact shadow (owner's bug).
    Same shadow, same shape and softness, drawn as an SVG polygon with an SVG blur instead (winner.js sets the points) */
 .contact{filter:none}
