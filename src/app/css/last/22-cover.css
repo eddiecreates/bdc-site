@@ -99,3 +99,8 @@
 /* the scene's lightning and floor bleed to the screen edge: clipped at the full-width page on Home, never on the scene
    or its column (never on html: see the owner's rules) */
 body.at-home main { overflow-x: clip; }
+/* the Home card's glare comes only from the scene's turn (owner, 17 Dec 2026): the timed sheen and photo drift are
+   stopped, and the foil sheen sits where the turn puts the light */
+#app .cov-slot .pc-depth { animation: none; }
+#app .cov-slot .pcard .uv { opacity: .8; }
+#app .cov-slot .pcard .uv::before { animation: none; background-position: calc(108% - var(--lx, 50) * 1.16%) 0; }
