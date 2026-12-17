@@ -96,13 +96,20 @@ function covScene() {
   if (!el) return;
   el.dataset.on = 1;
   const me = (COV_SCENE = { el, hero: null });
-  let n = 0;
+  // the scene's angle lights the card's finishes (light vars only: the scene turns the card itself, so nothing inside
+  // the card moves; per-frame transforms on the photo made it judder, owner's bug 17 Dec 2026)
   const tilt = v => {
     const pc = el.querySelector('.pcard');
-    if (!pc || n++ % 2) return; // every other frame is plenty for the foils
-    applyCard(pc, 50 + v * 45, 38 - Math.abs(v) * 8, true);
-    const c = pc.querySelector('.pc-card');
-    if (c) c.style.transform = '';
+    if (!pc) return;
+    const lx = 50 + v * 45,
+      ly = 38 - Math.abs(v) * 8;
+    pc.classList.add('fx-live');
+    pc.style.setProperty('--lx', lx.toFixed(1));
+    pc.style.setProperty('--ly', ly.toFixed(1));
+    pc.style.setProperty('--tx', ((lx - 50) / 50).toFixed(3));
+    pc.style.setProperty('--ty', ((ly - 50) / 50).toFixed(3));
+    pc.style.setProperty('--tilt', Math.abs(v).toFixed(3));
+    pc.style.setProperty('--lit', Math.max(0, 1 - Math.hypot(lx - 28, ly - 22) / 85).toFixed(3));
   };
   const opts = () => ({ name: el.dataset.pn, week: +el.dataset.wk, seasonColour: /^#[0-9a-f]{6}$/i.test(L.acc || '') ? L.acc : undefined });
   import('./assets/scene/winner.js')
@@ -110,6 +117,14 @@ function covScene() {
     .then(hero => {
       if (COV_SCENE !== me || !el.isConnected) return hero.destroy();
       me.hero = hero;
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const fig = el.closest('.cov-fig') || el;
+        fig.addEventListener('pointermove', e => {
+          const r = fig.getBoundingClientRect();
+          hero.steer(((e.clientX - r.left) / r.width - 0.5) * 2);
+        });
+        fig.addEventListener('pointerleave', () => hero.steer(null));
+      }
       // the plate is engraved in Kanit: once the font is in, engrave it again
       document.fonts && document.fonts.load('800 60px Kanit').then(() => me.hero && me.hero.setWinner(opts()), () => {});
       covFitCard();

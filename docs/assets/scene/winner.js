@@ -47,7 +47,15 @@ const spots=[[408,154,-.65,1],[253,328,-1,.68],[357,488,-.25,.8],[525,290,.15,.9
    host.setAttribute('aria-label',n+' · Week '+week)
    gpu?.label(n,week);render(x)
  }
- function loop(now){if(last)phase+=Math.min(65,now-last)*.00062;last=now;render(Math.sin(phase));raf=requestAnimationFrame(loop)}
+ // site (owner, 17 Dec 2026): a slower sway, and steer(t) lets the page take over: the scene eases towards t (-1..1)
+ // while it is set, and steer(null) hands back to the sway from wherever it is, with no jump
+ let aim=null
+ function loop(now){
+  const dt=last?Math.min(65,now-last):0;last=now
+  if(aim==null){phase+=dt*.00042;const s=Math.sin(phase);render(Math.abs(s-x)>.002?x+(s-x)*Math.min(1,dt*.004):s)}
+  else{render(x+(aim-x)*Math.min(1,dt*.006));phase=Math.asin(Math.max(-1,Math.min(1,x)))}
+  raf=requestAnimationFrame(loop)}
+ function steer(t){aim=t==null?null:Math.max(-1,Math.min(1,t))}
  function sync(){cancelAnimationFrame(raf);last=0;if(reduced.matches)render(0);else if(visible&&playing&&gpu)raf=requestAnimationFrame(loop)}
  function play(enabled){playing=enabled;sync()}
  function rotate(yaw){play(false);render(reduced.matches?0:Math.min(1,Math.max(-1,yaw)))}
@@ -64,5 +72,5 @@ const spots=[[408,154,-.65,1],[253,328,-1,.68],[357,488,-.25,.8],[525,290,.15,.9
  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()})
  observer.observe(host);reduced.addEventListener('change',sync)
  function destroy(){cancelAnimationFrame(raf);observer.disconnect();reduced.removeEventListener('change',sync);gpu?.dispose();root.replaceChildren()}
- return {setWinner,rotate,play,destroy}
+ return {setWinner,rotate,play,steer,destroy}
 }
