@@ -102,6 +102,9 @@ function czUnlocked(name) {
     Object.keys(L.titles || {}).forEach(p => {
       if ((L.titles[p] || []).length) add(p, 'holo');
     });
+    // a season that has just finished stays the current one until the next month starts, so it isn't in L.titles yet:
+    // its champion gets Superfractor as soon as the title is won (Eddie, end of Season 1, 18 Dec 2026)
+    if (L.title && L.title.status === 'won' && L.title.champion) add(L.title.champion, 'holo');
     Object.keys(H).forEach(k => {
       const h = H[k],
         t = h.table || [];
