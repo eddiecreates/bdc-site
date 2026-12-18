@@ -330,7 +330,7 @@ function tone(freq, dur, when = 0, vol = .32){
   o.type = 'square'; o.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq;
   f.type = 'lowpass'; f.frequency.value = freq * 3.2;              // rounds off the harsh edge of the square wave
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006);
-  g.gain.setValueAtTime(vol, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
+  g.gain.setValueAtTime(vol, t + Math.max(.007, dur - .03)); g.gain.linearRampToValueAtTime(0, t + dur);
   o.connect(f); o2.connect(f); f.connect(g).connect(a.destination);
   o.start(t); o2.start(t); o.stop(t + dur + .02); o2.stop(t + dur + .02);
 }
