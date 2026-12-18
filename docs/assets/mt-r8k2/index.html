@@ -462,15 +462,33 @@ async function ensureDevice(){
   const d = ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
   deviceId = d ? d.id : null; return deviceId;
 }
-async function cmd(method, path, body){ // playback command that finds a device if none is active
+const withDev = path => path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : '');
+let warned = false;
+async function cmd(method, path, body){ // playback command that finds a device / wakes Spotify if needed
   if(!SP.on) return;
-  try{ return await api(method, path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : ''), body); }
+  const isPause = path.includes('/pause');
+  if(isPause && SP.state && !SP.state.is_playing) return;          // already paused: nothing to do
+  try{ return await api(method, withDev(path), body); }
   catch(e){
-    if(e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE'){
-      if(await ensureDevice()) return api(method, path + (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId, body).catch(err => toast('Spotify: ' + err.message));
-      toast('No Spotify found. Open Spotify, play any song, then come back.', 6000); return;
+    if(isPause) return;                                              // pausing something that isn't playing is fine
+    const noDev = e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE';
+    const stuck = e.reason === 'RESTRICTION_VIOLATED' || e.status === 403;
+    if(e.reason === 'PREMIUM_REQUIRED'){ toast('Spotify control needs Premium'); return; }
+    if(noDev || stuck){
+      try{
+        if(!(await ensureDevice())){ toast('No Spotify found. Open the Spotify app, play any song, then come back.', 6000); return; }
+        await api('PUT', '/me/player', { device_ids:[deviceId], play:false });   // wake the phone as the player
+        await new Promise(r => setTimeout(r, 700));
+        return await api(method, withDev(path), body);
+      }catch(e2){
+        if(!warned){ warned = true;
+          toast(!body && path.includes('/play') && !cfg.plRoll
+            ? 'Spotify had nothing to resume. Pick a Rolling playlist in setup, or press play in Spotify once.'
+            : 'Spotify wouldn\'t start. Open the Spotify app, press play on any song, then come back.', 7000); }
+      }
+      return;
     }
-    if(e.reason === 'PREMIUM_REQUIRED') toast('Spotify control needs Premium'); else toast('Spotify: ' + e.message);
+    toast('Spotify: ' + e.message);
   }
 }
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -540,7 +558,7 @@ async function start(){
     catch(e){ toast('Spotify: ' + e.message, 5000); }
     if(cfg.mode === 'song' && !(SP.tracks[cfg.plRoll] || []).some(songOk)){ toast('Song length needs a Rolling playlist with songs between 2½ and 9 min. Using your set time instead.', 6000); }
   } else if(cfg.mode === 'song'){ toast('Song length needs Spotify connected. Using your set time instead.', 5000); }
-  used.clear();
+  used.clear(); warned = false;
   T.plan = buildPlan(); T.running = true; T.paused = false;
   $('#setup').classList.add('hidden'); $('#startBar').classList.add('hidden'); run.classList.remove('hidden');
   $('#np').classList.toggle('hidden', !SP.on);
