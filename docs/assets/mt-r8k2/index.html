@@ -213,6 +213,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         <div class="sp-who"><span class="sp-dot"></span><span id="spName">Connected</span></div>
         <button class="mini" id="disconnect">Disconnect</button>
       </div>
+      <div class="pick"><label>Play music on</label><div class="row" style="flex-wrap:nowrap"><select id="devSel" style="flex:1"></select><button class="mini" id="devRef">Refresh</button></div></div>
       <div class="pick"><label>Rolling playlist</label><select id="plRoll"></select></div>
       <div class="pick"><label>Rest playlist (chill)</label><select id="plRest"></select></div>
       <div class="pick"><label>Last round hype playlist</label><select id="plHype"></select></div>
@@ -271,7 +272,7 @@ const store = {
 };
 const DEF = { rounds:6, mode:'fixed', roll:300, rest:60, prep:10,
   half:true, w60:true, w30:true, w10:true, cd:true, sw:true, duck:false, fit:true,
-  plRoll:'', plRest:'', plHype:'' };
+  plRoll:'', plRest:'', plHype:'', dev:'' };
 const cfg = Object.assign({}, DEF, store.get('mt_cfg', {}));
 const save = () => store.set('mt_cfg', cfg);
 
@@ -459,7 +460,8 @@ let deviceId = null;
 async function ensureDevice(){
   const j = await api('GET', '/me/player/devices');
   const ds = j.devices || [];
-  const d = ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
+  SP.devices = ds;
+  const d = (cfg.dev && ds.find(x => x.name === cfg.dev)) || ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
   deviceId = d ? d.id : null; return deviceId;
 }
 const withDev = path => path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : '');
@@ -529,11 +531,22 @@ async function renderSpotify(){
   try{
     if(!SP.me){ SP.me = await api('GET', '/me'); $('#spName').textContent = 'Connected as ' + (SP.me.display_name || SP.me.id); }
     if(!SP.lists.length) await loadLists();
+    await drawDevices();
     fillSelect($('#plRoll'), 'plRoll', 'None: just keep playing');
     fillSelect($('#plRest'), 'plRest', 'None: pause the music');
     fillSelect($('#plHype'), 'plHype', 'None: same as rolling');
   }catch(e){ toast('Spotify: ' + e.message, 5000); }
 }
+
+async function drawDevices(){
+  try{ await ensureDevice(); }catch(e){}
+  const ds = SP.devices || [], sel = $('#devSel');
+  sel.innerHTML = '<option value="">Whatever Spotify is using</option>' + ds.map(d => `<option value="${d.name.replace(/"/g, '&quot;')}">${d.name.replace(/</g, '&lt;')} (${d.type})</option>`).join('');
+  if(cfg.dev && !ds.some(d => d.name === cfg.dev)) sel.insertAdjacentHTML('beforeend', `<option value="${cfg.dev.replace(/"/g, '&quot;')}">${cfg.dev.replace(/</g, '&lt;')} (not found: open Spotify on it)</option>`);
+  sel.value = cfg.dev || '';
+  sel.onchange = () => { cfg.dev = sel.value; save(); deviceId = null; };
+}
+$('#devRef').onclick = () => drawDevices();
 
 /* =====================================================================
    TIMER
@@ -699,7 +712,7 @@ function drawNP(){
   if(!s){ $('#npTitle').textContent = 'Nothing playing'; $('#npArtist').textContent = 'Open Spotify and press play'; $('#npArt').removeAttribute('src'); $('#npBar').style.width = '0'; return; }
   const it = s.item, img = (it.album && it.album.images || []).slice(-2)[0];
   $('#npTitle').textContent = it.name;
-  $('#npArtist').textContent = (it.artists || []).map(a => a.name).join(', ');
+  $('#npArtist').textContent = (it.artists || []).map(a => a.name).join(', ') + (s.device ? ' · on ' + s.device.name : '');
   if(img && $('#npArt').src !== img.url) $('#npArt').src = img.url;
   $('#npBar').style.width = (100 * s.progress_ms / it.duration_ms).toFixed(1) + '%';
   $('#npIcon').innerHTML = s.is_playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
