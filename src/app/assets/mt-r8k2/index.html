@@ -464,7 +464,9 @@ async function ensureDevice(){
   const j = await api('GET', '/me/player/devices');
   const ds = j.devices || [];
   SP.devices = ds;
-  const d = (cfg.dev && ds.find(x => x.name === cfg.dev)) || ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
+  const phone = ds.find(x => x.type === 'Smartphone');
+  if(!cfg.dev && phone){ cfg.dev = phone.name; save(); }                 // lock to the iPhone the first time it's seen
+  const d = cfg.dev ? ds.find(x => x.name === cfg.dev) : (phone || ds.find(x => x.is_active) || ds[0]);
   deviceId = d ? d.id : null; return deviceId;
 }
 const withDev = path => path + (deviceId ? (path.includes('?') ? '&' : '?') + 'device_id=' + deviceId : '');
@@ -481,7 +483,7 @@ async function cmd(method, path, body){ // playback command that finds a device 
     if(e.reason === 'PREMIUM_REQUIRED'){ toast('Spotify control needs Premium'); return; }
     if(noDev || stuck){
       try{
-        if(!(await ensureDevice())){ toast('No Spotify found. Open the Spotify app, play any song, then come back.', 6000); return; }
+        if(!(await ensureDevice())){ toast(cfg.dev ? cfg.dev + ' isn\'t showing in Spotify. Open Spotify on it, press play, then come back.' : 'No Spotify found. Open the Spotify app, play any song, then come back.', 6000); return; }
         await api('PUT', '/me/player', { device_ids:[deviceId], play:false });   // wake the phone as the player
         await new Promise(r => setTimeout(r, 700));
         return await api(method, withDev(path), body);
@@ -544,7 +546,7 @@ async function renderSpotify(){
 async function drawDevices(){
   try{ await ensureDevice(); }catch(e){}
   const ds = SP.devices || [], sel = $('#devSel');
-  sel.innerHTML = '<option value="">Whatever Spotify is using</option>' + ds.map(d => `<option value="${d.name.replace(/"/g, '&quot;')}">${d.name.replace(/</g, '&lt;')} (${d.type})</option>`).join('');
+  sel.innerHTML = '<option value="">Whatever Spotify is using (not recommended)</option>' + ds.map(d => `<option value="${d.name.replace(/"/g, '&quot;')}">${d.name.replace(/</g, '&lt;')} (${d.type})</option>`).join('');
   if(cfg.dev && !ds.some(d => d.name === cfg.dev)) sel.insertAdjacentHTML('beforeend', `<option value="${cfg.dev.replace(/"/g, '&quot;')}">${cfg.dev.replace(/</g, '&lt;')} (not found: open Spotify on it)</option>`);
   sel.value = cfg.dev || '';
   sel.onchange = () => { cfg.dev = sel.value; save(); deviceId = null; };
@@ -554,12 +556,12 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 4 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 5 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
   await tryIt('Player now', async () => { const p = await api('GET', '/me/player'); return p && p.device ? p.device.name + ', ' + (p.is_playing ? 'playing' : 'paused') + (p.item ? ', ' + p.item.name : '') : 'nothing'; });
-  const d = (cfg.dev && ds.find(x => x.name === cfg.dev)) || ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
+  const d = cfg.dev ? ds.find(x => x.name === cfg.dev) : (ds.find(x => x.type === 'Smartphone') || ds[0]);
   if(!d){ log('→ No device. Open Spotify, press play, then test again.'); return; }
   let tr = [];
   if(cfg.plRoll) await tryIt('Rolling playlist', async () => { delete SP.tracks[cfg.plRoll]; tr = await loadTracks(cfg.plRoll); return tr.length + ' songs'; });
