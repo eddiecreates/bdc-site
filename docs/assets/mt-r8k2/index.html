@@ -373,10 +373,14 @@ document.addEventListener('click', e => {
 let ac;
 function setSession(kind){ try{ if(navigator.audioSession) navigator.audioSession.type = kind; }catch(e){} }
 function audio(){
-  if(!ac){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
-  if(ac && ac.state === 'suspended') ac.resume();
+  if(!ac || ac.state === 'closed'){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if(ac && ac.state !== 'running'){ setSession('ambient'); ac.resume().catch(() => {}); }   // iPhone pauses it ('interrupted') when another app plays
   return ac;
 }
+// wake the sound back up after Spotify or another app has taken over
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if(ac && ac.state !== 'running') audio(); }, { passive:true }));
+document.addEventListener('visibilitychange', () => { if(!document.hidden && ac) audio(); });
+setInterval(() => { if(ac && T.running && ac.state !== 'running') audio(); }, 1000);
 const LO = 660, HI = 880;   // the pitch of the beeps: lower than a standard gym timer
 function tone(freq, dur, when = 0, vol = .32){
   const a = audio(); if(!a) return;
@@ -964,13 +968,13 @@ setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) r
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 
 /* ---------- self-update: when opened or brought back, check for a newer version and reload (never mid-class) ---------- */
-const BUILD = '2bea329641';
+const BUILD = '4af8382fed';
 async function checkUpdate(){
   if(T.running || document.querySelector('.sheet:not(.hidden)')) return;
   try{
     const t = await (await fetch('./?u=' + Date.now(), { cache:'no-store' })).text();
     const m = t.match(/const BUILD = '([^']+)'/);
-    if(!m || m[1] === BUILD || m[1] === '2bea329641') return;
+    if(!m || m[1] === BUILD || m[1] === '4af8382fed') return;
     if(sessionStorage.getItem('mt_up') === m[1]) return;      // never loop
     sessionStorage.setItem('mt_up', m[1]);
     location.replace(REDIRECT + '?v=' + m[1]);

@@ -373,10 +373,14 @@ document.addEventListener('click', e => {
 let ac;
 function setSession(kind){ try{ if(navigator.audioSession) navigator.audioSession.type = kind; }catch(e){} }
 function audio(){
-  if(!ac){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
-  if(ac && ac.state === 'suspended') ac.resume();
+  if(!ac || ac.state === 'closed'){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if(ac && ac.state !== 'running'){ setSession('ambient'); ac.resume().catch(() => {}); }   // iPhone pauses it ('interrupted') when another app plays
   return ac;
 }
+// wake the sound back up after Spotify or another app has taken over
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if(ac && ac.state !== 'running') audio(); }, { passive:true }));
+document.addEventListener('visibilitychange', () => { if(!document.hidden && ac) audio(); });
+setInterval(() => { if(ac && T.running && ac.state !== 'running') audio(); }, 1000);
 const LO = 660, HI = 880;   // the pitch of the beeps: lower than a standard gym timer
 function tone(freq, dur, when = 0, vol = .32){
   const a = audio(); if(!a) return;
