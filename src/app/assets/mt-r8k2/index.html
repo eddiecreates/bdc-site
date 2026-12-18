@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #startBtn:active{transform:scale(.98)}
 
 /* ---------- run ---------- */
-#run{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b) + 10px);background:var(--black);transition:background .35s}
+#run{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 10px) max(14px, env(safe-area-inset-right)) calc(var(--safe-b) + 10px) max(14px, env(safe-area-inset-left));background:var(--black);transition:background .35s}
 #run.prep{background:var(--black)}
 #run.roll{background:var(--red)}
 #run.rest{background:var(--grey2)}
@@ -753,7 +753,7 @@ function fitTo(el, w, h){
 }
 function fitAll(){
   const ph = T.plan[T.i]; if(!ph || run.classList.contains('hidden')) return;
-  const W = run.clientWidth, H = run.clientHeight, land = W > H;
+  const cs = getComputedStyle(run), W = run.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 28, H = run.clientHeight, land = W > H;
   const tEl = $('#rTime'), keep = tEl.innerHTML;
   const sample = fmt(ph.k === 'done' ? 0 : (T.paused ? T.left : Math.max(0, (T.end - performance.now()) / 1000)));
   tEl.innerHTML = digits(sample.replace(/\d/g, '0')); fitLen = sample.length;
