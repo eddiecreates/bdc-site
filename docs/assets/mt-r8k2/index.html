@@ -166,10 +166,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="card">
     <h2>Rest</h2>
     <div class="chips" data-chips="rest">
-      <button class="chip" data-v="30">30s</button><button class="chip" data-v="45">45s</button>
-      <button class="chip" data-v="60">1 min</button><button class="chip" data-v="90">1:30</button>
-      <button class="chip" data-v="120">2 min</button>
+      <button class="chip" data-v="0">No rest</button><button class="chip" data-v="10">10s</button>
+      <button class="chip" data-v="20">20s</button><button class="chip" data-v="30">30s</button>
+      <button class="chip" data-v="60">1 min</button><button class="chip" data-v="-1">Full chill song</button>
     </div>
+    <p class="note">No rest: a 3-2-1 countdown, then straight into the next round. Short rests start each chill song about 15–20 seconds in. Full chill song: the rest lasts one whole song from your Rest playlist.</p>
   </section>
 
   <section class="card">
@@ -282,6 +283,7 @@ const DEF = { rounds:6, mode:'fixed', roll:300, rest:60, prep:10,
   half:true, w60:true, w30:true, w10:true, cd:true, sw:true, fit:true,
   plRoll:'', plRest:'', plHype:'', dev:'' };
 const cfg = Object.assign({}, DEF, store.get('mt_cfg', {}));
+if(![0, 10, 20, 30, 60, -1].includes(cfg.rest)) cfg.rest = 30;
 const save = () => store.set('mt_cfg', cfg);
 
 const fmt = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
@@ -298,10 +300,11 @@ function renderSetup(){
   $('#fitTog').classList.toggle('hidden', cfg.mode !== 'fixed');
   $$('[data-chips]').forEach(g => g.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.v === cfg[g.dataset.chips])));
   $$('[data-tog]').forEach(t => t.classList.toggle('on', !!cfg[t.dataset.tog]));
-  const total = cfg.mode === 'fixed' ? cfg.prep + cfg.rounds * cfg.roll + (cfg.rounds - 1) * cfg.rest : null;
-  $('#sum').textContent = cfg.mode === 'fixed'
-    ? `${cfg.rounds} × ${fmt(cfg.roll)} · ${fmt(cfg.rest)} rest · about ${Math.round(total / 60)} min`
-    : `${cfg.rounds} rounds × 1 song · ${fmt(cfg.rest)} rest`;
+  const total = cfg.prep + cfg.rounds * cfg.roll + (cfg.rounds - 1) * (cfg.rest === 0 ? 3 : Math.max(0, cfg.rest));
+  const restTxt = cfg.rest === 0 ? 'no rest' : cfg.rest < 0 ? 'chill song rest' : fmt(cfg.rest) + ' rest';
+  $('#sum').textContent = cfg.mode === 'fixed' && cfg.rest >= 0
+    ? `${cfg.rounds} × ${fmt(cfg.roll)} · ${restTxt} · about ${Math.round(total / 60)} min`
+    : `${cfg.rounds} rounds × ${cfg.mode === 'song' ? '1 song' : fmt(cfg.roll)} · ${restTxt}`;
 }
 document.addEventListener('click', e => {
   const st = e.target.closest('[data-step]');
@@ -483,9 +486,9 @@ async function cmd(method, path, body){ // playback command that finds a device 
 }
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const used = new Set();
-function playList(tracks, first){ // start on `first`, then carry on through the rest shuffled
+function playList(tracks, first, pos = 0){ // start on `first` (pos ms in), then carry on through the rest shuffled
   const rest = shuffle(tracks.filter(t => t !== first)).slice(0, 60);
-  return cmd('PUT', '/me/player/play', { uris:[first, ...rest].filter(Boolean).map(t => t.uri), position_ms:0 });
+  return cmd('PUT', '/me/player/play', { uris:[first, ...rest].filter(Boolean).map(t => t.uri), position_ms:pos });
 }
 function freshPick(tracks, score){ // best scoring track not played yet this class
   let pool = tracks.filter(t => !used.has(t.uri)); if(!pool.length){ used.clear(); pool = tracks; }
@@ -539,7 +542,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 7 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 8 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -567,7 +570,7 @@ function buildPlan(){
   const p = [{ k:'prep', dur:cfg.prep }];
   for(let r = 1; r <= cfg.rounds; r++){
     p.push({ k:'roll', r, dur:cfg.roll });
-    if(r < cfg.rounds) p.push({ k:'rest', r, dur:cfg.rest });
+    if(r < cfg.rounds) p.push(cfg.rest === 0 ? { k:'rest', r, dur:3, quick:true } : { k:'rest', r, dur:cfg.rest < 0 ? 60 : cfg.rest, chill:cfg.rest < 0 });
   }
   p.push({ k:'done', dur:0 });
   return p;
@@ -608,9 +611,13 @@ async function go(i){
       }
     } else if(i > 0) cmd('PUT', '/me/player/play');
   }
-  if(ph.k === 'rest' && SP.on){
+  if(ph.k === 'rest' && !ph.quick && SP.on){          // no-rest keeps the rolling music going
     const list = SP.tracks[cfg.plRest] || [];
-    if(list.length) playList(list, freshPick(list, () => 0)); else cmd('PUT', '/me/player/pause');
+    if(list.length){
+      const t = freshPick(list, () => 0);
+      if(ph.chill){ ph.track = t; ph.dur = t.ms / 1000; playList(list, t); }          // the whole song is the rest
+      else playList(list, t, t.ms > 60000 ? 15000 + Math.floor(Math.random() * 5000) : 0);  // skip the intro
+    } else cmd('PUT', '/me/player/pause');
   }
   if(ph.k === 'done' && SP.on){
     const list = SP.tracks[cfg.plRest] || [];
@@ -620,7 +627,7 @@ async function go(i){
   lastTxt = ''; requestAnimationFrame(fitAll);
   // call-outs at the start of each part
   if(ph.k === 'roll') S.go();
-  if(ph.k === 'rest') S.end();
+  if(ph.k === 'rest' && !ph.quick) S.end();
   if(ph.k === 'done'){ S.done(); finish(); }
   paint();
 }
@@ -637,7 +644,7 @@ function checkCalls(left){
   }
   if(ph.k === 'rest' || ph.k === 'prep'){
     if(cfg.w10 && d >= 25) at('r10', 10, S.warn3);
-    if(cfg.cd){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
+    if(cfg.cd || ph.quick){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
   }
 }
 function loop(){
@@ -670,7 +677,7 @@ function paint(){
   $('#rRound').textContent = ph.k === 'done' ? 'Class done' : ph.k === 'roll' && ph.r === cfg.rounds && cfg.rounds > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + cfg.rounds;
   const nx = T.plan[T.i + 1];
   $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
-    nx.k === 'rest' ? 'Then: rest ' + fmt(nx.dur) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
+    nx.k === 'rest' ? (nx.quick ? 'Then: straight into the next round' : nx.chill ? 'Then: rest for one chill song' : 'Then: rest ' + fmt(nx.dur)) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
   $('#rClock').textContent = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
   $('#bPause').textContent = ph.k === 'done' ? 'Close' : T.paused ? 'Resume' : 'Pause';
   run.classList.toggle('paused', T.paused);
@@ -679,6 +686,7 @@ function paint(){
 /* ---------- sizing: the numbers fill the screen, the word fills behind them ---------- */
 const digits = t => t.split('').map(c => c === ':' ? '<i class="c">:</i>' : '<i>' + c + '</i>').join('');
 const WORD = { prep:'Ready', roll:'Roll', rest:'Rest', done:'Done' };
+const wordOf = ph => ph.quick ? 'Switch' : WORD[ph.k];
 let fitLen = 0;
 function fitTo(el, w, h){
   el.style.fontSize = '100px';
@@ -694,7 +702,7 @@ function fitAll(){
   tEl.innerHTML = digits(sample.replace(/\d/g, '0')); fitLen = sample.length;
   fitTo(tEl, W * (land ? .9 : .94), H * (land ? .72 : .5));
   tEl.innerHTML = keep;
-  const w = $('#rWord'); w.textContent = WORD[ph.k];
+  const w = $('#rWord'); w.textContent = wordOf(ph);
   fitTo(w, W * 1.02, H * .98);
 }
 addEventListener('resize', () => setTimeout(fitAll, 60));
@@ -736,7 +744,7 @@ async function poll(){
     SP.state = s && s.item ? s : null; drawNP();
     // song-length rounds: line the clock up with the real song
     const ph = T.plan[T.i];
-    if(SP.state && ph && ph.k === 'roll' && ph.track && SP.state.item.uri === ph.track.uri && !T.paused){
+    if(SP.state && ph && (ph.k === 'roll' || ph.chill) && ph.track && SP.state.item.uri === ph.track.uri && !T.paused){
       const end = performance.now() + (SP.state.item.duration_ms - SP.state.progress_ms) / 1000 * 1000;
       if(Math.abs(end - T.end) > 1500) T.end = end;
     }
