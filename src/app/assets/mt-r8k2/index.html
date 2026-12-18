@@ -97,10 +97,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #run.done{background:var(--black)}
 @keyframes flash{50%{color:var(--black)}}
 #run.paused .time{opacity:.45}
-.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;font:italic 900 clamp(15px,4.2vmin,28px)/1 Kanit,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+/* the black pill that wraps the Dynamic Island: round on one side, clock on the other */
+#pill{position:absolute;z-index:4;background:#000;color:#fff;border-radius:999px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;
+  font:italic 900 15px/1 Kanit,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+#run.pt #pill{top:6px;left:50%;transform:translateX(-50%);height:46px;width:min(94vw,370px);padding:0 20px}
+#run.ll #pill,#run.lr #pill{top:50%;transform:translateY(-50%);width:52px;height:min(84vh,340px);flex-direction:column;padding:22px 0}
+#run.ll #pill{left:6px}
+#run.lr #pill{right:6px}
+#run.ll #pill span,#run.lr #pill span{writing-mode:vertical-rl}
+#run.ll #pill span{transform:rotate(180deg)}
 .bgw{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .bgw span{font:italic 900 100px/.82 Kanit,Impact,sans-serif;color:transparent;-webkit-text-stroke:max(2px,.45vmin) rgba(255,255,255,.32);white-space:nowrap;text-transform:uppercase;padding-right:.08em}
 .stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#run.ll .stage{left:64px}
+#run.lr .stage{right:64px}
+#run.pt .stage{top:56px}
 .time{font:italic 900 100px/.8 Kanit,Impact,sans-serif;white-space:nowrap;padding-right:.06em;transform:translateY(.02em)}
 .time i{display:inline-block;width:.6em;text-align:center;font-style:inherit}
 .time i.c{width:.3em}
@@ -229,7 +240,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <!-- ================= RUN ================= -->
 <section id="run" class="hidden prep">
-  <div class="top"><span class="rd" id="rRound">Round 1 / 6</span><span id="rClock"></span></div>
+  <div id="pill"><span id="rRound">Round 1/6</span><span id="rClock"></span></div>
   <div class="bgw"><span id="rWord">Ready</span></div>
   <div class="stage"><div class="time" id="rTime"></div></div>
   <div class="hint">Tap for controls</div>
@@ -544,7 +555,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 10 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 11 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -651,7 +662,7 @@ const songOk = t => t.ms >= 150000 && t.ms <= 540000;
 async function go(i){
   T.i = i; const ph = T.plan[i]; T.fired = new Set(); ph.track = ph.pre || null;
   const last = ph.k === 'roll' && ph.r === T.n;
-  run.className = ph.k + (run.classList.contains('seen') ? ' seen' : '');
+  run.className = ph.k + (run.classList.contains('seen') ? ' seen' : ''); orient();
   // music + length
   if(ph.k === 'roll' && SP.on){
     const hype = last && cfg.plHype ? SP.tracks[cfg.plHype] || [] : [];
@@ -731,7 +742,7 @@ function paint(){
   const txt = fmt(left);
   if(txt !== lastTxt){ $('#rTime').innerHTML = digits(txt); lastTxt = txt; if(txt.length !== fitLen) fitAll(); }
   const rr = ph.k === 'roll' ? ph.r : ph.k === 'rest' ? ph.r + 1 : ph.k === 'prep' ? 1 : T.n;
-  $('#rRound').textContent = ph.k === 'done' ? 'Class done' : ph.k === 'roll' && ph.r === T.n && T.n > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + T.n;
+  $('#rRound').textContent = ph.k === 'done' ? 'Done' : ph.k === 'roll' && ph.r === T.n && T.n > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next ' : 'Round ') + rr + '/' + T.n;
   const nx = T.plan[T.i + 1];
   $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
     nx.k === 'rest' ? (nx.quick ? 'Then: straight into the next round' : nx.chill ? 'Then: rest for one chill song' : 'Then: rest ' + fmt(nx.dur)) : (cfg.mode !== 'fixed' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
@@ -753,16 +764,25 @@ function fitTo(el, w, h){
 }
 function fitAll(){
   const ph = T.plan[T.i]; if(!ph || run.classList.contains('hidden')) return;
-  const cs = getComputedStyle(run), W = run.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 28, H = run.clientHeight, land = W > H;
+  orient();
+  const st = $('.stage'), W = st.clientWidth, H = st.clientHeight, land = W > H;
   const tEl = $('#rTime'), keep = tEl.innerHTML;
   const sample = fmt(ph.k === 'done' ? 0 : (T.paused ? T.left : Math.max(0, (T.end - performance.now()) / 1000)));
   tEl.innerHTML = digits(sample.replace(/\d/g, '0')); fitLen = sample.length;
-  fitTo(tEl, W * (land ? .9 : .94), H * (land ? .72 : .5));
+  fitTo(tEl, W * (land ? .93 : .94), H * (land ? .74 : .5));
   tEl.innerHTML = keep;
   const w = $('#rWord'); w.textContent = wordOf(ph);
-  fitTo(w, W * 1.02, H * .98);
+  fitTo(w, run.clientWidth * 1.02, run.clientHeight * .98);
+}
+/* which way the phone is turned: the island is on the left when the top of the phone points left */
+function orient(){
+  const land = innerWidth > innerHeight;
+  let a = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (window.orientation || 0);
+  const side = !land ? 'pt' : (a === 270 || a === -90) ? 'lr' : 'll';
+  ['pt', 'll', 'lr'].forEach(c => run.classList.toggle(c, c === side));
 }
 addEventListener('resize', () => setTimeout(fitAll, 60));
+addEventListener('orientationchange', () => setTimeout(fitAll, 250));
 if(document.fonts) document.fonts.ready.then(fitAll);
 
 /* ---------- tap once to show the controls; they hide again after 5 s ---------- */
