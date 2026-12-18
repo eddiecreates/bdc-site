@@ -247,7 +247,8 @@ var PHOTO = null, PHOTO_KIND = '';
 function todayStr() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 const saved = load();
 fields.forEach(f => { if (saved.v && saved.v[f] != null) $(f).value = saved.v[f]; });
-$('dt').value = saved.dt || todayStr();
+// a draft's date only carries over within 3 days: an old draft kept 5 Dec on the 18 Dec sheet (owner, week 32)
+$('dt').value = saved.dt && (new Date(todayStr()) - new Date(saved.dt)) / 864e5 <= 3 ? saved.dt : todayStr();
 document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (t.id === 'newBtn') { $('newpRow').hidden = false; $('newp').focus(); return; }
   if (d.p != null) { const i = S.played.indexOf(d.p); i > -1 ? S.played.splice(i, 1) : S.played.push(d.p); render(); return; }
