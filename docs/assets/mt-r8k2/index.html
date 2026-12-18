@@ -93,6 +93,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mini{padding:8px 13px;border-radius:10px;background:#2a2a2a;font-weight:600;font-size:14px}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--black);overflow-y:auto;padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 30px);animation:up .25s ease}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
+.rowhead{display:flex;align-items:center;justify-content:space-between}
+.cog{width:40px;height:40px;margin:-8px -6px -8px 0;border-radius:50%;display:grid;place-items:center;color:#bbb}
+.cog svg{width:24px;height:24px;fill:currentColor}
+.cog:active{background:#2a2a2a}
+.setup-music{width:100%;padding:14px;border-radius:12px;background:#1DB954;color:#000;font-weight:700;font-size:15px}
+.sheet.push{animation:push .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes push{from{transform:translateX(100%)}}
+.sheet.leaving{transition:transform .25s ease;transform:translateX(100%)}
+.nav{position:sticky;top:calc(-1 * var(--safe-t) - 12px);z-index:2;display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;margin:-12px -16px 4px!important;padding:calc(var(--safe-t) + 10px) 10px 10px;background:rgba(11,11,11,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nav b{font:700 17px/1 Inter!important;text-transform:none!important}
+.back{display:flex;align-items:center;gap:6px;color:#ff4d57;font-size:17px;font-weight:500;justify-self:start;padding:6px}
+.back svg{width:12px;height:20px}
 .sheet header{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 18px}
 .sheet header b{font:italic 900 28px/1 Kanit,Impact,sans-serif;text-transform:uppercase}
 .done{padding:10px 18px;border-radius:999px;background:#fff;color:#000;font-weight:700}
@@ -177,7 +189,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
     <div class="li hidden" id="endBox"><span class="lb">Ends at</span>
       <button class="endbtn" id="openEnd"><b id="vEnd">20:30</b></button></div>
-    <div class="li stack hidden" id="genreRow"><span class="lb">Rolling music</span><div class="tiles" id="tiles"></div></div>
+    <div class="li stack" id="genreRow"><div class="rowhead"><span class="lb">Rolling music</span><button class="cog" id="openSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+      <div class="tiles" id="tiles"></div><button class="setup-music hidden" id="noTiles">Connect Spotify</button></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
@@ -185,39 +198,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       </div></div>
   </div>
 
-  <div class="list">
-    <button class="li link" id="openMusic"><span class="lb">Music</span><span class="val" id="musicSum">Off</span></button>
-    <button class="li link" id="openMore"><span class="lb">Beeps</span><span class="val" id="moreSum"></span></button>
-  </div>
 </main>
 
-<section class="sheet hidden" id="endSheet">
-  <header><b id="endHead">Ends at</b><button class="done" data-close>Done</button></header>
-  <div class="cap">Hour</div>
-  <div class="list"><div class="tgrid hgrid" id="hGrid"></div></div>
-  <div class="cap">Minutes</div>
-  <div class="list"><div class="tgrid mgrid" id="mGrid"></div></div>
-</section>
-
-<section class="sheet hidden" id="moreSheet">
-  <header><b>Beeps</b><button class="done" data-close>Done</button></header>
-  <div class="list">
-    <div class="li li-chips"><span class="lb">Get ready</span>
-      <div class="chips" data-chips="prep"><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button><button class="chip" data-v="30">30s</button><button class="chip" data-v="60">1m</button></div></div>
-  </div>
-  <div class="list">
-    <div class="tog" data-tog="half">Halfway<div class="sw"></div></div>
-    <div class="tog" data-tog="w60">1 minute left<div class="sw"></div></div>
-    <div class="tog" data-tog="w30">30 seconds left<div class="sw"></div></div>
-    <div class="tog" data-tog="w10">10 seconds left<div class="sw"></div></div>
-    <div class="tog" data-tog="cd">3-2-1 countdown<div class="sw"></div></div>
-    <div class="tog" data-tog="sw">Show "Switch partners"<div class="sw"></div></div>
-  </div>
-  <button class="btn" id="testVoice">▶  Play the beeps</button>
-</section>
-
-<section class="sheet hidden" id="musicSheet">
-  <header><b>Music</b><button class="done" data-close>Done</button></header>
+<section class="sheet push hidden" id="setSheet">
+  <header class="nav"><button class="back" data-close aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button><b>Settings</b><span></span></header>
+  <div class="cap">Music</div>
   <div id="spSetup">
     <ol class="steps list">
       <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and log in.</li>
@@ -252,7 +237,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button class="ghost" id="diagBtn">Test the music</button>
     <pre id="diag" class="uri hidden" style="white-space:pre-wrap;font-size:11px"></pre>
   </div>
+
+  <div class="cap">Beeps</div>
+  <div class="list">
+    <div class="li li-chips"><span class="lb">Get ready</span>
+      <div class="chips" data-chips="prep"><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button><button class="chip" data-v="30">30s</button><button class="chip" data-v="60">1m</button></div></div>
+  </div>
+  <div class="list">
+    <div class="tog" data-tog="half">Halfway<div class="sw"></div></div>
+    <div class="tog" data-tog="w60">1 minute left<div class="sw"></div></div>
+    <div class="tog" data-tog="w30">30 seconds left<div class="sw"></div></div>
+    <div class="tog" data-tog="w10">10 seconds left<div class="sw"></div></div>
+    <div class="tog" data-tog="cd">3-2-1 countdown<div class="sw"></div></div>
+    <div class="tog" data-tog="sw">Show "Switch partners"<div class="sw"></div></div>
+  </div>
+  <button class="btn" id="testVoice">▶  Play the beeps</button>
+
 </section>
+
+<section class="sheet hidden" id="endSheet">
+  <header><b id="endHead">Ends at</b><button class="done" data-close>Done</button></header>
+  <div class="cap">Hour</div>
+  <div class="list"><div class="tgrid hgrid" id="hGrid"></div></div>
+  <div class="cap">Minutes</div>
+  <div class="list"><div class="tgrid mgrid" id="mGrid"></div></div>
+</section>
+
+
 
 <div id="startBar">
   <div class="sum" id="sum"></div>
@@ -584,7 +595,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 14 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 15 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -887,7 +898,10 @@ $('#npPrev').onclick = async () => { await cmd('POST', '/me/player/previous'); s
 const BJJ = /^BJJ\s*[-–—]\s*/i;
 function drawTiles(){
   const lists = SP.on ? SP.lists.filter(p => BJJ.test(p.name)) : [];
-  $('#genreRow').classList.toggle('hidden', !lists.length);
+  $('#tiles').classList.toggle('hidden', !lists.length);
+  const nt = $('#noTiles'); nt.classList.toggle('hidden', !!lists.length);
+  nt.textContent = !SP.on ? 'Connect Spotify' : 'Name a playlist "BJJ - …" to see it here';
+  nt.style.background = SP.on ? '#262626' : ''; nt.style.color = SP.on ? '#aaa' : '';
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   $('#tiles').innerHTML = lists.map(p => {
     const img = p.images && p.images[0] && p.images[0].url, nm = p.name.replace(BJJ, '');
@@ -901,15 +915,29 @@ $('#tiles').addEventListener('click', e => {
 });
 
 /* ---------- sheets + summaries ---------- */
-const openSheet = id => { $(id).classList.remove('hidden'); $(id).scrollTop = 0; };
-$('#openMusic').onclick = () => openSheet('#musicSheet');
-$('#openMore').onclick = () => openSheet('#moreSheet');
-$$('[data-close]').forEach(b => b.onclick = () => { b.closest('.sheet').classList.add('hidden'); renderSetup(); });
+const openSheet = id => { const el = $(id); el.style.transform = ''; el.classList.remove('hidden', 'leaving'); el.scrollTop = 0; };
+$('#openSet').onclick = () => openSheet('#setSheet');
+$('#noTiles').onclick = () => openSheet('#setSheet');
+function closeSheet(sh){
+  if(!sh.classList.contains('push')){ sh.classList.add('hidden'); renderSetup(); return; }
+  sh.classList.add('leaving');
+  setTimeout(() => { sh.classList.add('hidden'); sh.classList.remove('leaving'); sh.style.transform = ''; renderSetup(); }, 250);
+}
+$$('[data-close]').forEach(b => b.onclick = () => closeSheet(b.closest('.sheet')));
+// swipe in from the left edge to go back, like iPhone apps
+(() => {
+  let sh = null, x0 = 0, y0 = 0, dx = 0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0], s = e.target.closest('.sheet.push');
+    if(s && t.clientX < 30){ sh = s; x0 = t.clientX; y0 = t.clientY; dx = 0; sh.style.transition = 'none'; } }, { passive:true });
+  document.addEventListener('touchmove', e => { if(!sh) return; const t = e.touches[0]; dx = Math.max(0, t.clientX - x0);
+    if(Math.abs(t.clientY - y0) > 60 && dx < 20){ sh.style.transform = ''; sh = null; return; } sh.style.transform = `translateX(${dx}px)`; }, { passive:true });
+  document.addEventListener('touchend', () => { if(!sh) return; const s = sh; sh = null; s.style.transition = '';
+    if(dx > innerWidth * .3) closeSheet(s); else s.style.transform = ''; });
+})();
 const plName = id => { const p = SP.lists.find(x => x.id === id); return p ? p.name.replace(/^BJJ\s*-\s*/i, '') : ''; };
 function summaries(){
   const n = ['half', 'w60', 'w30', 'w10', 'cd'].filter(k => cfg[k]).length;
-  $('#moreSum').textContent = `${fmt(cfg.prep)} get ready · ${n} alerts`;
-  const m = $('#musicSum');
+  const m = $('#musicSum'); if(!m) return;
   if(!SP.on){ m.textContent = SP.id ? 'Not connected' : 'Set up Spotify'; m.classList.remove('ok'); return; }
   const r = plName(cfg.plRoll);
   m.innerHTML = '<span class="dot"></span>' + (r ? r.replace(/</g, '&lt;') + (cfg.plRest ? ' · ' + plName(cfg.plRest).replace(/</g, '&lt;') : '') : 'Pick a playlist');
