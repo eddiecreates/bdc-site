@@ -740,7 +740,9 @@ function paint(){
   const nx = T.plan[T.i + 1];
   $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
     nx.k === 'rest' ? (nx.quick ? 'Then: straight into the next round' : nx.chill ? 'Then: rest for one chill song' : 'Then: rest ' + fmt(nx.dur)) : (cfg.mode !== 'fixed' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
-  $('#rClock').textContent = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  const clock = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  const nt = $('#rNext').textContent;
+  if(!nt.startsWith(clock)) $('#rNext').textContent = clock + (nt ? '  ·  ' + nt : '');
   $('#bPause').textContent = ph.k === 'done' ? 'Close' : T.paused ? 'Resume' : 'Pause';
   run.classList.toggle('paused', T.paused);
   $$('#rPips i').forEach((p, k) => { p.className = (k + 1 < rr || ph.k === 'done') ? 'd' : (k + 1 === rr && ph.k !== 'prep') ? 'c' : ''; });
