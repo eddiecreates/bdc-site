@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st button:active{background:var(--red)}
 .st b{min-width:84px;text-align:center;font:italic 900 34px/1 Kanit,Impact,sans-serif}
 .seg2{display:flex;background:#232323;border-radius:12px;padding:3px}
-.seg2 button{padding:10px 18px;border-radius:9px;font-weight:600;font-size:15px;color:#bbb}
+.seg2 button{padding:10px 14px;border-radius:9px;font-weight:600;font-size:15px;color:#bbb}
 .seg2 button.on{background:#fff;color:#000}
 .li-chips{flex-wrap:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
@@ -145,13 +145,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="brand"><i></i><b>Mat Timer</b></div>
 
   <div class="list">
-    <div class="li"><span class="lb">Rounds</span>
+    <div class="li" id="roundsRow"><span class="lb">Rounds</span>
       <div class="st"><button data-step="rounds" data-d="-1" aria-label="Fewer rounds">−</button><b id="vRounds">6</b><button data-step="rounds" data-d="1" aria-label="More rounds">+</button></div></div>
     <div class="li"><span class="lb">Round</span>
-      <div class="seg2" id="modeSeg"><button data-mode="fixed">Time</button><button data-mode="song">One song</button></div></div>
+      <div class="seg2" id="modeSeg"><button data-mode="fixed">Time</button><button data-mode="song">Song</button><button data-mode="class">Class</button></div></div>
     <div class="li" id="fixedBox"><span class="lb">Length</span>
       <div class="st"><button data-step="roll" data-d="-30" aria-label="30 seconds less">−</button><b id="vRoll">5:00</b><button data-step="roll" data-d="30" aria-label="30 seconds more">+</button></div></div>
     <div id="songBox" class="hidden"></div>
+    <div class="li hidden" id="classBox"><span class="lb">Class</span>
+      <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
@@ -268,7 +270,7 @@ const store = {
 };
 const DEF = { rounds:6, mode:'fixed', roll:300, rest:60, prep:10,
   half:true, w60:true, w30:true, w10:true, cd:true, sw:true, fit:true,
-  plRoll:'', plRest:'', plHype:'', dev:'' };
+  plRoll:'', plRest:'', plHype:'', dev:'', cls:26 };
 const cfg = Object.assign({}, DEF, store.get('mt_cfg', {}));
 if(![0, 10, 20, 30, 60, -1].includes(cfg.rest)) cfg.rest = 30;
 const save = () => store.set('mt_cfg', cfg);
@@ -280,6 +282,9 @@ function toast(msg, ms = 3500){ const t = $('#toast'); t.textContent = msg; t.cl
 /* ---------------- setup screen ---------------- */
 function renderSetup(){
   $('#vRounds').textContent = cfg.rounds;
+  $('#vCls').textContent = cfg.cls + ':00';
+  $('#roundsRow').classList.toggle('hidden', cfg.mode === 'class');
+  $('#classBox').classList.toggle('hidden', cfg.mode !== 'class');
   $('#vRoll').textContent = fmt(cfg.roll);
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === cfg.mode));
   $('#fixedBox').classList.toggle('hidden', cfg.mode !== 'fixed');
@@ -290,6 +295,7 @@ function renderSetup(){
   const total = cfg.prep + cfg.rounds * cfg.roll + (cfg.rounds - 1) * (cfg.rest === 0 ? 3 : Math.max(0, cfg.rest));
   const restTxt = cfg.rest === 0 ? 'no rest' : cfg.rest < 0 ? 'chill song rest' : fmt(cfg.rest) + ' rest';
   summaries();
+  if(cfg.mode === 'class'){ $('#sum').textContent = classSum(); return; }
   $('#sum').textContent = cfg.mode === 'fixed' && cfg.rest >= 0
     ? `${cfg.rounds} × ${fmt(cfg.roll)} · ${restTxt} · about ${Math.round(total / 60)} min`
     : `${cfg.rounds} rounds × ${cfg.mode === 'song' ? '1 song' : fmt(cfg.roll)} · ${restTxt}`;
@@ -299,6 +305,7 @@ document.addEventListener('click', e => {
   if(st){
     const k = st.dataset.step, d = +st.dataset.d;
     if(k === 'rounds') cfg.rounds = Math.min(30, Math.max(1, cfg.rounds + d));
+    if(k === 'cls') cfg.cls = Math.min(120, Math.max(5, cfg.cls + d));
     if(k === 'roll') cfg.roll = Math.min(900, Math.max(60, cfg.roll + d));
     save(); renderSetup(); return;
   }
@@ -500,7 +507,7 @@ $('#disconnect').onclick = () => { SP.tok = null; store.del('mt_tok'); renderSpo
 function fillSelect(sel, key, none){
   sel.innerHTML = `<option value="">${none}</option>` + SP.lists.map(p => `<option value="${p.id}">${p.name.replace(/</g, '&lt;')}</option>`).join('');
   sel.value = cfg[key] || '';
-  sel.onchange = () => { cfg[key] = sel.value; save(); summaries(); };
+  sel.onchange = () => { cfg[key] = sel.value; save(); summaries(); loadTracks(sel.value).catch(() => []).then(renderSetup); };
 }
 async function renderSpotify(){
   summaries();
@@ -515,6 +522,7 @@ async function renderSpotify(){
     fillSelect($('#plRoll'), 'plRoll', 'Keep playing');
     fillSelect($('#plRest'), 'plRest', 'Pause');
     fillSelect($('#plHype'), 'plHype', 'Same as rounds');
+    Promise.all([cfg.plRoll, cfg.plRest, cfg.plHype].map(id => loadTracks(id).catch(() => []))).then(renderSetup);
     summaries();
   }catch(e){ toast('Spotify: ' + e.message, 5000); }
 }
@@ -532,7 +540,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 9 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 10 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -556,7 +564,61 @@ $('#diagBtn').onclick = async () => {
 const T = { running:false, paused:false, plan:[], i:-1, end:0, left:0, fired:new Set(), raf:0, iv:0 };
 const run = $('#run');
 
+/* ---------- Class mode: fill a set time with whole songs, shuffled every time ----------
+   Rests count inside the time. Tries thousands of shuffles and keeps the one that ends closest
+   to the target, up to 2 minutes over. If nothing ends in that window, the last song is cut at the target. */
+const OVER = 120;
+function restDur(pool){
+  if(cfg.rest === 0) return { dur:3, quick:true };
+  if(cfg.rest < 0 && pool.length){ const t = pool[Math.floor(Math.random() * pool.length)]; return { dur:t.ms / 1000, chill:true, pre:t }; }
+  return { dur:cfg.rest < 0 ? 60 : cfg.rest };
+}
+function planClass(trials = 3000){
+  const goal = cfg.cls * 60, roll = (SP.tracks[cfg.plRoll] || []).filter(songOk);
+  const hype = (SP.tracks[cfg.plHype] || []).filter(songOk), chill = SP.tracks[cfg.plRest] || [];
+  if(!roll.length) return null;
+  let best = null;
+  for(let n = 0; n < trials; n++){
+    const parts = []; let t = 0;
+    for(const song of shuffle(roll)){
+      if(parts.length){ const r = restDur(chill); if(t + r.dur >= goal) break; parts.push({ k:'rest', ...r }); t += r.dur; }
+      parts.push({ k:'roll', dur:song.ms / 1000, pre:song }); t += song.ms / 1000;
+      if(t >= goal) break;
+    }
+    if(parts[parts.length - 1].k === 'rest'){ t -= parts.pop().dur; }
+    if(hype.length){                                     // last round is a hype song: count it in the time
+      const L = parts[parts.length - 1], h = hype[Math.floor(Math.random() * hype.length)];
+      t += h.ms / 1000 - L.dur; parts[parts.length - 1] = { k:'roll', dur:h.ms / 1000, pre:h };
+    }
+    const score = t < goal ? (goal - t) * 3 : t <= goal + OVER ? t - goal : 400;
+    if(!best || score < best.score) best = { parts, end:t, score };
+    if(best.score < 3) break;
+  }
+  const P = best.parts, lastRoll = P[P.length - 1];
+  if(best.end > goal + OVER){ lastRoll.dur -= best.end - goal; lastRoll.cut = true; best.end = goal; }
+  let r = 0; P.forEach(x => { if(x.k === 'roll') r++; x.r = r; });
+  return { parts:P, end:best.end, rounds:r };
+}
+let estKey = '', estTxt = '';
+function classSum(){
+  const key = [cfg.cls, cfg.rest, cfg.plRoll, cfg.plRest, cfg.plHype, (SP.tracks[cfg.plRoll] || []).length].join('|');
+  if(key !== estKey){
+    estKey = key;
+    const pl = SP.on && planClass(800);
+    estTxt = pl ? `${cfg.cls} min class · about ${pl.rounds} rounds · shuffled every time` : `${cfg.cls} min class`;
+  }
+  return estTxt;
+}
 function buildPlan(){
+  if(cfg.mode === 'class'){
+    const pl = SP.on && planClass();
+    if(pl) return [{ k:'prep', dur:cfg.prep }, ...pl.parts, { k:'done', dur:0 }];
+    const rest = cfg.rest === 0 ? 3 : cfg.rest < 0 ? 60 : cfg.rest, n = Math.max(1, Math.floor((cfg.cls * 60 + rest) / (cfg.roll + rest)));
+    toast(`No songs to plan with, so it's ${n} rounds of ${fmt(cfg.roll)}.`, 5000);
+    const p = [{ k:'prep', dur:cfg.prep }];
+    for(let r = 1; r <= n; r++){ p.push({ k:'roll', r, dur:cfg.roll }); if(r < n) p.push(cfg.rest === 0 ? { k:'rest', r, dur:3, quick:true } : { k:'rest', r, dur:rest }); }
+    p.push({ k:'done', dur:0 }); return p;
+  }
   const p = [{ k:'prep', dur:cfg.prep }];
   for(let r = 1; r <= cfg.rounds; r++){
     p.push({ k:'roll', r, dur:cfg.roll });
@@ -571,10 +633,10 @@ async function start(){
     toast('Loading your music…', 2500);
     try{ await Promise.all([cfg.plRoll, cfg.plRest, cfg.plHype].map(loadTracks)); await ensureDevice(); }
     catch(e){ toast('Spotify: ' + e.message, 5000); }
-    if(cfg.mode === 'song' && !(SP.tracks[cfg.plRoll] || []).some(songOk)){ toast('Song length needs a Rolling playlist with songs between 2½ and 9 min. Using your set time instead.', 6000); }
+    if(cfg.mode !== 'fixed' && !(SP.tracks[cfg.plRoll] || []).some(songOk)){ toast('Song length needs a Rolling playlist with songs between 2½ and 9 min. Using your set time instead.', 6000); }
   } else if(cfg.mode === 'song'){ toast('Song length needs Spotify connected. Using your set time instead.', 5000); }
   used.clear(); warned = false;
-  T.plan = buildPlan(); T.running = true; T.paused = false;
+  T.plan = buildPlan(); T.n = T.plan.filter(x => x.k === 'roll').length; T.running = true; T.paused = false;
   $('#setup').classList.add('hidden'); $('#startBar').classList.add('hidden'); run.classList.remove('hidden');
   $('#np').classList.toggle('hidden', !SP.on);
   wake(true); pips(); go(0); loop();
@@ -583,14 +645,15 @@ async function start(){
 const songOk = t => t.ms >= 150000 && t.ms <= 540000;
 
 async function go(i){
-  T.i = i; const ph = T.plan[i]; T.fired = new Set(); ph.track = null;
-  const last = ph.k === 'roll' && ph.r === cfg.rounds;
+  T.i = i; const ph = T.plan[i]; T.fired = new Set(); ph.track = ph.pre || null;
+  const last = ph.k === 'roll' && ph.r === T.n;
   run.className = ph.k + (run.classList.contains('seen') ? ' seen' : '');
   // music + length
   if(ph.k === 'roll' && SP.on){
     const hype = last && cfg.plHype ? SP.tracks[cfg.plHype] || [] : [];
     const list = hype.length ? hype : (SP.tracks[cfg.plRoll] || []);
-    if(list.length){
+    if(ph.pre){ playList(list.length ? list : [ph.pre], ph.pre); }
+    else if(list.length){
       if(cfg.mode === 'song' && list.some(songOk)){
         const pool = list.filter(songOk);
         ph.track = freshPick(pool, () => 0); ph.dur = ph.track.ms / 1000;
@@ -604,8 +667,8 @@ async function go(i){
   if(ph.k === 'rest' && !ph.quick && SP.on){          // no-rest keeps the rolling music going
     const list = SP.tracks[cfg.plRest] || [];
     if(list.length){
-      const t = freshPick(list, () => 0);
-      if(ph.chill){ ph.track = t; ph.dur = t.ms / 1000; playList(list, t); }          // the whole song is the rest
+      const t = ph.pre || freshPick(list, () => 0);
+      if(ph.chill){ ph.track = t; if(!ph.pre) ph.dur = t.ms / 1000; playList(list, t); }          // the whole song is the rest
       else playList(list, t, t.ms > 60000 ? 15000 + Math.floor(Math.random() * 5000) : 0);  // skip the intro
     } else cmd('PUT', '/me/player/pause');
   }
@@ -663,11 +726,11 @@ function paint(){
   const left = ph.k === 'done' ? 0 : (T.paused ? T.left : (T.end - performance.now()) / 1000);
   const txt = fmt(left);
   if(txt !== lastTxt){ $('#rTime').innerHTML = digits(txt); lastTxt = txt; if(txt.length !== fitLen) fitAll(); }
-  const rr = ph.k === 'roll' ? ph.r : ph.k === 'rest' ? ph.r + 1 : ph.k === 'prep' ? 1 : cfg.rounds;
-  $('#rRound').textContent = ph.k === 'done' ? 'Class done' : ph.k === 'roll' && ph.r === cfg.rounds && cfg.rounds > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + cfg.rounds;
+  const rr = ph.k === 'roll' ? ph.r : ph.k === 'rest' ? ph.r + 1 : ph.k === 'prep' ? 1 : T.n;
+  $('#rRound').textContent = ph.k === 'done' ? 'Class done' : ph.k === 'roll' && ph.r === T.n && T.n > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + T.n;
   const nx = T.plan[T.i + 1];
   $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
-    nx.k === 'rest' ? (nx.quick ? 'Then: straight into the next round' : nx.chill ? 'Then: rest for one chill song' : 'Then: rest ' + fmt(nx.dur)) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
+    nx.k === 'rest' ? (nx.quick ? 'Then: straight into the next round' : nx.chill ? 'Then: rest for one chill song' : 'Then: rest ' + fmt(nx.dur)) : (cfg.mode !== 'fixed' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
   $('#rClock').textContent = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
   $('#bPause').textContent = ph.k === 'done' ? 'Close' : T.paused ? 'Resume' : 'Pause';
   run.classList.toggle('paused', T.paused);
@@ -706,7 +769,7 @@ run.addEventListener('click', e => {
   if(run.classList.contains('show')){ clearTimeout(uiT); run.classList.remove('show'); } else showUI();
 });
 
-function pips(){ $('#rPips').innerHTML = '<i></i>'.repeat(cfg.rounds); }
+function pips(){ $('#rPips').innerHTML = '<i></i>'.repeat(T.n); }
 
 function finish(){ setTimeout(() => wake(false), 4000); }
 function stop(){
@@ -734,7 +797,7 @@ async function poll(){
     SP.state = s && s.item ? s : null; drawNP();
     // song-length rounds: line the clock up with the real song
     const ph = T.plan[T.i];
-    if(SP.state && ph && (ph.k === 'roll' || ph.chill) && ph.track && SP.state.item.uri === ph.track.uri && !T.paused){
+    if(SP.state && ph && (ph.k === 'roll' || ph.chill) && ph.track && !ph.cut && SP.state.item.uri === ph.track.uri && !T.paused){
       const end = performance.now() + (SP.state.item.duration_ms - SP.state.progress_ms) / 1000 * 1000;
       if(Math.abs(end - T.end) > 1500) T.end = end;
     }
