@@ -223,18 +223,26 @@ async function drawWeek(n, fmt) {
     x.font = '700 28px "Barlow Condensed"';
     x.fillText(`${String(L.season || SEASON).toUpperCase()} · WEEK ${w.n} OF ${L.total || '?'}`, 490, 150);
     x.fillStyle = INK;
-    x.font = '900 italic 74px Kanit';
-    const hl = wkClamp(x, wkWrap(x, head.toUpperCase(), CW - 540), 2, CW - 540);
+    // the headline shrinks (74 to 56px) to fit in two lines before it is cut short; with two lines the podium rows
+    // close up so the third stays clear of the address at the bottom (week 32's preview ran into it)
+    let hs = 74;
+    for (; hs > 56; hs -= 2) {
+      x.font = `900 italic ${hs}px Kanit`;
+      if (wkWrap(x, head.toUpperCase(), CW - 540).length <= 2) break;
+    }
+    x.font = `900 italic ${hs}px Kanit`;
+    const hl = wkClamp(x, wkWrap(x, head.toUpperCase(), CW - 540), 2, CW - 540),
+      two = hl.length > 1;
     let hy = 236;
     hl.forEach(l => {
       x.fillText(l, 490, hy);
-      hy += 74;
+      hy += hs;
     });
-    let y = hy + 12;
+    let y = hy + (two ? 0 : 12);
     pod.forEach(r => {
-      y += 56;
+      y += two ? 48 : 56;
       x.fillStyle = ACC;
-      x.font = '900 italic 42px Kanit';
+      x.font = `900 italic ${two ? 38 : 42}px Kanit`;
       x.fillText(ord[r.f] || '', 490, y);
       x.fillStyle = INK;
       x.fillText(r.p.toUpperCase(), 528, y);
