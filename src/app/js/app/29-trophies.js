@@ -588,8 +588,11 @@ function wxCard(h, w, size) {
   return `<span class="wx-cw" style="border-radius:${Math.round((16 * size) / 230)}px;font-size:${((16 * size) / 230).toFixed(1)}px">${cardHTML(c, size)}${wxFx()}</span>`;
 }
 function openWrap(season, p) {
+  // a season that has just finished is still the current one, so it isn't in the history yet: use it as it stands
+  // (the Wrapped buttons on the finished-season table did nothing, users 18 Dec 2026)
   const H = Object.assign({}, HISTORY || {}, L.history || {}),
-    h = H[season];
+    F = !H[season] && season === SEASON ? finishedSeason() : null,
+    h = H[season] || (F && Object.assign({}, F, { seasonNo: F.no, acc: F.acc || L.acc }));
   if (!h) return;
   const w = wrapStats(h, p),
     acc = h.acc || '#2FBF85',

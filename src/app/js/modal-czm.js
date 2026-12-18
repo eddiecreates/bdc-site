@@ -223,7 +223,11 @@
         '</div></div>'
       );
     }).join('') + bdgHTML();
-    go.disabled = JSON.stringify(sel) === was;
+    var locked = SLOTS.some(function (s) {
+      return sel[s[0]] && un.indexOf(sel[s[0]]) < 0;
+    });
+    go.disabled = locked || JSON.stringify(sel) === was;
+    go.textContent = locked ? 'Locked' : go.textContent === 'Locked' ? 'Save' : go.textContent;
   }
   function close() {
     m.hidden = true;
@@ -284,10 +288,13 @@
     var id = c.getAttribute('data-czi'),
       slot = c.getAttribute('data-czs');
     if (c.classList.contains('lock')) {
+      // locked styles can be tried on (users, 18 Dec 2026); Save stays off while one is showing (draw)
+      sel[slot] = id;
+      draw();
       how.innerHTML =
-        '<b>' +
+        'Trying on <b>' +
         c.getAttribute('data-lbl') +
-        '</b> is locked. To unlock it: ' +
+        '</b>. It’s locked, so you can’t save it yet. To unlock it: ' +
         esc(c.getAttribute('data-how')).replace(/^./, function (x) {
           return x.toLowerCase();
         }) +
