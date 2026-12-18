@@ -393,8 +393,8 @@ function tone(freq, dur, when = 0, vol = .32){
   o.start(t); o2.start(t); o.stop(t + dur + .02); o2.stop(t + dur + .02);
 }
 const S = {
-  count:  () => tone(LO, .16),                                       // 3-2-1 countdown
-  go:     () => tone(HI, .8),                                        // round start
+  count:  () => tone(HI, .3, 0, .55),                                // 3-2-1 countdown: louder and longer so it cuts through the music
+  go:     () => tone(HI * 1.5, .9, 0, .55),                                        // round start
   end:    () => tone(HI, 1.3),                                       // round end
   warn1:  () => tone(LO, .14),                                       // halfway / 1 minute
   warn2:  () => { tone(LO, .14); tone(LO, .14, .22); },              // 30 seconds
@@ -766,6 +766,7 @@ function checkCalls(left){
   }
   if(ph.k === 'rest' || ph.k === 'prep'){
     if(cfg.w10 && d >= 25) at('r10', 10, S.warn3);
+    if(left < 6) audio();                                // make sure the sound is awake before the countdown
     if(cfg.cd || ph.quick){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
   }
 }
