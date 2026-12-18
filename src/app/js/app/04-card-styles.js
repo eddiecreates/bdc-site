@@ -859,9 +859,25 @@ function flipCard(el) {
     }, 240);
   }, 200);
 }
+/* The card pop-up. Opening one straight after closing another used to lose it: the old close timer emptied the pop-up
+   340 ms later, new card and all. And with the page still moving under the blurred backdrop (the Home scene, the ticker,
+   the cards' idle shimmer), the phone re-blurred it every frame. Now a close only clears the card it closed, and the
+   page underneath stands still while a card is open (body.card-pop, the scene paused). */
+let cardOut = null;
+function cardPop(on) {
+  document.body.classList.toggle('card-pop', on);
+  const h = typeof COV_SCENE !== 'undefined' && COV_SCENE && COV_SCENE.hero;
+  h && h.play(!on);
+}
+// anything else that empties the pop-up (a page change, another pop-up) lets the page move again
+BDC_HOOK.on(() => {
+  if (document.body.classList.contains('card-pop') && !document.querySelector('#mb:not(.out)')) cardPop(false);
+});
 function openCard(p) {
   const m = document.getElementById('modal');
+  clearTimeout(cardOut);
   m.innerHTML = `<div class="modal" id="mb"><div class="mwrap"><div class="mcard">${cardHTML(cardOf(p), Math.min(300, innerWidth - 60))}${fullBtn(p)}<button class="btn" id="mclose" style="background:#14161C">Close</button></div></div></div>`;
+  cardPop(true);
   document.getElementById('mb').onclick = ev => {
     if (ev.target.id === 'mb' || ev.target.id === 'mclose') closeCard();
   };
@@ -872,13 +888,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('mb')) closeCard();
 });
 function closeCard() {
-  const m = document.getElementById('modal'),
-    mb = document.getElementById('mb');
+  const mb = document.getElementById('mb');
   if (!mb || mb.classList.contains('out')) return;
   mb.classList.add('out');
-  setTimeout(() => {
-    m.innerHTML = '';
-  }, 340);
+  cardPop(false);
+  cardOut = setTimeout(() => mb.remove(), 340);
 }
 /* tapping the "Tap to flip" words flips the card they sit under (owner, 10 Dec) */
 document.addEventListener('click', e => {

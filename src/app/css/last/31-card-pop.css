@@ -1,0 +1,5 @@
+/* Card pop-up open (body.card-pop, 04-card-styles.js): the page under the blurred backdrop stands still, so the phone
+   doesn't re-blur it every frame. Only main, the header and the ticker; the pop-up itself (#modal) keeps its own motion. */
+body.card-pop :is(main, header, #tkr) :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
