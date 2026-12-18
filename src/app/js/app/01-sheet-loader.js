@@ -576,6 +576,8 @@ async function loadSheet(S) {
     history,
     points: cur.points,
     moment: cur.moment || '',
+    review: cur.review || '',
+    verdicts: cur.verdicts || {},
     cz,
     rules: rulesR.filter(r => (r.Section || '').trim() && (r.Text || '').trim()).map(r => [r.Section.trim(), r.Text.trim()])
   };

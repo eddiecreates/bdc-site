@@ -793,7 +793,10 @@ function finishedSeason() {
       weeks: L.nights.map(n => ({ n: n.n, head: n.head, w: n.r.filter(r => r.f === 1).map(r => r.p) })),
       nights: L.nights,
       line: '',
-      moment: L.moment || ''
+      moment: L.moment || '',
+      // the review and verdicts of a season that has just finished (they were left off: Home showed no review, 18 Dec 2026)
+      review: L.review || '',
+      verdicts: L.verdicts || {}
     };
   }
   if (!N && !preseasonTime()) {
