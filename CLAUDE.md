@@ -151,6 +151,10 @@ Then freeze the season's data once the review and verdicts are in and the nightl
 - **Titles** (`RATING_TITLES`, `ratingTitle`, `titleChip`, 02): Pub Thrower <950, County 950–999, Tour Card 1000–1049, Premier League 1050–1099, World Class 1100+. Player page shows the title and how far to the next.
 - **Upset** (`upsetOf`/`upsetLine`, 29e): finishing above someone rated 100+ higher going into the week; the biggest is called out on Results as "Ratings upset of the week" with a See the ratings link (Club › Ratings). The Ratings heading has "ratings" in the season colour. Trophy **Upset special** (`upset`): 150+.
 
+## Hot Take (owner, 18 Dec 2026)
+- A **Hot take** button (sparkle icon) on every player's row on Results (`htBtn`, 05; `js/app/29i-hot-take.js` + `css/last/30-hot-take.css`). Anyone can press it, for anyone, signed in or not. Opens a frosted glass pop-up (`.htk-ov` / `#htk`, never inside the page): an AI stand-up roast of that player's **whole career** (full roast: brutal, no swearing, darts only).
+- Server: bdc-inbox `club-features.gs` `hottake_` (feat `hottake`, not behind the archived switches): facts from the master sheet only (`hotFacts_`), one take per player per week of results saved in the PIN sheet's **Hot takes** tab and shown to everyone, the shared Ask Coach budget (£5 a month, 10% margin; `HT_DAILY` tries per player per day), invented numbers refused. Tests H1–H2.
+
 ## Archived (owner, 16 Dec 2026): built, kept, hidden from everyone
 - `js/app/00c-archive.js` (`BDC_ARCHIVED`): **iq** + **ranked** (Bad Darts IQ: Club tab, menu link, ranked games, board games), **coach** (Ask Coach), **since** (Home's "Since you last looked"). The owner isn't sure yet they're how he wants them: don't bring any back unasked. To restore one, set it to false; for IQ also move `src/archive/iq` back to `src/app/assets/iq`. With all three switch features archived, the site never asks the sheet script about switches. The private Flags tab is set to Off too.
 
