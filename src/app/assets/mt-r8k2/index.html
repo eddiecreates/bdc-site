@@ -16,7 +16,7 @@
 <title>Mat Timer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --red:#D2111D; --red2:#9e0c15; --black:#0b0b0b; --ink:#151515; --card:#1b1b1b; --line:#2c2c2c;
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* ---------- setup ---------- */
 #setup{min-height:100%;padding:calc(var(--safe-t) + 18px) 16px calc(var(--safe-b) + 120px)}
 .brand{display:flex;align-items:center;gap:10px;margin:4px 2px 18px}
-.brand b{font:700 30px/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.brand b{font:italic 900 30px/1 Kanit,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
 .brand i{width:12px;height:30px;background:var(--red);border-radius:2px}
 .brand span{margin-left:auto;color:var(--grey);font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stepper{display:flex;align-items:center;gap:14px}
 .stepper button{width:54px;height:54px;border-radius:50%;background:#262626;font-size:28px;font-weight:600}
 .stepper button:active{background:var(--red)}
-.stepper .val{min-width:110px;text-align:center;font:700 42px/1 Oswald,'Arial Narrow',Impact,sans-serif;font-variant-numeric:tabular-nums}
+.stepper .val{min-width:110px;text-align:center;font:italic 900 40px/1 Kanit,Impact,sans-serif;font-variant-numeric:tabular-nums}
 .stepper .sub{display:block;font:500 11px/1.4 Inter;color:var(--grey);letter-spacing:.1em;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:12px 16px;border-radius:999px;background:#242424;border:1px solid #333;font-weight:600;font-size:15px;min-width:58px}
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sp-dot{width:10px;height:10px;border-radius:50%;background:#1DB954}
 #startBar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--safe-b) + 12px);background:linear-gradient(transparent,var(--black) 30%)}
 #startBar .sum{text-align:center;color:var(--grey);font-size:13px;margin-bottom:8px}
-#startBtn{width:100%;padding:20px;border-radius:18px;background:var(--red);font:700 24px/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 30px rgba(210,17,29,.35)}
+#startBtn{width:100%;padding:20px;border-radius:18px;background:var(--red);font:italic 900 26px/1 Kanit,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 10px 30px rgba(210,17,29,.35)}
 #startBtn:active{transform:scale(.98)}
 
 /* ---------- run ---------- */
@@ -83,20 +83,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #run.roll{background:var(--red)}
 #run.rest{background:var(--grey2)}
 #run.done{background:var(--black)}
-#run.flash .time{animation:flash 1s steps(1) infinite}
 @keyframes flash{50%{color:var(--black)}}
 #run.paused .time{opacity:.45}
-.top{display:flex;align-items:center;justify-content:space-between;font:700 clamp(16px,4.6vmin,30px)/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.top .rd{opacity:.9}
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
-.phase{font:700 clamp(40px,14vmin,120px)/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.time{font:700 clamp(110px,36vmin,420px)/.92 Oswald,'Arial Narrow',Impact,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.next{font:500 clamp(15px,4vmin,26px)/1.2 Inter;opacity:.85;margin-top:8px;text-align:center}
-.pips{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap;max-width:90vw}
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;font:italic 900 clamp(15px,4.2vmin,28px)/1 Kanit,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.bgw{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.bgw span{font:italic 900 100px/.82 Kanit,Impact,sans-serif;color:transparent;-webkit-text-stroke:max(2px,.45vmin) rgba(255,255,255,.32);white-space:nowrap;text-transform:uppercase;padding-right:.08em}
+.stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.time{font:italic 900 100px/.8 Kanit,Impact,sans-serif;white-space:nowrap;padding-right:.06em;transform:translateY(.02em)}
+.time i{display:inline-block;width:.6em;text-align:center;font-style:inherit}
+.time i.c{width:.3em}
+#run.flash .time{animation:flash 1s steps(1) infinite}
+.ui{position:absolute;left:14px;right:14px;bottom:calc(var(--safe-b) + 10px);z-index:3;transition:opacity .25s,transform .25s;opacity:0;transform:translateY(16px);pointer-events:none}
+#run.show .ui{opacity:1;transform:none;pointer-events:auto}
+.next{font:600 clamp(14px,3.6vmin,22px)/1.2 Inter;text-align:center;margin-bottom:8px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.pips{display:flex;gap:6px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
 .pips i{width:clamp(14px,4vmin,26px);height:8px;border-radius:4px;background:rgba(255,255,255,.28)}
 .pips i.d{background:#fff}
 .pips i.c{background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
-.np{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.35);border-radius:16px;padding:10px;margin-bottom:10px}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-b) + 10px);text-align:center;font-size:12px;opacity:.5;z-index:2;transition:opacity .4s}
+#run.show .hint,#run.seen .hint{opacity:0}
+.np{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.55);border-radius:16px;padding:10px;margin-bottom:10px}
 .np img{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#222;flex:none}
 .np .tx{flex:1;min-width:0}
 .np .tx b,.np .tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -109,15 +115,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .np .ctl button:active{background:rgba(255,255,255,.2)}
 .np svg{width:22px;height:22px;fill:#fff}
 .ctrls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px}
-.ctrls button{padding:18px 8px;border-radius:16px;background:rgba(0,0,0,.35);font:700 18px/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ctrls button{padding:18px 8px;border-radius:16px;background:rgba(0,0,0,.55);font:italic 900 18px/1 Kanit,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .ctrls button.main{background:#fff;color:#000}
 #toast{position:fixed;left:50%;top:calc(var(--safe-t) + 14px);transform:translateX(-50%);background:#fff;color:#000;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:9;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media (orientation:landscape) and (max-height:500px){
-  .time{font-size:clamp(90px,52vh,380px)}
-  .phase{font-size:clamp(28px,11vh,80px)}
-  .np{display:none}
-  .pips{margin-top:6px}
+  .np{max-width:520px;margin:0 auto 8px}
+  .ctrls{max-width:640px;margin:0 auto}
 }
+
 </style>
 </head>
 <body>
@@ -235,12 +240,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <!-- ================= RUN ================= -->
 <section id="run" class="hidden prep">
   <div class="top"><span class="rd" id="rRound">Round 1 / 6</span><span id="rClock"></span></div>
-  <div class="stage">
-    <div class="phase" id="rPhase">Get ready</div>
-    <div class="time" id="rTime">0:10</div>
-    <div class="next" id="rNext"></div>
-    <div class="pips" id="rPips"></div>
-  </div>
+  <div class="bgw"><span id="rWord">Ready</span></div>
+  <div class="stage"><div class="time" id="rTime"></div></div>
+  <div class="hint">Tap for controls</div>
+  <div class="ui" id="ui">
+  <div class="next" id="rNext"></div>
+  <div class="pips" id="rPips"></div>
   <div class="np hidden" id="np">
     <img id="npArt" alt="">
     <div class="tx"><b id="npTitle">Nothing playing</b><span id="npArtist">Open Spotify and press play</span><div class="bar"><i id="npBar"></i></div></div>
@@ -254,6 +259,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button id="bEnd">End</button>
     <button id="bPause" class="main">Pause</button>
     <button id="bSkip">Skip</button>
+  </div>
   </div>
 </section>
 
@@ -533,7 +539,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 6 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 7 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -586,7 +592,7 @@ const songOk = t => t.ms >= 150000 && t.ms <= 540000;
 async function go(i){
   T.i = i; const ph = T.plan[i]; T.fired = new Set(); ph.track = null;
   const last = ph.k === 'roll' && ph.r === cfg.rounds;
-  run.className = ph.k; run.classList.remove('flash');
+  run.className = ph.k + (run.classList.contains('seen') ? ' seen' : '');
   // music + length
   if(ph.k === 'roll' && SP.on){
     const hype = last && cfg.plHype ? SP.tracks[cfg.plHype] || [] : [];
@@ -611,6 +617,7 @@ async function go(i){
     if(list.length) playList(list, freshPick(list, () => 0)); else cmd('PUT', '/me/player/pause');
   }
   T.end = performance.now() + ph.dur * 1000;
+  lastTxt = ''; requestAnimationFrame(fitAll);
   // call-outs at the start of each part
   if(ph.k === 'roll') S.go();
   if(ph.k === 'rest') S.end();
@@ -658,10 +665,9 @@ function paint(){
   const ph = T.plan[T.i]; if(!ph) return;
   const left = ph.k === 'done' ? 0 : (T.paused ? T.left : (T.end - performance.now()) / 1000);
   const txt = fmt(left);
-  if(txt !== lastTxt){ $('#rTime').textContent = txt; lastTxt = txt; }
-  $('#rPhase').textContent = { prep:'Get ready', roll:ph.r === cfg.rounds && cfg.rounds > 1 ? 'Last round' : 'Roll', rest:'Rest', done:"That's time" }[ph.k];
+  if(txt !== lastTxt){ $('#rTime').innerHTML = digits(txt); lastTxt = txt; if(txt.length !== fitLen) fitAll(); }
   const rr = ph.k === 'roll' ? ph.r : ph.k === 'rest' ? ph.r + 1 : ph.k === 'prep' ? 1 : cfg.rounds;
-  $('#rRound').textContent = ph.k === 'done' ? 'Class done' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + cfg.rounds;
+  $('#rRound').textContent = ph.k === 'done' ? 'Class done' : ph.k === 'roll' && ph.r === cfg.rounds && cfg.rounds > 1 ? 'Last round' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + cfg.rounds;
   const nx = T.plan[T.i + 1];
   $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
     nx.k === 'rest' ? 'Then: rest ' + fmt(nx.dur) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
@@ -670,6 +676,38 @@ function paint(){
   run.classList.toggle('paused', T.paused);
   $$('#rPips i').forEach((p, k) => { p.className = (k + 1 < rr || ph.k === 'done') ? 'd' : (k + 1 === rr && ph.k === 'roll') ? 'c' : ''; });
 }
+/* ---------- sizing: the numbers fill the screen, the word fills behind them ---------- */
+const digits = t => t.split('').map(c => c === ':' ? '<i class="c">:</i>' : '<i>' + c + '</i>').join('');
+const WORD = { prep:'Ready', roll:'Roll', rest:'Rest', done:'Done' };
+let fitLen = 0;
+function fitTo(el, w, h){
+  el.style.fontSize = '100px';
+  const r = el.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  el.style.fontSize = Math.floor(100 * Math.min(w / r.width, h / r.height)) + 'px';
+}
+function fitAll(){
+  const ph = T.plan[T.i]; if(!ph || run.classList.contains('hidden')) return;
+  const W = run.clientWidth, H = run.clientHeight, land = W > H;
+  const tEl = $('#rTime'), keep = tEl.innerHTML;
+  const sample = fmt(ph.k === 'done' ? 0 : (T.paused ? T.left : Math.max(0, (T.end - performance.now()) / 1000)));
+  tEl.innerHTML = digits(sample.replace(/\d/g, '0')); fitLen = sample.length;
+  fitTo(tEl, W * (land ? .9 : .94), H * (land ? .72 : .5));
+  tEl.innerHTML = keep;
+  const w = $('#rWord'); w.textContent = WORD[ph.k];
+  fitTo(w, W * 1.02, H * .98);
+}
+addEventListener('resize', () => setTimeout(fitAll, 60));
+if(document.fonts) document.fonts.ready.then(fitAll);
+
+/* ---------- tap once to show the controls; they hide again after 5 s ---------- */
+let uiT;
+function showUI(){ run.classList.add('show', 'seen'); clearTimeout(uiT); uiT = setTimeout(() => run.classList.remove('show'), 5000); }
+run.addEventListener('click', e => {
+  if(e.target.closest('button')){ showUI(); return; }
+  if(run.classList.contains('show')){ clearTimeout(uiT); run.classList.remove('show'); } else showUI();
+});
+
 function pips(){ $('#rPips').innerHTML = '<i></i>'.repeat(cfg.rounds); }
 
 function finish(){ setTimeout(() => wake(false), 4000); }
