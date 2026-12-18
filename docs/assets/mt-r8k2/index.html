@@ -252,6 +252,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="tog" data-tog="sw">Show "Switch partners"<div class="sw"></div></div>
   </div>
   <button class="btn" id="testVoice">▶  Play the beeps</button>
+  <p class="ghost" id="sndState" style="text-decoration:none;text-align:center"></p>
 
 </section>
 
@@ -371,10 +372,10 @@ document.addEventListener('click', e => {
    iPhone: the page asks for 'ambient' audio BEFORE any sound is made, so the beeps mix
    with Spotify instead of stopping it (a 'playback' sound, like the old voice, paused Spotify). */
 let ac;
-function setSession(kind){ try{ if(navigator.audioSession) navigator.audioSession.type = kind; }catch(e){} }
+// Web Audio on iPhone already mixes with Spotify by default, so the page leaves the audio session alone.
 function audio(){
-  if(!ac || ac.state === 'closed'){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
-  if(ac && ac.state !== 'running'){ setSession('ambient'); ac.resume().catch(() => {}); }   // iPhone pauses it ('interrupted') when another app plays
+  if(!ac || ac.state === 'closed'){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(ac.state !== 'running') ac.resume().catch(() => {});
   return ac;
 }
 // wake the sound back up after Spotify or another app has taken over
@@ -401,7 +402,13 @@ const S = {
   warn3:  () => { tone(HI, .12); tone(HI, .12, .2); tone(HI, .12, .4); },  // 10 seconds
   done:   () => { tone(HI, .9); tone(HI, .9, 1.15); tone(HI, 1.4, 2.3); }   // class over
 };
-function unlockAudio(){ audio(); tone(HI, .01, 0, .001); }          // must run inside a tap
+function unlockAudio(){                                              // must run inside a tap
+  const a = audio(); if(!a) return;
+  const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource();   // a silent sample unlocks iPhone audio
+  src.buffer = b; src.connect(a.destination); src.start(0);
+  showSound();
+}
+function showSound(){ const el = $('#sndState'); if(el) setTimeout(() => { el.textContent = 'Sound: ' + (ac ? ac.state : 'off'); }, 300); }
 $('#testVoice').onclick = () => { unlockAudio(); S.count(); setTimeout(S.count, 1000); setTimeout(S.count, 2000); setTimeout(S.go, 3000); setTimeout(S.warn2, 4600); setTimeout(S.warn3, 5600); setTimeout(S.end, 6800); };
 
 /* ---------------- keep the screen on ---------------- */
@@ -969,13 +976,13 @@ setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) r
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 
 /* ---------- self-update: when opened or brought back, check for a newer version and reload (never mid-class) ---------- */
-const BUILD = 'bb7d55187c';
+const BUILD = '31e10f7d09';
 async function checkUpdate(){
   if(T.running || document.querySelector('.sheet:not(.hidden)')) return;
   try{
     const t = await (await fetch('./?u=' + Date.now(), { cache:'no-store' })).text();
     const m = t.match(/const BUILD = '([^']+)'/);
-    if(!m || m[1] === BUILD || m[1] === 'bb7d55187c') return;
+    if(!m || m[1] === BUILD || m[1] === '31e10f7d09') return;
     if(sessionStorage.getItem('mt_up') === m[1]) return;      // never loop
     sessionStorage.setItem('mt_up', m[1]);
     location.replace(REDIRECT + '?v=' + m[1]);
