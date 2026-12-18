@@ -43,6 +43,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st{display:flex;align-items:center;gap:6px}
 .st button{width:44px;height:44px;border-radius:50%;background:#2a2a2a;font-size:24px;font-weight:600;line-height:1}
 .st button:active{background:var(--red)}
+.tpick{position:relative;display:block}
+.tpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .st b{min-width:84px;text-align:center;font:italic 900 34px/1 Kanit,Impact,sans-serif}
 .seg2{display:flex;background:#232323;border-radius:12px;padding:3px}
 .seg2 button{padding:10px 14px;border-radius:9px;font-weight:600;font-size:15px;color:#bbb}
@@ -158,8 +160,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="li" id="fixedBox"><span class="lb">Length</span>
       <div class="st"><button data-step="roll" data-d="-30" aria-label="30 seconds less">−</button><b id="vRoll">5:00</b><button data-step="roll" data-d="30" aria-label="30 seconds more">+</button></div></div>
     <div id="songBox" class="hidden"></div>
-    <div class="li hidden" id="classBox"><span class="lb">Class</span>
+    <div class="li hidden" id="classBy"><span class="lb">Class</span>
+      <div class="seg2" id="bySeg"><button data-by="len">Length</button><button data-by="end">End time</button></div></div>
+    <div class="li hidden" id="classBox"><span class="lb">Length</span>
       <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
+    <div class="li hidden" id="endBox"><span class="lb">Ends at</span>
+      <div class="st"><button data-step="end" data-d="-5" aria-label="5 minutes earlier">−</button><label class="tpick"><b id="vEnd">20:30</b><input type="time" id="endIn" aria-label="Class end time"></label><button data-step="end" data-d="5" aria-label="5 minutes later">+</button></div></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
@@ -275,7 +281,7 @@ const store = {
 };
 const DEF = { rounds:6, mode:'fixed', roll:300, rest:60, prep:10,
   half:true, w60:true, w30:true, w10:true, cd:true, sw:true, fit:true,
-  plRoll:'', plRest:'', plHype:'', dev:'', cls:26 };
+  plRoll:'', plRest:'', plHype:'', dev:'', cls:26, by:'len', end:'20:30' };
 const cfg = Object.assign({}, DEF, store.get('mt_cfg', {}));
 if(![0, 10, 20, 30, 60, -1].includes(cfg.rest)) cfg.rest = 30;
 const save = () => store.set('mt_cfg', cfg);
@@ -289,7 +295,13 @@ function renderSetup(){
   $('#vRounds').textContent = cfg.rounds;
   $('#vCls').textContent = cfg.cls + ':00';
   $('#roundsRow').classList.toggle('hidden', cfg.mode === 'class');
-  $('#classBox').classList.toggle('hidden', cfg.mode !== 'class');
+  const byEnd = cfg.mode === 'class' && cfg.by === 'end';
+  $('#classBy').classList.toggle('hidden', cfg.mode !== 'class');
+  $$('#bySeg button').forEach(b => b.classList.toggle('on', b.dataset.by === cfg.by));
+  $('#classBox').classList.toggle('hidden', cfg.mode !== 'class' || byEnd);
+  $('#endBox').classList.toggle('hidden', !byEnd);
+  $('#vEnd').textContent = cfg.end; $('#endIn').value = cfg.end;
+  $('#startBtn').textContent = byEnd ? 'Run to ' + cfg.end : 'Start';
   $('#vRoll').textContent = fmt(cfg.roll);
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === cfg.mode));
   $('#fixedBox').classList.toggle('hidden', cfg.mode !== 'fixed');
@@ -311,11 +323,15 @@ document.addEventListener('click', e => {
     const k = st.dataset.step, d = +st.dataset.d;
     if(k === 'rounds') cfg.rounds = Math.min(30, Math.max(1, cfg.rounds + d));
     if(k === 'cls') cfg.cls = Math.min(120, Math.max(5, cfg.cls + d));
+    if(k === 'end'){ let [h, m] = cfg.end.split(':').map(Number); let t = (h * 60 + m + d + 1440) % 1440; t = Math.round(t / 5) * 5 % 1440;
+      cfg.end = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
     if(k === 'roll') cfg.roll = Math.min(900, Math.max(60, cfg.roll + d));
     save(); renderSetup(); return;
   }
   const ch = e.target.closest('.chip');
   if(ch){ cfg[ch.parentElement.dataset.chips] = +ch.dataset.v; save(); renderSetup(); return; }
+  const by = e.target.closest('[data-by]');
+  if(by){ cfg.by = by.dataset.by; save(); renderSetup(); return; }
   const md = e.target.closest('[data-mode]');
   if(md){ cfg.mode = md.dataset.mode; save(); renderSetup(); return; }
   const tg = e.target.closest('[data-tog]');
@@ -549,7 +565,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 12 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 13 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -582,8 +598,15 @@ function restDur(pool){
   if(cfg.rest < 0 && pool.length){ const t = pool[Math.floor(Math.random() * pool.length)]; return { dur:t.ms / 1000, chill:true, pre:t }; }
   return { dur:cfg.rest < 0 ? 60 : cfg.rest };
 }
+// seconds of class to fill: a set length, or from the first bell until the end time
+function classGoal(){
+  if(cfg.by !== 'end') return cfg.cls * 60;
+  const [h, m] = cfg.end.split(':').map(Number), now = new Date(), end = new Date(now);
+  end.setHours(h, m, 0, 0);
+  return Math.round((end - now) / 1000) - cfg.prep;
+}
 function planClass(trials = 3000){
-  const goal = cfg.cls * 60, roll = (SP.tracks[cfg.plRoll] || []).filter(songOk);
+  const goal = classGoal(), roll = (SP.tracks[cfg.plRoll] || []).filter(songOk);
   const hype = (SP.tracks[cfg.plHype] || []).filter(songOk), chill = SP.tracks[cfg.plRest] || [];
   if(!roll.length) return null;
   let best = null;
@@ -610,11 +633,13 @@ function planClass(trials = 3000){
 }
 let estKey = '', estTxt = '';
 function classSum(){
-  const key = [cfg.cls, cfg.rest, cfg.plRoll, cfg.plRest, cfg.plHype, (SP.tracks[cfg.plRoll] || []).length].join('|');
+  if(cfg.by === 'end'){ const g = classGoal(); if(g < 60) return 'Pick a time later today'; }
+  const key = [cfg.by, cfg.end, cfg.by === 'end' ? Math.floor(Date.now() / 60000) : 0, cfg.cls, cfg.rest, cfg.plRoll, cfg.plRest, cfg.plHype, (SP.tracks[cfg.plRoll] || []).length].join('|');
   if(key !== estKey){
     estKey = key;
     const pl = SP.on && planClass(800);
-    estTxt = pl ? `${cfg.cls} min class · about ${pl.rounds} rounds · shuffled every time` : `${cfg.cls} min class`;
+    const len = cfg.by === 'end' ? Math.round(classGoal() / 60) + ' min left' : cfg.cls + ' min class';
+    estTxt = pl ? `${len} · about ${pl.rounds} rounds · shuffled every time` : len;
   }
   return estTxt;
 }
@@ -622,7 +647,7 @@ function buildPlan(){
   if(cfg.mode === 'class'){
     const pl = SP.on && planClass();
     if(pl) return [{ k:'prep', dur:cfg.prep }, ...pl.parts, { k:'done', dur:0 }];
-    const rest = cfg.rest === 0 ? 3 : cfg.rest < 0 ? 60 : cfg.rest, n = Math.max(1, Math.floor((cfg.cls * 60 + rest) / (cfg.roll + rest)));
+    const rest = cfg.rest === 0 ? 3 : cfg.rest < 0 ? 60 : cfg.rest, n = Math.max(1, Math.floor((classGoal() + rest) / (cfg.roll + rest)));
     toast(`No songs to plan with, so it's ${n} rounds of ${fmt(cfg.roll)}.`, 5000);
     const p = [{ k:'prep', dur:cfg.prep }];
     for(let r = 1; r <= n; r++){ p.push({ k:'roll', r, dur:cfg.roll }); if(r < n) p.push(cfg.rest === 0 ? { k:'rest', r, dur:3, quick:true } : { k:'rest', r, dur:rest }); }
@@ -637,6 +662,7 @@ function buildPlan(){
   return p;
 }
 async function start(){
+  if(cfg.mode === 'class' && cfg.by === 'end' && classGoal() < 60){ toast(cfg.end + ' has already passed. Pick a later end time.'); return; }
   unlockAudio();
   if(SP.on){
     toast('Loading your music…', 2500);
@@ -853,6 +879,9 @@ function summaries(){
   m.innerHTML = '<span class="dot"></span>' + (r ? r.replace(/</g, '&lt;') + (cfg.plRest ? ' · ' + plName(cfg.plRest).replace(/</g, '&lt;') : '') : 'Pick a playlist');
   m.classList.add('ok');
 }
+
+$('#endIn').addEventListener('change', e => { if(e.target.value){ cfg.end = e.target.value.slice(0, 5); save(); renderSetup(); } });
+setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) renderSetup(); }, 30000);   // keep "min left" current
 
 /* ---------- no zooming: double-tap and pinch ---------- */
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
