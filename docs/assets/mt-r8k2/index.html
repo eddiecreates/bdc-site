@@ -23,7 +23,7 @@
   --grey:#8d8d8d; --grey2:#4a4a4a; --white:#fff;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;height:100%;background:var(--black);color:var(--white);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hidden{display:none!important}
@@ -833,6 +833,11 @@ function summaries(){
   m.innerHTML = '<span class="dot"></span>' + (r ? r.replace(/</g, '&lt;') + (cfg.plRest ? ' · ' + plName(cfg.plRest).replace(/</g, '&lt;') : '') : 'Pick a playlist');
   m.classList.add('ok');
 }
+
+/* ---------- no zooming: double-tap and pinch ---------- */
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
+let lastTouch = 0;
+document.addEventListener('touchend', e => { const n = Date.now(); if(n - lastTouch < 320 && !e.target.closest('select,input,a')) e.preventDefault(); lastTouch = n; }, { passive:false });
 
 /* ---------- boot ---------- */
 renderSetup();
