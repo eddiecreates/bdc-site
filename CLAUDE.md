@@ -123,7 +123,7 @@ It does: `assemble.py` (joins `app/` into `out/`) → `minify.mjs` (esbuild, ins
 - Trophy **Full English** (`fulleng`): three 26s in one week. It unlocks the **Fry-up** card style (`eggs` in `04`: fried eggs on greasy-spoon blue).
 
 ## Owner's private page (18 Dec 2026)
-`src/app/assets/mt-r8k2/` is the owner's own BJJ class timer (Mat Timer: rolling rounds, spoken call-outs, Spotify control), nothing to do with the league. It must never be linked, listed or mentioned anywhere on the site. It is a standalone page (its own manifest and icons); the build copies it with `assets/`. Spotify redirect URI: `https://baddarts.club/assets/mt-r8k2/`.
+`src/app/assets/mt-r8k2/` is the owner's own BJJ class timer (Mat Timer: rolling rounds, spoken call-outs, Spotify control), nothing to do with the league. It must never be linked, listed or mentioned anywhere on the site. It is a standalone page (its own manifest and icons); the build copies it with `assets/`. Spotify redirect URI: `https://baddarts.club/assets/mt-r8k2/`. It updates itself: `build.sh` stamps `'__BUILD__'` in its docs copy with a hash, and an open copy reloads when the live one differs (never mid-class).
 
 ## Test page (private)
 Removed from the public site and its history on 13 Dec 2026 (owner): it must never be published. It lives only in the private repo **bdc-inbox**, `test-page/` (see its README): `bash test-page/make.sh` builds it to `/tmp/bdc-test/test.html` from this repo's source, to check changes before pushing. Never copy it into `docs/`; `build.sh` deletes any `out/test.html`.
