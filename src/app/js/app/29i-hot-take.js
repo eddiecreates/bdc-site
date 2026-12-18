@@ -45,7 +45,7 @@ function htOpen(p, src) {
       const b = ov.querySelector('.htk-b');
       if (!b || !ov.isConnected) return;
       if (r && r.ok && r.take) {
-        b.innerHTML = `<p class="htk-q">${esc(r.take)}</p>`;
+        b.innerHTML = r.take.split(/\n\s*\n/).map(t => `<p class="htk-q">${esc(t.trim())}</p>`).join('');
         ov.querySelector('.htk-f').textContent = 'AI roast of the whole career, from the club’s own results. Press again for a different one.';
       } else
         b.innerHTML = `<p class="htk-e">${

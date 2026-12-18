@@ -24,6 +24,7 @@
 #htk .htk-x:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #htk .htk-t { margin: 2px 40px 0 0; overflow-wrap: anywhere; font: italic 900 clamp(36px, 8vw, 54px)/.95 Kanit, sans-serif; text-transform: uppercase; letter-spacing: -.01em; }
 #htk .htk-b { margin-top: 20px; min-height: 90px; }
+#htk .htk-q + .htk-q { margin-top: .8em; }
 #htk .htk-q { margin: 0; font: 500 19px/1.55 Inter, sans-serif; color: var(--ink); text-wrap: pretty; }
 #htk .htk-e { margin: 0; font: 500 16px/1.5 Inter, sans-serif; color: var(--soft); }
 #htk .htk-w { display: flex; align-items: center; gap: 12px; margin: 0; font: 500 16px/1.4 Inter, sans-serif; color: var(--soft); }
