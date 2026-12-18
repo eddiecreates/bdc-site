@@ -100,7 +100,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* the black pill that wraps the Dynamic Island: round on one side, clock on the other */
 #pill{position:absolute;z-index:4;background:#000;color:#fff;border-radius:999px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;
   font:italic 900 15px/1 Kanit,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-#run.pt #pill{top:6px;left:50%;transform:translateX(-50%);height:46px;width:min(94vw,370px);padding:0 20px}
+#run.pt #pill{display:none}
 #run.ll #pill,#run.lr #pill{top:50%;transform:translateY(-50%);width:52px;height:min(84vh,340px);flex-direction:column;padding:22px 0}
 #run.ll #pill{left:6px}
 #run.lr #pill{right:6px}
@@ -111,7 +111,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #run.ll .stage{left:64px}
 #run.lr .stage{right:64px}
-#run.pt .stage{top:56px}
 .time{font:italic 900 100px/.8 Kanit,Impact,sans-serif;white-space:nowrap;padding-right:.06em;transform:translateY(.02em)}
 .time i{display:inline-block;width:.6em;text-align:center;font-style:inherit}
 .time i.c{width:.3em}
