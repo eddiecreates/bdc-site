@@ -242,7 +242,7 @@ function weekBox(n, isLast, title) {
       const sub = L.full
         ? `${placeLabel(r.f)} · ${r.avg == null ? 'no stats' : 'avg ' + r.avg} · best ${(r.nil || []).includes("v") ? "—" : r.v}`
         : placeLabel(r.f) + (r.gw ? ` · ${r.gw} game win${r.gw > 1 ? 's' : ''}` : '');
-      return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small>${ptsWhy(r)}</span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div><div class="wr-b">${r.vd ? `<p>${esc(r.vd)}</p>` : ''}${htBtn(r.p)}</div></div>`;
+      return `<div class="wr"><div class="wr-sm"><span class="${posCls(i)}" style="width:28px;height:28px;flex:none">${r.f}</span>${img}<span class="wr-n"><b>${esc(r.p)}</b><small>${sub}</small>${ptsWhy(r)}</span><span class="wr-ts">${tags}</span>${pwrChg(r.p, L.nights.indexOf(n))}<span class="wr-p num">+${r.tot}</span></div>${r.vd ? `<div class="wr-b"><p>${esc(r.vd)}</p></div>` : ''}</div>`;
     })
     .join('');
   return `<div class="box wkbox"><div class="wk-hd" style="align-items:center"><h2 class="pg-t wk-t">${title || 'Everyone\u2019s week'}</h2>${title ? '' : `<div class="kick">Week <b>${n.n}</b> · ${n.r.some(r => r.vd) ? 'the verdicts' : 'the points'}</div>`}</div><div class="wk">${rows}</div></div>`;
