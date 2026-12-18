@@ -43,8 +43,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st{display:flex;align-items:center;gap:6px}
 .st button{width:44px;height:44px;border-radius:50%;background:#2a2a2a;font-size:24px;font-weight:600;line-height:1}
 .st button:active{background:var(--red)}
-.tpick{position:relative;display:block}
-.tpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.endbtn{padding:8px 18px;border-radius:12px;background:#232323}
+.endbtn b{font:italic 900 34px/1 Kanit,Impact,sans-serif}
+.tgrid{display:grid;gap:6px;padding:12px}
+.tgrid button{padding:14px 0;border-radius:12px;background:#262626;font:italic 900 22px/1 Kanit,Impact,sans-serif}
+.tgrid button.on{background:var(--red)}
+.hgrid{grid-template-columns:repeat(6,1fr)}
+.mgrid{grid-template-columns:repeat(6,1fr)}
 .st b{min-width:84px;text-align:center;font:italic 900 34px/1 Kanit,Impact,sans-serif}
 .seg2{display:flex;background:#232323;border-radius:12px;padding:3px}
 .seg2 button{padding:10px 14px;border-radius:9px;font-weight:600;font-size:15px;color:#bbb}
@@ -165,7 +170,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="li hidden" id="classBox"><span class="lb">Length</span>
       <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
     <div class="li hidden" id="endBox"><span class="lb">Ends at</span>
-      <div class="st"><button data-step="end" data-d="-5" aria-label="5 minutes earlier">−</button><label class="tpick"><b id="vEnd">20:30</b><input type="time" id="endIn" aria-label="Class end time"></label><button data-step="end" data-d="5" aria-label="5 minutes later">+</button></div></div>
+      <button class="endbtn" id="openEnd"><b id="vEnd">20:30</b></button></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
@@ -178,6 +183,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button class="li link" id="openMore"><span class="lb">Beeps</span><span class="val" id="moreSum"></span></button>
   </div>
 </main>
+
+<section class="sheet hidden" id="endSheet">
+  <header><b id="endHead">Ends at</b><button class="done" data-close>Done</button></header>
+  <div class="cap">Hour</div>
+  <div class="list"><div class="tgrid hgrid" id="hGrid"></div></div>
+  <div class="cap">Minutes</div>
+  <div class="list"><div class="tgrid mgrid" id="mGrid"></div></div>
+</section>
 
 <section class="sheet hidden" id="moreSheet">
   <header><b>Beeps</b><button class="done" data-close>Done</button></header>
@@ -300,7 +313,7 @@ function renderSetup(){
   $$('#bySeg button').forEach(b => b.classList.toggle('on', b.dataset.by === cfg.by));
   $('#classBox').classList.toggle('hidden', cfg.mode !== 'class' || byEnd);
   $('#endBox').classList.toggle('hidden', !byEnd);
-  $('#vEnd').textContent = cfg.end; $('#endIn').value = cfg.end;
+  $('#vEnd').textContent = cfg.end;
   $('#startBtn').textContent = byEnd ? 'Run to ' + cfg.end : 'Start';
   $('#vRoll').textContent = fmt(cfg.roll);
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === cfg.mode));
@@ -323,8 +336,6 @@ document.addEventListener('click', e => {
     const k = st.dataset.step, d = +st.dataset.d;
     if(k === 'rounds') cfg.rounds = Math.min(30, Math.max(1, cfg.rounds + d));
     if(k === 'cls') cfg.cls = Math.min(120, Math.max(5, cfg.cls + d));
-    if(k === 'end'){ let [h, m] = cfg.end.split(':').map(Number); let t = (h * 60 + m + d + 1440) % 1440; t = Math.round(t / 5) * 5 % 1440;
-      cfg.end = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
     if(k === 'roll') cfg.roll = Math.min(900, Math.max(60, cfg.roll + d));
     save(); renderSetup(); return;
   }
@@ -880,7 +891,20 @@ function summaries(){
   m.classList.add('ok');
 }
 
-$('#endIn').addEventListener('change', e => { if(e.target.value){ cfg.end = e.target.value.slice(0, 5); save(); renderSetup(); } });
+/* end time: two taps, an hour then the minutes */
+function drawEnd(){
+  const [h, m] = cfg.end.split(':').map(Number);
+  $('#endHead').textContent = 'Ends at ' + cfg.end;
+  $('#hGrid').innerHTML = Array.from({ length:18 }, (_, i) => i + 6).map(x => `<button data-h="${x}" class="${x === h ? 'on' : ''}">${String(x).padStart(2, '0')}</button>`).join('');
+  $('#mGrid').innerHTML = Array.from({ length:12 }, (_, i) => i * 5).map(x => `<button data-m="${x}" class="${x === m ? 'on' : ''}">:${String(x).padStart(2, '0')}</button>`).join('');
+}
+$('#openEnd').onclick = () => { drawEnd(); openSheet('#endSheet'); };
+$('#endSheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-h],[data-m]'); if(!b) return;
+  let [h, m] = cfg.end.split(':').map(Number);
+  if(b.dataset.h) h = +b.dataset.h; else m = +b.dataset.m;
+  cfg.end = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); save(); drawEnd(); renderSetup();
+});
 setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) renderSetup(); }, 30000);   // keep "min left" current
 
 /* ---------- no zooming: double-tap and pinch ---------- */
