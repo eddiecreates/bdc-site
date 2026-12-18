@@ -176,15 +176,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </section>
 
   <section class="card">
-    <h2>Call-outs</h2>
+    <h2>Beeps</h2>
     <div class="tog" data-tog="half">Halfway<div class="sw"></div></div>
     <div class="tog" data-tog="w60">1 minute left<div class="sw"></div></div>
     <div class="tog" data-tog="w30">30 seconds left<div class="sw"></div></div>
     <div class="tog" data-tog="w10">10 seconds left<div class="sw"></div></div>
     <div class="tog" data-tog="cd">3-2-1 countdown<div class="sw"></div></div>
-    <div class="tog" data-tog="sw">"Switch partners" at rest<div class="sw"></div></div>
-    <div class="tog" data-tog="duck"><div>Dip the music for call-outs<small>Experimental: try it, and turn it off if Spotify stops instead</small></div><div class="sw"></div></div>
-    <button class="btn" id="testVoice" style="margin-top:8px">Test the voice and buzzer</button>
+    <div class="tog" data-tog="sw">Show "Switch partners" at rest<div class="sw"></div></div>
+    <button class="btn" id="testVoice" style="margin-top:8px">Test the beeps</button>
   </section>
 
   <section class="card" id="spCard">
@@ -274,7 +273,7 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const DEF = { rounds:6, mode:'fixed', roll:300, rest:60, prep:10,
-  half:true, w60:true, w30:true, w10:true, cd:true, sw:true, duck:false, fit:true,
+  half:true, w60:true, w30:true, w10:true, cd:true, sw:true, fit:true,
   plRoll:'', plRest:'', plHype:'', dev:'' };
 const cfg = Object.assign({}, DEF, store.get('mt_cfg', {}));
 const save = () => store.set('mt_cfg', cfg);
@@ -314,60 +313,38 @@ document.addEventListener('click', e => {
   if(tg){ cfg[tg.dataset.tog] = !cfg[tg.dataset.tog]; save(); renderSetup(); return; }
 });
 
-/* ---------------- sound: buzzer, bell, beeps, voice ---------------- */
+/* ---------------- sound: gym-timer beeps (no voice) ----------------
+   iPhone: the page asks for 'ambient' audio BEFORE any sound is made, so the beeps mix
+   with Spotify instead of stopping it (a 'playback' sound, like the old voice, paused Spotify). */
 let ac;
+function setSession(kind){ try{ if(navigator.audioSession) navigator.audioSession.type = kind; }catch(e){} }
 function audio(){
-  if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if(!ac){ setSession('ambient'); try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
   if(ac && ac.state === 'suspended') ac.resume();
   return ac;
 }
-function setSession(kind){ // iOS Safari 17+: 'ambient' plays over Spotify, 'transient' asks other audio to dip
-  try{ if(navigator.audioSession) navigator.audioSession.type = kind; }catch(e){}
-}
-function tone(freq, dur, type = 'square', vol = .35, when = 0){
+const LO = 660, HI = 880;   // the pitch of the beeps: lower than a standard gym timer
+function tone(freq, dur, when = 0, vol = .32){
   const a = audio(); if(!a) return;
-  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
-  g.gain.setValueAtTime(vol, t + dur - .05); g.gain.linearRampToValueAtTime(0, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  const t = a.currentTime + when, o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+  o.type = 'square'; o.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq;
+  f.type = 'lowpass'; f.frequency.value = freq * 3.2;              // rounds off the harsh edge of the square wave
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006);
+  g.gain.setValueAtTime(vol, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(f); o2.connect(f); f.connect(g).connect(a.destination);
+  o.start(t); o2.start(t); o.stop(t + dur + .02); o2.stop(t + dur + .02);
 }
-function buzzer(long){ // gym horn: two detuned saws
-  const d = long ? 1.6 : 0.9;
-  tone(196, d, 'sawtooth', .28); tone(201, d, 'sawtooth', .28); tone(98, d, 'square', .18);
-}
-function bell(){ // boxing-style ding-ding
-  [0, .32].forEach(w => { [880, 1320, 1760].forEach((f, i) => {
-    const a = audio(); if(!a) return;
-    const t = a.currentTime + w, o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.35 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.001, t + 1.1);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1.2);
-  }); });
-}
-const beep = hi => tone(hi ? 1320 : 880, hi ? .45 : .18, 'square', .3);
-
-let voice = null;
-function pickVoice(){
-  const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => /en-GB/i.test(v.lang) && /Daniel|Arthur|Serena|Kate/i.test(v.name))
-       || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-}
-if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-let duckT;
-function say(text, opts = {}){
-  if(!('speechSynthesis' in window)) return;
-  if(opts.cut) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  if(voice) u.voice = voice;
-  u.lang = voice ? voice.lang : 'en-GB'; u.rate = opts.rate || 1.02; u.pitch = 1; u.volume = 1;
-  if(cfg.duck){ setSession('transient'); clearTimeout(duckT); u.onend = () => { duckT = setTimeout(() => setSession('ambient'), 400); }; }
-  speechSynthesis.speak(u);
-}
-function unlockAudio(){ // must run inside a tap
-  audio(); setSession('ambient');
-  if('speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
-}
-$('#testVoice').onclick = () => { unlockAudio(); buzzer(); setTimeout(() => say('Round one. Roll!'), 900); };
+const S = {
+  count:  () => tone(LO, .16),                                       // 3-2-1 countdown
+  go:     () => tone(HI, .8),                                        // round start
+  end:    () => tone(HI, 1.3),                                       // round end
+  warn1:  () => tone(LO, .14),                                       // halfway / 1 minute
+  warn2:  () => { tone(LO, .14); tone(LO, .14, .22); },              // 30 seconds
+  warn3:  () => { tone(HI, .12); tone(HI, .12, .2); tone(HI, .12, .4); },  // 10 seconds
+  done:   () => { tone(HI, .9); tone(HI, .9, 1.15); tone(HI, 1.4, 2.3); }   // class over
+};
+function unlockAudio(){ audio(); tone(HI, .01, 0, .001); }          // must run inside a tap
+$('#testVoice').onclick = () => { unlockAudio(); S.count(); setTimeout(S.count, 1000); setTimeout(S.count, 2000); setTimeout(S.go, 3000); setTimeout(S.warn2, 4600); setTimeout(S.warn3, 5600); setTimeout(S.end, 6800); };
 
 /* ---------------- keep the screen on ---------------- */
 let lock = null;
@@ -483,7 +460,7 @@ async function cmd(method, path, body){ // playback command that finds a device 
     if(e.reason === 'PREMIUM_REQUIRED'){ toast('Spotify control needs Premium'); return; }
     if(noDev || stuck){
       try{
-        if(!(await ensureDevice())){ toast(cfg.dev ? cfg.dev + ' isn\'t showing in Spotify. Open Spotify on it, press play, then come back.' : 'No Spotify found. Open the Spotify app, play any song, then come back.', 6000); return; }
+        if(!(await ensureDevice()) && !(await new Promise(r => setTimeout(r, 1500)).then(ensureDevice))){ toast(cfg.dev ? cfg.dev + ' isn\'t showing in Spotify. Open Spotify on it, press play, then come back.' : 'No Spotify found. Open the Spotify app, play any song, then come back.', 6000); return; }
         await api('PUT', '/me/player', { device_ids:[deviceId], play:false });   // wake the phone as the player
         await new Promise(r => setTimeout(r, 700));
         return await api(method, withDev(path), body);
@@ -556,7 +533,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 5 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 6 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -635,29 +612,25 @@ async function go(i){
   }
   T.end = performance.now() + ph.dur * 1000;
   // call-outs at the start of each part
-  if(ph.k === 'prep') say(`Get ready. ${cfg.rounds} rounds. First round in ${spoken(ph.dur)}.`);
-  if(ph.k === 'roll'){ buzzer(); setTimeout(() => say(last && cfg.rounds > 1 ? 'Last round. Roll!' : `Round ${ph.r}. Roll!`, { cut:true }), 700); }
-  if(ph.k === 'rest'){ buzzer(); setTimeout(() => { bell(); say('Time! Rest.' + (cfg.sw ? ' Switch partners.' : ''), { cut:true }); }, 900); }
-  if(ph.k === 'done'){ buzzer(true); setTimeout(() => say("That's time. Great work, everyone. Slap hands.", { cut:true }), 1500); finish(); }
+  if(ph.k === 'roll') S.go();
+  if(ph.k === 'rest') S.end();
+  if(ph.k === 'done'){ S.done(); finish(); }
   paint();
 }
-function spoken(s){ s = Math.round(s); if(s < 60) return s + ' seconds'; const m = Math.floor(s / 60), r = s % 60; return (m === 1 ? 'one minute' : m + ' minutes') + (r ? ' ' + r + ' seconds' : ''); }
 
 function checkCalls(left){
   const ph = T.plan[T.i], f = T.fired, d = ph.dur;
   const at = (key, sec, fn) => { if(!f.has(key) && left <= sec && left > sec - 1.5){ f.add(key); fn(); } else if(left <= sec - 1.5) f.add(key); };
   if(ph.k === 'roll'){
-    if(cfg.half && d >= 120 && Math.abs(d / 2 - 60) > 5) at('half', d / 2, () => say('Halfway.'));
-    if(cfg.w60 && d >= 100) at('w60', 60, () => say('One minute left.'));
-    if(cfg.w30 && d >= 50) at('w30', 30, () => say('Thirty seconds.'));
-    if(cfg.w10 && d >= 25) at('w10', 10, () => say('Ten seconds. Finish it!'));
+    if(cfg.half && d >= 120 && Math.abs(d / 2 - 60) > 5) at('half', d / 2, S.warn1);
+    if(cfg.w60 && d >= 100) at('w60', 60, S.warn1);
+    if(cfg.w30 && d >= 50) at('w30', 30, S.warn2);
+    if(cfg.w10 && d >= 25) at('w10', 10, S.warn3);
     if(left <= 10) run.classList.add('flash');
   }
   if(ph.k === 'rest' || ph.k === 'prep'){
-    if(cfg.w10 && d >= 25) at('r10', 10, () => say(ph.k === 'rest' ? 'Ten seconds. Find your partner.' : 'Ten seconds.'));
-    if(cfg.cd){ at('c3', 3, () => { beep(); say('Three', { cut:true, rate:1.1 }); });
-                at('c2', 2, () => { beep(); say('Two', { cut:true, rate:1.1 }); });
-                at('c1', 1, () => { beep(); say('One', { cut:true, rate:1.1 }); }); }
+    if(cfg.w10 && d >= 25) at('r10', 10, S.warn3);
+    if(cfg.cd){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
   }
 }
 function loop(){
@@ -690,8 +663,8 @@ function paint(){
   const rr = ph.k === 'roll' ? ph.r : ph.k === 'rest' ? ph.r + 1 : ph.k === 'prep' ? 1 : cfg.rounds;
   $('#rRound').textContent = ph.k === 'done' ? 'Class done' : (ph.k === 'rest' ? 'Next: round ' + rr : 'Round ' + rr) + ' / ' + cfg.rounds;
   const nx = T.plan[T.i + 1];
-  $('#rNext').textContent = !nx ? '' : nx.k === 'done' ? 'Then: finished' :
-    nx.k === 'rest' ? 'Then: rest ' + fmt(nx.dur) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur));
+  $('#rNext').textContent = (ph.k === 'rest' && cfg.sw ? 'Switch partners · ' : '') + (!nx ? '' : nx.k === 'done' ? 'Then: finished' :
+    nx.k === 'rest' ? 'Then: rest ' + fmt(nx.dur) : (cfg.mode === 'song' && SP.on ? 'Then: round ' + nx.r + ' (one song)' : 'Then: round ' + nx.r + ' · ' + fmt(nx.dur)));
   $('#rClock').textContent = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
   $('#bPause').textContent = ph.k === 'done' ? 'Close' : T.paused ? 'Resume' : 'Pause';
   run.classList.toggle('paused', T.paused);
@@ -702,7 +675,6 @@ function pips(){ $('#rPips').innerHTML = '<i></i>'.repeat(cfg.rounds); }
 function finish(){ setTimeout(() => wake(false), 4000); }
 function stop(){
   T.running = false; cancelAnimationFrame(T.raf); clearInterval(T.iv);
-  if('speechSynthesis' in window) speechSynthesis.cancel();
   wake(false);
   run.classList.add('hidden'); $('#setup').classList.remove('hidden'); $('#startBar').classList.remove('hidden');
 }
@@ -710,8 +682,8 @@ $('#startBtn').onclick = start;
 $('#bPause').onclick = () => {
   const ph = T.plan[T.i];
   if(ph.k === 'done'){ stop(); return; }
-  if(!T.paused){ T.left = (T.end - performance.now()) / 1000; T.paused = true; say('Paused.', { cut:true }); if(SP.on) cmd('PUT', '/me/player/pause'); }
-  else { T.end = performance.now() + T.left * 1000; T.paused = false; say('Go.', { cut:true }); if(SP.on && ph.k !== 'prep') cmd('PUT', '/me/player/play'); }
+  if(!T.paused){ T.left = (T.end - performance.now()) / 1000; T.paused = true; if(SP.on) cmd('PUT', '/me/player/pause'); }
+  else { T.end = performance.now() + T.left * 1000; T.paused = false; if(SP.on && ph.k !== 'prep') cmd('PUT', '/me/player/play'); }
   paint();
 };
 $('#bSkip').onclick = () => { if(T.plan[T.i].k !== 'done'){ T.paused = false; go(T.i + 1); } };
