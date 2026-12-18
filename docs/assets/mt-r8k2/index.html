@@ -963,6 +963,22 @@ setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) r
 /* ---------- no zooming: double-tap and pinch ---------- */
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 
+/* ---------- self-update: when opened or brought back, check for a newer version and reload (never mid-class) ---------- */
+const BUILD = '2bea329641';
+async function checkUpdate(){
+  if(T.running || document.querySelector('.sheet:not(.hidden)')) return;
+  try{
+    const t = await (await fetch('./?u=' + Date.now(), { cache:'no-store' })).text();
+    const m = t.match(/const BUILD = '([^']+)'/);
+    if(!m || m[1] === BUILD || m[1] === '2bea329641') return;
+    if(sessionStorage.getItem('mt_up') === m[1]) return;      // never loop
+    sessionStorage.setItem('mt_up', m[1]);
+    location.replace(REDIRECT + '?v=' + m[1]);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkUpdate(); });
+setTimeout(checkUpdate, 1500);
+
 /* ---------- boot ---------- */
 renderSetup();
 spReturn().then(renderSpotify);

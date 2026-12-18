@@ -19,4 +19,7 @@ CN=""; [ -f ../docs/CNAME ] && CN="$(cat ../docs/CNAME)"
 rm -f out/test.html   # the test page is private (bdc-inbox) and never published
 rm -rf ../docs && cp -r out ../docs && touch ../docs/.nojekyll
 [ -n "$CN" ] && echo "$CN" > ../docs/CNAME
+# Mat Timer (private page): stamp its build id so open copies update themselves
+MT=../docs/assets/mt-r8k2/index.html
+[ -f "$MT" ] && python3 -c "import hashlib,sys;p=sys.argv[1];s=open(p).read();h=hashlib.sha1(s.encode()).hexdigest()[:10];open(p,'w').write(s.replace(\"'__BUILD__'\",\"'\"+h+\"'\"))" "$MT"
 echo "docs/ updated"
