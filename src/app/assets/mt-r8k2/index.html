@@ -64,6 +64,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seg6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#232323;border-radius:12px;padding:3px}
 .seg6 .chip{background:none;border-radius:9px;padding:11px 0;font-size:14px;white-space:nowrap}
 .seg6 .chip.on{background:var(--red)}
+.tiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 0 0;padding-right:14px}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:none;width:88px;text-align:center}
+.tile .cv{display:block;width:88px;height:88px;border-radius:14px;background:#262626 center/cover;border:3px solid transparent;font:italic 900 34px/82px Kanit,Impact,sans-serif;color:#777}
+.tile.on .cv{border-color:var(--red);box-shadow:0 6px 20px rgba(210,17,29,.35)}
+.tile span{display:block;margin-top:6px;font-size:12px;font-weight:600;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on span{color:#fff}
 .link .val{color:var(--grey);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw;text-align:right}
 .link .val.ok{color:#fff}
 .link::after{content:"";flex:none;width:9px;height:9px;border-top:2px solid #666;border-right:2px solid #666;transform:rotate(45deg);margin:0 6px 0 2px}
@@ -171,6 +178,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
     <div class="li hidden" id="endBox"><span class="lb">Ends at</span>
       <button class="endbtn" id="openEnd"><b id="vEnd">20:30</b></button></div>
+    <div class="li stack hidden" id="genreRow"><span class="lb">Music</span><div class="tiles" id="tiles"></div></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
@@ -539,10 +547,10 @@ $('#disconnect').onclick = () => { SP.tok = null; store.del('mt_tok'); renderSpo
 function fillSelect(sel, key, none){
   sel.innerHTML = `<option value="">${none}</option>` + SP.lists.map(p => `<option value="${p.id}">${p.name.replace(/</g, '&lt;')}</option>`).join('');
   sel.value = cfg[key] || '';
-  sel.onchange = () => { cfg[key] = sel.value; save(); summaries(); loadTracks(sel.value).catch(() => []).then(renderSetup); };
+  sel.onchange = () => { cfg[key] = sel.value; save(); summaries(); drawTiles(); loadTracks(sel.value).catch(() => []).then(renderSetup); };
 }
 async function renderSpotify(){
-  summaries();
+  summaries(); drawTiles();
   $('#spSetup').classList.toggle('hidden', !!SP.id);
   $('#spConnect').classList.toggle('hidden', !SP.id || SP.on);
   $('#spReady').classList.toggle('hidden', !SP.on);
@@ -554,6 +562,7 @@ async function renderSpotify(){
     fillSelect($('#plRoll'), 'plRoll', 'Keep playing');
     fillSelect($('#plRest'), 'plRest', 'Pause');
     fillSelect($('#plHype'), 'plHype', 'Same as rounds');
+    drawTiles();
     Promise.all([cfg.plRoll, cfg.plRest, cfg.plHype].map(id => loadTracks(id).catch(() => []))).then(renderSetup);
     summaries();
   }catch(e){ toast('Spotify: ' + e.message, 5000); }
@@ -576,7 +585,7 @@ $('#diagBtn').onclick = async () => {
   const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
   const log = m => { out.textContent += '\n' + m; };
   const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
-  out.textContent = 'Version 13 · ' + new Date().toLocaleTimeString('en-GB');
+  out.textContent = 'Version 14 · ' + new Date().toLocaleTimeString('en-GB');
   await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
   let ds = [];
   await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
@@ -874,6 +883,23 @@ function drawNP(){
 $('#npPlay').onclick = async () => { await cmd('PUT', SP.state && SP.state.is_playing ? '/me/player/pause' : '/me/player/play'); setTimeout(poll, 400); };
 $('#npNext').onclick = async () => { await cmd('POST', '/me/player/next'); setTimeout(poll, 500); };
 $('#npPrev').onclick = async () => { await cmd('POST', '/me/player/previous'); setTimeout(poll, 500); };
+
+/* ---------- genre tiles: every playlist named "BJJ - …", with its own cover ---------- */
+const BJJ = /^BJJ\s*[-–—]\s*/i;
+function drawTiles(){
+  const lists = SP.on ? SP.lists.filter(p => BJJ.test(p.name)) : [];
+  $('#genreRow').classList.toggle('hidden', !lists.length);
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  $('#tiles').innerHTML = lists.map(p => {
+    const img = p.images && p.images[0] && p.images[0].url, nm = p.name.replace(BJJ, '');
+    return `<button class="tile${p.id === cfg.plRoll ? ' on' : ''}" data-pl="${p.id}"><i class="cv" style="${img ? `background-image:url('${esc(img)}')` : ''}">${img ? '' : esc(nm.charAt(0))}</i><span>${esc(nm)}</span></button>`;
+  }).join('');
+}
+$('#tiles').addEventListener('click', e => {
+  const t = e.target.closest('[data-pl]'); if(!t) return;
+  cfg.plRoll = t.dataset.pl; save(); $('#plRoll').value = cfg.plRoll;
+  drawTiles(); summaries(); loadTracks(cfg.plRoll).catch(() => []).then(renderSetup);
+});
 
 /* ---------- sheets + summaries ---------- */
 const openSheet = id => { $(id).classList.remove('hidden'); $(id).scrollTop = 0; };
