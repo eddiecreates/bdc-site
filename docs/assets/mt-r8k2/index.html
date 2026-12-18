@@ -529,9 +529,13 @@ async function renderSpotify(){
 
 async function drawDevices(){
   try{ await ensureDevice(); }catch(e){}
-  const ds = SP.devices || [], sel = $('#devSel');
-  sel.innerHTML = '<option value="">Automatic</option>' + ds.map(d => `<option value="${d.name.replace(/"/g, '&quot;')}">${d.name.replace(/</g, '&lt;')}</option>`).join('');
-  if(cfg.dev && !ds.some(d => d.name === cfg.dev)) sel.insertAdjacentHTML('beforeend', `<option value="${cfg.dev.replace(/"/g, '&quot;')}">${cfg.dev.replace(/</g, '&lt;')} (asleep)</option>`);
+  const live = SP.devices || [], esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const seen = store.get('mt_devs', []);                         // remember every speaker ever seen, so a sleeping iPhone stays pickable
+  live.forEach(d => { if(!seen.includes(d.name)) seen.push(d.name); }); store.set('mt_devs', seen);
+  const names = [...new Set([cfg.dev, ...seen].filter(Boolean))];
+  const sel = $('#devSel');
+  sel.innerHTML = '<option value="">Automatic</option>' + names.map(n =>
+    `<option value="${esc(n)}">${esc(n)}${live.some(d => d.name === n) ? '' : ' (open Spotify on it)'}</option>`).join('');
   sel.value = cfg.dev || '';
   sel.onchange = () => { cfg.dev = sel.value; save(); deviceId = null; };
 }
