@@ -9,13 +9,12 @@ function htBtn(p) {
 const HT_WAIT = ['Checking the records', 'Finding the weak spots', 'Sharpening the punchlines', 'Warming up the crowd'];
 function htOpen(p, src) {
   document.querySelector('.htk-ov') && document.querySelector('.htk-ov').remove();
-  const nick = L.nicks && L.nicks[p] && L.nicks[p] !== p ? L.nicks[p] : '';
+  const nick = (L.nicks && L.nicks[p]) || p;
   const ov = document.createElement('div');
   ov.className = 'htk-ov';
   ov.innerHTML = `<div class="htk" id="htk" role="dialog" aria-modal="true" aria-labelledby="htk-t">
 <button type="button" class="htk-x" aria-label="Close">×</button>
-<div class="htk-k">${HT_ICON}<span>Roast</span></div>
-<h2 class="htk-t" id="htk-t">${esc(p)}</h2>${nick ? `<p class="htk-n">${esc(nick)}</p>` : ''}
+<h2 class="htk-t" id="htk-t">${esc(nick)}</h2>
 <div class="htk-b" aria-live="polite"><p class="htk-w"><i class="htk-spin">${HT_ICON}</i><span>${HT_WAIT[0]}…</span></p></div>
 <p class="htk-f">An AI roast of the whole career, from the club's own results.</p></div>`;
   const close = () => {
