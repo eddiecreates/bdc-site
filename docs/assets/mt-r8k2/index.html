@@ -219,6 +219,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="pick"><label>Last round hype playlist</label><select id="plHype"></select></div>
       <div class="tog" data-tog="fit" id="fitTog"><div>Pick songs that fit the round<small>Starts each round on the song closest to your round length</small></div><div class="sw"></div></div>
       <a class="btn green" href="spotify:" style="text-decoration:none;margin-top:10px">Open Spotify (press play, then come back)</a>
+      <button class="btn" id="diagBtn" style="margin-top:8px">Test the music (send me a screenshot)</button>
+      <pre id="diag" class="uri hidden" style="white-space:pre-wrap;font-size:11px"></pre>
       <p class="note">Before class: open Spotify, start any song on your Bluetooth speaker, then come back here. Use playlists you made yourself: Spotify blocks apps from reading its own playlists.</p>
     </div>
   </section>
@@ -548,6 +550,27 @@ async function drawDevices(){
   sel.onchange = () => { cfg.dev = sel.value; save(); deviceId = null; };
 }
 $('#devRef').onclick = () => drawDevices();
+$('#diagBtn').onclick = async () => {
+  const out = $('#diag'); out.classList.remove('hidden'); out.textContent = 'Testing…';
+  const log = m => { out.textContent += '\n' + m; };
+  const tryIt = async (label, fn) => { try{ const r = await fn(); log('✔ ' + label + (r ? ': ' + r : '')); return true; }catch(e){ log('✘ ' + label + ': ' + e.status + ' ' + (e.reason || '') + ' ' + e.message); return false; } };
+  out.textContent = 'Version 4 · ' + new Date().toLocaleTimeString('en-GB');
+  await tryIt('Account', async () => { const m = await api('GET', '/me'); return (m.display_name || m.id) + ' · ' + (m.product || 'plan unknown'); });
+  let ds = [];
+  await tryIt('Devices', async () => { ds = (await api('GET', '/me/player/devices')).devices || []; return ds.length ? ds.map(d => d.name + ' [' + d.type + (d.is_active ? ', active' : '') + (d.is_restricted ? ', RESTRICTED' : '') + ']').join(' | ') : 'none found'; });
+  await tryIt('Player now', async () => { const p = await api('GET', '/me/player'); return p && p.device ? p.device.name + ', ' + (p.is_playing ? 'playing' : 'paused') + (p.item ? ', ' + p.item.name : '') : 'nothing'; });
+  const d = (cfg.dev && ds.find(x => x.name === cfg.dev)) || ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
+  if(!d){ log('→ No device. Open Spotify, press play, then test again.'); return; }
+  let tr = [];
+  if(cfg.plRoll) await tryIt('Rolling playlist', async () => { delete SP.tracks[cfg.plRoll]; tr = await loadTracks(cfg.plRoll); return tr.length + ' songs'; });
+  else log('• No Rolling playlist picked');
+  await tryIt('Wake ' + d.name, async () => { await api('PUT', '/me/player', { device_ids:[d.id], play:false }); return 'ok'; });
+  await new Promise(r => setTimeout(r, 800));
+  if(tr.length) await tryIt('Play a song', async () => { await api('PUT', '/me/player/play?device_id=' + d.id, { uris:[tr[0].uri] }); return tr[0].name; });
+  else await tryIt('Resume', async () => { await api('PUT', '/me/player/play?device_id=' + d.id); return 'ok'; });
+  await new Promise(r => setTimeout(r, 1500));
+  await tryIt('Check', async () => { const p = await api('GET', '/me/player'); return p && p.device ? p.device.name + ', ' + (p.is_playing ? 'PLAYING' : 'not playing') : 'nothing'; });
+};
 
 /* =====================================================================
    TIMER
