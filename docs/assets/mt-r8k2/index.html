@@ -836,8 +836,6 @@ function summaries(){
 
 /* ---------- no zooming: double-tap and pinch ---------- */
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
-let lastTouch = 0;
-document.addEventListener('touchend', e => { const n = Date.now(); if(n - lastTouch < 320 && !e.target.closest('select,input,a')) e.preventDefault(); lastTouch = n; }, { passive:false });
 
 /* ---------- boot ---------- */
 renderSetup();
