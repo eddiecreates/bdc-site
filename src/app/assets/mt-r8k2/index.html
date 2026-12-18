@@ -64,12 +64,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seg6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#232323;border-radius:12px;padding:3px}
 .seg6 .chip{background:none;border-radius:9px;padding:11px 0;font-size:14px;white-space:nowrap}
 .seg6 .chip.on{background:var(--red)}
-.tiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 0 0;padding-right:14px}
-.tiles::-webkit-scrollbar{display:none}
-.tile{flex:none;width:88px;text-align:center}
-.tile .cv{display:block;width:88px;height:88px;border-radius:14px;background:#262626 center/cover;border:3px solid transparent;font:italic 900 34px/82px Kanit,Impact,sans-serif;color:#777}
-.tile.on .cv{border-color:var(--red);box-shadow:0 6px 20px rgba(210,17,29,.35)}
-.tile span{display:block;margin-top:6px;font-size:12px;font-weight:600;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tile{min-width:0;text-align:center}
+.tile .cv{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#262626 center/cover;border:2px solid transparent;font:italic 900 22px/1 Kanit,Impact,sans-serif;color:#777}
+.tile.on .cv{border-color:var(--red);box-shadow:0 4px 14px rgba(210,17,29,.4)}
+.tile span{display:block;margin-top:5px;font-size:10.5px;font-weight:600;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.on span{color:#fff}
 .link .val{color:var(--grey);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw;text-align:right}
 .link .val.ok{color:#fff}
@@ -178,7 +177,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="st"><button data-step="cls" data-d="-1" aria-label="1 minute less">−</button><b id="vCls">26:00</b><button data-step="cls" data-d="1" aria-label="1 minute more">+</button></div></div>
     <div class="li hidden" id="endBox"><span class="lb">Ends at</span>
       <button class="endbtn" id="openEnd"><b id="vEnd">20:30</b></button></div>
-    <div class="li stack hidden" id="genreRow"><span class="lb">Music</span><div class="tiles" id="tiles"></div></div>
+    <div class="li stack hidden" id="genreRow"><span class="lb">Rolling music</span><div class="tiles" id="tiles"></div></div>
     <div class="li stack"><span class="lb">Rest</span>
       <div class="chips seg6" data-chips="rest">
         <button class="chip" data-v="0">None</button><button class="chip" data-v="10">10s</button><button class="chip" data-v="20">20s</button>
