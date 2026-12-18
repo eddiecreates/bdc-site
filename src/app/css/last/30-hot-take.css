@@ -1,4 +1,4 @@
-/* Hot Take (owner, 18 Dec 2026): the button on each Results row, and its frosted glass pop-up.
+/* Roast me (owner, 18 Dec 2026; was Hot Take): the button on each Results row, and its frosted glass pop-up.
    Ids and !important on the glass because the flat look strips backgrounds and shadows. */
 #app .ht-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 7px 13px 7px 10px; border-radius: 999px; cursor: pointer;
   font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
