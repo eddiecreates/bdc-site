@@ -396,11 +396,11 @@ function tone(freq, dur, when = 0, vol = .32){
 const S = {
   count:  () => tone(HI, .3, 0, .55),                                // 3-2-1 countdown: louder and longer so it cuts through the music
   go:     () => tone(HI * 1.5, .9, 0, .55),                                        // round start
-  end:    () => tone(HI, 2.6, 0, .6),                                // round end: twice as long and louder
+  end:    () => tone(HI * 1.2, 2.6, 0, .6),                          // round end: twice as long, louder, a little higher
   warn1:  () => tone(LO, .14),                                       // halfway / 1 minute
   warn2:  () => { tone(LO, .14); tone(LO, .14, .22); },              // 30 seconds
   warn3:  () => { tone(HI, .12); tone(HI, .12, .2); tone(HI, .12, .4); },  // 10 seconds
-  done:   () => { tone(HI, .9, 0, .6); tone(HI, .9, 1.15, .6); tone(HI, 2.6, 2.3, .6); }   // class over
+  done:   () => { tone(HI, .9, 0, .6); tone(HI, .9, 1.15, .6); tone(HI * 1.2, 2.6, 2.3, .6); }   // class over
 };
 function unlockAudio(){                                              // must run inside a tap
   const a = audio(); if(!a) return;

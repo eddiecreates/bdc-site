@@ -396,11 +396,11 @@ function tone(freq, dur, when = 0, vol = .32){
 const S = {
   count:  () => tone(HI, .3, 0, .55),                                // 3-2-1 countdown: louder and longer so it cuts through the music
   go:     () => tone(HI * 1.5, .9, 0, .55),                                        // round start
-  end:    () => tone(HI, 2.6, 0, .6),                                // round end: twice as long and louder
+  end:    () => tone(HI * 1.2, 2.6, 0, .6),                          // round end: twice as long, louder, a little higher
   warn1:  () => tone(LO, .14),                                       // halfway / 1 minute
   warn2:  () => { tone(LO, .14); tone(LO, .14, .22); },              // 30 seconds
   warn3:  () => { tone(HI, .12); tone(HI, .12, .2); tone(HI, .12, .4); },  // 10 seconds
-  done:   () => { tone(HI, .9, 0, .6); tone(HI, .9, 1.15, .6); tone(HI, 2.6, 2.3, .6); }   // class over
+  done:   () => { tone(HI, .9, 0, .6); tone(HI, .9, 1.15, .6); tone(HI * 1.2, 2.6, 2.3, .6); }   // class over
 };
 function unlockAudio(){                                              // must run inside a tap
   const a = audio(); if(!a) return;
@@ -982,13 +982,13 @@ setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) r
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 
 /* ---------- self-update: when opened or brought back, check for a newer version and reload (never mid-class) ---------- */
-const BUILD = '0c9f75fa51';
+const BUILD = 'ac20f693bb';
 async function checkUpdate(){
   if(T.running || document.querySelector('.sheet:not(.hidden)')) return;
   try{
     const t = await (await fetch('./?u=' + Date.now(), { cache:'no-store' })).text();
     const m = t.match(/const BUILD = '([^']+)'/);
-    if(!m || m[1] === BUILD || m[1] === '0c9f75fa51') return;
+    if(!m || m[1] === BUILD || m[1] === 'ac20f693bb') return;
     if(sessionStorage.getItem('mt_up') === m[1]) return;      // never loop
     sessionStorage.setItem('mt_up', m[1]);
     location.replace(REDIRECT + '?v=' + m[1]);
