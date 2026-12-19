@@ -544,7 +544,14 @@ const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ con
 const used = new Set();
 function playList(tracks, first, pos = 0){ // start on `first` (pos ms in), then carry on through the rest shuffled
   const rest = shuffle(tracks.filter(t => t !== first)).slice(0, 60);
-  return cmd('PUT', '/me/player/play', { uris:[first, ...rest].filter(Boolean).map(t => t.uri), position_ms:pos });
+  const go = cmd('PUT', '/me/player/play', { uris:[first, ...rest].filter(Boolean).map(t => t.uri), position_ms:pos });
+  // Spotify on iPhone often ignores the start position, so jump there once the song is playing
+  if(pos > 0) go.then(() => [700, 1800].forEach(ms => setTimeout(async () => {
+    try{ const st = await api('GET', '/me/player');
+      if(st && st.item && st.item.uri === first.uri && st.progress_ms < pos - 3000) await cmd('PUT', '/me/player/seek?position_ms=' + pos);
+    }catch(e){}
+  }, ms)));
+  return go;
 }
 function freshPick(tracks, score){ // best scoring track not played yet this class
   let pool = tracks.filter(t => !used.has(t.uri)); if(!pool.length){ used.clear(); pool = tracks; }
