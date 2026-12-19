@@ -779,7 +779,6 @@ function checkCalls(left){
     if(left <= 10) run.classList.add('flash');
   }
   if(ph.k === 'rest' || ph.k === 'prep'){
-    if(cfg.w10 && d >= 25) at('r10', 10, S.warn3);
     if(left < 6) audio();                                // make sure the sound is awake before the countdown
     if(cfg.cd || ph.quick){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
   }

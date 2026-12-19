@@ -779,7 +779,6 @@ function checkCalls(left){
     if(left <= 10) run.classList.add('flash');
   }
   if(ph.k === 'rest' || ph.k === 'prep'){
-    if(cfg.w10 && d >= 25) at('r10', 10, S.warn3);
     if(left < 6) audio();                                // make sure the sound is awake before the countdown
     if(cfg.cd || ph.quick){ at('c3', 3, S.count); at('c2', 2, S.count); at('c1', 1, S.count); }
   }
@@ -983,13 +982,13 @@ setInterval(() => { if(cfg.mode === 'class' && cfg.by === 'end' && !T.running) r
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
 
 /* ---------- self-update: when opened or brought back, check for a newer version and reload (never mid-class) ---------- */
-const BUILD = '7196d6d1b3';
+const BUILD = '6d93199edd';
 async function checkUpdate(){
   if(T.running || document.querySelector('.sheet:not(.hidden)')) return;
   try{
     const t = await (await fetch('./?u=' + Date.now(), { cache:'no-store' })).text();
     const m = t.match(/const BUILD = '([^']+)'/);
-    if(!m || m[1] === BUILD || m[1] === '7196d6d1b3') return;
+    if(!m || m[1] === BUILD || m[1] === '6d93199edd') return;
     if(sessionStorage.getItem('mt_up') === m[1]) return;      // never loop
     sessionStorage.setItem('mt_up', m[1]);
     location.replace(REDIRECT + '?v=' + m[1]);
