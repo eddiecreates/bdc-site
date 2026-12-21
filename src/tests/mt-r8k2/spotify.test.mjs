@@ -1,0 +1,283 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+
+// All Spotify traffic is intercepted in process. No account or audio device is used.
+const id = '0123456789abcdef0123456789abcdef'
+const base = 'https://mat.test/session/'
+const sample = { uri: 'spotify:track:abc', name: 'First song', duration_ms: 239842,
+  artists: [{ name: 'One' }, { name: 'Two' }], album: { images: [{ url: 'https://i.scdn.co/image/1' }] } }
+const grant = { access_token: 'test-access', refresh_token: 'test-refresh', expires_in: 3600 }
+const reply = (data, status = 200, headers) => status === 204
+  ? new Response(null, { status }) : Response.json(data, { status, headers })
+const storage = () => {
+  const values = new Map()
+  return { getItem: key => values.get(key) ?? null, setItem: (key,v) => values.set(key,v), removeItem: key => values.delete(key),
+    serialised: () => JSON.stringify([...values.values()]) }
+}
+let instance = 0
+const load = async () => (await import('../../app/assets/mt-r8k2/spotify.js?test=' + ++instance)).spotify
+async function setup(connected = true) {
+  const calls = []
+  const queue = []
+  const location = { href: base + 'index.html?initial=true#setup', assign(value) { this.destination = new URL(value) } }
+  const history = { state: null, replaceState(_, __, href) { location.href = href } }
+  const sessionStorage = storage(), localStorage = storage()
+  Object.assign(globalThis, { location, history, sessionStorage, localStorage,
+    async fetch(url, init) {
+      const req = { url: new URL(url), ...init }
+      calls.push(req)
+      const mock = queue.shift()
+      if (!mock) throw new Error('Unexpected HTTP call')
+      return typeof mock === 'function' ? mock(req) : mock
+    }
+  })
+  const s = await load()
+  const complete = async () => {
+    const state = location.destination.searchParams.get('state')
+    location.href = base + '?code=test-code&state=' + state + '&keep=1#setup'
+    queue.push(reply(grant))
+    return s.callback()
+  }
+  if (connected) {
+    await s.login(id)
+    await complete()
+    calls.length = 0
+  }
+  return { s, calls, queue, complete, sessionStorage, localStorage }
+}
+
+test('PKCE binds sign-in to this tab and exact callback, cleans the URL and persists only the grant', async () => {
+  const { s, calls, complete, sessionStorage, localStorage } = await setup(false)
+  assert.equal(s.redirect, base)
+  assert.equal(await s.callback(), false)
+  await assert.rejects(s.login('invalid'), /Client ID/)
+  await s.login('  ' + id + '  ')
+  const { origin, pathname, searchParams } = location.destination
+  assert.equal(origin + pathname, 'https://accounts.spotify.com/authorize')
+  assert.equal(searchParams.get('redirect_uri'), base)
+  assert.equal(searchParams.get('code_challenge_method'), 'S256')
+  assert.ok(searchParams.get('state').length >= 22)
+  assert.equal(await complete(), true)
+  assert.equal(location.href, base + '?keep=1#setup')
+  assert.equal(calls[0].url.href, 'https://accounts.spotify.com/api/token')
+  const fields = calls[0].body
+  assert.equal(fields.get('client_id'), id)
+  assert.equal(fields.get('redirect_uri'), base)
+  assert.equal(fields.get('grant_type'), 'authorization_code')
+  assert.equal(fields.get('code'), 'test-code')
+  assert.equal(searchParams.get('code_challenge'), createHash('sha256').update(fields.get('code_verifier')).digest('base64url'))
+  assert.equal(fields.has('client_secret'), false)
+  assert.equal(sessionStorage.serialised(), '[]')
+  assert.ok(!localStorage.serialised().includes('test-access'))
+  assert.ok(localStorage.serialised().includes('test-refresh'))
+  assert.equal(s.connected, true)
+  const reopened = await load()
+  assert.equal(reopened.connected, true)
+  reopened.disconnect()
+  assert.equal(reopened.connected, false)
+  assert.equal(reopened.clientId, id)
+  assert.ok(!localStorage.serialised().includes('test-refresh'))
+  reopened.forgetClient()
+  assert.equal(reopened.clientId, '')
+  await assert.rejects(complete(), /same browser tab/)
+})
+
+test('mismatched state, rejection and denied browser storage cannot grant access', async () => {
+  const { s, calls, localStorage } = await setup(false)
+  await s.login(id)
+  location.href = base + '?code=never-send&state=wrong'
+  await assert.rejects(s.callback(), /same browser tab/)
+  assert.equal(location.href, base)
+  location.href = base + '?error=access_denied&state=' + location.destination.searchParams.get('state')
+  await assert.rejects(s.callback(), /cancelled/)
+  assert.equal(location.href, base)
+  assert.equal(calls.length, 0)
+  assert.equal(s.connected, false)
+  localStorage.setItem = () => { throw new Error('Storage blocked') }
+  await assert.rejects(s.login(id), /store data/)
+})
+
+test('paginated reads stay on the Spotify origin, skip unavailable tracks and preserve fractional duration', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({ items: [null, { id: 'abc', name: 'BJJ - Rolls' }], next: 'https://other.test/path' }),
+    reply({ items: [{ id: 'def', name: 'Rest' }], next: null }))
+  assert.deepEqual((await s.playlists()).map(p => p.name), ['BJJ - Rolls', 'Rest'])
+  assert.equal(calls[0].url.pathname, '/v1/me/playlists')
+  assert.equal(calls[0].url.searchParams.get('limit'), '50')
+  assert.equal(calls[1].url.searchParams.get('offset'), '2')
+  queue.push(reply({ items: [null, { item: null }, { item: sample }, { item: { ...sample, is_playable: false } },
+    { item: { ...sample, is_local: true } }, { item: sample, is_local: true }, { item: { ...sample, uri: 'spotify:episode:def' } },
+    { item: { ...sample, restrictions: { reason: 'market' } } }], next: 'https://api.spotify.com/v1/playlists/abc/items?offset=8' }),
+    reply({ items: [{ track: { ...sample, uri: 'spotify:track:def' } }] }))
+  const tracks = await s.tracks('abc')
+  assert.equal(calls[2].url.pathname, '/v1/playlists/abc/items')
+  assert.equal(calls[2].url.searchParams.get('limit'), '100')
+  assert.deepEqual(tracks.map(t => t.id), ['abc', 'def'])
+  assert.equal(tracks[0].sec, 239.842)
+  assert.equal(tracks[0].artist, 'One, Two')
+  assert.equal(tracks[0].image, sample.album.images[0].url)
+  for (const call of calls) {
+    assert.equal(call.url.origin, 'https://api.spotify.com')
+    assert.equal(call.headers.Authorization, 'Bearer test-access')
+  }
+  await assert.rejects(s.tracks('../me'), /playlist/)
+  queue.push(reply({ error: {} }, 404))
+  await assert.rejects(s.tracks('abc'), /own or collaborate/)
+})
+
+test('filters restricted devices and reports actual current track, progress and player state', async () => {
+  const { s, queue } = await setup()
+  queue.push(reply({ devices: [{ id: null }, { id: 'TV', is_restricted: true }, { id: 'gym', name: 'Gym', is_active: true }] }),
+    reply(null, 204), reply({ item: sample, device: { id: 'gym' }, is_playing: false, progress_ms: 15350 }))
+  assert.deepEqual(await s.devices(), [{ id: 'gym', name: 'Gym', active: true }])
+  assert.equal(await s.state(), null)
+  const state = await s.state()
+  assert.equal(state.track.name, sample.name)
+  assert.equal(state.deviceId, 'gym')
+  assert.equal(state.progressSec, 15.35)
+  assert.equal(state.playing, false)
+})
+
+test('playback commands target the requested speaker and preserve order', async () => {
+  const { s, calls, queue } = await setup()
+  for (let n = 0; n < 5; n++) queue.push(reply(null, 204))
+  const speaker = 'speaker 1&2'
+  await Promise.all([s.play(sample, speaker, 12.35, [{ uri: 'spotify:track:xyz' }]),
+    s.pause(speaker), s.resume(speaker), s.previous(speaker), s.next('')])
+  assert.deepEqual(calls.map(req => [req.method, req.url.pathname.split('/').pop()]), [
+    ['PUT', 'play'], ['PUT', 'pause'], ['PUT', 'play'], ['POST', 'previous'], ['POST', 'next']])
+  assert.deepEqual(JSON.parse(calls[0].body), { uris: ['spotify:track:abc', 'spotify:track:xyz'], position_ms: 12350 })
+  for (const req of calls.slice(0, 4)) assert.equal(req.url.searchParams.get('device_id'), speaker)
+  assert.equal(calls.at(-1).url.searchParams.has('device_id'), false)
+  for (const req of calls.slice(1)) assert.equal(req.body, undefined)
+})
+
+test('a new interval supersedes queued playback actions from an earlier one', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply(null, 204))
+  await Promise.all([s.play(sample), s.previous(), s.pause(), s.play({ uri: 'spotify:track:next' })])
+  assert.equal(calls.length, 1)
+  assert.deepEqual(JSON.parse(calls[0].body).uris, ['spotify:track:next'])
+})
+
+test('unavailable device never silently falls back to the active speaker', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404), reply({ devices: [{ id: 'other', is_active: true }] }))
+  await assert.rejects(s.play(sample, 'missing'), /selected device/)
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0].url.searchParams.get('device_id'), 'missing')
+  queue.push(reply({ error: { reason: 'PREMIUM_REQUIRED' } }, 403))
+  await assert.rejects(s.play(sample, 'missing'), /Premium/)
+  assert.equal(calls.length, 3)
+})
+
+test('a sleeping selected speaker is transferred once then started on that speaker', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404),
+    reply({ devices: [{ id: 'gym', is_active: false }, { id: 'other', is_active: true }] }),
+    reply(null, 204), reply(null, 204))
+  await s.play(sample, 'gym')
+  assert.equal(calls[2].url.pathname, '/v1/me/player')
+  assert.deepEqual(JSON.parse(calls[2].body), { device_ids: ['gym'], play: false })
+  assert.equal(calls[3].url.searchParams.get('device_id'), 'gym')
+})
+
+test('simultaneous authentication rejections share one refresh and reuse a non-rotating token', async () => {
+  const { s, calls, queue, localStorage } = await setup()
+  queue.push(reply({}, 401), reply({}, 401), reply({ access_token: 'fresh', expires_in: 3600 }),
+    reply({ items: [], devices: [] }), reply({ items: [], devices: [] }))
+  await Promise.all([s.devices(), s.playlists()])
+  assert.equal(calls.length, 5)
+  assert.equal(calls[2].body.get('grant_type'), 'refresh_token')
+  assert.equal(calls[2].body.get('refresh_token'), 'test-refresh')
+  assert.equal(calls[2].body.get('client_id'), id)
+  assert.equal(calls[3].headers.Authorization, 'Bearer fresh')
+  assert.equal(calls[4].headers.Authorization, 'Bearer fresh')
+  assert.ok(localStorage.serialised().includes('test-refresh'))
+})
+
+test('transient failures preserve access, explicit revocation clears it', async () => {
+  const { queue } = await setup()
+  const s = await load()
+  queue.push(reply({}, 503), reply({ error: 'invalid_grant' }, 400))
+  await assert.rejects(s.devices(), /moment/)
+  assert.equal(s.connected, true)
+  await assert.rejects(s.devices(), /expired/)
+  assert.equal(s.connected, false)
+  assert.equal(s.clientId, id)
+})
+
+test('disconnect during token refresh cannot restore a grant or start playback', async () => {
+  const { calls, queue, localStorage } = await setup()
+  const s = await load()
+  queue.push(() => { s.disconnect(); return reply(grant) })
+  await s.play(sample)
+  assert.equal(calls.length, 1)
+  assert.equal(s.connected, false)
+  assert.ok(!localStorage.serialised().includes('test-refresh'))
+})
+
+test('expired grants discovered at round start prompt reconnect without starting playback', async () => {
+  const { calls, queue } = await setup()
+  const s = await load()
+  queue.push(reply({ error: 'invalid_grant' }, 400))
+  await assert.rejects(s.play(sample), /expired/)
+  assert.equal(calls.length, 1)
+  assert.equal(s.connected, false)
+})
+
+test('rate limited writes stop immediately and respect the retry window', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({}, 429, { 'Retry-After': '30' }))
+  await assert.rejects(s.next(), /30 seconds/)
+  await assert.rejects(s.previous(), /30 seconds/)
+  assert.equal(calls.length, 1)
+})
+
+test('V1 migration saves only the public ID and refresh grant before removing the original', async () => {
+  const { calls, queue, localStorage: store } = await setup(false)
+  const legacy = JSON.stringify({ refresh: 'old-refresh', access: 'old-access', exp: Date.now() + 10000 })
+  store.setItem('mt_cid', JSON.stringify(id))
+  store.setItem('mt_tok', legacy)
+  const migrated = await load()
+  assert.equal(migrated.clientId, id)
+  assert.equal(migrated.connected, true)
+  assert.equal(store.getItem('mt_tok'), null)
+  assert.ok(!store.serialised().includes('old-access'))
+  assert.equal(calls.length, 0)
+  queue.push(reply(grant), reply({ items: [] }))
+  await migrated.playlists()
+  assert.equal(calls[0].body.get('refresh_token'), 'old-refresh')
+  assert.equal(calls[1].headers.Authorization, 'Bearer test-access')
+  assert.ok(!store.serialised().includes('old-refresh'))
+  migrated.disconnect()
+  // Even if another old tab restores its storage keys, disconnect still wins.
+  store.setItem('mt_cid', JSON.stringify(id))
+  store.setItem('mt_tok', legacy)
+  const disconnected = await load()
+  assert.equal(disconnected.connected, false)
+  assert.equal(disconnected.clientId, id)
+  disconnected.forgetClient()
+  const forgotten = await load()
+  assert.equal(forgotten.connected, false)
+  assert.equal(forgotten.clientId, '')
+})
+
+test('invalid V1 Client IDs and failed storage writes leave the original grant untouched', async () => {
+  const { localStorage: store } = await setup(false)
+  const legacy = JSON.stringify({ refresh: 'old-refresh' })
+  store.setItem('mt_cid', JSON.stringify('malformed'))
+  store.setItem('mt_tok', legacy)
+  assert.equal((await load()).connected, false)
+  assert.equal(store.getItem('mt_tok'), legacy)
+  store.setItem('mt_cid', JSON.stringify(id))
+  const write = store.setItem
+  store.setItem = () => { throw new Error('No space') }
+  assert.equal((await load()).connected, false)
+  assert.equal(store.getItem('mt_tok'), legacy)
+  assert.equal(store.getItem('mt_cid'), JSON.stringify(id))
+  store.setItem = write
+  assert.equal((await load()).connected, true)
+  assert.equal(store.getItem('mt_tok'), null)
+})
