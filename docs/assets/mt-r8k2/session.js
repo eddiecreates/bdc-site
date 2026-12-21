@@ -70,10 +70,23 @@ export function timeline(plan) {
   })
   return steps
 }
-export function begin(plan,now=Date.now()){
+export function begin(plan,now=Date.now(),waitForStart=false){
   const steps=timeline(plan)
-  return {plan,steps,i:0,end:Math.min(now+steps[0].ms,plan.deadline||Infinity),
+  const run={plan,steps,i:0,end:Math.min(now+steps[0].ms,plan.deadline||Infinity),
     paused:false,left:0,flags:[],origin:now,spent:{work:0,rest:0,completed:0,since:now,progress:0}}
+  if(waitForStart){run.waitForStart=true;holdFirstRound(run)}
+  return run
+}
+// The first work interval needs a separate confirmation after the countdown.
+// Persist the hold so neither a delayed tick nor a reload can run past it.
+export const waiting=run=>!!run?.waitForStart&&run.steps[run.i]?.type==='work'
+function holdFirstRound(run){
+  if(waiting(run)){run.paused=true;run.left=run.steps[run.i].ms}
+}
+export function releaseStart(run,now=Date.now()){
+  if(!waiting(run)||!run.paused)return false
+  delete run.waitForStart
+  return pause(run,now)
 }
 const deadline=run=>run.plan.deadline||Infinity
 export const remaining=(run,now=Date.now())=>Math.max(0,Math.min(
@@ -102,17 +115,14 @@ function nextStep(run,at){
   run.flags=[];run.paused=false;run.left=0
   run.spent.progress=0;run.spent.since=at
   run.end=Math.min(deadline(run),at+(run.steps[run.i]?.ms||0))
+  holdFirstRound(run)
 }
 // A delayed browser tick can cross several bells. Advance against the prior
 // absolute deadline and play cues only for the newly visible step.
 export function advance(run,now=Date.now()){
   const spent=run.spent??=recoverSpent(run)
   if(run.undo&&now>=run.undo.until)delete run.undo
-  if(run.paused){
-    if(now>=deadline(run))nextStep(run,deadline(run))
-    return
-  }
-  while(run.i<run.steps.length){
+  while(run.i<run.steps.length&&!run.paused){
     const s=run.steps[run.i],until=Math.min(now,run.end,deadline(run))
     const elapsed=Math.max(0,until-spent.since)
     if(s.type!=='prep')spent[s.type]+=elapsed
@@ -122,6 +132,7 @@ export function advance(run,now=Date.now()){
     delete run.undo
     nextStep(run,until)
   }
+  if(run.paused&&now>=deadline(run))nextStep(run,deadline(run))
 }
 // A read must not advance the live cursor or suppress the next bell.
 export function totals(run,now=Date.now()){
@@ -134,7 +145,7 @@ function currentStep(run,now){
   const before=run.i
   advance(run,now)
   // A command at a bell should never accidentally edit the following step.
-  return before===run.i&&run.steps[run.i]
+  return before===run.i&&!waiting(run)&&run.steps[run.i]
 }
 export function pause(run,now=Date.now()){
   if(!currentStep(run,now))return false
@@ -147,7 +158,7 @@ export function pause(run,now=Date.now()){
 export function skip(run,now=Date.now()){
   if(!currentStep(run,now))return false
   run.undo={i:run.i,until:now+8000,left:remaining(run,now),flags:run.flags,
-    paused:run.paused,progress:run.spent.progress}
+    paused:run.paused,progress:run.spent.progress,waitForStart:run.waitForStart}
   nextStep(run,now)
   return true
 }
@@ -161,6 +172,7 @@ export function undoSkip(run,now=Date.now()){
   const saved=run.undo
   delete run.undo
   run.i=saved.i;run.paused=saved.paused;run.flags=saved.flags
+  if(run.steps[run.i].type==='prep'&&saved.waitForStart)run.waitForStart=true
   run.end=Math.min(deadline(run),now+saved.left)
   run.left=run.paused?run.end-now:0
   run.spent.since=now;run.spent.progress=saved.progress

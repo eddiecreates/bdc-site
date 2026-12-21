@@ -174,24 +174,25 @@ test('a new interval supersedes queued playback actions from an earlier one', as
 
 test('unavailable device never silently falls back to the active speaker', async () => {
   const { s, calls, queue } = await setup()
-  queue.push(reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404), reply({ devices: [{ id: 'other', is_active: true }] }))
+  queue.push(noActiveDevice(), reply({ devices: [{ id: 'other', is_active: true }] }),
+    playback({ device: { id: 'other', type: 'Speaker', is_active: true } }))
   await assert.rejects(s.play(sample, 'missing'), /selected device/)
-  assert.equal(calls.length, 2)
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
   assert.equal(calls[0].url.searchParams.get('device_id'), 'missing')
   queue.push(reply({ error: { reason: 'PREMIUM_REQUIRED' } }, 403))
   await assert.rejects(s.play(sample, 'missing'), /Premium/)
-  assert.equal(calls.length, 3)
+  assert.equal(calls.length, 4)
 })
 
 test('a sleeping selected speaker is transferred once then started on that speaker', async () => {
   const { s, calls, queue } = await setup()
-  queue.push(reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404),
+  queue.push(noActiveDevice(),
     reply({ devices: [{ id: 'gym', is_active: false }, { id: 'other', is_active: true }] }),
-    reply(null, 204), reply(null, 204))
+    reply(null, 204), reply(null, 204), reply({ devices: [{ id: 'gym', is_active: true }] }), reply(null, 204))
   await s.play(sample, 'gym')
-  assert.equal(calls[2].url.pathname, '/v1/me/player')
-  assert.deepEqual(JSON.parse(calls[2].body), { device_ids: ['gym'], play: false })
-  assert.equal(calls[3].url.searchParams.get('device_id'), 'gym')
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /', 'PUT /', 'GET /devices', 'PUT /play'])
+  assert.deepEqual(JSON.parse(calls[3].body), { device_ids: ['gym'], play: false })
+  assert.equal(calls[5].url.searchParams.get('device_id'), 'gym')
 })
 
 test('simultaneous authentication rejections share one refresh and reuse a non-rotating token', async () => {
@@ -295,6 +296,14 @@ test('invalid V1 Client IDs and failed storage writes leave the original grant u
 
 const following = { uri: 'spotify:track:next' }
 const noActiveDevice = () => reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404)
+const playback = (overrides = {}) => reply({
+  item: sample, device: { id: 'phone', name: 'My phone', type: 'Smartphone', is_active: true },
+  is_playing: true, progress_ms: 750, ...overrides
+})
+const routes = calls => calls.map(({ method, url }) => {
+  assert.ok(url.pathname.startsWith('/v1/me/player'))
+  return method + ' ' + (url.pathname.slice('/v1/me/player'.length) || '/')
+})
 async function pausedPhone() {
   const client = await setup()
   const { s, calls, queue } = client
@@ -316,26 +325,23 @@ test('targeted playback recovers only the previously confirmed phone after a tes
   const { s, calls, queue, deviceId } = await pausedPhone()
   queue.push(noActiveDevice(), reply({ devices: [
     { id: 'other', is_active: false }, { id: 'phone', is_active: false }
-  ] }), reply(null, 204), reply(null, 204))
+  ] }), playback({ is_playing: false }), reply(null, 204), deviceList(false), deviceList(true), reply(null, 204))
   await s.play(sample, deviceId)
-  assert.deepEqual(calls.map(c => [c.method, c.url.pathname]), [
-    ['PUT', '/v1/me/player/play'], ['GET', '/v1/me/player/devices'],
-    ['PUT', '/v1/me/player'], ['PUT', '/v1/me/player/play']
+  assert.deepEqual(routes(calls), [
+    'PUT /play', 'GET /devices', 'GET /', 'PUT /', 'GET /devices', 'GET /devices', 'PUT /play'
   ])
   assert.equal(calls[0].url.searchParams.get('device_id'), deviceId)
-  assert.deepEqual(JSON.parse(calls[2].body), { device_ids: ['phone'], play: false })
-  assert.equal(calls[3].url.searchParams.get('device_id'), 'phone')
-  assert.deepEqual(JSON.parse(calls[3].body).uris, [sample.uri])
+  assert.deepEqual(JSON.parse(calls[3].body), { device_ids: ['phone'], play: false })
+  assert.equal(calls[6].url.searchParams.get('device_id'), 'phone')
+  assert.deepEqual(JSON.parse(calls[6].body).uris, [sample.uri])
 })
 
 test('targeted playback does not transfer to another speaker when the confirmed phone disappears', async () => {
   const { s, calls, queue, deviceId } = await pausedPhone()
-  queue.push(noActiveDevice(), reply({ devices: [{ id: 'other', is_active: false }] }))
-  await assert.rejects(s.play(sample, deviceId))
+  queue.push(noActiveDevice(), reply({ devices: [{ id: 'other', is_active: false }] }), noActiveDevice())
+  await assert.rejects(s.play(sample, deviceId), /selected device/)
   assert.equal(calls[0].url.searchParams.get('device_id'), deviceId)
-  assert.deepEqual(calls.map(c => [c.method, c.url.pathname]), [
-    ['PUT', '/v1/me/player/play'], ['GET', '/v1/me/player/devices']
-  ])
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
 })
 
 for (const [status, error] of [[400, { message: 'Invalid request' }], [403, { reason: 'RESTRICTION_VIOLATED' }]]) {
@@ -456,4 +462,161 @@ test('activate rejects after three unconfirmed polls and never transfers to the 
   queue.push(reply(null, 204), deviceList(false), deviceList(false), deviceList(false))
   await assert.rejects(s.activate('phone'))
   checkActivation(calls, 3)
+})
+
+test('a missing status after accepted playback is inconclusive and never retries the write', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply(null, 204), reply({}, 404), reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 403),
+    playback(), reply({}, 503))
+  await s.play(sample, phone.id)
+  assert.equal(await s.state(), null)
+  assert.equal(await s.state(), null)
+  const status = await s.state()
+  assert.deepEqual(status.device, { ...phone, active: true })
+  assert.equal(status.track.uri, sample.uri)
+  await assert.rejects(s.state(), { status: 503 })
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /', 'GET /', 'GET /', 'GET /'])
+})
+
+test('discovery supplements an incomplete list only with the exact active unrestricted device', async () => {
+  const { s, calls, queue } = await setup()
+  const current = () => true
+  queue.push(deviceList(true), reply({ devices: [] }), playback())
+  assert.equal((await s.discover(phone.id, current)).list.length, 2)
+  assert.deepEqual((await s.discover(phone.id, current)).list, [{ ...phone, active: true }])
+  assert.deepEqual(routes(calls), ['GET /devices', 'GET /devices', 'GET /'])
+  queue.push(reply({ devices: [] }), playback({ is_playing: false }))
+  assert.deepEqual((await s.discover(phone.id, current)).list, [], 'a paused snapshot may be stale')
+  for (const device of [
+    { id: phone.id, is_active: false },
+    { id: phone.id, is_active: true, is_restricted: true },
+    { id: 'another', name: phone.name, type: phone.type, is_active: true }
+  ]) {
+    queue.push(reply({ devices: [] }), playback({ device }))
+    assert.deepEqual((await s.discover(phone.id, current)).list, [])
+  }
+  assert.ok(calls.every(c => c.method === 'GET'))
+})
+
+const relinked = { ...sample, uri: 'spotify:track:regional', linked_from: { uri: sample.uri } }
+test('a 404 does not restart the same song near the requested position, including a relinked track', async () => {
+  const { s, calls, queue } = await setup()
+  for (const item of [sample, relinked]) {
+    queue.push(noActiveDevice(), deviceList(true), playback({ item, progress_ms: 12800 }))
+    await s.play(sample, phone.id, 12, [following])
+    assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
+    assert.equal(calls[0].url.searchParams.get('device_id'), phone.id)
+    calls.length = 0
+  }
+})
+
+test('a queue 404 with a stale playhead retries just the opening track at the requested offset', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(noActiveDevice(), deviceList(true), playback({ progress_ms: 89000 }), reply(null, 204))
+  await s.play(sample, phone.id, 3.2, [following])
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /', 'PUT /play'])
+  for (const c of [calls[0], calls[3]]) assert.equal(c.url.searchParams.get('device_id'), phone.id)
+  assert.deepEqual(JSON.parse(calls[0].body), { uris: [sample.uri, following.uri], position_ms: 3200 })
+  assert.deepEqual(JSON.parse(calls[3].body), { uris: [sample.uri], position_ms: 3200 })
+})
+
+test('a second 404 stops recovery, even if the selected phone still appears active', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(noActiveDevice(), deviceList(true), noActiveDevice(), noActiveDevice())
+  await assert.rejects(s.play(sample, phone.id, 0, [following]), { status: 404 })
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /', 'PUT /play'])
+  assert.equal(calls[3].url.searchParams.get('device_id'), phone.id)
+  assert.deepEqual(JSON.parse(calls[3].body).uris, [sample.uri])
+})
+
+const rotatedPhone = { id: 'new-id', name: phone.name, type: 'Smartphone', is_active: false }
+test('recovery binds a unique rotated phone ID and rechecks the binding after transfer', async () => {
+  const { s, calls, queue } = await setup()
+  const choose = await phoneSelector()
+  const selected = []
+  const reselect = list => {
+    const target = choose(list, savedPhone)
+    selected.push(target)
+    return target
+  }
+  queue.push(noActiveDevice(), reply({ devices: [rotatedPhone, { id: 'gym', type: 'Speaker', is_active: true }] }),
+    reply(null, 204), reply(null, 204), reply({ devices: [{ ...rotatedPhone, is_active: true }] }), reply(null, 204))
+  await s.play(sample, phone.id, 0, [following], reselect)
+  assert.deepEqual(selected.map(d => [d.id, d.active]), [['new-id', false], ['new-id', true]])
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /', 'PUT /', 'GET /devices', 'PUT /play'])
+  assert.equal(calls[0].url.searchParams.get('device_id'), phone.id)
+  assert.deepEqual(JSON.parse(calls[3].body), { device_ids: ['new-id'], play: false })
+  assert.equal(calls[5].url.searchParams.get('device_id'), 'new-id')
+  assert.deepEqual(JSON.parse(calls[5].body).uris, [sample.uri])
+})
+
+test('a rotated phone ID cannot be guessed from ambiguous names or a matching speaker', async () => {
+  const { s, calls, queue } = await setup()
+  const choose = await phoneSelector()
+  const duplicate = { ...rotatedPhone, id: 'duplicate', is_active: true }
+  const wrongType = { ...rotatedPhone, id: phone.id, type: 'Speaker', is_active: true }
+  for (const devices of [[rotatedPhone, duplicate], [wrongType]]) {
+    queue.push(noActiveDevice(), reply({ devices }), playback({ device: devices.at(-1) }))
+    await assert.rejects(s.play(sample, phone.id, 0, [], list => choose(list, savedPhone)), { status: 404 })
+    assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
+    calls.length = 0
+  }
+})
+
+test('a changed selection after transfer blocks the retry even when activation succeeded', async () => {
+  const { s, calls, queue } = await setup()
+  const choose = await phoneSelector()
+  queue.push(noActiveDevice(), reply({ devices: [rotatedPhone] }), reply(null, 204), reply(null, 204),
+    reply({ devices: [{ ...rotatedPhone, is_active: true }, { ...rotatedPhone, id: 'duplicate' }] }))
+  await assert.rejects(s.play(sample, phone.id, 0, [], list => choose(list, savedPhone)), { status: 404 })
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /', 'PUT /', 'GET /devices'])
+  assert.deepEqual(JSON.parse(calls[3].body), { device_ids: ['new-id'], play: false })
+})
+
+test('resume recognizes playback already running on the reselected phone without restarting it', async () => {
+  const { s, calls, queue } = await setup()
+  const choose = await phoneSelector()
+  const device = { ...rotatedPhone, is_active: true }
+  queue.push(noActiveDevice(), reply({ devices: [device] }), playback({ device, progress_ms: 83000 }))
+  await s.resume(phone.id, list => choose(list, savedPhone))
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
+  assert.equal(calls[0].body, undefined)
+  assert.equal(calls[0].url.searchParams.get('device_id'), phone.id)
+})
+
+test('confirmation waits through a missing snapshot, paused song and wrong device for actual playback', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(noActiveDevice(), playback({ is_playing: false }),
+    playback({ device: { id: 'speaker', is_active: true } }), playback({ item: relinked }))
+  const confirmed = await s.confirmPlayback(phone.id, sample, () => true)
+  assert.equal(confirmed.deviceId, phone.id)
+  assert.equal(confirmed.playing, true)
+  assert.equal(confirmed.originalUri, sample.uri)
+  assert.deepEqual(routes(calls), ['GET /', 'GET /', 'GET /', 'GET /'])
+})
+
+test('confirmation stops polling and rejects when the requested song never plays on an eligible target', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(playback({ item: { ...sample, uri: following.uri } }),
+    playback({ device: { id: phone.id, is_active: true, is_restricted: true } }),
+    playback({ device: { id: 'another', is_active: true } }), reply(null, 204))
+  await assert.rejects(s.confirmPlayback(phone.id, sample, () => true), /confirmed/)
+  assert.deepEqual(routes(calls), ['GET /', 'GET /', 'GET /', 'GET /'])
+})
+
+test('cancelling confirmation while a valid response is in flight prevents a late start', async () => {
+  const { s, calls, queue } = await setup()
+  let current = true
+  queue.push(() => { current = false; return playback() })
+  assert.equal(await s.confirmPlayback(phone.id, sample, () => current), null)
+  assert.deepEqual(routes(calls), ['GET /'])
+})
+
+test('cancelling during the playback snapshot prevents rebinding, transfer and retry', async () => {
+  const { s, calls, queue } = await setup()
+  let rebound = false
+  queue.push(noActiveDevice(), deviceList(false), () => { s.cancelPending(); return reply(null, 204) })
+  await s.play(sample, phone.id, 0, [], list => { rebound = true; return list[0] })
+  assert.equal(rebound, false)
+  assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
 })

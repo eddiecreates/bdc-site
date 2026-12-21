@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {preset,starterClasses,starterTimers,compose,begin,advance,remaining,finishAt,pause,skip,addTime,fmt,
-  adjustTime,restartStep,undoSkip,canUndo,totals} from '../../app/assets/mt-r8k2/session.js'
+  adjustTime,restartStep,undoSkip,canUndo,totals,waiting,releaseStart} from '../../app/assets/mt-r8k2/session.js'
 const now=new Date(2026,0,7,20,3,50).getTime()
 const session=(b,prep=10)=>compose({name:'Test',blocks:[b]},{prep},new Map(),1,now)
 test('open mat gives 35 min plus independent preparation',()=>{
@@ -227,4 +227,134 @@ test('checkpoints made before activity tracking remain resumable',()=>{
   pause(running,now+62000)
   advance(running,now+63000)
   assert.deepEqual(totals(running,now+63000),{work:33,rest:10,completed:1})
+})
+
+const gatedRun=(prep,deadline=0)=>{
+  const plan=session(preset('roll',{work:30,rest:10,count:2}),prep)
+  plan.deadline=deadline
+  return begin(plan,now,true)
+}
+const noActivity={work:0,rest:0,completed:0}
+
+test('without prep the first round waits immediately and only one confirmation can release it',()=>{
+  const r=gatedRun(0)
+  assert.equal(waiting(r),true)
+  assert.equal(r.paused,true)
+  advance(r,now+90000)
+  assert.deepEqual(totals(r,now+90000),noActivity)
+  assert.equal(remaining(r,now+90000),30000)
+  assert.equal(finishAt(r,now+90000),now+160000)
+  assert.ok(releaseStart(r,now+90000))
+  assert.equal(waiting(r),false)
+  assert.equal(releaseStart(r,now+91000),false)
+  assert.equal(remaining(r,now+91000),29000)
+  advance(r,now+130750)
+  assert.equal(r.steps[r.i].at,1)
+  assert.equal(r.paused,false)
+  assert.equal(waiting(r),false)
+  assert.deepEqual(totals(r,now+130750),{work:30.75,rest:10,completed:1})
+  assert.equal(remaining(r,now+130750),29250)
+})
+
+test('prep alone runs before confirmation, even through a delayed tick and two reloads',()=>{
+  let r=gatedRun(10)
+  assert.equal(r.steps[r.i].type,'prep')
+  assert.equal(waiting(r),false)
+  assert.equal(releaseStart(r,now+1000),false)
+  advance(r,now+9999)
+  assert.equal(remaining(r,now+9999),1)
+  assert.deepEqual(totals(r,now+200000),noActivity)
+  r=JSON.parse(JSON.stringify(r))
+  advance(r,now+200000)
+  assert.ok(waiting(r))
+  assert.equal(r.steps[r.i].at,0)
+  assert.equal(remaining(r,now+200000),30000)
+  r=JSON.parse(JSON.stringify(r))
+  advance(r,now+260000)
+  assert.ok(waiting(r))
+  assert.deepEqual(totals(r,now+260000),noActivity)
+  assert.ok(releaseStart(r,now+260000))
+  assert.equal(remaining(r,now+260000),30000)
+  assert.deepEqual(totals(r,now+261250),{work:1.25,rest:0,completed:0})
+})
+
+test('pause, skip, restart and time edits cannot bypass first-round confirmation',()=>{
+  for(const prep of [0,10]){
+    const r=gatedRun(prep)
+    assert.equal(skip(r,now+10000),false)
+    assert.equal(pause(r,now+11000),false)
+    assert.equal(skip(r,now+12000),false)
+    assert.equal(restartStep(r,now+13000),false)
+    assert.equal(adjustTime(r,-15000,now+14000),false)
+    assert.equal(waiting(r),true)
+    assert.equal(remaining(r,now+15000),30000)
+    assert.deepEqual(totals(r,now+15000),noActivity)
+    assert.ok(releaseStart(r,now+15000))
+    assert.ok(pause(r,now+17000))
+    assert.equal(releaseStart(r,now+18000),false)
+    assert.equal(r.paused,true)
+    assert.equal(remaining(r,now+20000),28000)
+  }
+})
+
+test('skipping and undoing paused prep restores the remaining prep and first-round hold',()=>{
+  let r=gatedRun(10)
+  assert.ok(pause(r,now+3000))
+  assert.ok(skip(r,now+5100))
+  assert.equal(waiting(r),true)
+  assert.deepEqual(totals(r,now+7000),noActivity)
+  r=JSON.parse(JSON.stringify(r))
+  assert.ok(undoSkip(r,now+7000))
+  assert.equal(waiting(r),false)
+  assert.equal(r.steps[r.i].type,'prep')
+  assert.equal(r.paused,true)
+  assert.equal(remaining(r,now+20000),7000)
+  assert.ok(pause(r,now+20000))
+  advance(r,now+27000)
+  assert.ok(waiting(r))
+  assert.deepEqual(totals(r,now+45000),noActivity)
+  assert.ok(releaseStart(r,now+45000))
+  assert.equal(remaining(r,now+45000),30000)
+})
+
+test('undoing a confirmed prep skip requires fresh confirmation when prep finishes again',()=>{
+  const r=gatedRun(10)
+  assert.ok(skip(r,now+4000))
+  assert.ok(waiting(r))
+  assert.ok(releaseStart(r,now+5000))
+  assert.ok(undoSkip(r,now+6000))
+  assert.equal(remaining(r,now+6000),6000)
+  advance(r,now+15000)
+  assert.ok(waiting(r))
+  assert.deepEqual(totals(r,now+15000),{work:1,rest:0,completed:0})
+  assert.ok(releaseStart(r,now+16000))
+  assert.equal(remaining(r,now+16000),30000)
+})
+
+test('a locked finish cuts off both pending confirmation and a late first round',()=>{
+  const deadline=now+20000
+  for(const prep of [0,10]){
+    const r=gatedRun(prep,deadline)
+    advance(r,now+10000)
+    assert.ok(waiting(r))
+    assert.equal(finishAt(r,now+10000),deadline)
+    const expired=JSON.parse(JSON.stringify(r))
+    assert.equal(releaseStart(expired,deadline),false)
+    assert.equal(expired.i,expired.steps.length)
+    assert.deepEqual(totals(expired,deadline),noActivity)
+    assert.ok(releaseStart(r,now+17750))
+    assert.equal(remaining(r,now+17750),2250)
+    advance(r,deadline+50000)
+    assert.equal(r.i,r.steps.length)
+    assert.deepEqual(totals(r,deadline+50000),{work:2.25,rest:0,completed:0})
+  }
+})
+
+test('a single delayed tick crossing both prep and the hard deadline finishes without opening the first round',()=>{
+  const r=gatedRun(10,now+20000)
+  advance(r,now+50000)
+  assert.equal(r.i,r.steps.length)
+  assert.equal(waiting(r),false)
+  assert.equal(releaseStart(r,now+50000),false)
+  assert.deepEqual(totals(r,now+50000),noActivity)
 })

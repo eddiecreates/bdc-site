@@ -1,4 +1,4 @@
-// Browser-only Spotify Connect client. The session clock never depends on this module.
+// Browser-only Spotify Connect client. Every write targets a specific Connect ID.
 const API = 'https://api.spotify.com/v1'
 const ACCOUNTS = 'https://accounts.spotify.com'
 const SCOPES = 'playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state'
@@ -180,7 +180,7 @@ function apiError(status, path, error) {
     return fail('Spotify cannot open this playlist. Try one you own or collaborate on.')
   }
   if (path.startsWith('/me/player') && (status === 404 || reason === 'NO_ACTIVE_DEVICE')) {
-    return fail('Spotify lost the selected device. Play a song in Spotify on that device, then try again.')
+    return fail('Open Spotify on the selected device, play a song, then return and retry.')
   }
   if (reason === 'RESTRICTION_VIOLATED') return fail('Spotify blocked that action. Check playback on the selected device.')
   if (status === 403) return fail('Spotify denied access. Check your app permissions and Premium account.')
@@ -248,17 +248,38 @@ async function tracks(id) {
   if (!/^[a-zA-Z0-9]+$/.test(id)) throw new Error('Choose a Spotify playlist from your library.')
   return pages('/playlists/' + id + '/items', 100, row => !row.is_local && track(row.item || row.track))
 }
+function describeDevice(d) {
+  if (!d?.id || d.is_restricted) return null
+  return { id: d.id, name: d.name || d.type || 'Spotify device', active: !!d.is_active,
+    ...(d.type ? { type: d.type } : {}) }
+}
 async function devices(current) {
   const result = await api('/me/player/devices', 'GET', undefined, current)
-  return (result?.devices || []).filter(d => d?.id && !d.is_restricted)
-    .map(d => ({ id: d.id, name: d.name || d.type || 'Spotify device', active: !!d.is_active,
-      ...(d.type ? { type: d.type } : {}) }))
+  return (result?.devices || []).map(describeDevice).filter(Boolean)
 }
-async function state() {
-  const result = await api('/me/player')
+async function state(current) {
+  let result
+  try { result = await api('/me/player', 'GET', undefined, current) }
+  catch (error) {
+    // A missing status snapshot does not establish that a Play request failed.
+    if (error.status === 404 || error.reason === 'NO_ACTIVE_DEVICE') return null
+    throw error
+  }
   const song = track(result?.item)
   if (!song) return null
-  return { playing: !!result.is_playing, track: song, deviceId: result.device?.id || '', progressSec: (result.progress_ms || 0) / 1000 }
+  return { playing: !!result.is_playing, track: song, originalUri: result.item.linked_from?.uri,
+    device: describeDevice(result.device), deviceId: result.device?.id || '', progressSec: (result.progress_ms || 0) / 1000 }
+}
+
+// On mobile, the Connect list can briefly omit the player that is still
+// reporting playback. Only supplement it with the exact known, active ID.
+async function discover(id, current, withPlayback = false) {
+  const list = await devices(current)
+  if (!current() || !id || (!withPlayback && list.some(d => d.id === id))) return { list }
+  const playback = await state(current)
+  const d = playback?.device
+  if (playback?.playing && d?.id === id && d.active && !list.some(item => item.id === id)) list.push(d)
+  return { list, playback }
 }
 
 export const isPhone = device => /^smartphone$/i.test(device?.type)
@@ -288,29 +309,47 @@ async function activate(deviceId) {
   if (typeof deviceId !== 'string' || !deviceId.trim()) throw missingDevice()
   const selected = ++selection
   const current = () => selected === selection
-  return enqueue(async () => {
-    if (current()) await transfer(deviceId, current)
-    for (const delay of [300, 500, 900]) {
-      if (!current()) break
-      await wait(delay)
-      if (!current()) break
-      const list = await devices(current)
-      if (list.some(d => d.id === deviceId && d.active)) return list
-    }
-    throw new Error('Spotify hasn’t confirmed this device. Play a song on it in Spotify, then try again.')
-  })
+  return enqueue(() => transferAndConfirm(deviceId, current))
+}
+
+async function transferAndConfirm(deviceId, current) {
+  if (current()) await transfer(deviceId, current)
+  for (const delay of [300, 500, 900]) {
+    if (!current()) break
+    await wait(delay)
+    if (!current()) break
+    const list = await devices(current)
+    if (list.some(d => d.id === deviceId && d.active)) return list
+  }
+  throw new Error('Spotify hasn’t confirmed this device. Play a song on it in Spotify, then try again.')
+}
+
+export function matchesPlayback(data, id, uri) {
+  return !!(data?.playing && data.device && data.deviceId === id &&
+    (!uri || data.track.uri === uri || data.originalUri === uri))
+}
+
+async function confirmPlayback(id, song, current) {
+  for (const delay of [0, 350, 800, 1200]) {
+    if (delay) await wait(delay)
+    if (!current()) return null
+    const data = await state(current)
+    if (!current()) return null
+    if (matchesPlayback(data, id, song.uri)) return data
+  }
+  throw new Error('Spotify hasn’t confirmed the first song on the selected device. Check Spotify, then retry.')
 }
 
 // Send transport actions in order. Starting a new track invalidates queued actions
 // from the previous interval, including its recovery attempt or token refresh retry.
-async function command(action, deviceId, body) {
+async function command(action, deviceId, body, reselect) {
   if (typeof deviceId !== 'string' || !deviceId.trim()) throw missingDevice()
   if (body) selection++
   const selected = selection
   const current = () => selected === selection
   const method = ['next', 'previous'].includes(action) ? 'POST' : 'PUT'
-  const path = '/me/player/' + action + '?device_id=' + encodeURIComponent(deviceId)
-  const send = payload => api(path, method, payload, current)
+  const send = (payload, id = deviceId) =>
+    api('/me/player/' + action + '?device_id=' + encodeURIComponent(id), method, payload, current)
   return enqueue(async () => {
     if (!current()) return
     try {
@@ -328,25 +367,33 @@ async function command(action, deviceId, body) {
         return send({ uris: [body.uris[0]], position_ms: 0 })
       }
       if (error.status !== 404 && error.reason !== 'NO_ACTIVE_DEVICE') throw error
-      const device = (await devices(current)).find(d => d.id === deviceId)
+      // Let Connect settle, then resolve the original selection again. Never
+      // issue an untargeted write, even if another device is currently active.
+      await wait(250)
       if (!current()) return
+      const { list, playback } = await discover(deviceId, current, true)
+      if (!current()) return
+      const device = reselect ? reselect(list) : list.find(d => d.id === deviceId)
       if (!device) throw error
+      if (matchesPlayback(playback, device.id, body?.uris[0]) &&
+          (!body || Math.abs(playback.progressSec - body.position_ms / 1000) < 3)) return
       if (!device.active) {
-        await transfer(deviceId, current)
+        const confirmed = await transferAndConfirm(device.id, current)
         if (!current()) return
-        await wait(400)
+        if (reselect && reselect(confirmed)?.id !== device.id) throw error
       }
-      if (current()) await send(body)
+      // A queue can be rejected even when its opening song plays in a sound check.
+      if (current()) await send(body && { ...body, uris: body.uris.slice(0, 1) }, device.id)
     }
   })
 }
 
-async function play(song, deviceId, offsetSec = 0, following = []) {
+async function play(song, deviceId, offsetSec = 0, following = [], reselect) {
   if (!validTrack(song?.uri)) throw new Error('Choose a playable Spotify track.')
   const uris = [song.uri, ...following.map(t => t?.uri).filter(validTrack).slice(0, 99)]
   const max = song.sec > 0 ? Math.round(song.sec * 1000) - 1 : Number.MAX_SAFE_INTEGER
   const position_ms = Math.max(0, Math.min(max, Math.round((Number(offsetSec) || 0) * 1000)))
-  return command('play', deviceId, { uris, position_ms })
+  return command('play', deviceId, { uris, position_ms }, reselect)
 }
 
 export const spotify = {
@@ -354,10 +401,10 @@ export const spotify = {
   get connected() { return !!account.refresh },
   get redirect() { return redirect() },
   login, callback, disconnect: () => disconnect(), forgetClient: () => disconnect(true),
-  playlists, tracks, devices, state, play, activate,
+  playlists, tracks, devices, discover, state, play, activate, confirmPlayback,
   cancelPending() { selection++ },
   pause: device => command('pause', device),
-  resume: device => command('play', device),
+  resume: (device, reselect) => command('play', device, undefined, reselect),
   next: device => command('next', device),
   previous: device => command('previous', device)
 }
