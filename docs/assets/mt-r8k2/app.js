@@ -663,14 +663,29 @@ function paint(now=Date.now()){
 
 const checkpoint=()=>store.set('mat.v3.live',run&&!done?run:null)
 const songForStep=()=>current()?.type==='rest'?activeRow()?.restTrack:current()?.type==='work'?activeRow()?.track:null
+const canChangeSong=()=>!!songForStep()&&!run.paused&&activeRow().mode!=='song'
+function musicControls(){
+  if(!songForStep()||run.paused)return ''
+  const playingNow=playing&&!musicPaused&&musicState?.playing!==false
+  const symbol=playingNow?'pause':'play'
+  const label=playingNow?'Pause music':musicPaused?'Resume music':'Play music'
+  const buttons=canChangeSong()
+    ?tiny('prev','prev','Previous song')+tiny('play-song',symbol,label)+tiny('skip-song','skip','Next song')
+    :btn('play-song',icon(symbol)+label,'icon')
+  return '<div class="transport">'+buttons+'</div>'
+}
+async function changeTrack(direction){
+  if(!canChangeSong())return
+  await spotify[direction](deviceId())
+  setTimeout(poll,450)
+}
 function playerPanel(){
   const container=$('#now-playing')
   if(!container)return
   const s=musicState?.track||songForStep()
-  const playingNow=playing&&!musicPaused&&musicState?.playing!==false&&!run?.paused
   container.innerHTML=btn('spotify',icon('spotify')+'<span class="grow"><span class="ellipsis">'+esc(s?.name||'Music')+'</span>'+
     (s?.artist?'<small class="ellipsis">'+esc(s.artist)+'</small>':'')+readiness()+'</span>'+icon('right'),'music-row')+
-    (songForStep()&&!run.paused?'<div class="transport">'+tiny('prev','prev','Previous song')+tiny('play-song',playingNow?'pause':'play',playingNow?'Pause music':'Play music')+tiny('skip-song','skip','Next song')+'</div>':'')+
+    musicControls()+
     (musicIssue?note(musicIssue,'warn')+(waiting(run)?'':btn('retry-song','Retry music','minimal')):'')
 }
 function summaryRows(stats){
@@ -1198,8 +1213,8 @@ const actions={
   retry:()=>loadSelections(),
   'retry-song':retryMusic,
   // Song navigation never changes the interval, including its rest fade.
-  prev:async()=>{await spotify.previous(deviceId());setTimeout(poll,450)},
-  'skip-song':async()=>{await spotify.next(deviceId());setTimeout(poll,450)},
+  prev:()=>changeTrack('previous'),
+  'skip-song':()=>changeTrack('next'),
   'play-song':async()=>{
     const step=current()
     if(playing&&!musicPaused&&musicState?.playing!==false){
@@ -1213,6 +1228,7 @@ const actions={
       else await spotify.resume(deviceId(),reselect)
       if(step!==current())return
       musicPaused=false;playing=true
+      if(musicState)musicState.playing=true
       resumeRestFade(step)
     }
     playerPanel();setTimeout(poll,450)
