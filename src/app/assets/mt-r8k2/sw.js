@@ -1,8 +1,8 @@
 // Keep the app shell in the timer's own directory. Never store OAuth callbacks,
 // API requests, music, or any other page from the site in Cache Storage.
-const version='mat-timer-3.0.2'
+const version='mat-timer-3.1.0'
 const scope=self.registration.scope
-const assets=['./','index.html','app.js','style.css','icons.js','spotify.js','planner.js','session.js','cues.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','fonts/kanit.woff2','fonts/inter.woff2','fonts/barlowcondensed.woff2']
+const assets=['./','index.html','app.js','style.css','icons.js','spotify.js','planner.js','session.js','saved.js','cues.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','fonts/kanit.woff2','fonts/inter.woff2','fonts/barlowcondensed.woff2']
 const urls=new Set(assets.map(path=>new URL(path,scope).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)

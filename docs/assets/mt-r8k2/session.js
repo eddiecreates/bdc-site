@@ -72,44 +72,126 @@ export function timeline(plan) {
 }
 export function begin(plan,now=Date.now()){
   const steps=timeline(plan)
-  return {plan,steps,i:0,end:now+steps[0].ms,paused:false,left:0,flags:[],origin:now}
+  return {plan,steps,i:0,end:Math.min(now+steps[0].ms,plan.deadline||Infinity),
+    paused:false,left:0,flags:[],origin:now,spent:{work:0,rest:0,completed:0,since:now,progress:0}}
 }
-export const remaining=(run,now=Date.now())=>Math.max(0,run.paused?run.left:run.end-now)
+const deadline=run=>run.plan.deadline||Infinity
+export const remaining=(run,now=Date.now())=>Math.max(0,Math.min(
+  run.paused?run.left:run.end-now,deadline(run)-now))
 export function finishAt(run,now=Date.now()){
-  const end=now+remaining(run,now)+run.steps.slice(run.i+1).reduce((n,s)=>n+s.ms,0)
-  return Math.min(run.plan.deadline||Infinity,end)
+  const end=run.paused?now+run.left:run.end
+  return Math.min(deadline(run),end+run.steps.slice(run.i+1).reduce((n,s)=>n+s.ms,0))
+}
+// Older checkpoints contain no elapsed counters. Their previous steps are
+// the best available estimate. A paused checkpoint has no running clock.
+function recoverSpent(run){
+  const step=run.steps[run.i]
+  const spent={work:0,rest:0,completed:0,since:run.end-(step?.ms||0),progress:0}
+  for(const s of run.steps.slice(0,run.i)){
+    if(s.type!=='prep')spent[s.type]+=s.ms
+    if(s.type==='work')spent.completed++
+  }
+  if(step&&run.paused){
+    spent.progress=Math.max(0,step.ms-run.left)
+    if(step.type!=='prep')spent[step.type]+=spent.progress
+  }
+  return spent
+}
+function nextStep(run,at){
+  run.i=at>=deadline(run)?run.steps.length:run.i+1
+  run.flags=[];run.paused=false;run.left=0
+  run.spent.progress=0;run.spent.since=at
+  run.end=Math.min(deadline(run),at+(run.steps[run.i]?.ms||0))
 }
 // A delayed browser tick can cross several bells. Advance against the prior
 // absolute deadline and play cues only for the newly visible step.
 export function advance(run,now=Date.now()){
-  if(run.plan.deadline&&now>=run.plan.deadline){
-    run.i=run.steps.length;run.paused=false;run.end=now;return
+  const spent=run.spent??=recoverSpent(run)
+  if(run.undo&&now>=run.undo.until)delete run.undo
+  if(run.paused){
+    if(now>=deadline(run))nextStep(run,deadline(run))
+    return
   }
-  if(run.paused)return
-  while(run.i<run.steps.length&&now>=run.end){
-    run.i++;run.flags=[]
-    run.end+=run.steps[run.i]?.ms||0
+  while(run.i<run.steps.length){
+    const s=run.steps[run.i],until=Math.min(now,run.end,deadline(run))
+    const elapsed=Math.max(0,until-spent.since)
+    if(s.type!=='prep')spent[s.type]+=elapsed
+    spent.progress+=elapsed;spent.since+=elapsed
+    if(until<run.end&&until<deadline(run))break
+    if(s.type==='work'&&spent.progress>=s.ms)spent.completed++
+    delete run.undo
+    nextStep(run,until)
   }
-  if(run.plan.deadline)run.end=Math.min(run.end,run.plan.deadline)
+}
+// A read must not advance the live cursor or suppress the next bell.
+export function totals(run,now=Date.now()){
+  const snapshot={...run,spent:run.spent&&{...run.spent}}
+  advance(snapshot,now)
+  const {work,rest,completed}=snapshot.spent
+  return {work:work/1000,rest:rest/1000,completed}
+}
+function currentStep(run,now){
+  const before=run.i
+  advance(run,now)
+  // A command at a bell should never accidentally edit the following step.
+  return before===run.i&&run.steps[run.i]
 }
 export function pause(run,now=Date.now()){
-  if(run.paused){run.paused=false;run.end=now+run.left;advance(run,now)}
-  else{run.left=remaining(run,now);run.paused=true}
+  if(!currentStep(run,now))return false
+  if(run.paused){
+    run.end=Math.min(deadline(run),now+run.left)
+    run.spent.since=now;run.paused=false;run.left=0
+  }else{run.left=remaining(run,now);run.paused=true}
+  return true
 }
 export function skip(run,now=Date.now()){
-  run.paused=false;run.end=now;advance(run,now)
+  if(!currentStep(run,now))return false
+  run.undo={i:run.i,until:now+8000,left:remaining(run,now),flags:run.flags,
+    paused:run.paused,progress:run.spent.progress}
+  nextStep(run,now)
+  return true
 }
-export function addTime(run,ms,now=Date.now()){
-  const s=run.steps[run.i]
-  const allowed=(run.plan.deadline||Infinity)-now-remaining(run,now)
-  const delta=Math.min(ms,allowed)
-  if(!s||delta<=0)return false
+export function canUndo(run,now=Date.now()){
+  return !!run?.undo&&run.undo.i+1===run.i&&now<run.undo.until&&now<deadline(run)&&
+    (!run.steps[run.i]||run.paused||now<run.end)
+}
+export function undoSkip(run,now=Date.now()){
+  if(!canUndo(run,now))return false
+  advance(run,now)
+  const saved=run.undo
+  delete run.undo
+  run.i=saved.i;run.paused=saved.paused;run.flags=saved.flags
+  run.end=Math.min(deadline(run),now+saved.left)
+  run.left=run.paused?run.end-now:0
+  run.spent.since=now;run.spent.progress=saved.progress
+  return true
+}
+export function restartStep(run,now=Date.now()){
+  const s=currentStep(run,now)
+  if(!s)return false
+  delete run.undo
+  run.end=Math.min(deadline(run),now+s.ms)
+  run.left=run.paused?run.end-now:0
+  run.spent.since=now;run.spent.progress=0;run.flags=[]
+  return true
+}
+export function adjustTime(run,ms,now=Date.now()){
+  if(!Number.isFinite(ms))return false
+  const s=currentStep(run,now)
+  if(!s)return false
+  const left=remaining(run,now)
+  const delta=Math.min(deadline(run)-now-left,Math.max(Math.min(0,1000-left),Math.round(ms)))
+  if(!delta)return false
+  delete run.undo
   s.ms+=delta
-  if(run.paused)run.left+=delta
-  else run.end+=delta
-  if(s.type==='prep')run.plan.prep+=delta/1000
-  else run.plan.rows[s.at][s.type==='rest'?'rest':'sec']+=delta/1000
-  run.flags=run.flags.filter(k=>k==='half')
+  if(run.paused)run.left=left+delta
+  else run.end=now+left+delta
+  if(s.type==='prep')run.plan.prep=s.ms/1000
+  else run.plan.rows[s.at][s.type==='rest'?'rest':'sec']=s.ms/1000
+  if(delta>0)run.flags=run.flags.filter(k=>k==='half')
   run.plan.total=total(run.plan.rows)
   return true
+}
+export function addTime(run,ms,now=Date.now()){
+  return ms>0&&adjustTime(run,ms,now)
 }

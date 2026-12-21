@@ -13,13 +13,13 @@ const BUILD = '__BUILD__';
 <meta name="apple-mobile-web-app-title" content="Mat Timer">
 <meta name="description" content="A round timer for Brazilian jiu-jitsu. Build classes, roll to music and set the final bell.">
 <title>Mat Timer</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3.1.0">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/barlowcondensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/kanit.woff2" as="font" type="font/woff2" crossorigin>
-<script type="module" src="app.js?v=3.0.2"></script>
+<script type="module" src="app.js?v=3.1.0"></script>
 </head>
 <body>
 <header class="mast">
@@ -27,17 +27,18 @@ const BUILD = '__BUILD__';
     <h1 class="brand">Mat Timer</h1>
     <nav aria-label="Modes">
       <button data-act="mode" data-value="quick"><span data-icon="timer"></span>Timer</button>
-      <button data-act="mode" data-value="builder"><span data-icon="blocks"></span>Class builder</button>
+      <button data-act="mode" data-value="builder"><span data-icon="blocks"></span>Classes</button>
+      <button data-act="mode" data-value="saved"><span data-icon="save"></span>Saved</button>
     </nav>
     <div class="tools">
-      <button data-act="spotify" id="connect"><span data-icon="spotify"></span><span id="account">Connect Spotify</span></button>
-      <span class="divider"></span>
       <button class="icon" data-act="audio" aria-label="Mute cues" id="sound"></button>
       <button class="icon" data-act="settings" aria-label="Settings"><span data-icon="gear"></span></button>
     </div>
   </div>
 </header>
 <main class="wrap">
+  <section id="saved" hidden aria-label="Saved presets and session history"></section>
+  <div id="workspace">
   <div id="notice" role="status" hidden></div>
   <div class="layout">
     <section class="stage" id="stage" aria-label="Mat timer">
@@ -48,11 +49,15 @@ const BUILD = '__BUILD__';
         <div id="next"></div>
       </div>
       <div class="controls">
+        <button data-act="less" id="less" hidden>−30s</button>
         <button class="primary" id="main-action" data-act="play"><span data-icon="play"></span>Start</button>
-        <button data-act="extra" id="extra">+30s</button>
-        <button data-act="jump" id="jump"><span data-icon="reset"></span>Reset</button>
+        <button data-act="extra" id="extra" hidden>+30s</button>
+        <button data-act="restart" id="restart" hidden><span data-icon="reset"></span>Restart</button>
+        <button data-act="jump" id="jump" class="icon" aria-label="Reset setup"><span data-icon="reset"></span></button>
+        <button data-act="lock" id="lock" class="icon" aria-label="Lock screen" hidden><span data-icon="lock"></span></button>
         <button data-act="expand" class="icon" id="expand" aria-label="Full screen"><span data-icon="expand"></span></button>
       </div>
+      <button data-act="undo" id="undo" hidden><span data-icon="undo"></span>Undo skip</button>
       <div id="announcer" class="sr" aria-live="polite"></div>
     </section>
     <section id="config" class="panel" aria-label="Session setup"></section>
@@ -64,7 +69,11 @@ const BUILD = '__BUILD__';
     </button>
     <div id="plan-content"></div>
   </section>
+  </div>
 </main>
+<div id="screen-lock" hidden>
+  <button id="unlock"><span data-icon="lock"></span>Hold to unlock</button>
+</div>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>Enable JavaScript to use Mat Timer.</noscript>

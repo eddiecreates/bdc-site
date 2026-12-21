@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {preset,starterClasses,starterTimers,compose,begin,advance,remaining,finishAt,pause,skip,addTime,fmt} from '../../app/assets/mt-r8k2/session.js'
+import {preset,starterClasses,starterTimers,compose,begin,advance,remaining,finishAt,pause,skip,addTime,fmt,
+  adjustTime,restartStep,undoSkip,canUndo,totals} from '../../app/assets/mt-r8k2/session.js'
 const now=new Date(2026,0,7,20,3,50).getTime()
 const session=(b,prep=10)=>compose({name:'Test',blocks:[b]},{prep},new Map(),1,now)
 test('open mat gives 35 min plus independent preparation',()=>{
@@ -58,4 +59,172 @@ test('playlist preview and start agree across reloads and song/fit modes',()=>{
     assert.deepEqual(clock.plan.rows,plan.rows)
     advance(clock,now+Math.round((plan.prep+plan.total)*1000));assert.equal(clock.i,clock.steps.length)
   }
+})
+
+const shortRun=(prep=0,count=3)=>begin(session(preset('roll',{work:30,rest:10,count}),prep),now)
+
+test('totals exclude preparation and project across missed bells without changing the live cursor',()=>{
+  const r=shortRun(5)
+  const before=JSON.stringify(r)
+  assert.deepEqual(totals(r,now+4250),{work:0,rest:0,completed:0})
+  assert.deepEqual(totals(r,now+80750),{work:60,rest:15.75,completed:2})
+  assert.equal(JSON.stringify(r),before)
+  assert.equal(finishAt(r,now+80750),now+115000)
+  advance(r,now+80750)
+  assert.equal(r.steps[r.i].type,'rest')
+  assert.deepEqual(totals(r,now+80750),{work:60,rest:15.75,completed:2})
+  advance(r,now+190000)
+  assert.deepEqual(totals(r,now+999000),{work:90,rest:20,completed:3})
+  assert.equal(finishAt(r,now+999000),now+115000)
+})
+
+test('signed edits clamp remaining time, update the appropriate duration and never create activity',()=>{
+  const r=shortRun(10)
+  assert.ok(adjustTime(r,-30000,now+2000))
+  assert.equal(r.plan.prep,3)
+  assert.equal(r.plan.total,110)
+  assert.equal(remaining(r,now+2000),1000)
+  assert.equal(adjustTime(r,-5000,now+2500),false)
+  assert.equal(remaining(r,now+2500),500)
+  advance(r,now+3000)
+  assert.equal(addTime(r,-10000,now+4000),false)
+  assert.ok(addTime(r,15000,now+5000))
+  assert.equal(r.plan.rows[0].sec,45)
+  assert.deepEqual(totals(r,now+5000),{work:2,rest:0,completed:0})
+  assert.ok(adjustTime(r,-60000,now+6250))
+  assert.equal(r.plan.rows[0].sec,4.25)
+  assert.equal(r.plan.total,84.25)
+  advance(r,now+7250)
+  assert.ok(adjustTime(r,5000,now+8250))
+  assert.equal(r.plan.rows[0].rest,15)
+  assert.equal(r.plan.total,89.25)
+  assert.equal(finishAt(r,now+8250),now+92250)
+  assert.deepEqual(totals(r,now+8250),{work:4.25,rest:1,completed:1})
+})
+
+test('a paused restart preserves the edited duration and a running restart retains time already spent',()=>{
+  const r=shortRun()
+  pause(r,now+4000)
+  assert.ok(adjustTime(r,-5000,now+14000))
+  assert.equal(remaining(r,now+15000),21000)
+  r.flags=['half','ten']
+  assert.ok(restartStep(r,now+16000))
+  assert.equal(r.paused,true)
+  assert.equal(remaining(r,now+20000),25000)
+  assert.deepEqual(r.flags,[])
+  pause(r,now+21000)
+  advance(r,now+47000)
+  assert.deepEqual(totals(r,now+47000),{work:29,rest:1,completed:1})
+  assert.ok(restartStep(r,now+49000))
+  assert.equal(remaining(r,now+49000),10000)
+  advance(r,now+59000)
+  assert.equal(r.steps[r.i].at,1)
+  assert.deepEqual(totals(r,now+59000),{work:29,rest:13,completed:1})
+})
+
+test('skip undo survives a checkpoint, restores cues, and credits elapsed seconds in both phases',()=>{
+  let r=shortRun()
+  r.flags=['half']
+  assert.ok(skip(r,now+16000))
+  assert.equal(r.steps[r.i].type,'rest')
+  assert.deepEqual(totals(r,now+18250),{work:16,rest:2.25,completed:0})
+  r=JSON.parse(JSON.stringify(r))
+  assert.ok(canUndo(r,now+18250))
+  assert.ok(undoSkip(r,now+18250))
+  assert.deepEqual(r.flags,['half'])
+  assert.equal(remaining(r,now+18250),14000)
+  assert.equal(canUndo(r,now+18250),false)
+  assert.equal(undoSkip(r,now+18250),false)
+  advance(r,now+32250)
+  assert.deepEqual(totals(r,now+32250),{work:30,rest:2.25,completed:1})
+})
+
+test('undo of a skipped paused rest returns to the frozen countdown',()=>{
+  const r=shortRun()
+  advance(r,now+30000)
+  pause(r,now+32500)
+  skip(r,now+45000)
+  assert.equal(r.paused,false)
+  assert.ok(undoSkip(r,now+46300))
+  assert.equal(r.steps[r.i].type,'rest')
+  assert.equal(r.paused,true)
+  assert.equal(remaining(r,now+99000),7500)
+  assert.deepEqual(totals(r,now+99000),{work:31.3,rest:2.5,completed:1})
+})
+
+test('final skip can be undone once for eight seconds and does not count as completed',()=>{
+  const r=shortRun(0,1)
+  skip(r,now+4500)
+  assert.equal(r.i,r.steps.length)
+  assert.deepEqual(totals(r,now+9200),{work:4.5,rest:0,completed:0})
+  assert.equal(canUndo(r,now+12499),true)
+  assert.equal(canUndo(r,now+12500),false)
+  const expired=JSON.parse(JSON.stringify(r))
+  assert.equal(undoSkip(expired,now+12500),false)
+  assert.ok(undoSkip(r,now+12000))
+  assert.equal(remaining(r,now+12000),25500)
+  advance(r,now+37500)
+  assert.deepEqual(totals(r,now+40000),{work:30,rest:0,completed:1})
+  assert.equal(restartStep(r,now+40000),false)
+  assert.equal(adjustTime(r,30000,now+40000),false)
+  assert.equal(skip(r,now+40000),false)
+})
+
+test('the latest skip supersedes older skips and edits invalidate its undo',()=>{
+  const r=shortRun()
+  skip(r,now+500)
+  skip(r,now+1000)
+  assert.ok(undoSkip(r,now+2000))
+  assert.equal(r.steps[r.i].type,'rest')
+  assert.equal(remaining(r,now+2000),9500)
+  assert.equal(canUndo(r,now+2000),false)
+  skip(r,now+3000)
+  restartStep(r,now+3100)
+  assert.equal(canUndo(r,now+3100),false)
+  skip(r,now+3200)
+  assert.ok(adjustTime(r,5000,now+3300))
+  assert.equal(canUndo(r,now+3300),false)
+  assert.deepEqual(totals(r,now+3300),{work:1.7,rest:1.6,completed:0})
+})
+
+test('locked finish caps adjustments, restarts and delayed ticks without counting truncated work',()=>{
+  const r=shortRun()
+  r.plan.deadline=now+40000
+  assert.ok(adjustTime(r,30000,now+3000))
+  assert.equal(r.plan.rows[0].sec,40)
+  assert.equal(adjustTime(r,30000,now+3100),false)
+  restartStep(r,now+5010)
+  assert.equal(remaining(r,now+5010),34990)
+  advance(r,now+200000)
+  assert.equal(r.i,r.steps.length)
+  assert.deepEqual(totals(r,now+200000),{work:40,rest:0,completed:0})
+  const paused=shortRun()
+  paused.plan.deadline=now+50000
+  pause(paused,now+3000)
+  advance(paused,now+50000)
+  assert.equal(paused.i,paused.steps.length)
+  assert.deepEqual(totals(paused,now+50000),{work:3,rest:0,completed:0})
+  const ending=shortRun(0,1)
+  ending.plan.deadline=now+30000
+  skip(ending,now+29000)
+  assert.equal(undoSkip(ending,now+30000),false)
+})
+
+test('a delayed adjustment cannot change the interval following a missed bell',()=>{
+  const r=shortRun()
+  assert.equal(adjustTime(r,-5000,now+31000),false)
+  assert.equal(remaining(r,now+31000),9000)
+  assert.equal(r.plan.rows[0].rest,10)
+})
+
+test('checkpoints made before activity tracking remain resumable',()=>{
+  const running=shortRun()
+  advance(running,now+41000)
+  delete running.spent
+  assert.deepEqual(totals(running,now+41750),{work:31.75,rest:10,completed:1})
+  pause(running,now+42000)
+  delete running.spent
+  pause(running,now+62000)
+  advance(running,now+63000)
+  assert.deepEqual(totals(running,now+63000),{work:33,rest:10,completed:1})
 })

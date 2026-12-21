@@ -1,5 +1,6 @@
-import {icon} from './icons.js'
-import {kinds,blank,preset,starterClasses,starterTimers,fmt,clock,hasMusic,total,compose,begin,remaining,finishAt,advance,pause,skip,addTime} from './session.js'
+import {icon} from './icons.js?v=3.1.0'
+import {kinds,blank,starterClasses,starterTimers,fmt,clock,hasMusic,compose,begin,remaining,finishAt,advance,pause,skip,adjustTime,restartStep,undoSkip,canUndo,totals} from './session.js?v=3.1.0'
+import {createLibrary} from './saved.js?v=3.1.0'
 import {spotify,isPhone,choosePhone} from './spotify.js?v=3.0.2'
 import {unlockSound,cue,silence,wake} from './cues.js'
 
@@ -15,19 +16,31 @@ const store={
 }
 const old=store.get('mt_cfg',{})
 const legacy={roll:old.plRoll||'',rest:old.plRest||'',intro:'',hype:old.plHype||''}
-const launch=starterTimers()[0]
+const neutral=tab=>tab==='quick'?{name:'Timer setup',blocks:[blank()]}:{name:'Class setup',blocks:[blank({count:1,rest:0})]}
+const launch=neutral('quick')
 if(old.rounds)launch.blocks[0]=blank({mode:({fixed:'time',song:'song',class:'fit'})[old.mode]||'time',count:old.rounds,work:old.roll,
   rest:old.rest,target:(old.cls||26)*60,end:old.end||'20:30',by:old.by==='end'?'end':'length',playlists:legacy,match:old.fit!==false,partners:old.sw!==false})
 const state=store.get('mat.v3.setup',{
-  tab:'quick',quick:launch,builder:starterClasses()[0],seed:rand(),saved:[],
+  tab:'quick',quick:launch,builder:neutral('builder'),seed:rand(),saved:[],
   prefs:{prep:old.prep??10,half:old.half!==false,w60:old.w60!==false,w30:old.w30!==false,w10:old.w10!==false,cd:old.cd!==false,
-    voice:false,volume:0.8,muted:false,device:'',deviceName:old.dev||'',openPlan:true}
+    voice:false,volume:0.8,muted:false,device:'',deviceName:old.dev||'',openPlan:false}
 })
 const prefs=state.prefs
 const selected=()=>state[state.tab]
 const quick=()=>state.quick.blocks[0]
 const persist=()=>store.set('mat.v3.setup',state)
-const catalog=()=>state.tab==='quick'?starterTimers():starterClasses()
+// Retire factory choices while keeping custom blocks, playlist assignments and saved items.
+if(!state.customSetup){
+  for(const tab of ['quick','builder']){
+    const set=state[tab],factory=(tab==='quick'?starterTimers():starterClasses()).find(s=>s.name===set.name)
+    if(!factory||state.saved.some(s=>s.tab===tab&&s.name===set.name))continue
+    if(tab==='builder'&&JSON.stringify(factory.blocks)===JSON.stringify(set.blocks))state.builder=neutral(tab)
+    else set.name=neutral(tab).name
+  }
+  state.customSetup=true
+  prefs.openPlan=false
+}
+let savedOpen=false,locked=false,holdTimer,undoTimer
 let run=null,plan=null,done=false,view='',draft=null,edit=-1,source=null,toastTimer,focusTimer
 let lists=[],devices=[],library=new Map(),pending=new Map(),loading=false,libraryError='',refreshEpoch=0
 let speaker=null,checking=false,preview=0,previewTarget='',musicVersion=0,resumeSession=null
@@ -45,11 +58,10 @@ const listName=id=>lists.find(x=>x.id===id)?.name||''
 const tools=()=> {
   $('#sound').innerHTML=icon(prefs.muted?'mute':'sound')
   $('#sound').setAttribute('aria-label',prefs.muted?'Unmute cues':'Mute cues')
-  $('#connect').classList.toggle('on',connected())
-  $('#account').textContent=connected()?'Spotify connected':'Connect Spotify'
-  $('#connect').setAttribute('aria-label',$('#account').textContent)
+  $('#sound').setAttribute('aria-pressed',String(!prefs.muted))
+  $$('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.value===(savedOpen?'saved':state.tab)))
 }
-const tiny=(act,k,title,v='')=>'<button class="icon" data-act="'+act+'" data-value="'+v+'" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+icon(k)+'</button>'
+const tiny=(act,k,title,v='')=>'<button class="icon" data-act="'+act+'" data-value="'+esc(v)+'" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+icon(k)+'</button>'
 const btn=(act,label,cl='default',v='')=>'<button data-act="'+act+'" class="'+cl+'" data-value="'+esc(v)+'">'+label+'</button>'
 const note=(txt,w='')=>'<div class="note '+w+'">'+esc(txt)+'</div>'
 const opt=(val,key,txt)=>'<option value="'+esc(key)+'" '+(String(val)===String(key)?'selected':'')+'>'+esc(txt)+'</option>'
@@ -77,7 +89,8 @@ function close(){
   sheet.close();view='';draft=null;edit=-1;source=null
 }
 function dismiss(){
-  if(view==='spotify'&&resumeSession){restoreDialog();return}
+  if(view==='music')stopPreview()
+  if((view==='spotify'||view==='music')&&resumeSession){restoreDialog();return}
   if(view==='restore'){resumeSession=null;speaker=null}
   if(view==='number'&&['range','music'].includes(numberOrigin)){musicDialog(numberOrigin);return}
   if(view==='number'&&numberOrigin==='settings'){settings();return}
@@ -102,49 +115,46 @@ function describe(b){
   const core=b.mode==='fit'?b.by==='end'?'Until '+b.end:fmt(b.target)+' total':b.count+' × '+(b.mode==='song'?'1 song':fmt(b.work))
   return core+(b.count>1||b.mode==='fit'?' · '+(b.rest<0?'Song rest':b.rest?fmt(b.rest)+' rest':'No rest'):'')
 }
-function musicSummary(b){
-  if(!hasMusic(b))return 'Off'
-  if(!connected())return 'Reconnect'
-  return listName(b.playlists.roll)||'Playlists'
+function musicRow(b){
+  const title=(!b?'Music':listName(b.playlists.roll)||(hasMusic(b)?'Round music':'Music'))
+  return btn(b?'music':'spotify',icon('music')+'<span class="grow"><span class="ellipsis">'+esc(title)+'</span>'+readiness()+'</span>'+icon('right'),'music-row')
 }
 function fields(b,isBlock=false){
-  const byEnd=b.mode==='fit'&&b.by==='end'
-  return tabs('mode',{time:'Time',song:'Song',fit:'Fit to time'},b.mode)+
-    (b.mode==='fit'&&!isBlock?tabs('by',{length:'Duration',end:'End time'},b.by):'')+
-    '<div class="stack">'+(byEnd?'<label class="row">Finish at<input type="time" id="end-time" value="'+esc(b.end)+'"></label>':
-      step(b,b.mode==='fit'?'target':'count'))+
-    (b.mode==='time'?step(b,'work'):b.mode==='fit'&&!b.playlists.roll?step(b,'work','Ideal round'):menuRow('range','Song length',fmt(b.min)+' – '+fmt(b.max)))+
-    (b.mode==='fit'||b.count>1?step(b,'rest'):'')+
-    menuRow('music','Music',musicSummary(b),'music')+
-    (b.mode==='fit'&&b.playlists.roll?toggle('whole','Finish the last song',b.finish==='song'):'')+
-    ((isBlock||b.kind==='drill')?toggle('swap','Switch roles halfway',b.swap):'')+
-    (isBlock?toggle('partners','Switch partners at rest',b.partners):'')+
-    '</div>'
+  const fit=b.mode==='fit',byEnd=fit&&!isBlock&&b.by==='end'
+  const keys=[fit?'target':'count',...(b.mode==='time'||fit&&!b.playlists.roll?['work']:[]),...(fit||b.count>1?['rest']:[])]
+  const values=keys.map(k=>{
+    const label={target:'Duration',count:'Rounds',work:fit?'Ideal round':'Work',rest:'Rest'}[k]
+    if(k==='target'&&byEnd)return '<label class="value-cell"><span>Finish at</span><input type="time" id="end-time" value="'+esc(b.end)+'"></label>'
+    const [name,,min,max]=stepSpec[k]
+    const adjust=dir=>'<button data-act="step" data-key="'+k+'" data-value="'+dir+'" aria-label="'+(dir<0?'Decrease ':'Increase ')+name.toLowerCase()+'" '+((dir<0?b[k]<=min:b[k]>=max)?'disabled':'')+'>'+icon(dir<0?'minus':'plus')+'</button>'
+    return '<div class="value-cell"><button data-act="number" data-value="'+k+'" aria-label="Set '+name.toLowerCase()+', '+reading(k,b[k])+'"><span>'+label+'</span><strong>'+reading(k,b[k])+'</strong></button>'+
+      '<div class="mini-step">'+adjust(-1)+adjust(1)+'</div></div>'
+  }).join('')
+  return tabs('mode',{time:'Timed',song:'By song',fit:'Fit to time'},b.mode)+
+    (fit&&!isBlock?tabs('by',{length:'Duration',end:'End time'},b.by):'')+
+    '<div class="values">'+values+'</div>'+musicRow(b)+
+    (fit&&b.playlists.roll?toggle('whole','Finish the last song',b.finish==='song'):'')+
+    (isBlock?toggle('swap','Switch roles halfway',b.swap)+toggle('partners','Switch partners at rest',b.partners):'')
+}
+function shortcuts(){
+  const last=presets.latest()
+  const favs=presets.favourites()
+  if(!last&&!favs.length)return ''
+  return '<div class="shortcuts">'+(last?btn('repeat-last',icon('reset')+'Repeat last','shortcut'):'')+
+    favs.map(e=>btn('load-preset',icon(e.icon||'save')+'<span class="ellipsis">'+esc(e.name)+'</span>','shortcut',state.saved.indexOf(e))).join('')+'</div>'
 }
 function setup(){
   tools()
-  document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.value===state.tab);b.disabled=!!run})
+  $('#workspace').hidden=savedOpen
+  $('#saved').hidden=!savedOpen
+  if(savedOpen){$('#saved').innerHTML=presets.html();return}
+  $('#saved').replaceChildren()
   if(run){livePanel();return}
   const build=state.tab==='builder',set=selected()
-  config.classList.toggle('long',build||quick().mode==='fit'||quick().kind==='drill')
-  config.innerHTML='<div class="row-head"><h2>'+(build?'Class builder':'Session setup')+'</h2>'+btn('save',icon('save')+'Save','minimal')+'</div>'+
-    btn('presets',icon(build?'blocks':'belt')+'<span class="grow ellipsis">'+esc(set.name)+'</span>'+icon('chevron'),'preset')+
-    (build?
-      '<div class="block-list">'+set.blocks.map((b,i)=>'<div class="block">'+btn('edit','<span class="index">'+(i+1)+'</span><span class="grow ellipsis">'+esc(b.name)+'<small class="ellipsis">'+esc(describe(b))+'</small></span>'+icon('edit'),'choice',i)+'</div>').join('')+'</div>'+
-      btn('add',icon('plus')+'Add block','default big'):
-      fields(quick()))
-}
-function savedDialog(){
-  const build=state.tab==='builder'
-  const option=(item,id)=>{
-    const text=build?item.blocks.length+' blocks · '+fmt(compose(item,prefs,library,state.seed).total):describe(item.blocks[0])
-    return '<div class="grouper">'+btn('preset','<span class="grow ellipsis">'+esc(item.name)+'<small>'+esc(text)+'</small></span>'+(selected().name===item.name?icon('check'):''),'choice',id)+
-      (id.startsWith('s')?tiny('delete-preset','bin','Delete '+item.name,id):'')+'</div>'
-  }
-  const saved=state.saved.map((item,i)=>item.tab===state.tab?option(item,'s'+i):'').join('')
-  modal('presets',build?'Class templates':'Training presets',(saved?'<div class="section">Saved on this device</div><div>'+saved+'</div>':'')+
-    '<div class="section">'+(build?'Classes':'Timers')+'</div><div>'+catalog().map((item,i)=>option(item,'b'+i)).join('')+'</div>',
-    build?btn('new',icon('plus')+'New class','primary'):'')
+  config.classList.toggle('long',build||quick().mode==='fit')
+  config.innerHTML='<div class="row-head"><h2 class="setup-heading">'+(set.icon?icon(set.icon):'')+'<span class="ellipsis">'+esc(set.name)+'</span></h2>'+btn('save',icon('save')+'Save','minimal')+'</div>'+
+    (build?'<div class="block-list">'+set.blocks.map((b,i)=>'<div class="block">'+btn('edit','<span class="index">'+(i+1)+'</span><span class="grow ellipsis">'+esc(b.name)+'<small class="ellipsis">'+esc(describe(b))+'</small></span>'+icon('edit'),'choice',i)+'</div>').join('')+'</div>'+
+      btn('add',icon('plus')+'Add block','default big')+musicRow(null):fields(quick()))+shortcuts()
 }
 function blockDialog(){
   const b=draft,n=selected().blocks.length
@@ -189,32 +199,37 @@ function setNumber(k,value){
   if(draft)blockDialog();else{if(sheet.open)close();update()}
 }
 function settings(){
-  modal('settings','Timer settings','<div class="stack">'+step(prefs,'prep')+toggle('voice','Spoken instructions',prefs.voice)+toggle('cd','3–2–1 countdown',prefs.cd)+'</div>'+
-    '<div class="section">Round warnings</div><div class="stack">'+toggle('half','Halfway',prefs.half)+toggle('w60','1 minute left',prefs.w60)+toggle('w30','30 seconds left',prefs.w30)+toggle('w10','10 seconds left',prefs.w10)+
-    (state.tab==='quick'?toggle('partners','Switch partners at rest',quick().partners)+toggle('swap','Switch roles halfway',quick().swap):'')+'</div>'+
+  const warnings=toggle('half','Halfway',prefs.half)+toggle('w60','1 minute left',prefs.w60)+toggle('w30','30 seconds left',prefs.w30)+toggle('w10','10 seconds left',prefs.w10)
+  const switching=state.tab==='quick'&&!run?toggle('partners','Switch partners at rest',quick().partners)+toggle('swap','Switch roles halfway',quick().swap):''
+  modal('settings','Settings',
+    '<div class="stack">'+step(prefs,'prep')+toggle('cd','3–2–1 countdown',prefs.cd)+toggle('voice','Spoken instructions',prefs.voice)+'</div>'+
     field('Cue volume','<input type="range" id="volume" min="0" max="100" value="'+Math.round(prefs.volume*100)+'">')+
     btn('test',icon('sound')+'Test cues','default')+
-    '<div class="section">Playback</div>'+menuRow('spotify','Spotify',connected()?'Connected':'Connect','spotify')+
-    note('Spotify must confirm your phone or a device you choose before you start. Once the timer starts, it keeps time if your connection drops.'),btn('close','Done','primary'))
+    '<details class="settings-group"><summary>Round warnings'+(switching?' and partners':'')+'</summary><div class="stack">'+warnings+switching+'</div></details>'+
+    '<div class="fields">Time adjustment'+tabs('adjust',{15:'15 seconds',30:'30 seconds'},String(prefs.adjust||30))+'</div>'+
+    '<div class="stack">'+menuRow('spotify','Spotify',connected()?'Connected':'Connect','spotify')+
+    (connected()&&!run?btn('disconnect','Disconnect Spotify','text-red'):'')+'</div>',btn('close','Done','primary'))
 }
 
 function spotifyDialog(){
-  const uri=spotify.redirect
-  const help='<details><summary>Connection settings</summary><div class="fields btop">'+
-    field('Spotify app Client ID',textInput('client-id',spotify.clientId||CLIENT))+
-    '<div class="note">The redirect URI in your <a target="_blank" rel="noopener noreferrer" href="https://developer.spotify.com/dashboard">Spotify dashboard</a> must match this address.</div>'+
-    '<div class="line"><span id="setup-url">'+esc(uri)+'</span>'+tiny('copy-url','copy','Copy address')+'</div></div></details>'
-  if(!connected()){
-    modal('spotify','Connect Spotify',note('Connect Spotify on your phone before starting the timer. Playback control needs Premium.')+help,
-    btn('connect',icon('spotify')+'Connect Spotify','primary'))
-    return
-  }
-  modal('spotify','Spotify',devicePicker()+
-    (loading?note('Checking your devices and playlists…'):libraryError?note(libraryError,'warn'):'')+
-    btn('refresh',icon('reset')+'Refresh playlists and devices','default')+
-    (!run&&!resumeSession?btn('test-player',icon('play')+'Play test track','default'):'')+
-    (state.tab==='quick'&&!run&&!resumeSession?btn('music',icon('music')+'Choose music','default'):'')+
-    (!run&&!resumeSession?btn('disconnect','Disconnect Spotify','text-red'):''),btn('close','Done','primary'))
+  if(!source&&!run&&!resumeSession&&(draft||state.tab==='quick'))source=copy(draft||quick())
+  musicDialog()
+}
+
+let deviceProbe=0,deviceBusy='',deviceIssue='',musicSeed=null,testing=false,checkTimer=0
+function readiness(compact=false){
+  const d=listedOutput()
+  const [tone,text]=!connected()?['missing','Not connected']:
+    deviceBusy?['waiting','Checking…']:
+    !d||deviceIssue?['missing',deviceIssue?'Check device':devices.length?'Choose device':'Offline']:
+    d.active?['ready','Ready']:['waiting','Inactive']
+  const name=connected()&&(d||output())?.name
+  const label='Spotify · '+(name?'<span class="ellipsis">'+esc(name)+'</span> · ':'')
+  return '<span class="readiness '+tone+'" data-ready="'+(compact?'compact':'full')+'" role="status" aria-label="'+
+    esc((name||'Spotify')+', '+text)+'">'+(compact?'':label)+text+'</span>'
+}
+function displayReadiness(){
+  for(const item of $$('[data-ready]'))item.outerHTML=readiness(item.dataset.ready==='compact')
 }
 function setDevices(list){
   devices=list
@@ -228,76 +243,162 @@ function setDevices(list){
   }
 }
 function devicePicker(){
-  const id=deviceId()||'',phones=devices.filter(isPhone)
-  const available=!!listedOutput()
+  const chosen=listedOutput(),phones=devices.filter(isPhone)
   const choices=[...phones,...devices.filter(d=>!isPhone(d))]
-  let options=''
-  if(!prefs.phone)options+=opt(id,'',phones.length?'Choose your phone':'My phone · offline')
-  if(!available&&id)options+=opt(id,id,output().name+' · offline')
-  options+=choices.map(d=>opt(id,d.id,d.name+(isPhone(d)?'':' · this session')+(d.active?' · active':''))).join('')
-  const hint=speaker?'This device is selected for one session. The next session uses your phone.':
-    available?'Your phone is the default. Other devices apply to one session only.':
-    phones.length?'Choose your phone above. Mat Timer will remember it.':'Open Spotify on your phone, play a song, then refresh here.'
-  return field('Play on','<select id="device">'+options+'</select>')+note(hint)
+  const empty=output()?output().name+' · offline':phones.length?'Choose your phone':'My phone · offline'
+  const options=(chosen?'':'<option disabled selected value="">'+esc(empty)+'</option>')+
+    choices.map(d=>opt(chosen?.id,d.id,d.name+(isPhone(d)?'':' · this session')+(d.active?' · active':''))).join('')
+  const hint=deviceIssue||(!chosen?
+    phones.length?'Choose your phone. Other devices apply to one session only.':'Open Spotify on your phone, play a song, then refresh.':
+    !chosen.active?'Start checks and activates this device.':
+    speaker?'This device applies to one session only.':'')
+  return '<div class="line">'+readiness(true)+btn('refresh',icon('reset')+'Refresh','minimal')+'</div>'+
+    field('Play on','<select id="device">'+options+'</select>')+
+    (hint&&!deviceBusy?'<small>'+esc(hint)+'</small>':'')
 }
-function selectDevice(id){
+async function selectDevice(id){
   const d=devices.find(item=>item.id===id)
-  if(id&&!d)return
-  const changed=id!==deviceId()
-  const restart=changed&&run&&!done&&!run.paused&&playing&&!musicPaused
-  if(changed){stopPreview();stopMusic()}
-  speaker=d&&!isPhone(d)?{id:d.id,name:d.name}:null
+  if(!d||d===listedOutput())return
+  const session=run,step=current()
+  const restart=run&&!done&&!run.paused&&playing&&!musicPaused
+  const stopped=Promise.all([stopPreview(),stopMusic()])
+  speaker=isPhone(d)?null:{id:d.id,name:d.name}
   if(isPhone(d))prefs.phone={id:d.id,name:d.name}
+  deviceIssue=''
   persist()
-  if(run){
-    run.speaker=speaker;checkpoint()
-    if(restart&&deviceId())syncMusic((current().ms-remaining(run))/1000)
-    playerPanel()
-  }
-  if(view==='spotify')spotifyDialog()
+  if(run){run.speaker=speaker;checkpoint();playerPanel()}
+  displayReadiness()
   if(view==='music')musicDialog()
+  if(!restart)return
+  const sameStep=()=>session===run&&step===current()&&!done&&!run.paused&&deviceId()===id
+  await stopped
+  try{
+    if(sameStep()&&await verifyOutput(sameStep))syncMusic((step.ms-remaining(run))/1000)
+  }catch(e){if(sameStep()){musicIssue=e.message;toast(e.message)}}
+  if(sameStep())playerPanel()
 }
-async function verifyOutput(current){
-  const list=await spotify.devices()
-  if(!current())return false
-  setDevices(list)
-  const device=listedOutput()
-  if(!device){
-    if(speaker)throw new Error('The selected device is offline. Choose an available device under Play on.')
-    if(devices.some(isPhone))throw new Error('Choose your phone under Play on before starting.')
-    throw new Error('Spotify can’t find your phone.')
+// Refreshing status must never move playback. Only Start and an explicit audio
+// action can transfer playback, and both wait for confirmation on that device.
+async function probeOutput(current,activate){
+  const probe=++deviceProbe
+  const valid=()=>probe===deviceProbe&&current()
+  deviceBusy=activate?'activating':'checking';deviceIssue='';displayReadiness()
+  let listed=false
+  try{
+    const list=await spotify.devices()
+    if(!valid())return false
+    setDevices(list);listed=true
+    const device=listedOutput()
+    if(!activate)return !!device?.active
+    if(!device){
+      if(speaker)throw new Error('The selected device is offline. Choose an available device under Play on.')
+      if(devices.some(isPhone))throw new Error('Choose your phone under Play on before starting.')
+      throw new Error('Spotify can’t find your phone.')
+    }
+    if(!device.active){
+      const active=await spotify.activate(device.id)
+      if(!valid())return false
+      setDevices(active)
+    }
+    if(device.id!==deviceId()||!listedOutput()?.active)throw new Error('Spotify hasn’t confirmed the selected device. Try again.')
+    return true
+  }catch(e){
+    if(!valid())return false
+    if(!listed){devices=[];deviceIssue=e.message}
+    if(activate)throw e
+    return false
+  }finally{
+    if(probe===deviceProbe){
+      deviceBusy='';displayReadiness()
+      if(view==='music'&&current())musicDialog()
+    }
   }
-  if(!device.active){
-    const active=await spotify.activate(device.id)
-    if(!current())return false
-    setDevices(active)
-  }
-  if(device.id!==deviceId()||!listedOutput()?.active)throw new Error('Spotify hasn’t confirmed the selected device. Try again.')
-  return true
 }
-const roles={roll:'Rounds',intro:'Opening round',hype:'Final round',rest:'Rest'}
+function verifyOutput(current){return probeOutput(current,true)}
+async function checkReadiness(){
+  // A second refresh replaces a stale passive probe, never an explicit transfer.
+  if(!connected()||checking||deviceBusy==='activating'||document.hidden)return
+  const epoch=refreshEpoch
+  await probeOutput(()=>epoch===refreshEpoch&&connected(),false)
+}
 function filteredLists(val){
   return opt(val,'','None')+(val&&!listName(val)?opt(val,val,'Saved playlist'):'')+lists.map(v=>opt(val,v.id,v.name)).join('')
 }
+function openingTrack(){
+  const block=draft?(edit<0?selected().blocks.length:edit):0
+  const target=source?{blocks:[source]}:selected()
+  const planned=compose(target,prefs,library,(musicSeed??state.seed)+7919*block)
+  const row=planned.rows.find(r=>r.track||r.restTrack)
+  return row?.track||row?.restTrack
+}
+function sampleList(){
+  if(source?hasMusic(source):selected().blocks.some(hasMusic))return null
+  return lists[0]
+}
+function shuffleMusic(){
+  if(run||resumeSession)return
+  if(!openingTrack())return toast('Choose a playlist with a suitable track first.')
+  stopPreview()
+  const first=openingTrack().uri
+  if(source?.mode==='time')source.match=false
+  for(let n=0;n<5;n++){
+    musicSeed=rand()
+    if(openingTrack()?.uri!==first)break
+  }
+  musicDialog()
+}
+function saveMusic(){
+  stopPreview()
+  if(run||resumeSession)return dismiss()
+  if(musicSeed!==null)state.seed=musicSeed
+  musicSeed=null
+  if(draft&&source){
+    draft=source;source=null;blockDialog()
+  }else{
+    if(source&&state.tab==='quick')state.quick.blocks[0]=source
+    close();update();loadSelections()
+  }
+}
 function musicDialog(page='music'){
-  const b=source
-  const duration='<div class="stack">'+step(b,'min')+step(b,'max')+'</div>'
-  const range=b.mode!=='time'?'<div class="section">Song length</div>'+duration:toggle('match','Match songs to round length',b.match)
-  const options=Object.entries(roles).map(([key,label])=>field(label,'<select data-list="'+key+'">'+filteredLists(b.playlists[key])+'</select>')).join('')
-  const data=library.get(b.playlists.roll)
-  const eligible=data?.filter(t=>b.mode==='time'||t.sec>=b.min&&t.sec<=b.max)
-  const bjj=lists.filter(x=>/^BJJ\s*[-–—]/i.test(x.name))
-  const fav=bjj.length?'<div class="section">BJJ playlists</div><div class="inline fav">'+bjj.map(x=>btn('favorite',esc(x.name.replace(/^BJJ\s*[-–—]\s*/i,'')),b.playlists.roll===x.id?'primary':'default',x.id)).join('')+'</div>':''
-  if(page==='range'){
-    modal('range','Song length',duration+note('Only songs in this range will be used for rounds. Rest tracks can be any length.'),btn('music-done','Done','primary'))
+  const editing=!!source&&!run&&!resumeSession
+  const advanced=page==='range'||(view==='number'&&numberOrigin==='music')||!!$('#music-advanced')?.open
+  if(view!=='music'&&view!=='number')musicSeed=null
+  if(!connected()){
+    const help='<details><summary>Connection settings</summary><div class="fields btop">'+
+      field('Spotify app Client ID',textInput('client-id',spotify.clientId||CLIENT))+
+      '<div class="note">The redirect URI in your <a target="_blank" rel="noopener noreferrer" href="https://developer.spotify.com/dashboard">Spotify dashboard</a> must match this address.</div>'+
+      '<div class="line"><span id="setup-url">'+esc(spotify.redirect)+'</span>'+tiny('copy-url','copy','Copy address')+'</div></div></details>'
+    modal('music','Music',readiness()+note('Connect Spotify on your phone before starting the timer. Playback control needs Premium.')+help,
+      run?btn('close','Done','primary'):btn('connect',icon('spotify')+'Connect Spotify','primary'))
     return
   }
-  const status=libraryError?note(libraryError,'warn'):loading||pending.size?note('Loading music…'):
-    data?note(eligible.length+' of '+data.length+' songs fit these rounds.',eligible.length?'':'warn'):''
-  modal('music','Round music',(connected()?fav+options+status+devicePicker()+btn('refresh',icon('reset')+'Refresh','minimal'):
-    note('Connect Spotify to choose music for rounds, rest, an opener and a final track.')+btn('connect',icon('spotify')+'Connect Spotify','default big'))+
-    range+(hasMusic(b)?btn('clear-music','Turn music off','minimal'):''),
-    btn('music-done','Done','primary'))
+  const select=(key,label)=>field(label,'<select data-list="'+key+'">'+filteredLists(source.playlists[key])+'</select>')
+  let body=devicePicker()
+  if(editing){
+    body+=select('roll','Round playlist')+select('rest','Rest playlist')
+  }
+  if(!run&&!resumeSession){
+    const song=openingTrack(),sample=sampleList(),shown=song||library.get(sample?.id)?.[0]
+    const title=shown?shown.name+(shown.artist?' · '+shown.artist:''):sample?'Sample from '+sample.name:''
+    const status=libraryError?note(libraryError,'warn'):loading||pending.size?'<small>Loading music…</small>':
+      title?'<div class="grouper">'+icon('music')+'<span class="grow"><small>'+(song?'First track':'Preview only')+'</small><span class="ellipsis">'+esc(title)+'</span></span></div>':
+      editing&&hasMusic(source)?note('No track fits this plan. Check your playlists and song lengths.','warn'):
+      '<small>'+(editing?'Choose a playlist':'Choose music in a class block')+' to include a song in the sound check.</small>'
+    body+=status+'<div class="inline">'+btn('test-player',icon('sound')+(testing||checkTimer?'Stop test':'Sound check'),'default')+
+      (song?btn('music-shuffle',icon('shuffle')+'Shuffle','default'):'')+'</div>'
+    body+='<small id="sound-status" role="status">'+esc(testing?'Preparing audio…':checkTimer?'Testing for five seconds…':
+      prefs.muted||!prefs.volume?'Timer cues are muted.':speaker?'Music plays on the selected device. The buzzer and voice play on this device.':
+      'Tests the buzzer and voice'+(song||sample?' with five seconds of music.':'.'))+'</small>'
+  }
+  if(editing){
+    const b=source
+    const range=b.mode==='time'?toggle('match','Match songs to round length',b.match):
+      '<div class="section">Round song length</div>'+step(b,'min')+step(b,'max')
+    body+='<details id="music-advanced"'+(advanced?' open':'')+'><summary>Advanced</summary><div class="fields btop">'+
+      select('intro','Opening round')+select('hype','Final round')+'<div class="stack">'+range+'</div>'+
+      (hasMusic(b)?btn('clear-music','Turn music off','minimal'):'')+'</div></details>'
+  }
+  modal('music','Music',body,btn('music-done',editing?'Save music':'Done','primary'))
 }
 function loadTrackList(id){
   if(!id||library.has(id)||!connected())return Promise.resolve()
@@ -311,9 +412,11 @@ function loadTrackList(id){
 }
 async function loadSelections(){
   if(!connected())return
+  const epoch=refreshEpoch
   const ids=new Set(selected().blocks.flatMap(b=>Object.values(b.playlists)).filter(Boolean))
   if(source)Object.values(source.playlists).filter(Boolean).forEach(id=>ids.add(id))
   await Promise.all([...ids].map(loadTrackList))
+  if(epoch!==refreshEpoch)return
   if(!run)update()
   if(view==='music')musicDialog()
 }
@@ -322,18 +425,15 @@ async function refresh(reset=false){
   const epoch=++refreshEpoch
   pending.clear();libraryError='';loading=true
   if(reset)library.clear()
-  if(view==='spotify')spotifyDialog()
+  const devicesReady=checkReadiness()
   if(view==='music')musicDialog()
-  const [listResult,deviceResult]=await Promise.allSettled([spotify.playlists(),spotify.devices()])
+  const [listResult]=await Promise.allSettled([spotify.playlists(),devicesReady])
   if(epoch!==refreshEpoch)return
   if(listResult.status==='fulfilled')lists=listResult.value
   else libraryError=listResult.reason.message
-  if(deviceResult.status==='fulfilled')setDevices(deviceResult.value)
-  else libraryError=libraryError||deviceResult.reason.message
   await loadSelections()
   if(epoch!==refreshEpoch)return
   loading=false;tools()
-  if(view==='spotify')spotifyDialog()
   if(view==='music')musicDialog()
   if(!run)update()
 }
@@ -341,43 +441,66 @@ function stopPreview(){
   preview++
   const target=previewTarget
   previewTarget=''
+  if(testing&&deviceBusy==='activating'&&!run)spotify.cancelPending()
+  testing=false
+  if(checkTimer){clearTimeout(checkTimer);checkTimer=0;if(!run)silence()}
   if(target&&connected())return spotify.pause(target).catch(()=>{})
 }
 async function testTrack(){
+  if(run||resumeSession||view!=='music')return
+  if(testing||checkTimer||previewTarget){await stopPreview();if(view==='music')musicDialog();return}
+  if(loading||pending.size)return toast('Wait for your playlists to finish loading.')
+  const audio=unlockSound()
   const attempt=++preview
-  const currentTest=()=>attempt===preview&&!run&&view==='spotify'
-  toast('Checking Spotify…')
+  const currentTest=()=>attempt===preview&&!run&&view==='music'
+  let song=openingTrack()
+  const sample=sampleList(),volume=prefs.muted?0:prefs.volume
+  testing=true;musicDialog()
   try{
-    if(!await verifyOutput(currentTest))return
+    if(!song&&sample){
+      await loadTrackList(sample.id)
+      if(!currentTest())return
+      song=library.get(sample.id)?.[0]
+    }
+    if(!volume&&!song)throw new Error('Unmute cues or choose a playlist to run a sound check.')
+    if(song){
+      if(!await verifyOutput(currentTest))return
+      previewTarget=deviceId()
+      await spotify.play(song,previewTarget)
+    }
+    const canRing=await audio
+    if(!currentTest()){
+      if(attempt===preview)await stopPreview()
+      return
+    }
+    if(volume>0)cue('go',{volume,voice:true,text:'Round one. Roll.'})
+    const target=previewTarget
+    testing=false
+    checkTimer=setTimeout(async()=>{
+      checkTimer=0
+      if(attempt!==preview)return
+      let warning=''
+      try{
+        if(song){
+          const s=await spotify.state()
+          if(attempt===preview&&s?.deviceId===target&&s.track.uri===song.uri&&s.playing&&s.progressSec<12)await stopPreview()
+        }
+      }catch(e){warning=e.message}
+      finally{
+        if(attempt===preview)previewTarget=''
+        if(view==='music'&&!checkTimer)musicDialog()
+        if(warning&&currentTest())toast(warning)
+      }
+    },5000)
+    musicDialog()
+    if(!canRing&&volume)toast('Timer cues are unavailable. Check your browser audio settings.')
+    else if(sample&&!song)toast('No playable preview in this playlist. Testing the buzzer and voice only.')
   }catch(e){
-    if(currentTest()){spotifyDialog();toast(e.message)}
-    return
+    if(attempt===preview){testing=false;previewTarget=''}
+    if(currentTest()){musicDialog();toast(e.message)}
+  }finally{
+    if(attempt===preview)testing=false
   }
-  const first=plan.rows.find(r=>r.track||r.restTrack)
-  let song=first?.track||first?.restTrack
-  if(!song){
-    const id=selected().blocks.find(b=>b.playlists.roll)?.playlists.roll||lists[0]?.id
-    if(!id)return toast('Choose a playlist first.')
-    await loadTrackList(id)
-    if(!currentTest())return
-    song=library.get(id)?.[0]
-  }
-  if(!song)return toast(libraryError||'No playable tracks in that playlist.')
-  const target=deviceId()
-  previewTarget=target
-  try{await spotify.play(song,target)}
-  catch(e){if(attempt===preview)previewTarget='';throw e}
-  if(currentTest()){
-    spotifyDialog()
-    toast('Playing '+song.name+' for five seconds.'+(first?'':' Choose round music to use it in your session.'))
-  }
-  setTimeout(async()=>{
-    if(attempt!==preview||run&&current()?.type!=='prep')return
-    try{
-      const s=await spotify.state()
-      if(attempt===preview&&s?.deviceId===target&&s.track.uri===song.uri&&s.playing&&s.progressSec<12)await stopPreview()
-    }catch{}finally{if(attempt===preview)previewTarget=''}
-  },5000)
 }
 function summary(){
   const finish=run?finishAt(run):plan.deadline||Date.now()+(plan.total+plan.prep)*1000
@@ -435,15 +558,28 @@ function update(){
   setup();timelineView();controls();paint()
 }
 function controls(){
-  const main=$('#main-action'),extra=$('#extra'),jump=$('#jump')
-  main.innerHTML=done?icon('check')+'Done':run&&!run.paused?icon('pause')+'Pause':icon('play')+(run?'Resume':'Start')
+  const main=$('#main-action'),jump=$('#jump'),live=!!run&&!done
+  const change=prefs.adjust||30
+  main.innerHTML=done?icon('check')+'Done':live&&!run.paused?icon('pause')+'Pause':icon('play')+(run?'Resume':'Start')
   if(checking)main.textContent='Checking…'
-  main.disabled=checking||!!plan.error
-  extra.disabled=done
-  extra.innerHTML=run?'+30s':state.tab==='builder'?icon('plus')+'Block':
-    quick().mode==='time'?'+30s':plannedMusic()?icon('shuffle')+'Shuffle':icon('music')+'Music'
-  jump.innerHTML=run&&!done?'Skip'+icon('skip'):icon('reset')+'Reset'
-  extra.setAttribute('aria-label',extra.textContent==='+30s'?run?'Add 30 seconds':'Add 30 seconds per round':extra.textContent==='Block'?'Add block':extra.textContent)
+  main.disabled=!!checking||!!plan.error
+  stage.classList.toggle('live',live)
+  stage.classList.toggle('complete',done)
+  for(const name of ['less','extra','restart','lock'])$('#'+name).hidden=!live
+  $('#less').textContent='−'+change+'s'
+  $('#extra').textContent='+'+change+'s'
+  const phase=current()?.type==='rest'?'rest':current()?.type==='prep'?'countdown':'round'
+  $('#less').setAttribute('aria-label','Remove '+change+' seconds from '+phase)
+  $('#extra').setAttribute('aria-label','Add '+change+' seconds to '+phase)
+  $('#restart').setAttribute('aria-label','Restart '+phase)
+  jump.classList.toggle('icon',!live)
+  jump.hidden=done
+  jump.innerHTML=live?'Skip'+icon('skip'):icon('reset')
+  jump.setAttribute('aria-label',live?'Skip '+phase:'Reset setup')
+  jump.title=jump.getAttribute('aria-label')
+  clearTimeout(undoTimer)
+  $('#undo').hidden=!canUndo(run)
+  if(!$('#undo').hidden)undoTimer=setTimeout(()=>$('#undo').hidden=true,Math.max(0,run.undo.until-Date.now()))
 }
 function paint(now=Date.now()){
   const s=current(),r=activeRow()||plan.rows[done?plan.rows.length-1:0]
@@ -493,30 +629,31 @@ function paint(now=Date.now()){
 
 const checkpoint=()=>store.set('mat.v3.live',run&&!done?run:null)
 const songForStep=()=>current()?.type==='rest'?activeRow()?.restTrack:current()?.type==='work'?activeRow()?.track:null
-const plannedMusic=()=>plan.rows.some(r=>r.track||r.restTrack)
 function playerPanel(){
   const container=$('#now-playing')
   if(!container)return
   const s=musicState?.track||songForStep()
   const playingNow=playing&&!musicPaused&&musicState?.playing!==false&&!run?.paused
-  container.innerHTML='<div class="section">Spotify</div><div class="grouper">'+icon('spotify')+
-    '<span class="grow"><span class="ellipsis">'+esc(s?.name||'Music paused')+'</span><small class="ellipsis">'+esc(s?.artist||output()?.name||'Spotify Connect')+'</small></span></div>'+
+  container.innerHTML=btn('spotify',icon('spotify')+'<span class="grow"><span class="ellipsis">'+esc(s?.name||'Music')+'</span>'+
+    (s?.artist?'<small class="ellipsis">'+esc(s.artist)+'</small>':'')+readiness()+'</span>'+icon('right'),'music-row')+
     (songForStep()&&!run.paused?'<div class="transport">'+tiny('prev','prev','Previous song')+tiny('play-song',playingNow?'pause':'play',playingNow?'Pause music':'Play music')+tiny('skip-song','skip','Next song')+'</div>':'')+
     (musicIssue?note(musicIssue,'warn')+btn('retry-song','Retry music','minimal'):'')
 }
+function summaryRows(stats){
+  return '<div class="results">'+[['Rounds completed',stats.completed],['Work time',fmt(stats.work)],['Rest time',fmt(stats.rest)]]
+    .map(([label,value])=>'<div class="live-row"><span>'+label+'</span><strong>'+value+'</strong></div>').join('')+'</div>'
+}
 function livePanel(){
   config.classList.remove('long')
-  const s=current(),r=activeRow(),next=plan.rows[s?.at+1]
-  const row=(key,value,id='')=>'<div class="live-row"><span>'+key+'</span><strong id="'+id+'">'+esc(value)+'</strong></div>'
-  const part=s?.type==='prep'?'Get ready':s?.type==='rest'?'Rest':r?.name
-  config.innerHTML='<div class="row-head"><h2>'+esc(done?'Class complete':plan.name)+'</h2>'+icon(done?'check':'timer')+'</div>'+
-    '<div>'+(!done?row('Now',part)+row('Up next',s.type==='prep'?r.name:s.type==='work'&&r.rest?'Rest · '+fmt(r.rest):next?next.name+' · '+fmt(next.sec):'Finish'):
-      row('Rounds',plan.rows.length))+
-    row('Planned time',fmt(plan.total))+row(done?'Finished':'Ends at',clock(done?Date.now():finishAt(run)),'live-finish')+'</div>'+
-    (!done&&plannedMusic()?'<div class="fields" id="now-playing"></div>':'')+
-    '<div class="spacer"></div>'+
-    (done?btn('again',icon('reset')+'Run again','default big'):
-      btn('end',icon('flag')+'End session','danger big'))
+  const s=current(),r=activeRow()
+  if(done){
+    config.innerHTML='<div class="row-head"><h2>Session complete</h2>'+icon('check')+'</div>'+summaryRows(totals(run))+
+      '<div class="spacer"></div>'+btn('again',icon('reset')+'Run again','default big')
+    return
+  }
+  const part=s.type==='prep'?'Get ready':s.type==='rest'?'Rest':r.name
+  config.innerHTML='<div class="row-head"><h2 class="ellipsis">'+esc(part)+'</h2><span class="end-label">Ends at <strong id="live-finish">'+clock(finishAt(run))+'</strong></span></div>'+
+    '<div class="fields" id="now-playing"></div><div class="spacer"></div>'+btn('end',icon('flag')+'End session','danger big')
   playerPanel()
 }
 async function poll(){
@@ -526,7 +663,11 @@ async function poll(){
   poll.busy=true
   try{
     const data=await spotify.state()
-    if(!valid()||!data||data.deviceId!==deviceId())return
+    if(!valid())return
+    if(!data||data.deviceId!==deviceId()){
+      if(!deviceBusy)checkReadiness()
+      return
+    }
     musicState=data
     if(data.playing){musicIssue='';playing=true}
     // Music transport can never rewind a live round. The schedule owns the clock.
@@ -541,6 +682,7 @@ function command(task,starting=false){
       if(starting){playing=false;musicState=null}
       musicIssue=e.message
       playerPanel();toast(musicIssue)
+      if(e.status===404)checkReadiness()
     }
   })
 }
@@ -566,9 +708,12 @@ function syncMusic(offset=0){
 function enter(){
   if(!run)return
   if(!current()){
-    done=true;run.paused=false;stopMusic();wake(false);ring('done')
+    done=true;run.paused=false;stopPreview();stopMusic();wake(false);ring('done')
+    setLock(false)
+    if(stage.classList.contains('focus'))exitFocus()
+    presets.record(run.entry||sessionEntry(),run,totals(run),true)
     $('#announcer').textContent='Class complete'
-    if(view==='end')close()
+    if(sheet.open)close()
   }else{
     const s=current(),r=activeRow()
     if(!run.paused){
@@ -625,6 +770,7 @@ function tick(){
 }
 async function start(){
   if(run||checking)return
+  $('#toast').hidden=true
   if(!connected()){spotifyDialog();return}
   if(!resumeSession&&selected().blocks.some(hasMusic)&&(loading||pending.size))return toast('Playlists are still loading. Try again in a moment.')
   if(!resumeSession&&plan.error){toast(plan.error);update();return}
@@ -649,7 +795,7 @@ async function start(){
   }else{
     if(state.tab==='quick'&&quick().by==='end'&&quick().mode==='fit')plan=compose(selected(),prefs,library,state.seed,now)
     if(plan.error){toast(plan.error);update();return}
-    run=begin(copy(plan),now)
+    run=begin(copy(plan),now);run.entry=sessionEntry()
   }
   audio.then(ok=>{if(!ok&&!prefs.muted)toast('Timer cues are unavailable. Tap the sound control to try again.')})
   wake(true)
@@ -661,7 +807,7 @@ async function start(){
 }
 function primary(){
   if(done){resetRun();return}
-  if(!run){start();return}
+  if(!run){if(!savedOpen)return start();return}
   tick();if(done)return
   const before=run.i
   pause(run)
@@ -677,13 +823,48 @@ function primary(){
   checkpoint();controls();paint();livePanel();$('#stats').innerHTML=summary()
 }
 function resetRun(){
+  setLock(false)
+  const stopped=run||resumeSession
+  if(stopped&&!done){
+    const stats=totals(stopped)
+    if(stats.work+stats.rest>0)presets.record(stopped.entry||sessionEntry(),stopped,stats,false)
+  }
   if(stage.classList.contains('focus'))exitFocus()
   close();silence();wake(false);stopPreview();stopMusic();run=null;resumeSession=null;done=false;checkpoint()
   speaker=null
   document.body.classList.remove('running')
   state.seed=rand();update();checkUpdates()
 }
+function setLock(on){
+  cancelHold()
+  locked=on
+  $('#screen-lock').hidden=!on
+  for(const el of [$('main'),$('.mast')])el.inert=on
+  document.body.classList.toggle('locked',on)
+  if(on){
+    $('#toast').hidden=true
+    $('#unlock').focus({preventScroll:true})
+    if(stage.classList.contains('focus'))stage.classList.add('hide-controls')
+  }else if(run)showFocusControls()
+}
+function cancelHold(){
+  clearTimeout(holdTimer)
+  $('#unlock').classList.remove('holding')
+}
+function holdUnlock(e){
+  if(!locked||e.repeat||e.button>0)return
+  e.preventDefault()
+  cancelHold()
+  $('#unlock').classList.add('holding')
+  holdTimer=setTimeout(()=>setLock(false),1000)
+}
+$('#unlock').addEventListener('pointerdown',holdUnlock)
+$('#unlock').addEventListener('contextmenu',e=>e.preventDefault())
+$('#unlock').addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter')holdUnlock(e)})
+for(const event of ['pointerup','pointercancel','pointerleave','keyup','blur'])$('#unlock').addEventListener(event,cancelHold)
+window.addEventListener('blur',cancelHold)
 function showFocusControls(){
+  if(locked)return
   clearTimeout(focusTimer);stage.classList.remove('hide-controls')
   if(stage.classList.contains('focus')&&!done&&!run?.paused)focusTimer=setTimeout(()=>{
     if(stage.contains(document.activeElement))document.activeElement.blur()
@@ -707,7 +888,7 @@ function restore(){
   const saved=store.get('mat.v3.live',null)
   if(!saved?.steps?.length||!saved?.plan?.rows?.length||Date.now()-saved.origin>24*3600*1000)return
   advance(saved)
-  if(saved.i>=saved.steps.length){checkpoint();return}
+  if(saved.i>=saved.steps.length){presets.record(saved.entry||sessionEntry(),saved,totals(saved),true);checkpoint();return}
   resumeSession=saved;speaker=saved.speaker||null
   restoreDialog()
 }
@@ -730,50 +911,87 @@ function editMusic(page='music'){
 function preferenceChange(key,value){
   if(key==='whole')(draft||quick()).finish=value?'song':'exact'
   else if(key==='swap'||key==='partners')(draft||quick())[key]=value
-  else if(key==='match')source.match=value
+  else if(key==='match'){source.match=value;stopPreview();musicDialog();return}
   else prefs[key]=value
   if(draft||view==='music')return
   update()
 }
-function setPreset(id){
-  let chosen=copy(id.startsWith('s')?state.saved[+id.slice(1)]:catalog()[+id.slice(1)])
-  if(!chosen)return
-  if(state.tab==='quick'&&!id.startsWith('s')){
-    const prev=quick()
-    chosen.blocks[0].playlists=copy(prev.playlists)
-    chosen.blocks[0].min=prev.min;chosen.blocks[0].max=prev.max
+function changeStep(action){
+  if(!run||done||locked)return
+  const index=run.i
+  tick()
+  if(done||index!==run.i)return
+  if(action==='skip'){skip(run);enter();return}
+  if(action==='restart'){
+    if(restartStep(run)&&run.paused)stopMusic()
+    enter();return
   }
-  state[state.tab]=chosen;state.seed=rand();close();update()
-  if(quick().mode==='song'&&state.tab==='quick'&&!quick().playlists.roll)editMusic()
-  loadSelections()
+  if(!adjustTime(run,action*(prefs.adjust||30)*1000)){
+    if(index!==run.i)enter()
+    else toast(action>0?'The selected finish time is locked.':'At least one second must remain.')
+    return
+  }
+  checkpoint();timelineView();controls();paint();livePanel()
 }
-function savePreset(){
-  const name=$('#preset-name').value.trim()
-  if(!name)return toast('Enter a name for this preset.')
-  const arr=state.saved,i=arr.findIndex(s=>s.tab===state.tab&&s.name.toLowerCase()===name.toLowerCase())
-  selected().name=name
-  const entry={...copy(selected()),tab:state.tab}
-  if(i>=0)arr[i]=entry
-  else arr.push(entry)
-  if(!persist())return toast('Storage is unavailable. Free up space to save this preset.')
-  close();update();toast(name+' saved on this device.')
+function undoJump(){
+  if(!run||!undoSkip(run))return
+  if(done){
+    state.history=state.history.filter(item=>item.origin!==run.origin)
+    persist();done=false;wake(true)
+  }
+  if(run.paused)stopMusic()
+  silence();enter()
 }
+function savedSetup(){
+  return state.saved.find(s=>s.tab===state.tab&&s.name===selected().name)
+}
+function resetSetup(blankSetup=false){
+  const original=!blankSetup&&savedSetup()
+  state[state.tab]=original?copy(original):neutral(state.tab)
+  state.seed=original?.seed??rand()
+  close();update();loadSelections()
+}
+function sessionEntry(){
+  const {name,icon,blocks}=selected()
+  return {name,icon,blocks:copy(blocks),tab:state.tab,seed:state.seed}
+}
+function loadEntry(entry,repeat=false){
+  if(!entry||run)return
+  const {tab,name,blocks,icon}=entry
+  savedOpen=false;state.tab=tab
+  state[tab]={name,blocks:copy(blocks),icon}
+  state.seed=entry.seed??rand()
+  close();update()
+  window.scrollTo({top:0,behavior:'instant'})
+  const target=selected()
+  const loadingSelection=loadSelections()
+  if(repeat){
+    unlockSound()
+    return loadingSelection.then(()=>{if(!savedOpen&&!run&&selected()===target&&!sheet.open)return start()})
+  }
+}
+const presets=createLibrary({state,selected,modal,btn,tiny,icon,esc,note,fmt,close,toast,persist,load:loadEntry,render:update})
 const actions={
-  mode:v=>{if(!run){state.tab=v;update();loadSelections()}},
-  presets:savedDialog,preset:setPreset,
-  save:()=>{modal('save',state.tab==='quick'?'Save preset':'Save class',field('Name',textInput('preset-name',selected().name))+note('Saving with the same name updates your saved version on this device.'),btn('save-now','Save','primary'));$('#preset-name').select()},
-  'save-now':savePreset,
-  'delete-preset':v=>modal('deleting','Delete preset?',note('Remove '+state.saved[+v.slice(1)].name+' from this device?'),btn('confirm-delete','Delete','danger',v)+btn('presets','Cancel','default')),
-  'confirm-delete':v=>{state.saved.splice(+v.slice(1),1);persist();savedDialog()},
-  new:()=>{close();state.builder={name:'My class',blocks:[preset('warmup')]};update();draft=copy(state.builder.blocks[0]);edit=0;blockDialog()},
+  ...presets.actions,
+  'repeat-last':()=>loadEntry(presets.latest(),true),
+  mode:v=>{
+    if(run)return
+    savedOpen=v==='saved'
+    if(!savedOpen)state.tab=v
+    update();if(!savedOpen)loadSelections()
+    window.scrollTo({top:0,behavior:'instant'})
+  },
   close:dismiss,
   tab:(v,b)=>{
+    if(b.dataset.key==='adjust'){
+      prefs.adjust=Number(v);persist();settings();controls();return
+    }
     const item=draft||quick()
     item[b.dataset.key]=v
     if(draft)blockDialog()
     else update()
   },
-  add:()=>{edit=-1;draft=preset('roll');blockDialog()},
+  add:()=>{edit=-1;draft=blank({count:1,rest:0});blockDialog()},
   edit:v=>{edit=+v;draft=copy(state.builder.blocks[edit]);blockDialog()},
   'block-done':()=>saveBlock(),duplicate:()=>saveBlock('duplicate'),remove:()=>saveBlock('remove'),move:v=>saveBlock(+v),
   step:(v,b)=>{
@@ -801,7 +1019,7 @@ const actions={
     else silence()
     tools();persist();toast(prefs.muted?'Timer cues muted':'Timer cues on')
   },
-  spotify:()=>{if(!connected()&&!run&&location.hostname==='baddarts.club'&&view!=='settings')return actions.connect();spotifyDialog()},
+  spotify:()=>{if(run||state.tab==='builder')spotifyDialog();else editMusic()},
   connect:()=>{
     if(run)return toast('Connect Spotify between sessions.')
     persist()
@@ -817,12 +1035,9 @@ const actions={
     close();update();toast('Spotify disconnected.')
   },
   music:()=>editMusic(),range:()=>editMusic('range'),
-  favorite:v=>{source.playlists.roll=v;libraryError='';loadSelections();musicDialog()},
-  'clear-music':()=>{source.playlists=blank().playlists;actions['music-done']()},
-  'music-done':()=>{
-    if(draft){draft=source;source=null;blockDialog()}
-    else{state.quick.blocks[0]=source;close();update();loadSelections()}
-  },
+  'music-shuffle':shuffleMusic,
+  'clear-music':()=>{stopPreview();source.playlists=blank().playlists;actions['music-done']()},
+  'music-done':saveMusic,
   retry:()=>loadSelections(),
   'retry-song':()=>{if(!run.paused){syncMusic((current().ms-remaining(run))/1000);playerPanel()}else toast('Resume the timer first.')},
   prev:async()=>{await spotify.previous(deviceId());setTimeout(poll,450)},
@@ -839,34 +1054,25 @@ const actions={
   },
   plan:()=>{prefs.openPlan=!prefs.openPlan;persist();planView()},
   shuffle,play:primary,
-  extra:()=>{
-    if(run){
-      if(!addTime(run,30000)){toast('The selected finish time is locked.');return}
-      checkpoint();timelineView();paint();livePanel()
-    }else if(state.tab==='builder')actions.add()
-    else if(quick().mode==='time'){quick().work=Math.min(7200,quick().work+30);update()}
-    else if(plannedMusic())shuffle()
-    else editMusic()
-  },
+  extra:()=>changeStep(1),less:()=>changeStep(-1),
+  restart:()=>changeStep('restart'),undo:undoJump,lock:()=>{if(run&&!done)setLock(true)},
   jump:()=>{
-    if(done){resetRun();return}
-    if(run){skip(run);enter();return}
-    const saved=[...state.saved.filter(s=>s.tab===state.tab),...catalog()].find(s=>s.name===selected().name)
-    if(saved){
-      const keep=selected().blocks[0].playlists
-      state[state.tab]=copy(saved)
-      if(state.tab==='quick'&&!saved.tab)quick().playlists=keep
-      update();loadSelections();toast('Reset to '+saved.name+'.')
-    }else savedDialog()
+    if(run)return changeStep('skip')
+    const original=savedSetup(),kind=state.tab==='quick'?'timer':'class'
+    modal('reset','Reset setup?',note(original?'Reload '+original.name+' or start a new '+kind+'. Unsaved changes will be lost.':
+      'Clear these settings and start a new '+kind+'? Saved presets will stay.'),
+      (original?btn('reset-setup','Reload preset','primary'):'')+btn('new-setup','New '+kind,original?'default':'primary')+btn('close','Cancel','default'))
   },
+  'reset-setup':()=>resetSetup(),'new-setup':()=>resetSetup(true),
   expand:()=>stage.classList.contains('focus')?exitFocus():focusTimerOn(),
-  end:()=>modal('end','End this session?',note('The timer and any music started for this session will stop.'),btn('stop','End session','danger')+btn('close','Keep going','default')),
+  end:()=>modal('end','End this session?',summaryRows(totals(run)),btn('stop','End session','danger')+btn('close','Keep going','default')),
   stop:resetRun,again:()=>{resetRun();start()},
   restore:()=>{close();return start()}
 }
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button[data-act]')
-  if(!b||b.disabled)return
+  if(!b||b.disabled||locked)return
+  if(!sheet.open)$('#toast').hidden=true
   if(checking&&b.dataset.act!=='play'){checking=false;spotify.cancelPending();controls()}
   try{await actions[b.dataset.act]?.(b.dataset.value,b)}
   catch(e){toast(e.message)}
@@ -883,27 +1089,30 @@ document.addEventListener('change',e=>{
   if(t.dataset.toggle)preferenceChange(t.dataset.toggle,t.checked)
   if(t.id==='end-time'&&t.value){quick().end=t.value;update()}
   if(t.id==='activity'){
-    const list=draft.playlists;draft=preset(t.value,{playlists:list});blockDialog()
+    if(draft.name===kinds[draft.kind][0])draft.name=kinds[t.value][0]
+    draft.kind=t.value;blockDialog()
   }
   if(t.id==='device')selectDevice(t.value)
   if(t.dataset.list){
+    stopPreview()
     source.playlists[t.dataset.list]=t.value;libraryError=''
     loadSelections();musicDialog()
   }
 })
 document.addEventListener('keydown',e=>{
+  if(locked)return
   if(e.key==='Enter'&&view==='number'){e.preventDefault();actions['number-done']();return}
-  if(e.key==='Enter'&&view==='save'){e.preventDefault();savePreset();return}
+  if(e.key==='Enter'&&view==='save'&&e.target.id==='preset-name'){e.preventDefault();actions['save-now']();return}
   if(sheet.open||e.target.matches('input,select,textarea')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key==='Escape'&&stage.classList.contains('focus'))exitFocus()
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();primary()}
 })
 async function checkUpdates(){
-  if(run||sheet.open||typeof BUILD==='undefined'||BUILD.startsWith('__'))return
+  if(run||checking||sheet.open||typeof BUILD==='undefined'||BUILD.startsWith('__'))return
   try{
     const res=await fetch('./?u='+Date.now(),{cache:'no-store'})
     const next=(await res.text()).match(/const BUILD = '([a-f0-9]+)'/)?.[1]
-    if(next&&next!==BUILD&&!run&&!sheet.open&&sessionStorage.getItem('mt.up')!==next){
+    if(next&&next!==BUILD&&!run&&!checking&&!sheet.open&&sessionStorage.getItem('mt.up')!==next){
       sessionStorage.setItem('mt.up',next)
       location.replace(spotify.redirect+'?v='+next)
     }
@@ -915,7 +1124,8 @@ async function boot(){
   restore()
   setInterval(tick,100)
   setInterval(poll,6000)
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!run)checkUpdates()}})
+  setInterval(()=>{if(!run&&!sheet.open&&!savedOpen&&!deviceBusy)checkReadiness()},45000)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!run){checkUpdates();checkReadiness()}}})
   window.addEventListener('online',()=>{if(!run)refresh()})
   try{
     const back=await spotify.callback()
