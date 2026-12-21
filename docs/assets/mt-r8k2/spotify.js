@@ -189,7 +189,7 @@ function apiError(status, path, error) {
 }
 
 // Retries are limited to authentication rejections. Never replay an ambiguous write.
-async function api(path, method = 'GET', body, current = () => true) {
+async function api(path, method = 'GET', body, current = () => true, timeout = method === 'GET' ? 12000 : 5000) {
   const version = generation
   let rejected
   for (;;) {
@@ -199,7 +199,7 @@ async function api(path, method = 'GET', body, current = () => true) {
     if (!current()) return null
     const headers = { Authorization: 'Bearer ' + bearer }
     if (body) headers['Content-Type'] = 'application/json'
-    const { response, data } = await request(API + path, { method, headers, body: JSON.stringify(body) }, method === 'GET' ? 12000 : 5000)
+    const { response, data } = await request(API + path, { method, headers, body: JSON.stringify(body) }, timeout)
     ensureSession(version)
     if (!current()) return null
     if (response.ok) return data
@@ -248,10 +248,12 @@ async function tracks(id) {
   if (!/^[a-zA-Z0-9]+$/.test(id)) throw new Error('Choose a Spotify playlist from your library.')
   return pages('/playlists/' + id + '/items', 100, row => !row.is_local && track(row.item || row.track))
 }
+const validVolume = value => Number.isInteger(value) && value >= 0 && value <= 100
 function describeDevice(d) {
   if (!d?.id || d.is_restricted) return null
   return { id: d.id, name: d.name || d.type || 'Spotify device', active: !!d.is_active,
-    ...(d.type ? { type: d.type } : {}) }
+    ...(d.type ? { type: d.type } : {}),
+    ...(d.supports_volume === true && validVolume(d.volume_percent) ? { volume: d.volume_percent } : {}) }
 }
 async function devices(current) {
   const result = await api('/me/player/devices', 'GET', undefined, current)
@@ -302,6 +304,15 @@ function enqueue(task) {
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const transfer = (id, current) => api('/me/player', 'PUT', { device_ids: [id], play: false }, current)
 const missingDevice = () => new Error('Choose a device under Play on first.')
+
+// Fade steps expire quickly and must never hold up Play or Pause in the transport queue.
+async function setVolume(deviceId, percent, current = () => true) {
+  if (typeof deviceId !== 'string' || !deviceId.trim()) throw missingDevice()
+  if (!validVolume(percent)) throw new Error('Choose a whole-number volume from 0 to 100.')
+  if (!current()) return null
+  const path = '/me/player/volume?volume_percent=' + percent + '&device_id=' + encodeURIComponent(deviceId)
+  return api(path, 'PUT', undefined, current, 900)
+}
 
 // A transfer response only acknowledges the request. Do not start the clock
 // until Connect actually reports this exact device as active.
@@ -401,7 +412,7 @@ export const spotify = {
   get connected() { return !!account.refresh },
   get redirect() { return redirect() },
   login, callback, disconnect: () => disconnect(), forgetClient: () => disconnect(true),
-  playlists, tracks, devices, discover, state, play, activate, confirmPlayback,
+  playlists, tracks, devices, discover, state, play, activate, confirmPlayback, setVolume,
   cancelPending() { selection++ },
   pause: device => command('pause', device),
   resume: (device, reselect) => command('play', device, undefined, reselect),

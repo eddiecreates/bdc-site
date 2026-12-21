@@ -1,7 +1,8 @@
 import {icon} from './icons.js?v=3.1.0'
 import {kinds,blank,starterClasses,starterTimers,fmt,clock,hasMusic,compose,begin,remaining,finishAt,advance,pause,skip,adjustTime,restartStep,undoSkip,canUndo,totals,waiting,releaseStart} from './session.js?v=3.1.1'
 import {createLibrary} from './saved.js?v=3.1.0'
-import {spotify,isPhone,choosePhone,matchesPlayback} from './spotify.js?v=3.1.1'
+import {spotify,isPhone,choosePhone,matchesPlayback} from './spotify.js?v=3.1.2'
+import {createRestFade,canFade} from './rest-fade.js?v=3.1.2'
 import {unlockSound,cue,silence,wake} from './cues.js'
 
 const $=s=>document.querySelector(s)
@@ -54,6 +55,8 @@ const activeRow=()=>run?.plan.rows[current()?.at]||null
 const soundOptions=text=>({volume:prefs.muted?0:prefs.volume,voice:prefs.voice,text})
 const ring=(key,text)=>cue(key,soundOptions(text))
 const connected=()=>spotify.connected
+const restFade=createRestFade(spotify,level=>toast('Check Spotify volume. It was '+level+'% before the rest fade.'))
+let changeSong=0
 const listName=id=>lists.find(x=>x.id===id)?.name||''
 const tools=()=> {
   $('#sound').innerHTML=icon(prefs.muted?'mute':'sound')
@@ -233,6 +236,7 @@ function displayReadiness(){
   for(const item of $$('[data-ready]'))item.outerHTML=readiness(item.dataset.ready==='compact')
 }
 function setDevices(list){
+  const previousId=deviceId()
   devices=list
   // Carry over an earlier choice only if it is a confirmed phone.
   const legacy=devices.find(d=>d.id===prefs.device)
@@ -242,6 +246,7 @@ function setDevices(list){
     prefs.phone={id:phone.id,name:phone.name}
     persist()
   }
+  if(deviceId()!==previousId)restFade.end()
 }
 function reselect(list){
   setDevices(list)
@@ -390,6 +395,13 @@ function musicDialog(page='music'){
   let body=devicePicker()
   if(editing){
     body+=select('roll','Round playlist')+select('rest','Rest playlist')
+    if(source.playlists.rest){
+      const device=listedOutput()
+      const hint=device&&!canFade(device)?'Spotify can’t change the volume on this device. Rest music will play normally.':
+        'Fades in and out over 2.5 seconds on supported Spotify devices.'
+      body+='<div class="stack">'+toggle('fadeRest','Fade rest music',source.fadeRest!==false)+
+        (source.fadeRest!==false?'<small>'+hint+'</small>':'')+'</div>'
+    }
   }
   if(!run&&!resumeSession){
     const song=openingTrack(),sample=sampleList(),shown=song||library.get(sample?.id)?.[0]
@@ -691,12 +703,14 @@ async function poll(){
       if(!deviceBusy)await checkReadiness()
       if(!valid())return
       if(!deviceIssue&&!deviceBusy&&!listedOutput()?.active){
+        restFade.end()
         musicIssue='Check Spotify on your selected device, then retry.'
         playing=false;musicState=null;playerPanel()
       }
       return
     }
     musicState=data
+    if(!data.playing)restFade.end()
     if(data.playing){musicIssue='';playing=true}
     // Music transport can never rewind a live round. The schedule owns the clock.
     playerPanel()
@@ -708,7 +722,7 @@ function command(task,starting=false){
   if(starting)pendingPlay=version
   task.catch(e=>{
     if(run&&version===musicVersion&&!done){
-      if(starting){playing=false;musicState=null}
+      if(starting){playing=false;musicState=null;restFade.end()}
       musicIssue=e.message
       playerPanel()
       if(stage.classList.contains('focus'))toast(musicIssue)
@@ -717,22 +731,56 @@ function command(task,starting=false){
   }).finally(()=>{if(pendingPlay===version)pendingPlay=null})
 }
 function stopMusic(){
+  changeSong++
   if(opening){opening=false;spotify.cancelPending()}
   musicVersion++
   const wasPlaying=playing
   playing=false;musicState=null
   if(wasPlaying&&connected()){
     spotify.cancelPending()
-    return spotify.pause(deviceId()).catch(()=>{})
+    const stopped=spotify.pause(deviceId()).catch(()=>{})
+    return Promise.all([stopped,restFade.end(stopped)])
   }
+  return restFade.end()
 }
-function playCurrent(offset=0){
+function fadeDevice(){
+  if(current()?.type!=='rest'||!songForStep()||document.hidden)return
+  if(run.entry?.blocks[activeRow().block]?.fadeRest===false)return
+  const device=listedOutput()
+  if(canFade(device)&&device.active)return device
+}
+function armRestFade(device,fadeIn){
+  const step=current()
+  return restFade.begin(device,()=>{
+    const left=remaining(run)
+    return {elapsed:step.ms-left,left}
+  },()=>current()===step&&!run.paused&&!musicPaused&&device.id===deviceId()&&connected()&&!document.hidden,fadeIn)
+}
+function resumeRestFade(step){
+  const device=fadeDevice()
+  if(device&&step===current()&&playing&&!run.paused&&!musicPaused)return armRestFade(device,false)
+}
+async function playCurrent(offset=0){
+  const request=++changeSong,step=current(),id=deviceId()
+  const valid=()=>request===changeSong&&step===current()&&id===deviceId()&&(!run.paused||waiting(run))
   const t=songForStep()
   const r=activeRow(),rest=current().type==='rest'
   const queue=plan.rows.slice(r.round).map(v=>rest?v.restTrack:v.track).filter(Boolean)
   if(!queue.length&&current().ms>t.sec*1000)queue.push(t)
+  const device=fadeDevice()
+  // Stop the old track before lowering or restoring the volume. Only music
+  // waits for the device. The clock and the bell run at the scheduled time.
+  const quiet=playing&&(restFade.adjusting||(device&&!offset))?spotify.pause(id).catch(()=>{}):null
+  const restored=restFade.end(quiet)
+  if(quiet||restored||device){
+    playing=false
+    await Promise.all([quiet,restored])
+    if(!valid())return
+    if(device)await armRestFade(device,!offset)
+    if(!valid())return
+  }
   playing=true
-  return spotify.play(t,deviceId(),offset%t.sec,queue,reselect)
+  return spotify.play(t,id,offset%t.sec,queue,reselect)
 }
 function syncMusic(offset=0){
   musicState=null;musicPaused=false;musicIssue=''
@@ -851,6 +899,7 @@ function tick(){
   if(prev!==run.i){enter();return}
   if(run.paused)return
   const s=current(),left=remaining(run,now)/1000,full=s.ms/1000
+  if(s.type==='rest'&&playing&&!musicPaused)restFade.tick()
   const fire=(key,at,sound=key,text)=>{
     if(run.flags.includes(key)||left>at)return
     run.flags.push(key)
@@ -915,10 +964,16 @@ function primary(){
   if(before!==run.i){enter();return}
   if(run.paused){
     silence()
-    if(playing&&!musicPaused&&connected())command(spotify.pause(deviceId()))
+    changeSong++
+    const stopped=playing&&!musicPaused&&connected()?spotify.pause(deviceId()):null
+    if(stopped)command(stopped)
+    restFade.end(stopped)
   }else{
     unlockSound();wake(true)
-    if(playing&&!musicPaused&&connected())command(spotify.resume(deviceId(),reselect),true)
+    if(playing&&!musicPaused&&connected()){
+      const step=current()
+      command(spotify.resume(deviceId(),reselect).then(()=>resumeRestFade(step)),true)
+    }
     else if(!playing&&songForStep())syncMusic((current().ms-remaining(run))/1000)
   }
   checkpoint();controls();paint();livePanel();$('#stats').innerHTML=summary()
@@ -1012,7 +1067,7 @@ function editMusic(page='music'){
 function preferenceChange(key,value){
   if(key==='whole')(draft||quick()).finish=value?'song':'exact'
   else if(key==='swap'||key==='partners')(draft||quick())[key]=value
-  else if(key==='match'){source.match=value;stopPreview();musicDialog();return}
+  else if(key==='match'||key==='fadeRest'){source[key]=value;stopPreview();musicDialog();return}
   else prefs[key]=value
   if(draft||view==='music')return
   update()
@@ -1142,15 +1197,23 @@ const actions={
   'music-done':saveMusic,
   retry:()=>loadSelections(),
   'retry-song':retryMusic,
+  // Song navigation never changes the interval, including its rest fade.
   prev:async()=>{await spotify.previous(deviceId());setTimeout(poll,450)},
   'skip-song':async()=>{await spotify.next(deviceId());setTimeout(poll,450)},
   'play-song':async()=>{
+    const step=current()
     if(playing&&!musicPaused&&musicState?.playing!==false){
-      await spotify.pause(deviceId());musicPaused=true
+      const stopped=spotify.pause(deviceId())
+      restFade.end(stopped)
+      await stopped
+      if(step!==current())return
+      musicPaused=true
     }else{
       if(!playing&&songForStep())return retryMusic()
       else await spotify.resume(deviceId(),reselect)
+      if(step!==current())return
       musicPaused=false;playing=true
+      resumeRestFade(step)
     }
     playerPanel();setTimeout(poll,450)
   },
@@ -1227,7 +1290,14 @@ async function boot(){
   setInterval(tick,100)
   setInterval(poll,6000)
   setInterval(()=>{if(!run&&!sheet.open&&!savedOpen&&!deviceBusy)checkReadiness()},45000)
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!run){checkUpdates();checkReadiness()}}})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){restFade.end();return}
+    const step=current()
+    tick()
+    if(!run){checkUpdates();checkReadiness()}
+    else resumeRestFade(step)
+  })
+  window.addEventListener('pagehide',()=>restFade.end())
   window.addEventListener('online',()=>{if(!run)refresh()})
   try{
     const back=await spotify.callback()

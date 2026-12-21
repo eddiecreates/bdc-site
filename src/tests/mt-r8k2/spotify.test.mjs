@@ -620,3 +620,111 @@ test('cancelling during the playback snapshot prevents rebinding, transfer and r
   assert.equal(rebound, false)
   assert.deepEqual(routes(calls), ['PUT /play', 'GET /devices', 'GET /'])
 })
+
+test('device list and playback report volume only for supported, unrestricted players with a valid level', async () => {
+  const { s, queue } = await setup()
+  const base = { id: phone.id, name: phone.name, type: phone.type, is_active: true, supports_volume: true }
+  for (const [properties, expected] of [
+    [{ volume_percent: 0 }, 0], [{ volume_percent: 47 }, 47], [{ volume_percent: 100 }, 100],
+    [{ supports_volume: false, volume_percent: 60 }], [{ supports_volume: 'true', volume_percent: 60 }],
+    [{ supports_volume: undefined, volume_percent: 60 }], [{}],
+    ...[null, -1, 101, 3.5, '38'].map(volume_percent => [{ volume_percent }])
+  ]) {
+    const device = { ...base, ...properties }
+    queue.push(reply({ devices: [device] }), playback({ device }))
+    const listed = await s.devices()
+    const result = { ...phone, active: true }
+    if (expected !== undefined) result.volume = expected
+    assert.deepEqual(listed, [result])
+    assert.deepEqual((await s.state()).device, result)
+  }
+  const restricted = { ...base, volume_percent: 40, is_restricted: true }
+  queue.push(reply({ devices: [restricted] }), playback({ device: restricted }))
+  assert.deepEqual(await s.devices(), [])
+  assert.equal((await s.state()).device, null)
+})
+
+test('volume changes send an authenticated PUT to only the specified device, including 0 and 100', async () => {
+  const { s, calls, queue } = await setup()
+  const target = 'phone 1&device_id=other'
+  for (const level of [0, 42, 100]) {
+    queue.push(reply(null, 204))
+    await s.setVolume(target, level)
+    const req = calls.at(-1)
+    assert.equal(req.headers.Authorization, 'Bearer test-access')
+    assert.deepEqual(req.url.searchParams.getAll('device_id'), [target])
+    assert.deepEqual(req.url.searchParams.getAll('volume_percent'), [String(level)])
+    assert.equal(req.body, undefined)
+  }
+  assert.deepEqual(routes(calls), ['PUT /volume', 'PUT /volume', 'PUT /volume'])
+})
+
+test('invalid volume targets and levels are rejected before any request', async () => {
+  const { s, calls } = await setup()
+  for (const target of [undefined, null, '', '  ', 1]) await assert.rejects(s.setVolume(target, 30), /device/)
+  for (const level of [undefined, null, -1, 101, 42.5, '20', NaN, Infinity]) {
+    await assert.rejects(s.setVolume(phone.id, level), /volume/)
+  }
+  assert.equal(calls.length, 0)
+})
+
+test('an expired fade step cannot write before or after refreshing the token', async () => {
+  const { s, calls, queue } = await setup()
+  let current = false
+  await s.setVolume(phone.id, 30, () => current)
+  assert.equal(calls.length, 0)
+  current = true
+  queue.push(reply({}, 401), () => { current = false; return reply({ ...grant, access_token: 'new' }) })
+  await s.setVolume(phone.id, 30, () => current)
+  assert.deepEqual(calls.map(c => c.url.pathname), ['/v1/me/player/volume', '/api/token'])
+})
+
+test('volume requests never wait for or block playback commands', async () => {
+  const { s, calls, queue } = await setup()
+  const volume = () => s.setVolume(phone.id, 25)
+  const play = () => s.play(sample, phone.id)
+  for (const [first, second, order] of [
+    [volume, play, ['PUT /volume', 'PUT /play']], [play, volume, ['PUT /play', 'PUT /volume']]
+  ]) {
+    let release
+    queue.push(() => new Promise(resolve => { release = () => resolve(reply(null, 204)) }), reply(null, 204))
+    const pending = first()
+    await new Promise(setImmediate)
+    const next = second()
+    await new Promise(setImmediate)
+    const inFlight = routes(calls)
+    release()
+    await Promise.all([pending, next])
+    assert.deepEqual(inFlight, order)
+    calls.length = 0
+  }
+})
+
+test('volume errors never trigger device discovery, transfer, fallback or a repeat write', async () => {
+  const { s, calls, queue } = await setup()
+  for (const failure of [noActiveDevice(), reply({}, 403), reply({}, 503), () => { throw new TypeError('Network lost') }]) {
+    queue.push(failure)
+    await assert.rejects(s.setVolume(phone.id, 35))
+    assert.deepEqual(routes(calls), ['PUT /volume'])
+    assert.equal(calls[0].url.searchParams.get('device_id'), phone.id)
+    calls.length = 0
+  }
+})
+
+test('a stalled volume change times out quickly without resending the request', { timeout: 3000 }, async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(req => new Promise((resolve, reject) => {
+    req.signal.addEventListener('abort', () => reject(req.signal.reason), { once: true })
+  }))
+  await assert.rejects(s.setVolume(phone.id, 35), /too long/)
+  assert.deepEqual(routes(calls), ['PUT /volume'])
+  assert.equal(calls[0].signal.aborted, true)
+})
+
+test('rate-limited fade steps respect the Spotify retry window', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({}, 429, { 'Retry-After': '30' }))
+  await assert.rejects(s.setVolume(phone.id, 35), { status: 429 })
+  await assert.rejects(s.setVolume(phone.id, 25), { status: 429 })
+  assert.deepEqual(routes(calls), ['PUT /volume'])
+})
