@@ -139,25 +139,36 @@ test('filters restricted devices and reports actual current track, progress and 
   assert.equal(state.playing, false)
 })
 
-test('playback commands target the requested speaker and preserve order', async () => {
+test('playback commands target the requested phone and preserve order', async () => {
   const { s, calls, queue } = await setup()
   for (let n = 0; n < 5; n++) queue.push(reply(null, 204))
-  const speaker = 'speaker 1&2'
-  await Promise.all([s.play(sample, speaker, 12.35, [{ uri: 'spotify:track:xyz' }]),
-    s.pause(speaker), s.resume(speaker), s.previous(speaker), s.next('')])
+  const phone = 'phone 1&2'
+  await Promise.all([s.play(sample, phone, 12.35, [{ uri: 'spotify:track:xyz' }]),
+    s.pause(phone), s.resume(phone), s.previous(phone), s.next(phone)])
   assert.deepEqual(calls.map(req => [req.method, req.url.pathname.split('/').pop()]), [
     ['PUT', 'play'], ['PUT', 'pause'], ['PUT', 'play'], ['POST', 'previous'], ['POST', 'next']])
   assert.deepEqual(JSON.parse(calls[0].body), { uris: ['spotify:track:abc', 'spotify:track:xyz'], position_ms: 12350 })
-  for (const req of calls.slice(0, 4)) assert.equal(req.url.searchParams.get('device_id'), speaker)
-  assert.equal(calls.at(-1).url.searchParams.has('device_id'), false)
+  for (const req of calls) assert.equal(req.url.searchParams.get('device_id'), phone)
   for (const req of calls.slice(1)) assert.equal(req.body, undefined)
+})
+
+test('every transport action rejects a missing or blank device ID before making an API request', async () => {
+  const { s, calls } = await setup()
+  for (const target of [undefined, '', '   ']) {
+    await assert.rejects(async () => s.play(sample, target))
+    for (const key of ['pause', 'resume', 'next', 'previous', 'activate']) {
+      await assert.rejects(async () => s[key](target))
+    }
+    assert.equal(calls.length, 0, 'Unexpected API calls for device ID ' + JSON.stringify(target))
+  }
 })
 
 test('a new interval supersedes queued playback actions from an earlier one', async () => {
   const { s, calls, queue } = await setup()
   queue.push(reply(null, 204))
-  await Promise.all([s.play(sample), s.previous(), s.pause(), s.play({ uri: 'spotify:track:next' })])
+  await Promise.all([s.play(sample, 'phone'), s.previous('phone'), s.pause('phone'), s.play({ uri: 'spotify:track:next' }, 'phone')])
   assert.equal(calls.length, 1)
+  assert.equal(calls[0].url.searchParams.get('device_id'), 'phone')
   assert.deepEqual(JSON.parse(calls[0].body).uris, ['spotify:track:next'])
 })
 
@@ -212,7 +223,7 @@ test('disconnect during token refresh cannot restore a grant or start playback',
   const { calls, queue, localStorage } = await setup()
   const s = await load()
   queue.push(() => { s.disconnect(); return reply(grant) })
-  await s.play(sample)
+  await s.play(sample, 'phone')
   assert.equal(calls.length, 1)
   assert.equal(s.connected, false)
   assert.ok(!localStorage.serialised().includes('test-refresh'))
@@ -222,7 +233,7 @@ test('expired grants discovered at round start prompt reconnect without starting
   const { calls, queue } = await setup()
   const s = await load()
   queue.push(reply({ error: 'invalid_grant' }, 400))
-  await assert.rejects(s.play(sample), /expired/)
+  await assert.rejects(s.play(sample, 'phone'), /expired/)
   assert.equal(calls.length, 1)
   assert.equal(s.connected, false)
 })
@@ -230,8 +241,8 @@ test('expired grants discovered at round start prompt reconnect without starting
 test('rate limited writes stop immediately and respect the retry window', async () => {
   const { s, calls, queue } = await setup()
   queue.push(reply({}, 429, { 'Retry-After': '30' }))
-  await assert.rejects(s.next(), /30 seconds/)
-  await assert.rejects(s.previous(), /30 seconds/)
+  await assert.rejects(s.next('phone'), /30 seconds/)
+  await assert.rejects(s.previous('phone'), /30 seconds/)
   assert.equal(calls.length, 1)
 })
 
@@ -280,4 +291,169 @@ test('invalid V1 Client IDs and failed storage writes leave the original grant u
   store.setItem = write
   assert.equal((await load()).connected, true)
   assert.equal(store.getItem('mt_tok'), null)
+})
+
+const following = { uri: 'spotify:track:next' }
+const noActiveDevice = () => reply({ error: { reason: 'NO_ACTIVE_DEVICE' } }, 404)
+async function pausedPhone() {
+  const client = await setup()
+  const { s, calls, queue } = client
+  queue.push(reply(null, 204), reply({
+    item: sample, device: { id: 'phone', name: 'My phone', is_active: true },
+    is_playing: true, progress_ms: 5000
+  }), reply(null, 204))
+  await s.play(sample, 'phone')
+  const { deviceId } = await s.state()
+  assert.equal(deviceId, 'phone')
+  await s.pause(deviceId)
+  assert.equal(calls[0].url.searchParams.get('device_id'), deviceId)
+  assert.equal(calls[2].url.searchParams.get('device_id'), deviceId)
+  calls.length = 0
+  return { ...client, deviceId }
+}
+
+test('targeted playback recovers only the previously confirmed phone after a test and pause', async () => {
+  const { s, calls, queue, deviceId } = await pausedPhone()
+  queue.push(noActiveDevice(), reply({ devices: [
+    { id: 'other', is_active: false }, { id: 'phone', is_active: false }
+  ] }), reply(null, 204), reply(null, 204))
+  await s.play(sample, deviceId)
+  assert.deepEqual(calls.map(c => [c.method, c.url.pathname]), [
+    ['PUT', '/v1/me/player/play'], ['GET', '/v1/me/player/devices'],
+    ['PUT', '/v1/me/player'], ['PUT', '/v1/me/player/play']
+  ])
+  assert.equal(calls[0].url.searchParams.get('device_id'), deviceId)
+  assert.deepEqual(JSON.parse(calls[2].body), { device_ids: ['phone'], play: false })
+  assert.equal(calls[3].url.searchParams.get('device_id'), 'phone')
+  assert.deepEqual(JSON.parse(calls[3].body).uris, [sample.uri])
+})
+
+test('targeted playback does not transfer to another speaker when the confirmed phone disappears', async () => {
+  const { s, calls, queue, deviceId } = await pausedPhone()
+  queue.push(noActiveDevice(), reply({ devices: [{ id: 'other', is_active: false }] }))
+  await assert.rejects(s.play(sample, deviceId))
+  assert.equal(calls[0].url.searchParams.get('device_id'), deviceId)
+  assert.deepEqual(calls.map(c => [c.method, c.url.pathname]), [
+    ['PUT', '/v1/me/player/play'], ['GET', '/v1/me/player/devices']
+  ])
+})
+
+for (const [status, error] of [[400, { message: 'Invalid request' }], [403, { reason: 'RESTRICTION_VIOLATED' }]]) {
+  test('a rejected queue (' + status + ') retries the same track alone at zero on the selected device', async () => {
+    const { s, calls, queue } = await setup()
+    queue.push(reply({ error }, status), reply(null, 204))
+    await s.play(sample, 'phone', 3.2, [following])
+    assert.equal(calls.length, 2)
+    for (const c of calls) {
+      assert.equal(c.method, 'PUT')
+      assert.equal(c.url.pathname, '/v1/me/player/play')
+      assert.equal(c.url.searchParams.get('device_id'), 'phone')
+    }
+    assert.deepEqual(JSON.parse(calls[0].body), { uris: [sample.uri, following.uri], position_ms: 3200 })
+    assert.deepEqual(JSON.parse(calls[1].body), { uris: [sample.uri], position_ms: 0 })
+  })
+}
+
+test('a rejected single-track fallback ends recovery after exactly one retry', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply({}, 400), reply({}, 400))
+  await assert.rejects(s.play(sample, 'phone', 1, [following]))
+  assert.equal(calls.length, 2)
+})
+
+for (const [label, fail] of [
+  ['Premium required', () => reply({ error: { reason: 'PREMIUM_REQUIRED' } }, 403)],
+  ['rate limit', () => reply({}, 429, { 'Retry-After': '30' })],
+  ['lost network response', () => { throw new TypeError('Connection closed') }]
+]) {
+  test('queued playback does not retry after ' + label, async () => {
+    const { s, calls, queue } = await setup()
+    queue.push(fail)
+    await assert.rejects(s.play(sample, 'phone', 2, [following]))
+    assert.equal(calls.length, 1)
+    assert.deepEqual(JSON.parse(calls[0].body).uris, [sample.uri, following.uri])
+  })
+}
+
+test('a new round during device discovery cancels the older transfer and play retry', async () => {
+  const { s, calls, queue } = await setup()
+  let newer
+  queue.push(noActiveDevice(), () => {
+    newer = s.play(following, 'phone')
+    return reply({ devices: [{ id: 'phone', is_active: false }] })
+  }, reply(null, 204))
+  await s.play(sample, 'phone')
+  await newer
+  assert.deepEqual(calls.map(c => [c.method, c.url.pathname]), [
+    ['PUT', '/v1/me/player/play'], ['GET', '/v1/me/player/devices'], ['PUT', '/v1/me/player/play']
+  ])
+  assert.deepEqual(JSON.parse(calls[2].body).uris, [following.uri])
+})
+
+const phone = { id: 'phone', name: 'My phone', type: 'Smartphone', active: false }
+const secondPhone = { id: 'other', name: 'Other phone', type: 'Smartphone', active: true }
+const speaker = { id: 'speaker', name: 'Gym', type: 'Speaker', active: true }
+const savedPhone = { id: phone.id, name: phone.name }
+const phoneSelector = async () => (await import('../../app/assets/mt-r8k2/spotify.js')).choosePhone
+
+test('without a saved phone only an unambiguous smartphone can be chosen', async () => {
+  const choosePhone = await phoneSelector()
+  assert.deepEqual(choosePhone([speaker, phone]), phone)
+  assert.equal(choosePhone([secondPhone, phone]), null)
+  assert.equal(choosePhone([speaker]), null)
+  assert.equal(choosePhone([]), null)
+})
+
+test('the saved phone ID wins over a different active phone with the original name', async () => {
+  const choosePhone = await phoneSelector()
+  const renamed = { ...phone, name: 'Renamed phone' }
+  assert.deepEqual(choosePhone([{ ...secondPhone, name: phone.name }, renamed], savedPhone), renamed)
+})
+
+test('a rotated ID requires a unique matching smartphone name', async () => {
+  const choosePhone = await phoneSelector()
+  const rotated = { ...phone, id: 'new' }
+  assert.deepEqual(choosePhone([speaker, secondPhone, rotated], savedPhone), rotated)
+  assert.equal(choosePhone([rotated, { ...secondPhone, name: phone.name }], savedPhone), null)
+})
+
+test('a missing saved phone is never replaced by another phone or a matching speaker', async () => {
+  const choosePhone = await phoneSelector()
+  assert.equal(choosePhone([secondPhone], savedPhone), null)
+  assert.equal(choosePhone([{ ...speaker, name: phone.name }], savedPhone), null)
+  assert.equal(choosePhone([{ ...speaker, id: phone.id, name: phone.name }], savedPhone), null)
+})
+
+const deviceList = active => reply({ devices: [
+  { id: speaker.id, name: speaker.name, type: speaker.type, is_active: !active },
+  { id: phone.id, name: phone.name, type: phone.type, is_active: active }
+] })
+function checkActivation(calls, polls) {
+  assert.equal(calls.length, 1 + polls)
+  assert.equal(calls[0].method, 'PUT')
+  assert.equal(calls[0].url.pathname, '/v1/me/player')
+  assert.deepEqual(JSON.parse(calls[0].body), { device_ids: ['phone'], play: false })
+  for (const req of calls.slice(1)) {
+    assert.equal(req.method, 'GET')
+    assert.equal(req.url.pathname, '/v1/me/player/devices')
+  }
+}
+
+for (const polls of [1, 3]) {
+  test('activate returns the device list as soon as poll ' + polls + ' confirms the selected phone', async () => {
+    const { s, calls, queue } = await setup()
+    queue.push(reply(null, 204))
+    for (let i = 1; i < polls; i++) queue.push(deviceList(false))
+    queue.push(deviceList(true))
+    const list = await s.activate('phone')
+    checkActivation(calls, polls)
+    assert.deepEqual(list, [{ ...speaker, active: false }, { ...phone, active: true }])
+  })
+}
+
+test('activate rejects after three unconfirmed polls and never transfers to the active speaker', async () => {
+  const { s, calls, queue } = await setup()
+  queue.push(reply(null, 204), deviceList(false), deviceList(false), deviceList(false))
+  await assert.rejects(s.activate('phone'))
+  checkActivation(calls, 3)
 })
