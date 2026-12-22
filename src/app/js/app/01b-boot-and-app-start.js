@@ -217,7 +217,6 @@ function app(L) {
     const da = !LIVE && localStorage.getItem('bdc_demo_acc');
     if (da) bdcAcc(da);
   } catch (e) {}
-  document.title = 'Bad Darts Club · ' + SEASON;
   (() => {
     const f = document.getElementById('ftr'),
       l = document.getElementById('ftl');

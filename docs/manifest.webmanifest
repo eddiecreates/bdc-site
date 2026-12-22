@@ -1,12 +1,18 @@
 {
   "name": "Bad Darts Club",
-  "short_name": "Bad Darts",
+  "short_name": "Bad Darts Club",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#181819",
   "theme_color": "#181819",
   "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "assets/icon-192.png?v=club1",
       "sizes": "192x192",

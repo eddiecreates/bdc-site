@@ -10,4 +10,6 @@ def build(name):
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
 open(out + '/index.html', 'w', encoding='utf-8').write(build('index.html'))
 for f in ['week.html', 'manifest.webmanifest']: shutil.copy(os.path.join(app, f), out)
+# Safari also requests the conventional touch icon directly from the site root.
+shutil.copyfile(os.path.join(app, "assets", "apple-touch-icon.png"), os.path.join(out, "apple-touch-icon.png"))
 shutil.copytree(os.path.join(app, 'assets'), out + '/assets')   # icons, preview image, vendor/ (loaded on demand)
