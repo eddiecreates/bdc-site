@@ -64,10 +64,7 @@
 .wc-s.on span {
   color: var(--acc);
 }
-.wc-s.wc-f {
-  border-color: color-mix(in srgb, #d9b64e 55%, transparent);
-  background: linear-gradient(160deg, rgba(217, 182, 78, 0.12), #15181e 60%);
-}
+.wc-s.wc-f{border-color:color-mix(in srgb,var(--season-tone) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--season-tone) 12%,transparent),#15181e 60%)}
 .wc-empty {
   padding: 26px;
 }
@@ -168,9 +165,7 @@ a.wc-r:hover {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
-.wc-r:nth-child(2) .wc-pz {
-  color: #d9b64e;
-}
+.wc-r:nth-child(2) .wc-pz{color:var(--season-tone)}
 .wc-h span:nth-child(3) {
   text-align: right;
 }

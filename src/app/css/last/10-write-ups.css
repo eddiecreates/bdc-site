@@ -302,10 +302,7 @@ details.ps {
   --acc: var(--sc);
 }
 /* final table: 1st/2nd/3rd numbers were invisible */
-.hist .hm1 {
-  color: #f2c14e !important;
-  font-weight: 800;
-}
+.hist .hm1{color:var(--season-tone)!important;font-weight:800}
 .hist .hm2 {
   color: #d7dce4 !important;
   font-weight: 800;

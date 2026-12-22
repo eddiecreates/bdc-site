@@ -332,9 +332,7 @@ select {
   color: var(--ink);
   white-space: nowrap;
 }
-.sl-1 {
-  border-color: rgba(232, 195, 90, 0.55);
-}
+.sl-1{border-color:color-mix(in srgb,var(--season-tone) 55%,transparent)}
 .sl-2 {
   border-color: rgba(201, 206, 214, 0.4);
 }
@@ -604,10 +602,7 @@ select {
   background: #1f2630;
   color: var(--soft);
 }
-.och.res i {
-  background: #e8c35a;
-  animation: none;
-}
+.och.res i{background:var(--season-tone);animation:none}
 @keyframes ochp {
   70% {
     box-shadow: 0 0 0 9px rgba(47, 191, 133, 0);
@@ -1273,10 +1268,7 @@ body.shake {
   object-fit: cover;
   filter: grayscale(1) sepia(1) saturate(2.6) hue-rotate(-8deg);
 }
-.cl-s.on {
-  border: 2px solid #f3d67a;
-  box-shadow: 0 0 14px rgba(247, 214, 110, 0.45);
-}
+.cl-s.on{border:2px solid var(--season-tone);box-shadow:0 0 14px #f7d66e73}
 .cl-s i {
   position: absolute;
   left: 0;
@@ -1386,12 +1378,7 @@ body.shake {
     italic 900 13px Kanit,
     sans-serif;
 }
-.al-m.on .al-i {
-  color: #2a1d00;
-  background: radial-gradient(circle at 35% 30%, #fff4c9, #e8c35a 60%, #a07a26);
-  border-color: #f3d67a;
-  box-shadow: 0 2px 8px rgba(232, 195, 90, 0.35);
-}
+.al-m.on .al-i{color:#2a1d00;background:radial-gradient(circle at 35% 30%,#fff4c9,var(--season-tone) 60%,#a07a26);border-color:var(--season-tone);box-shadow:0 2px 8px #e8c35a59}
 .al-l {
   font-size: 10px;
   line-height: 1.2;

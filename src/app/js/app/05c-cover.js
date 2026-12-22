@@ -236,27 +236,35 @@ function nextFriday() {
 (() => {
   if (window.__covFit) return;
   window.__covFit = 1;
-  const fit = () =>
+  // The cover can appear before the final stylesheet or the headline font.
+  const measureTitle = () => {
     document.querySelectorAll('.cov-nm[data-fit]').forEach(el => {
       const box = el.parentElement.clientWidth;
-      if (!box || el._fw === box) return;
-      el._fw = box;
+      if (!box) return;
+      el.classList.remove('cov-wrap');
       el.style.fontSize = '100px';
-      const w = el.scrollWidth || 1,
-        max = innerWidth > 760 ? 230 : 150,
-        min = innerWidth > 760 ? 56 : 40,
-        f = Math.max(min, Math.min(max, (100 * box) / w) * 0.985);
-      el.style.fontSize = f + 'px';
-      el.classList.toggle('cov-wrap', f === min && (w * min) / 100 > box); // too long even at the smallest: wrap instead
+      const width = el.scrollWidth || 1;
+      const max = innerWidth > 760 ? 230 : 150;
+      const min = innerWidth > 760 ? 56 : 40;
+      const size = Math.max(min, Math.min(max, 100 * box / width) * 0.985);
+      el.style.fontSize = size + 'px';
+      el.classList.toggle('cov-wrap', size === min && width * min / 100 > box);
     });
-  BDC_HOOK.on(fit);
-  addEventListener('resize', () => {
-    document.querySelectorAll('.cov-nm[data-fit]').forEach(el => (el._fw = 0));
-    fit();
+  };
+  let frame;
+  const queueFit = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measureTitle);
+  };
+  BDC_HOOK.on(() => {
+    measureTitle();
+    queueFit();
   });
-  document.fonts &&
-    document.fonts.ready.then(() => {
-      document.querySelectorAll('.cov-nm[data-fit]').forEach(el => (el._fw = 0));
-      fit();
-    });
+  addEventListener('resize', queueFit);
+  addEventListener('load', queueFit);
+  document.addEventListener('DOMContentLoaded', queueFit);
+  if (document.fonts) {
+    document.fonts.ready.then(queueFit);
+    document.fonts.addEventListener('loadingdone', queueFit);
+  }
 })();

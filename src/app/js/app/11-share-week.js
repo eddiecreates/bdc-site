@@ -329,7 +329,7 @@ function seasonPanels() {
 function seasonExtras() {
   if (!N || S.night !== N - 1) return ''; // only under the latest week: on old weeks it was the same block every time (owner, 13 Dec)
   const recs = seasonRecs();
-  return `<section style="display:flex;flex-direction:column;gap:20px"><div><h2 class="pg-t wk-t">Season records</h2><div class="kick" style="margin-top:10px">${esc(SEASON)} so far</div></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
+  return `<section class="record-board"><div><h2 class="pg-t wk-t">Season records</h2></div><div class="plaques">${recs.map((r, i) => plaqueHTML(r, i)).join('')}</div></section>`;
 }
 window.drawWeek = drawWeek;
 window.shareWeek = shareWeek;

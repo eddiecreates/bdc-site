@@ -72,13 +72,7 @@
     inset 0 0 0 7px rgba(0, 0, 0, 0.3),
     0 20px 40px rgba(0, 0, 0, 0.45);
 }
-.fp-cback span {
-  font:
-    italic 900 64px/1 Kanit,
-    sans-serif;
-  color: #f3d67a;
-  transform: rotate(-7deg);
-}
+.fp-cback span{font:italic 900 64px/1 Kanit,sans-serif;color:var(--season-tone);transform:rotate(-7deg)}
 .fp-cback small {
   font: 800 10px Inter;
   letter-spacing: 0.24em;

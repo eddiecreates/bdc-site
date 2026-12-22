@@ -73,7 +73,7 @@ function seasonRecs0() {
       sm = strk[0].m,
       swho = strk.filter(x => x.m === sm);
     recs = [
-      ['Best points per week', ST[bp].ppn, `${bp} · 10+ played`],
+      bp ? ['Best points per week', ST[bp].ppn, `${bp} · 10+ played`] : ['Best points per week', '—', 'Qualify after 10 weeks'],
       ...(L.full
         ? [['180 club', t180.length, t180.map(r => `${r.p} · Week ${r.n}`).join(', ') || 'Nobody yet']]
         : [['Ever present', ST[ma].played, `${ma} · ${ST[ma].played} of ${N} weeks`]]),
@@ -219,7 +219,7 @@ function ptsWhy(r) {
     bits = [`${place} ${r.f === 1 ? 'for 1st' : r.f === 2 ? 'for 2nd' : r.f === 3 ? 'for 3rd' : 'attendance'}`];
   if (r.tv) bits.push(`${r.tv} top visit`);
   if (r.fp) bits.push(`${r.fp} flair`);
-  return `<small class="wr-why">+${r.tot}: ${bits.join(' + ')}</small>`;
+  return `<small class="wr-why"><strong>+${r.tot}</strong> · ${bits.join(' + ')}</small>`;
 }
 function weekBox(n, isLast, title) {
   const rows = n.r
@@ -427,8 +427,8 @@ function deck() {
   if (over) sleeves.splice(0, Math.min(3, order.length));
   const pad = (3 - (sleeves.length % 3)) % 3;
 
-  return `<div class="stack" style="gap:28px"><h1 class="pg-t pg-deck">The Deck</h1>${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
-<div class="binder" style="--cw:${cw}px"><div class="bd-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="bd-grid">${sleeves.join('')}</div></div>${N ? `<div class="prt-wrap"><button type="button" class="prt-go" data-print="">${PRT_ICON}Print the Deck</button></div>` : ''}</div>`;
+  return `<div class="stack" style="gap:28px"><div class="deck-top"><h1 class="pg-t pg-deck">The Deck</h1></div>${podium ? `<div class="dk-pod" style="--cw:${cw}px">${podium}</div>` : ''}
+<div class="binder" style="--cw:${cw}px"><div class="bd-rings" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="bd-grid">${sleeves.join('')}${window.area26.slot(cw)}</div></div>${N ? `<div class="prt-wrap"><button type="button" class="prt-go" data-print="">${PRT_ICON}Print the Deck</button></div>` : ''}</div>`;
 }
 function nights() {
   const sel = S.night,

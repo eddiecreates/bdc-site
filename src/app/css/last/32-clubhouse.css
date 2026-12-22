@@ -1,4 +1,4 @@
-:root{--paper:#f6e9cd;--cream2:#dfd6c3;--sun:#ffd000;--coal:#18191d;--board:#222428;--cobalt:#213f86;--sky:#acccff;--rule:#f6e9cd38;--mint:#87dfc2;--rust:#ffab86}
+:root{--paper:#f6e9cd;--cream2:#dfd6c3;--sun:var(--season-tone);--coal:#18191d;--board:#222428;--cobalt:#213f86;--sky:#acccff;--rule:#f6e9cd38;--mint:#87dfc2;--rust:#ffab86}
 html body,html body main,html body header,html body #tabbar{background:var(--coal)!important}
 html body header{border-bottom:1px solid var(--rule)!important;backdrop-filter:none!important}
 html body .bdc :is(.bdc-bad,.bdc-r){display:none!important}
@@ -59,9 +59,9 @@ html body #app .pwr.pt1 .p{background:var(--sun)!important;color:var(--coal)!imp
 html body #app .pwr.pt2 .p,html body #app .wr .pos.p2{background:#c6ddff!important;color:var(--coal)!important}
 html body #app .pwr.pt3 .p,html body #app .wr .pos.p3{background:var(--rust)!important;color:var(--coal)!important}
 html body #app .tr-n b{font-size:19px!important}
-html body #app .fn-next:before{content:"";background:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;width:72px;height:64px;transform:rotate(-10deg)}
+html body #app .fn-next:before{content:"";width:64px;height:64px;transform:rotate(-10deg)}
 html body #app .fn-next>div:first-child{flex:1 1 220px}
-html body #app .fn-spoon:after{content:"";display:inline-block;vertical-align:middle;width:22px;height:20px;margin-left:5px;background:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;transform:rotate(12deg)}
+html body #app .fn-spoon:after{content:"";display:inline-block;vertical-align:middle;width:22px;height:20px;margin-left:5px;transform:rotate(12deg)}
 html body #app .fn-next h2{font-size:clamp(26px,3vw,42px)}
 html body #app .fn-w small{font-size:12px}
 html body #app .fn-w span{font-size:15px}
@@ -125,7 +125,7 @@ html body #app .fn-1 .fn-n small{color:#dfe7fb!important}
 html body #app .fin .fn-hero .tile{min-width:0}
 html body #app .fin .fn-hero .tile .num{white-space:nowrap}
 @media(max-width:480px){html body #app .fin .fn-t .hero-t{margin-block:12px!important}}
-html body #app .slab-b .sb-n{color:var(--acc,#d9b64e)!important;-webkit-text-fill-color:var(--acc,#d9b64e)!important}
+html body #app .slab-b .sb-n{color:var(--acc,#e9bf56)!important;-webkit-text-fill-color:var(--acc,#e9bf56)!important}
 html body #app .slab-b .sb-s{font-size:11px;color:#d3d5dc!important}
 html body #app .fn-c .slab3d:before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:16px;background:#111319;pointer-events:none}
 html body #app .how .face.n180{color:#bc251b!important}
@@ -164,10 +164,10 @@ html body #app .cd b{color:var(--sun)!important}
 html body #app .cd small{color:var(--paper)!important}
 
 html body #app .cov-h{z-index:2;position:relative;pointer-events:none} html body #app .cov-k{position:relative;z-index:2}html body #app .cov-fig{z-index:1}html body #app .cov-act{position:relative;z-index:3}html body #app .cov-sum{position:relative;z-index:2}html body #app .cov-k span{font-weight:600}
-html:root,html body #app .fin,html body #app .pw{--acc:#ffd000!important;--acc2:#ffd000!important;--acc-ink:#18191d!important}
-html body #app :is(.plw,.plw-hd i,.pb-s){--sc:#ffd000!important}
+html:root,html body #app .fin,html body #app .pw{--acc:var(--season-tone)!important;--acc2:var(--season-tone)!important;--acc-ink:#18191d!important}
+html body #app :is(.plw,.plw-hd i,.pb-s){--sc:var(--season-tone)!important}
 html body #app .pcard,html body #app .slab3d{--acc:var(--collection-ink);--acc-ink:#1a1406}
-html body #app .fin .fn-hero .hero-t .hl{color:#d9b64e!important}
+html body #app .fin .fn-hero .hero-t .hl{color:var(--season-tone)!important}
 html body #app .fin .fn-hero .k{color:var(--sun)!important}
 html body #app :is(.cov-k,.cov-rk,.cov-nm,.cov-rh .hl){color:var(--sun)!important}
 html body #app .cov-rs,html body #app .cov-rh{color:var(--paper)!important}
@@ -215,22 +215,17 @@ html body #app .cov-fig .cov-wk{left:-11%}
 html body #app .opening-night{margin-bottom:18px}
 
 
-html:root body header{background:#101114!important;border-bottom:2px solid #ffd000!important}
+html:root body header{background:#101114!important;border-bottom:2px solid var(--season-tone)!important}
 html:root body header .brand .bdc img{filter:none!important}
-html:root body header #nav a.on{background:transparent!important;color:#ffd000!important;border-radius:0!important;box-shadow:inset 0 -3px #ffd000!important}
-html:root body header #nav a:hover{color:#ffd000!important;background:#25262a!important}
+html:root body header #nav a.on{background:transparent!important;color:var(--season-tone)!important;border-radius:0!important;box-shadow:inset 0 -3px var(--season-tone)!important}
+html:root body header #nav a:hover{color:var(--season-tone)!important;background:#25262a!important}
 html body #app .cov-fig .cov-wk{left:-11%;top:41%;color:#28478270!important;-webkit-text-stroke:2.6px #9abaffbf!important}
 @media(max-width:760px){
 html body #app .cov-fig .cov-wk{left:-6%;top:40%;-webkit-text-stroke-width:2px!important}
 }
 
-html.muted:root,html.muted body #app :is(.fin,.pw){
- --sun:#e9bf56;--paper:#f2e8d5;--cream2:#d9d0bf;--coal:#181819;--board:#242425;--rule:#e7d9be32;--sky:#d3c9b6;--cobalt:#292929;--mint:#a6c4ad;--rust:#d59e81;
- --acc:#e9bf56!important;--acc2:#e9bf56!important;--acc-ink:#191917!important;
-}
-html.muted body #app :is(.pcard,.slab3d){
- --sun:#ffd000;--paper:#f6e9cd;--cream2:#dfd6c3;--coal:#18191d;--board:#222428;--cobalt:#213f86;--sky:#acccff;--rule:#f6e9cd38;--mint:#87dfc2;--rust:#ffab86;--acc2:#ffd000
-}
+html.muted:root,html.muted body #app :is(.fin,.pw){--sun:var(--season-tone);--paper:#f2e8d5;--cream2:#d9d0bf;--coal:#181819;--board:#242425;--rule:#e7d9be32;--sky:#d3c9b6;--cobalt:#292929;--mint:#a6c4ad;--rust:#d59e81;--acc:var(--season-tone)!important;--acc2:var(--season-tone)!important;--acc-ink:#191917!important}
+html.muted body #app :is(.pcard,.slab3d){--sun:#e9bf56;--paper:#f6e9cd;--cream2:#dfd6c3;--coal:#18191d;--board:#222428;--cobalt:#213f86;--sky:#acccff;--rule:#f6e9cd38;--mint:#87dfc2;--rust:#ffab86;--acc2:#e9bf56 }
 html.muted body #app .cov-fig .cov-wk{color:#353432!important;-webkit-text-stroke-color:#a49c8e!important}
 html.muted body #app :is(.cov-k,.cov-rk,.cov-rh .hl,.fn-hero .k,.fin .fn-hero .k,.pq-n,.pwr:not(.pwr-h) .r,.tr-c.one,.wr-p,.rl-r b,.rg-t b,.wc-s b,.fn-r .fn-pt,.fn-1 .fn-p){color:var(--paper)!important}
 html.muted body #app :is(.me-sum,.swr-n,.binder,.ups,.pq,.pq-in,.fn-w,.wc-s,.box,.tile,.rv-c,.tr-r,.seg2,.rg-t,.fn-next,.tr-dp,.dk-sw,.rv-seg,.opening-night):not(.pcard *){
@@ -253,7 +248,7 @@ html.muted body #app .fin .tiles{background:#292825!important;box-shadow:inset 0
 html.muted body #app .fin .tiles .tile{background:none!important;box-shadow:none!important}
 html.muted body #app .fin .tiles .tile :is(.num,.lbl){color:var(--paper)!important}
 html.muted body #tabbar a.on{background:#302e28!important;color:var(--sun)!important}
-html.muted body #app :is(.plw,.plw-hd i,.pb-s){--sc:#e9bf56!important}
+html.muted body #app :is(.plw,.plw-hd i,.pb-s){--sc:var(--season-tone)!important}
 html.muted body #app :is(.seg2,.dk-sw,.rv-seg)>.on{background:#454239!important;color:var(--paper)!important;box-shadow:inset 0 -2px var(--sun)!important}
 html.muted body #app .fin .fn-tip{background:transparent!important;color:#d3c9b6!important}
 @media(max-width:760px){
@@ -353,14 +348,8 @@ html body #app .quick-table{min-height:32px}
 html body #app .cov-k:before{width:17px;height:17px}
 } 
 /* Use the season ink for the original vector silhouettes. */
-:root{--collection-ink:#d9b64e;--season-tone:#e9bf56}
-html body header .brand .newtype,html body header .brand .newhead,
-html body #app .fn-next:before,html body #app .fn-spoon:after{
-  background:var(--season-tone)!important;
-  -webkit-mask:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;
-  mask:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;
-  aspect-ratio:1;
-}
+:root{--collection-ink:#e9bf56;--season-tone:#e9bf56}
+html body header .brand .newtype,html body header .brand .newhead{background:var(--season-tone)!important;-webkit-mask:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;mask:url(assets/club/Bodge-Yellow.svg) center/contain no-repeat;aspect-ratio:1}
 html body header .brand .newtype{
   aspect-ratio:2120/356;
   -webkit-mask-image:url(assets/club/BDC-Long-Yellow.svg);

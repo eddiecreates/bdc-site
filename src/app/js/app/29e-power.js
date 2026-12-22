@@ -21,7 +21,7 @@ function upsetOf(s, n) {
 function upsetLine(s, n) {
   const u = upsetOf(s, n);
   return u
-    ? `<div class="ups"><b>Ratings upset of the week</b><span><button class="lnk-n" data-open="${esc(u.a)}">${esc(u.a)}</button> (${u.ra}) finished above <button class="lnk-n" data-open="${esc(u.b)}">${esc(u.b)}</button> (${u.rb}): rated ${u.gap} lower going in.</span><a class="ups-go" href="#archive" data-rv="power">See the ratings →</a></div>`
+    ? `<div class="ups"><b>Ratings upset of the week</b><span><button class="lnk-n" data-open="${esc(u.a)}">${esc(u.a)}</button> (${u.ra}) finished above <button class="lnk-n" data-open="${esc(u.b)}">${esc(u.b)}</button> (${u.rb}): rated <strong>${u.gap} lower</strong> going in.</span><a class="ups-go" href="#archive" data-rv="power">See the ratings →</a></div>`
     : '';
 }
 /* who the ratings expect to win on Friday: the highest-rated player on the list */

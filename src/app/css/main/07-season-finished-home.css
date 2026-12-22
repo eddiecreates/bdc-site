@@ -21,12 +21,7 @@
   text-transform: uppercase;
   color: var(--acc);
 }
-.fin .hero-t .hl {
-  background: linear-gradient(100deg, #8a6a1f, #f6dc8a 30%, #fff4c9 45%, #c9a23f 60%, #f3d67a 80%, #8a6a1f);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-}
+.fin .hero-t .hl{background:linear-gradient(100deg,#8a6a1f,#f6dc8a 30%,#fff4c9,#c9a23f 60%,var(--season-tone) 80%,#8a6a1f);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
 .fn-why {
   margin: 0;
   font-size: 17px;
@@ -66,9 +61,7 @@
 .fn-r:first-child {
   border-top: 0;
 }
-.fn-1 {
-  background: linear-gradient(90deg, rgba(232, 195, 90, 0.12), transparent 60%);
-}
+.fn-1{background:linear-gradient(90deg,color-mix(in srgb,var(--season-tone) 12%,transparent),transparent 60%)}
 .fn-p {
   width: 22px;
   font-weight: 700;
@@ -88,14 +81,8 @@
   font-size: 12px;
   color: var(--muted);
 }
-.fn-ch {
-  color: #e8c35a;
-  font-weight: 700;
-}
-.fn-spoon {
-  color: #dcbc80;
-  font-weight: 700;
-}
+.fn-ch{color:var(--season-tone);font-weight:700}
+.fn-spoon{color:var(--season-tone);font-weight:700}
 .fn-g {
   font-size: 13px;
   color: var(--muted);
@@ -134,13 +121,8 @@
     sans-serif;
   text-transform: uppercase;
 }
-.fn-w.on {
-  border-color: #e8c35a;
-  background: linear-gradient(160deg, rgba(232, 195, 90, 0.16), #12151b 70%);
-}
-.fn-w.on span {
-  color: #f3d67a;
-}
+.fn-w.on{border-color:var(--season-tone);background:linear-gradient(160deg,color-mix(in srgb,var(--season-tone) 16%,transparent),#12151b 70%)}
+.fn-w.on span{color:var(--season-tone)}
 .fn-next {
   display: flex;
   flex-wrap: wrap;

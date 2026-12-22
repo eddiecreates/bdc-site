@@ -3,11 +3,7 @@
    PICTURE: foil player cards that tilt, sway and flip
    COLOUR and TYPE: near-black ground, one season accent, Kanit heavy italic for names, Inter for text
    LAYOUT: sticky header, single column of bands, cards beside stats */
-:root {
-  color-scheme: dark;
-  --acc: #d9b64e;
-  --acc-ink: #1a1406;
-}
+:root{color-scheme:dark;--acc: var(--season-tone);--acc-ink: #1a1406}
 * {
   box-sizing: border-box;
   min-width: 0;

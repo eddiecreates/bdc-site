@@ -68,7 +68,7 @@ document.addEventListener(
       e.preventDefault();
       return;
     }
-    const c = e.target.closest('.sl .pcard');
+    const c = e.target.closest('.sl .pcard:not(.alien)');
     if (c && !document.querySelector('.pull')) {
       e.preventDefault();
       e.stopImmediatePropagation();

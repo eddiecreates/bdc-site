@@ -619,7 +619,7 @@ function czStars(c, opt = {}) {
 
 function cardHTML(c, w = 230, opt = {}) {
   const q = c.shiny || opt.nowear || c.rank <= 3 ? -1 : 0,
-    LK = c.czCap ? { bg: c.czCap.style || '', fin: '', gl: '' } : czLook(c.name, opt);
+    LK = c.czCap ? { bg: c.czCap.style || '', fin: '', gl: '', bdg: bdgParse('') } : czLook(c.name, opt);
   const k = w / 230,
     t = c.rank <= 3 ? c.rank : 0,
     gid = 'rg' + t + '_' + (cardHTML.n = (cardHTML.n || 0) + 1),

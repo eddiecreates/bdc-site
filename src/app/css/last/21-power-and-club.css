@@ -51,7 +51,7 @@
 #app .pwp-page .pwr:not(.pwr-h), .pwpop .pwr:not(.pwr-h) { background: #1c2028; }
 #app .pwp-page .pwr:not(.pwr-h):hover, .pwpop .pwr:not(.pwr-h):hover { background: #232832; }
 #app .pwp-page .pwr .p, .pwpop .pwr .p { display: grid; place-items: center; width: 28px; height: 34px; margin-left: 10px; border-radius: 6px; background: #20242c; color: #e8eaee; font: 800 17px/1 "Barlow Condensed", sans-serif; }
-#app .pwp-page .pwr.pt1 .p, .pwpop .pwr.pt1 .p { background: #d9b64e; color: #06140e; }
+#app .pwp-page .pwr.pt1 .p,.pwpop .pwr.pt1 .p{background:var(--season-tone);color:#06140e}
 #app .pwp-page .pwr-h .p, .pwpop .pwr-h .p { background: none; }
 @media (max-width: 560px) { #app .pwp-page .pwt { padding: 16px 12px; } }
 .rv-w.rv-end { -webkit-mask-image: none; mask-image: none; }

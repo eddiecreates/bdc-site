@@ -12,9 +12,9 @@
 .wts .wts-t{height:min(72vh,150vw);width:auto;aspect-ratio:2/3}
 .wts .wts-t .wtro-glow{height:10%;bottom:3%;background:radial-gradient(closest-side,rgba(255,196,90,.4),transparent)}
 .wts-cap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 16px}
-.wts-cap small{font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2c14e}
+.wts-cap small{font:800 12px/1 Barlow Condensed,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--season-tone)}
 .wts-cap b{font:900 italic clamp(28px,6vw,44px)/1.05 Kanit,sans-serif;color:#fff;text-transform:uppercase}
 .wts-cap span{font-size:14px;color:var(--muted)}
 .wts-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:#fff;font:400 26px/1 sans-serif;cursor:pointer;z-index:2}
-.wts-x:focus-visible,.wtro:focus-visible{outline:2px solid #f2c14e;outline-offset:3px}
+.wts-x:focus-visible,.wtro:focus-visible{outline:2px solid var(--season-tone);outline-offset:3px}
 body.wts-open{overflow:hidden}

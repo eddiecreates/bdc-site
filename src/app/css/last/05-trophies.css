@@ -56,11 +56,7 @@
   color: #5e6470;
   border: 1px dashed #3a404b;
 }
-.tr-i.on {
-  background: #3a2e12;
-  color: #f2c14e;
-  border: 1px solid #b88a1e;
-}
+.tr-i.on{background:color-mix(in srgb,var(--season-tone) 15%,#191919);color:var(--season-tone);border:1px solid var(--season-tone)}
 .tr-i svg {
   width: 18px;
   height: 18px;
@@ -134,9 +130,7 @@
     sans-serif;
   color: var(--muted);
 }
-.tr-c.one {
-  color: #f2c14e;
-}
+.tr-c.one{color:var(--season-tone)}
 .tr-d {
   display: flex;
   flex-wrap: wrap;
