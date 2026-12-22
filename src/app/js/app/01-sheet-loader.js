@@ -1,83 +1,4 @@
 /* ---------- master sheet loader: every season in one spreadsheet ---------- */
-const S1LIVE = { id: '1KCquKO9-8gVq9okGHgiHhPKBJf-4FdLUpSs3v9nTYPc', gid: 661126630, no: 1, names: { Will: 'Willy', Ange: 'Anj' } };
-function csvRows(text) {
-  const rows = [];
-  let row = [],
-    cell = '',
-    q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"';
-          i++;
-        } else q = false;
-      } else cell += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ',') {
-      row.push(cell);
-      cell = '';
-    } else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else cell += ch;
-  }
-  if (cell !== '' || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows;
-}
-/* Season 1's old sheet: used only to top up weeks the master sheet hasn't got yet */
-async function s1Grid() {
-  const base = `https://docs.google.com/spreadsheets/d/${S1LIVE.id}`;
-  for (const u of [
-    `${base}/gviz/tq?tqx=out:csv&gid=${S1LIVE.gid}&range=B6:BB20&headers=1`,
-    `${base}/export?format=csv&gid=${S1LIVE.gid}`
-  ]) {
-    try {
-      const ctl = new AbortController(),
-        t = setTimeout(() => ctl.abort(), 6000);
-      const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) continue;
-      const tx = await r.text();
-      if (/^\s*</.test(tx)) continue;
-      const rows = csvRows(tx),
-        hi = rows.findIndex(r => r.some(c => c.trim() === 'Player'));
-      if (hi < 0) continue;
-      const head = rows[hi],
-        pc = head.findIndex(c => c.trim() === 'Player'),
-        wk = [];
-      head.forEach((c, i) => {
-        const m = /^W(\d+)$/.exec(c.trim());
-        if (m) wk.push([i, +m[1]]);
-      });
-      const pl = [];
-      for (let i = hi + 1; i < rows.length; i++) {
-        const n = (rows[i][pc] || '').trim();
-        if (!n || /^\d+$/.test(n) || /^(week|cumulative|total)/i.test(n)) break;
-        pl.push({ p: S1LIVE.names[n] || n, v: rows[i] });
-      }
-      const out = [];
-      wk.forEach(([ci, w]) => {
-        const r = pl
-          .map(x => ({ p: x.p, tot: Number(String(x.v[ci] || '').replace(/,/g, '')) || 0 }))
-          .filter(x => x.tot > 0)
-          .sort((a, b) => b.tot - a.tot);
-        if (!r.length) return;
-        r.forEach((x, i) => (x.f = i && x.tot === r[i - 1].tot ? r[i - 1].f : i + 1));
-        out.push({ n: w, r });
-      });
-      return out;
-    } catch (e) {}
-  }
-  return null;
-}
 /* a date cell can come through as a raw serial (46395) or ISO; always show it as 'Fri 8 Jan 2027' */
 function sheetDate(v) {
   v = String(v == null ? '' : v).trim();
@@ -134,14 +55,13 @@ async function loadSheet(S) {
       return null;
     }
   })();
-  let [seasR, players, weeksR, gamesR, results, rulesR, grid, frozen] = await Promise.all([
+  let [seasR, players, weeksR, gamesR, results, rulesR, frozen] = await Promise.all([
     get(S.tabs.seasons),
     get(S.tabs.players),
     get(S.tabs.weeks),
     get(S.tabs.games, true),
     get(S.tabs.results),
     get(S.tabs.rules, true),
-    s1Grid().catch(() => null),
     frozenP
   ]);
   const matchesR = S.tabs.matches ? await get(S.tabs.matches, true) : []; // World Championship results (owner, 10 Dec)
@@ -312,23 +232,6 @@ async function loadSheet(S) {
         };
       })
       .filter(n => n.r.length);
-  const bare = (w, r) => ({
-    n: w,
-    date: '',
-    game: '',
-    side: '',
-    head: '',
-    report: '',
-    moment: '',
-    tv: null,
-    by: [],
-    top: null,
-    hiAvg: null,
-    flair: null,
-    flairWhy: '',
-    games: [],
-    r: r.map(x => ({ p: x.p, f: x.f, tv: 0, fp: 0, tot: x.tot, gw: 0, v: 0, t180: 0, ton: 0, co: 0, avg: null, bull: false, vd: '' }))
-  });
   seasons.forEach(s => {
     s.pending = [];
     s.nights = nightsOf(s);
@@ -336,11 +239,6 @@ async function loadSheet(S) {
     [...new Set(results.filter(r => sn(r) === s.no && wkn(r) !== null && String(r.Player || '').trim()).map(wkn))]
       .filter(w => !weeksR.some(r => sn(r) === s.no && wkn(r) === w) && !s.pending.some(x => x.n === w))
       .forEach(w => s.pending.push({ n: w, why: 'no Weeks row yet' }));
-    if (s.no === S1LIVE.no && grid && grid.length && !(frozen && frozen[s.no])) {
-      const have = new Set(s.nights.map(n => n.n).concat(s.pending.map(x => x.n)));
-      grid.filter(g => !have.has(g.n)).forEach(g => s.nights.push(bare(g.n, g.r)));
-      s.nights.sort((a, b) => a.n - b.n);
-    }
     s.nights.forEach(n => {
       if (!n.head || n.head === `Week ${n.n}`) {
         const w = n.r.filter(r => r.f === 1).map(r => r.p);

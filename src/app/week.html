@@ -94,12 +94,26 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 .done h2{margin:0 0 6px;font:italic 900 34px/1 Kanit,sans-serif;text-transform:uppercase}
 .done p{color:var(--muted);margin:0 0 18px}
 .done .send{width:100%}
+:root{--bg:#181819;--card:#232324;--card2:#2e2e30;--line:#494740;--ink:#f2e8d5;--muted:#d0c8ba;--dim:#b8b2a7;--acc:#e9bf56;--acc-ink:#171717}
+.top,.bar{background:#131314}
+.brand img{height:32px;max-width:100%}
+.brand img+img{width:clamp(110px,38vw,192px);height:auto}
+.back{text-align:center}
+.notice{font-size:14px;line-height:1.5;color:var(--muted);margin:12px 0}
+.notice a,.notice button{color:var(--acc)}
+.notice button{background:transparent;border:none;text-decoration:underline;padding:8px}
+#receipt{color:var(--acc);max-width:100%;font-size:14px;overflow-wrap:anywhere}
+#receipt:empty{display:none}
+.bar-in{flex-wrap:wrap}
+#receipt{flex-basis:100%}
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in"><a class="brand" href="./" aria-label="Bad Darts Club home"><span class="bad">BAD</span><span class="dc">Darts Club</span></a><a class="back" href="./">Back to the site</a></div></div>
+<div class="top"><div class="top-in"><a class="brand" href="./" aria-label="Bad Darts Club home"><img src="assets/club/Bodge-Yellow.svg" alt=""><img src="assets/club/BDC-Long-Yellow.svg" alt="Bad Darts Club"></a><a class="back" href="./">Back to the site</a></div></div>
 <div class="wrap">
 <h1>Week sheet</h1>
+<div class="notice" id="account"></div>
+<div class="notice" id="stale" hidden>Older draft restored. Confirm the date and entries before sending. <button type="button" id="confirmDraft">Reviewed</button></div>
 <div class="ssn" id="ssn" hidden></div>
 <div class="when"><span id="whenTxt"></span><button type="button" id="chg">Change</button><input type="date" id="dt" hidden aria-label="Date played"></div>
 
@@ -137,13 +151,13 @@ details.pv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:
 <span class="lbl">Stories for the write-up</span>
 <textarea class="t" id="notes" placeholder="Funny moments, excuses, bottle jobs. Write it how you'd say it."></textarea>
 <span class="lbl">DartCounter recording <span class="opt">· or a board photo</span></span>
-<label class="rec" id="recLbl"><input id="photo" type="file" accept="video/*,image/*"><b id="recB">Add recording</b><span id="recTxt">Screen-record the visit-by-visit page. No recording means no averages that week.</span><img id="thumb" alt="" hidden></label></section>
+<label class="rec" id="recLbl"><input id="photo" type="file" accept="video/*,image/*"><b id="recB">Add recording</b><span id="recTxt">A recording sends up to six stills. Keep the original. Unreadable stats are left blank.</span><img id="thumb" alt="" hidden></label></section>
 
-<details class="pv"><summary>See the message</summary><div class="out" id="out"></div></details>
+<div class="notice"><button type="button" id="removeFile" hidden>Remove attachment</button></div><details class="pv"><summary>See the message</summary><div class="out" id="out"></div></details>
 <div class="links"><button type="button" id="send">Share by message instead</button><button type="button" id="reset">Clear everything</button></div>
 </div>
 
-<div class="bar"><div class="bar-in"><div class="todo" id="warn" aria-live="polite"></div><button class="send" id="upload" type="button">Send</button></div></div>
+<div class="bar"><div class="bar-in"><div id="receipt" role="status"></div><div class="todo" id="warn" aria-live="polite"></div><button class="send" id="upload" type="button">Send</button></div></div>
 
 <div class="done" id="done" hidden><div class="done-in"><div class="tick">✓</div><h2>Sent</h2><p id="doneTxt">Sent. The results go live once they’re added to the table.</p><button class="send" id="doneOk" type="button">Done</button></div></div>
 
@@ -158,16 +172,30 @@ const SEA = (() => { const played = (SITE.nights || []).length, done = SITE.tota
   if (/^#[0-9a-f]{6}$/i.test(sea.acc || '')) { const h = sea.acc, rgb = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)), lum = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
     document.documentElement.style.setProperty('--acc', h); document.documentElement.style.setProperty('--acc-ink', lum > .3 ? '#0b0e14' : '#fff'); }
   return sea; })();
-const KEY = 'darts_week_sheet';
+let session=null;
+try { session=JSON.parse(localStorage.getItem('bdc_pass')); } catch (_) {}
+const signed=()=>session && session.pass && session.exp>Date.now();
+const guestKey='darts_week_sheet';
+const KEY=signed()?guestKey+':'+session.player:guestKey;
+try {
+  if (KEY!==guestKey && !localStorage.getItem(KEY) && localStorage.getItem(guestKey)) {
+    localStorage.setItem(KEY,localStorage.getItem(guestKey));
+    localStorage.removeItem(guestKey);
+  }
+} catch (_) {}
 const fresh = roster => ({ roster, played: [], main: '501', side: '', tbs: [], tsBy: [], mainW: '', sideW: '', places: [], fl: '', extra: [], b26: {} });
 const SIDES = (String(SITE.sideGames || '').split(',').map(x => x.trim()).filter(Boolean).length ? String(SITE.sideGames).split(',').map(x => x.trim()).filter(Boolean) : ['Follow the leader', 'Halve it', 'Killer']);
 const GAMES = ['501', '301', ...SIDES, 'Other'];
 let S = fresh(DEFAULT.slice());
+let fileBusy=false, needsFile=false, stale=false, selection=0, messageOnly=false;
+let submissionId=crypto.randomUUID();
 const $ = id => document.getElementById(id);
+if(signed()) $('account').textContent='Signed in as '+session.player+' · Private review before publication';
+else $('account').innerHTML='<a href="./">Sign in on the club site</a>, then return here and refresh. Your draft stays on this device.';
 const fields = ['sideOther', 'ts', 'flWhy', 'notes'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-function save() { try { const v = {}; fields.forEach(f => v[f] = $(f).value); localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { v, dt: $('dt').value }))); } catch (e) {} }
-function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S = Object.assign(fresh(DEFAULT.slice()), d); if (!Array.isArray(S.places)) S.places = [d.v && d.v.p1, d.v && d.v.p2, d.v && d.v.p3].filter(Boolean); return d; } } catch (e) {} return {}; }
+function save() { try { const v = {}; fields.forEach(f => v[f] = $(f).value); localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { v, dt: $('dt').value, submissionId, needsFile:!!PHOTO || needsFile, stale }))); } catch (e) {} }
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S = fresh(DEFAULT.slice()); Object.keys(S).forEach(k=>{if(Object.hasOwn(d,k))S[k]=d[k]}); if (!Array.isArray(d.places)) S.places = [d.v && d.v.p1, d.v && d.v.p2, d.v && d.v.p3].filter(Boolean); return d; } } catch (e) {} return {}; }
 const pl = () => S.played.length ? S.played : S.roster;
 const chip = (attr, p, on, extra) => `<button class="c" type="button" ${attr}="${esc(p)}" aria-pressed="${!!on}">${esc(p)}${extra || ''}</button>`;
 document.getElementById('sideType').innerHTML = SIDES.concat(['__other']).map(v => `<button class="c" type="button" data-v="${esc(v)}">${v === '__other' ? 'Other' : esc(v)}</button>`).join('');
@@ -226,6 +254,10 @@ function build() {
   L.push(`26s: ${b26.length ? b26.map(p => `${p} ${S.b26[p]}`).join(', ') : 'none'}`);
   L.push(`Flair: ${S.fl ? S.fl + (v('flWhy') ? ' – ' + v('flWhy') : '') : 'none'}`);
   if (v('notes')) L.push(`Stories: ${v('notes')}`);
+  const score=Number(v('ts'));
+  const invalid=v('ts') && (!Number.isInteger(score)||score<0||score>180||[163,166,169,172,173,175,176,178,179].includes(score));
+  const stop=invalid?'Check the top score. It must be possible with three darts.':stale?'Review your older draft first.':!dv?'Choose a date.':!S.played.length?'Choose who played.':fileBusy?'Preparing attachment…':needsFile?'Reattach the file or remove it.':'';
+  $('upload').disabled=$('send').disabled=!!stop;
   if (PHOTO) L.push(`Attached: ${PHOTO_KIND}`);
   if (!dd) w.push('the date');
   if (!S.played.length) w.push('who played');
@@ -239,18 +271,24 @@ function build() {
   if (S.places[0] && S.mainW && S.sideW && !winners.includes(S.places[0])) soft.push('1st didn’t win a game');
   if (S.mainW && S.sideW && !S.tbs.some(t => t.place === '1st')) { const c = {}; winners.forEach(p => c[p] = (c[p] || 0) + 1); const top = Math.max(...Object.values(c)); if (Object.values(c).filter(v => v === top).length > 1) soft.push('two players won the same number of games, which usually means a tiebreak for 1st'); }
   $('out').textContent = L.join('\n');
-  $('warn').textContent = w.length ? 'Still to add: ' + w.join(', ') + '.' : soft.length ? 'Check: ' + soft.join('; ') + '.' : 'All there. Tap Send.';
-  $('warn').className = 'todo' + (w.length || soft.length ? '' : ' ok'); $('warn').dataset.miss = w.length || soft.length ? '1' : '';
+  $('warn').textContent = stop || (w.length ? 'Still to add: ' + w.join(', ') + '.' : soft.length ? 'Check: ' + soft.join('; ') + '.' : 'All there. Tap Send.');
+  $('warn').className = 'todo' + (stop || w.length || soft.length ? '' : ' ok'); $('warn').dataset.miss = w.length || soft.length ? '1' : '';
   $('s1').classList.toggle('ok', S.played.length > 1); $('s2').classList.toggle('ok', !!(S.mainW && S.sideW && side) && (S.extra || []).every(g => g.type && g.w)); $('s3').classList.toggle('ok', S.places.length === 3 && S.tbs.every(t => t.w && (t.l || []).length));
   $('s4').classList.toggle('ok', !!(v('ts') && S.tsBy.length)); $('s5').classList.toggle('ok', !!(S.fl || v('notes') || PHOTO));
+  $('removeFile').hidden=!(PHOTO || needsFile || fileBusy);
   save();
 }
 var PHOTO = null, PHOTO_KIND = '';
 function todayStr() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 const saved = load();
+submissionId=saved.submissionId||submissionId;
+needsFile=!!saved.needsFile;
+stale=!!saved.stale || !!(saved.dt && saved.dt!==todayStr() && (S.played.length || S.mainW || S.sideW || S.extra.length || Object.values(saved.v||{}).some(Boolean)));
+$('stale').hidden=!stale;
+$('confirmDraft').onclick=()=>{stale=false;$('stale').hidden=true;build()};
+if(needsFile) $('recB').textContent='Reattach the file to this draft';
 fields.forEach(f => { if (saved.v && saved.v[f] != null) $(f).value = saved.v[f]; });
-// a draft's date only carries over within 3 days: an old draft kept 5 Dec on the 18 Dec sheet (owner, week 32)
-$('dt').value = saved.dt && (new Date(todayStr()) - new Date(saved.dt)) / 864e5 <= 3 ? saved.dt : todayStr();
+$('dt').value = stale && saved.dt ? saved.dt : todayStr();
 document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   if (t.id === 'newBtn') { $('newpRow').hidden = false; $('newp').focus(); return; }
   if (d.p != null) { const i = S.played.indexOf(d.p); i > -1 ? S.played.splice(i, 1) : S.played.push(d.p); render(); return; }
@@ -277,34 +315,50 @@ $('chg').onclick = () => { const i = $('dt'); i.hidden = !i.hidden; if (!i.hidde
 $('dt').addEventListener('change', () => build());
 /* the recording: a video is turned into one tall image of frames on the phone, so it sends like a photo */
 $('photo').onchange = () => { const f = $('photo').files[0]; if (!f) return; $('recB').textContent = 'Reading…';
-  const done = (b, kind, txt) => { PHOTO = b; PHOTO_KIND = kind; $('thumb').src = URL.createObjectURL(b); $('thumb').hidden = false; $('recB').textContent = txt; $('recTxt').textContent = 'Tap to swap it.'; $('recLbl').classList.add('has'); build(); };
-  if (f.type.startsWith('video')) { const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.onerror = () => { $('recB').textContent = 'Couldn’t read that video'; $('recTxt').textContent = 'Try again, or add screenshots instead.'; }; vd.src = URL.createObjectURL(f);
+  const seq=++selection;
+  PHOTO=null;PHOTO_KIND='';needsFile=true;fileBusy=true;$('thumb').hidden=true;build();
+  const fail=()=>{if(seq!==selection)return;fileBusy=false;$('recB').textContent='Couldn’t read this file. Try another.';build()};
+  const done=(b,kind,txt)=>{if(seq!==selection)return;if(!b)return fail();fileBusy=needsFile=false;
+    PHOTO=b;PHOTO_KIND=kind;$('thumb').src=URL.createObjectURL(b);$('thumb').hidden=false;
+    $('recB').textContent=txt;$('recTxt').textContent='Tap to swap it.';$('recLbl').classList.add('has');build();};
+  if (f.type.startsWith('video')) { const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.onerror = () => {fail();return;}; vd.src = URL.createObjectURL(f);
     vd.onloadedmetadata = async () => { try { if (!vd.videoWidth) throw new Error('codec'); const dur = vd.duration || 1, n = Math.max(2, Math.min(6, Math.round(dur / 1.2))), W = 640, H = Math.round(W * vd.videoHeight / vd.videoWidth), cols = Math.min(2, n), rows = Math.ceil(n / cols);
         const c = document.createElement('canvas'); c.width = W * cols; c.height = H * rows; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
         for (let k = 0; k < n; k++) { await new Promise((ok, no) => { vd.onseeked = ok; vd.onerror = no; vd.currentTime = Math.min(dur - .05, (k + .5) * dur / n); }); g.drawImage(vd, (k % cols) * W, Math.floor(k / cols) * H, W, H); }
-        c.toBlob(b => { if (!b) { $('recB').textContent = 'Couldn’t read that video'; $('recTxt').textContent = 'Try again, or add screenshots instead.'; return; } done(b, `recording (${n} frames)`, `Recording added · ${n} frames`); }, 'image/jpeg', .8); }
-      catch (err) { $('recB').textContent = 'Couldn’t read that video'; $('recTxt').textContent = 'Try again, or add screenshots instead.'; } }; return; }
-  const img = new Image(); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => done(b, 'photo', 'Photo added'), 'image/jpeg', .82); }; img.src = URL.createObjectURL(f); };
+        c.toBlob(b => { if (!b) {fail();return;} done(b, `recording (${n} frames)`, `Recording added · ${n} frames`); }, 'image/jpeg', .8); }
+      catch (err) {fail();return;} }; return; }
+  const img = new Image(); img.onerror=fail; img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => done(b, 'photo', 'Photo added'), 'image/jpeg', .82); }; const reader=new FileReader();reader.onerror=fail;reader.onload=()=>{img.src=reader.result};reader.readAsDataURL(f); };
+$('removeFile').onclick=()=>{selection++;fileBusy=needsFile=false;PHOTO=null;PHOTO_KIND='';$('photo').value='';$('thumb').hidden=true;$('recB').textContent='Add recording';$('recLbl').classList.remove('has');build()};
 $('reset').onclick = () => { const r = $('reset'); if (r.dataset.sure !== '1') { r.dataset.sure = '1'; r.textContent = 'Tap again to clear'; setTimeout(() => { r.dataset.sure = ''; r.textContent = 'Clear everything'; }, 2500); return; } r.dataset.sure = ''; r.textContent = 'Clear everything'; clearAll(); };
-function clearAll() { S = fresh(S.roster); fields.forEach(f => $(f).value = ''); $('dt').value = todayStr(); PHOTO = null; PHOTO_KIND = ''; $('thumb').hidden = true; $('recB').textContent = 'Add recording'; $('recTxt').textContent = 'Screen-record the visit-by-visit page. No recording means no averages that week.'; $('recLbl').classList.remove('has'); $('photo').value = ''; render(); scrollTo(0, 0); }
-$('send').onclick = async () => { const txt = $('out').textContent;
+function clearAll() { selection++;fileBusy=needsFile=stale=false;$('stale').hidden=true;submissionId=crypto.randomUUID();$('receipt').textContent=''; S = fresh(S.roster); fields.forEach(f => $(f).value = ''); $('dt').value = todayStr(); PHOTO = null; PHOTO_KIND = ''; $('thumb').hidden = true; $('recB').textContent = 'Add recording'; $('recTxt').textContent = 'A recording sends up to six stills. Keep the original. Unreadable stats are left blank.'; $('recLbl').classList.remove('has'); $('photo').value = ''; render(); scrollTo(0, 0); }
+$('send').onclick = async () => { const txt = $('out').textContent; messageOnly=true;$('done').querySelector('h2').textContent='Message';
   try { const files = PHOTO ? [new File([PHOTO], 'board.jpg', { type: 'image/jpeg' })] : [];
     if (navigator.share && (!files.length || (navigator.canShare && navigator.canShare({ files })))) await navigator.share(files.length ? { text: txt, files } : { text: txt });
-    else if (navigator.share) await navigator.share({ text: txt });
+    else if (navigator.share) { $('receipt').textContent='This device can’t share the attachment with the message. Send both separately or use Send.'; return; }
     else { await navigator.clipboard.writeText(txt); $('doneTxt').textContent = 'Copied. Paste it to the score keeper' + (PHOTO ? ' and send the recording too' : '') + '.'; $('done').hidden = false; return; }
-    $('doneTxt').textContent = 'Shared. The score keeper takes it from here.'; $('done').hidden = false;
+    $('doneTxt').textContent='Share menu completed. Nothing was submitted to the inbox. Your draft is saved.'; $('done').hidden = false;
   } catch (e) { if (e && e.name === 'AbortError') return; $('send').textContent = 'Couldn’t share'; setTimeout(() => $('send').textContent = 'Share by message instead', 3000); } };
 $('upload').onclick = async () => { const b = $('upload'); if (b.disabled) return;
+  if(!signed()){ $('receipt').textContent='Sign in on the club site, then return and refresh.';return; }
+  messageOnly=false;$('receipt').textContent='';
   if ($('warn').dataset.miss && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Send anyway?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Send'; }, 3000); return; }
-  b.dataset.sure = ''; b.disabled = true; b.textContent = 'Sending…';
+  b.dataset.sure = ''; b.disabled = true; document.querySelector('.wrap').inert=true; b.textContent = 'Sending…';
   try { const image = PHOTO ? await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(PHOTO); }) : '';
     const data = Object.assign({}, S, { games: [{ kind: 'Main', type: S.main, w: S.mainW }, { kind: 'Side', type: S.side === '__other' ? $('sideOther').value : S.side, w: S.sideW }, ...(S.extra || []).map(g => ({ kind: 'Extra', type: g.type === 'Other' ? g.name || '' : g.type, w: g.w }))], v: { p1: S.places[0] || '', p2: S.places[1] || '', p3: S.places[2] || '', mainW: S.mainW, sideW: S.sideW, fl: S.fl, ts: $('ts').value, flWhy: $('flWhy').value, notes: $('notes').value, sideOther: $('sideOther').value } });
-    const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ weekSheet: { date: $('dt').value, text: $('out').textContent, data }, image }) });
-    const j = await res.json(); if (!j || !j.ok) throw new Error(j && j.error || 'failed');
-    $('doneTxt').textContent = 'Sent' + (PHOTO ? ' with the ' + (PHOTO_KIND.startsWith('rec') ? 'recording' : 'photo') : '') + '. The results go on the site once they’ve been checked and added.'; $('done').hidden = false;
-  } catch (e) { b.textContent = 'Didn’t send. Try again'; setTimeout(() => b.textContent = 'Send', 4000); }
-  finally { b.disabled = false; if (b.textContent === 'Sending…') b.textContent = 'Send'; } };
-$('doneOk').onclick = () => { $('done').hidden = true; clearAll(); };
+    data.season=SEA?.name||'';data.week=SEA?.wk||null;data.attachment=PHOTO_KIND;
+    data.games.forEach(g=>{if(g.kind==='Extra'&&['301','501'].includes(g.type))g.kind='Main'});
+    const res = await fetch('https://script.google.com/macros/s/AKfycbz36QfhA_bojNrHOFexzjzMfWJe6Qa0uSKmZwBIkhglmHln67sbZgjhROwS2JYkcNjV/exec', { method: 'POST', body: JSON.stringify({ privateWeek: { id:submissionId, date: $('dt').value, text: $('out').textContent, data }, evidence:image, pass:session.pass }) });
+    const j=await res.json();
+    if(!j?.ok||j.id!==submissionId||j.photo!==!!PHOTO){
+      const reasons={login:'Please sign in again.',image:'Attachment unconfirmed. Check the file and retry.',duplicate:'This date is already in the inbox. Check it before submitting again.',changed:'A different version of this draft is in the inbox. Check it first.',size:'The message or file is too large.'};
+      throw Error(reasons[j?.reason]||'No matching receipt. Keep this draft and check the inbox.');
+    }
+    $('done').querySelector('h2').textContent='Sent';
+    $('receipt').textContent='';
+    $('doneTxt').textContent = 'Sent' + (PHOTO ? ' with the ' + (PHOTO_KIND.startsWith('rec') ? 'recording frames' : 'photo') : '') + '. The results go on the site once they’ve been checked and added.'; $('done').hidden = false;
+  } catch (e) { $('receipt').textContent=e.message||'No receipt. Retry with this draft.'; b.textContent = 'Retry'; setTimeout(() => b.textContent = 'Send', 4000); }
+  finally { document.querySelector('.wrap').inert=false; b.disabled = false; if (b.textContent === 'Sending…') b.textContent = 'Send'; } };
+$('doneOk').onclick = () => { $('done').hidden = true; if(!messageOnly)clearAll(); };
 render();
 }
 </script>
