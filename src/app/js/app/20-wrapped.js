@@ -335,7 +335,8 @@ async function shareWrapped(p, btn) {
 }
 function wrappedPicker() {
   const names = tableAt(L.nights.length).map(t => t.name);
-  return `<section class="swr-pick"><div><h2 class="pg-t wk-t">Season wrapped</h2><div class="kick" style="margin-top:10px">Pick your name. No hiding.</div></div><div class="swr-names">${names.map(n => `<a class="swr-n" href="#wrapped/${encodeURIComponent(n)}">${IMAGES[n] ? `<i style="background-image:url('${IMAGES[n].sm}')"></i>` : `<i class="swr-ini">${esc(n[0])}</i>`}<span>${esc(n)}</span></a>`).join('')}</div></section>`;
+  const picker = `<section class="swr-pick"><div><h2 class="pg-t wk-t">Season wrapped</h2><div class="kick" style="margin-top:10px">Pick your name. No hiding.</div></div><div class="swr-names">${names.map(n => `<a class="swr-n" href="#wrapped/${encodeURIComponent(n)}">${IMAGES[n] ? `<i style="background-image:url('${IMAGES[n].sm}')"></i>` : `<i class="swr-ini">${esc(n[0])}</i>`}<span>${esc(n)}</span></a>`).join('')}</div></section>`;
+  return meName() ? `<details class="other-wrap"><summary>Everyone’s Wrapped</summary>${picker}</details>` : picker;
 }
 const seasonDone = () => N > 0 && N >= (L.total || 99);
 document.addEventListener('click', e => {

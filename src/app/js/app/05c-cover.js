@@ -51,14 +51,16 @@ function covStory() {
   return { ws, w, names: ws.map(nick).join(' & '), line, sum };
 }
 function covHero() {
+  const intro = String(last.report || '').trim().split(/\n\s*\n/)[0];
+  const excerpt = intro.length > 180 ? intro.slice(0,177).replace(/\s+\S*$/, '') + '…' : intro;
   const s = covStory(),
     nick = String(L.nicks[s.w] || s.w).toUpperCase();
   return `<section class="hero cov">
 <div class="cov-k">Week ${last.n}${last.date ? `<span> / ${esc(last.date)}</span>` : ''}</div>
 <h1 class="cov-h"><span class="sr-o">Week ${last.n}: </span><span class="cov-nm" data-fit>${esc(s.names)}</span><span class="cov-l2">${esc(s.line)}</span></h1>
-<div class="cov-fig"><div class="cov-wk" aria-hidden="true">${last.n}</div><div class="cov-scene" framed nobolt data-w="${esc(s.w)}" data-pn="${esc(nick)}" data-wk="${last.n}"><div class="cov-slot">${covCard(s.w, covCardW())}</div></div><button type="button" class="cov-cup" data-wtp="${esc(s.w)}" data-wtn="${esc(nick)}" data-wk="WEEK ${last.n}" aria-label="Weekly trophy: ${esc(nick)}, week ${last.n}. Open the showcase"></button></div>
-<p class="cov-sum">${esc(s.sum)}</p>
-<div class="hx-act cov-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">Read the full week</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}" aria-label="Share this week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button></div>
+<div class="cov-fig"><div class="cov-wk" ${last.n > 9 ? 'data-double' : ''} aria-hidden="true">${last.n}</div><div class="cov-scene" framed nobolt printed data-w="${esc(s.w)}" data-pn="${esc(nick)}" data-wk="${last.n}"><div class="cov-slot">${covCard(s.w, covCardW())}</div></div><button type="button" class="cov-cup" data-wtp="${esc(s.w)}" data-wtn="${esc(nick)}" data-wk="WEEK ${last.n}" aria-label="Weekly trophy: ${esc(nick)}, week ${last.n}. Open the showcase"></button></div>
+<p class="cov-sum">${esc(excerpt || s.sum)}</p>
+<div class="hx-act cov-act"><a class="btn hx-read hx-main" href="${wkHash(last.n)}">${intro ? 'Read the write-up' : 'See the results'}</a><button type="button" class="btn share-wk hx-share" data-share-week="${last.n}" aria-label="Share this week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button></div>
 </section>`;
 }
 /* the winner's real card (their style, finish and stickers), sized to the scene's card window: 56% of the scene's width */

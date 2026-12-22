@@ -872,7 +872,7 @@ function finishedHome(F) {
     .map(x => `<div class="tile"><span class="lbl">${x[0]}</span><b class="num">${esc(String(x[1]))}</b></div>`)
     .join('');
   const why =
-    F.line ||
+    F.line || clubWhy(F,ch,second) ||
     (second && !margin
       ? `Level on ${champA.pts} points with ${second.name}, and took the title in the play-off. Nobody can say it wasn't earned.`
       : second
@@ -921,6 +921,7 @@ function finishedHome(F) {
   return `<div class="stack fin" style="--acc2:${esc(L.acc || getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#2FBF85')};${F.acc && /^#[0-9a-f]{6}$/i.test(F.acc) ? `--acc:${F.acc};` : ''}">
 <section class="fn-hero"><div class="fn-t"><div class="k">Season ${F.no} · ${esc(String(F.year || ''))} · Final table</div><h1 class="hero-t"><span class="hl">${esc(F.champion)}</span><br>wins ${esc(F.key)}</h1><p class="fn-why">${esc(why)}</p><div class="tiles">${tiles}</div></div><div class="fn-c">${slab}<span class="fn-tip">${TOUCH ? 'Tap' : 'Click'} the case to flip it</span></div></section>
 <section class="fn-sec"><h2 class="pg-t wk-t">Final table</h2><div class="fn-tb box">${rows}</div></section>
+${clubFinal(F)}
 ${seasonReview(
   F,
   tb.map(x => x.name)
@@ -929,5 +930,5 @@ ${seasonReview(
 function preseason() {
   const H = Object.assign({}, HISTORY || {}, L.history || {}),
     prev = Object.keys(H);
-  return `<section style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px">${L.logo ? `<img class="ps-logo" src="${esc(L.logo)}" alt="${esc(SEASON)}">` : ''}<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `${(s => `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600" data-look="${esc(s ? s.key : '')}">Look back at ${esc(s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')}</a>`)(lastSeasonF())}` : ''}</section>`;
+  return `<section class="opening-night" style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px">${L.logo ? `<img class="ps-logo" src="${esc(L.logo)}" alt="${esc(SEASON)}">` : ''}<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `${(s => `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600" data-look="${esc(s ? s.key : '')}">Look back at ${esc(s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')}</a>`)(lastSeasonF())}` : ''}</section>${clubVerdict('Walk-On', 'Season ' + L.seasonNo, 'Everyone’s level on points. Take a screenshot while you can.')}`;
 }

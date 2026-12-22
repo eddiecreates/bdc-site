@@ -16,15 +16,22 @@ function meLiveSummary(me) {
         ? { l: `Lead over ${meOrd(2)} (${below.name})`, v: below.pts === s.pts ? 'Level' : `${ptsW(s.pts - below.pts)}` }
         : null
       : { l: `Gap to ${meOrd(above.rank)} (${above.name})`, v: above.pts === s.pts ? 'Level' : `${ptsW(above.pts - s.pts)}` };
+  // Compare the same two players, even if their positions changed.
+  const rival = above || below;
+  const oldRival = rival && prev.find(r => r.name === rival.name);
   let vd = '';
-  for (let i = L.nights.length - 1; i >= 0 && !vd; i--) {
-    const r = L.nights[i].r.find(x => x.p === me);
-    if (r && r.vd) vd = r.vd;
-  }
+  if (!mine) {
+    vd = mv ? `You went from ${meOrd(pi+1)} to ${meOrd(s.rank)} while you were away.` : `You held ${meOrd(s.rank)} while you were away.`;
+  } else if (pi >= 0 && oldRival) {
+    const delta = (s.pts - rival.pts) - (prev[pi].pts - oldRival.pts);
+    vd = delta > 0 ? `You gained ${ptsW(delta)} on ${rival.name} this week.`
+       : delta < 0 ? `${rival.name} gained ${ptsW(-delta)} on you this week.`
+       : `You and ${rival.name} scored the same this week.`;
+  } else if (pi < 0 && N > 1) vd = 'First appearance of the season. You’re on the board.';
   const left = L.total ? Math.max(0, L.total - N) : null;
   return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your season</small><b class="me-pos">${meOrd(s.rank)}${mv ? `<em class="${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'up' : 'down'} ${Math.abs(mv)} since last week">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</em>` : ''}</b><span>${ptsW(s.pts)}${left !== null ? ` · ${left ? left + ' week' + (left === 1 ? '' : 's') + ' left' : 'last week done'}` : ''}</span></div></div>
 <div class="me-st"><div><small>Week ${last.n}</small><b>${mine ? `${meOrd(mine.f)} · +${ptsW(mine.tot)}` : "Didn't play"}</b></div>${gap ? `<div><small>${esc(gap.l)}</small><b>${gap.v}</b></div>` : ''}</div>
-${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a>${coachBtn()}</div></section>`;
+${vd ? `<p class="me-vd">${esc(vd)}</p>` : ''}<div class="me-act"><a class="btn me-page" href="${playerHref(me)}">My page</a>${coachBtn()}</div></section>`;
 }
 /* between seasons: how your last season went, with your Wrapped */
 function mePrevSeason() {
@@ -43,11 +50,11 @@ function mePrevSummary(me) {
   const rank = P.table.indexOf(row) + 1,
     mine = P.nights.map(n => ({ n, r: (n.r || []).find(r => r.p === me) })).filter(x => x.r);
   const best = mine.slice().sort((a, b) => b.r.tot - a.r.tot || a.n.n - b.n.n)[0],
-    vd = P.verdicts[me] || '';
+    vd = !N ? (rank === 1 ? 'You start your title defence on zero, just like everyone else.' : 'The points reset. You start level with everyone else.') : P.verdicts[me] || '';
   const label = P.key && /GGPWDC/.test(P.key) ? 'Season 1' : P.key;
-  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>Your ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${ptsW(row.pts)} · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
+  return `<section class="me-sum"><div class="me-top"><button type="button" class="me-phb" data-me-card aria-label="Open your card">${meAv(me, 'me-ph')}</button><div><small>${esc(me)} · ${esc(label)}</small><b class="me-pos">${rank === 1 ? 'Champion' : meOrd(rank)}</b><span>${ptsW(row.pts)} · ${row.played} week${row.played === 1 ? '' : 's'} played</span></div></div>
 <div class="me-st"><div><small>Best week</small><b>${best ? `+${best.r.tot} (wk ${best.n.n})` : '–'}</b></div><div><small>${next ? 'Next season' : 'Wins'}</small><b>${next ? esc(next) : row.wins || 0}</b></div></div>
-${vd ? `<p class="me-vd">“${esc(vd)}”</p>` : ''}<div class="me-act">${coachBtn()}<button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
+${vd ? `<p class="me-vd">${esc(vd)}</p>` : ''}<div class="me-act">${coachBtn()}<button type="button" class="btn me-go" data-me-wrap>Your ${esc(label)} wrapped</button><a class="btn" href="${playerHref(me)}">My page</a></div></section>`;
 }
 function meBanner() {
   return `<section class="me-ban" role="note"><span>${ME_ICON}</span><p>Playing this season? Sign in to see what's at stake for you: where you stand and who you can catch on Friday.</p><button type="button" class="btn me-go" data-me-signin>Sign in</button><button type="button" class="me-bx" data-me-banx aria-label="Hide this">✕</button></section>`;
@@ -68,7 +75,7 @@ function meHome() {
   }
   if (!html) return;
   // after the race (else the podium strip) when there is one (the cover's story comes first), else after the hero
-  const hero = app.querySelector('.cov-race') || app.querySelector('.cov-strip') || app.querySelector('.hero, .fin-hero, .fn-hero') || app.querySelector('section');
+  const hero = app.querySelector('.cov-strip + .club-note,.opening-night + .club-note') || app.querySelector('.cov-strip') || app.querySelector('.hero, .fin-hero, .fn-hero') || app.querySelector('section');
   if (hero) hero.insertAdjacentHTML('afterend', html);
   else app.insertAdjacentHTML('afterbegin', html);
 }

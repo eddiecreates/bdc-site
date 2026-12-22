@@ -274,6 +274,8 @@ async function loadSheet(S) {
           side: n['Side game'],
           head: n.Headline || `Week ${w}`,
           report: n.Report,
+          bodge: n["Bodge's Verdict"] || n['Bodge’s Verdict'] || '',
+          pose: n['Bodge Pose'] || '',
           moment: n['Best moment'],
           tv: num(n['Top score']),
           by,

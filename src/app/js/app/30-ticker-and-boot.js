@@ -251,6 +251,7 @@
     if (!N && key === 'nights') key = 'archive';
     if (!N && key !== 'archive' && key !== 'rules' && key !== 'past' && key !== 'player' && key !== 'world' && key !== 'iq') key = 'home';
     const FIN = key === 'home' ? finishedSeason() : null;
+    clubTheme(FIN || L);
     document.getElementById('app').innerHTML = FIN
       ? finishedHome(FIN)
       : !N && key === 'home'
@@ -314,7 +315,7 @@
     cdTick();
     youWon();
     psOpen();
-    if (key === 'home') meHome();
+    if (key === 'home') { meHome(); clubJump(); }
     setTimeout(meScroll, 120);
     const sb = document.getElementById('ssub');
     if (sb) {

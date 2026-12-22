@@ -263,8 +263,8 @@ function heroTitle(P, w) {
 }
 function home() {
   return `<div class="stack">${covHero()}
-${covStrip()}${nextFriday()}
-${sinceHTML()}${leadTable()}${seasonPanels()}
+${covStrip()}${clubWeek()}
+${sinceHTML()}${leadTable()}${nextFriday()}${seasonPanels()}
 
 </div>`;
 }
