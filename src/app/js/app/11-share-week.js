@@ -59,11 +59,9 @@ async function drawWeek(n, fmt) {
   const win = pod[0] ? pod[0].p : '',
     css = getComputedStyle(document.documentElement);
   const ACC = (css.getPropertyValue('--acc') || '#D9B64E').trim(),
-    INK = '#E9ECF1',
-    MUTED = '#9AA0AD',
-    BG = '#0E1014',
-    PANEL = '#151920',
-    RED = '#E3262F';
+    INK = '#F2E8D5',
+    MUTED = '#D0C8BA',
+    BG = '#181819';
   try {
     await Promise.all(
       [
@@ -87,30 +85,40 @@ async function drawWeek(n, fmt) {
   const x = c.getContext('2d');
   x.fillStyle = BG;
   x.fillRect(0, 0, CW, CH);
-  x.fillStyle = ACC;
-  x.globalAlpha = 0.1;
-  x.beginPath();
-  x.moveTo(CW * 0.55, 0);
-  x.lineTo(CW, 0);
-  x.lineTo(CW, CH * 0.55);
-  x.closePath();
-  x.fill();
-  x.globalAlpha = 1;
-  const brand = (bx, by, s) => {
-    x.save();
-    x.translate(bx, by);
-    x.rotate(-0.06);
-    x.fillStyle = RED;
-    wkRound(x, 0, -s * 0.82, s * 2.15, s, s * 0.16);
-    x.fill();
-    x.fillStyle = '#fff';
-    x.font = `900 italic ${s * 0.78}px Kanit`;
-    x.fillText('BAD', s * 0.2, -s * 0.1);
-    x.restore();
-    x.fillStyle = INK;
-    x.font = `900 italic ${s * 0.78}px Kanit`;
-    x.fillText('DARTS CLUB', bx + s * 2.35, by - s * 0.1);
+  // Same vector artwork for a browser share and the offline weekly generator.
+  const [face, word] = await Promise.all((globalThis.BDC_SHARE_ART || [
+    'assets/club/Bodge-Yellow.svg', 'assets/club/BDC-Long-Yellow.svg'
+  ]).map(wkImg));
+  const brand = (bx, by, size) => {
+    const h = Math.round(size * 1.32);
+    if (!face || !word) {
+      x.fillStyle = ACC;
+      x.font = '900 italic ' + size * .75 + 'px Kanit';
+      x.fillText('BAD DARTS CLUB',bx,by);
+      return;
+    }
+    const logo = document.createElement('canvas');
+    logo.width = Math.ceil(h*6.45);
+    logo.height = h;
+    const g = logo.getContext('2d');
+    g.drawImage(face,0,0,h,h);
+    g.drawImage(word,h*1.18,h*.06,h*5.24,h*.88);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = ACC;
+    g.fillRect(0,0,logo.width,h);
+    x.drawImage(logo,bx,by-h*.9);
   };
+  // Restrained halftone in the corner, clear of the headline.
+  x.fillStyle = ACC;
+  x.globalAlpha = .24;
+  for (let i=0; i<22; i++) for (let j=0; j<15; j++) {
+    const radius = 4 - Math.hypot(i,j*1.35)*.19;
+    if (radius <= 0) continue;
+    x.beginPath();
+    x.arc(CW-i*13-6,j*13+6,radius,0,Math.PI*2);
+    x.fill();
+  }
+  x.globalAlpha = 1;
   const card = (X, Y, W, H) => {
     x.fillStyle = '#F1EDE4';
     wkRound(x, X, Y, W, H, W * 0.07);
@@ -139,12 +147,12 @@ async function drawWeek(n, fmt) {
     x.restore();
     x.fillStyle = '#fff';
     x.font = `900 italic ${W * 0.2}px Kanit`;
-    x.fillText(win.toUpperCase(), iX + W * 0.05, iY + iH - W * 0.14);
+    x.fillText(win.toUpperCase(), iX + W * 0.05, iY + iH - W * 0.14, iW - W * .1);
     const nk = (L.nicks || {})[win];
     if (nk) {
       x.fillStyle = 'rgba(255,255,255,.85)';
       x.font = `600 italic ${W * 0.06}px Kanit`;
-      x.fillText(nk.toUpperCase(), iX + W * 0.055, iY + iH - W * 0.06);
+      x.fillText(nk.toUpperCase(), iX + W * 0.055, iY + iH - W * 0.06, iW - W * .1);
     }
   };
   const ord = ['', '1', '2', '3'],
@@ -157,7 +165,7 @@ async function drawWeek(n, fmt) {
     x.fillStyle = MUTED;
     x.font = '700 34px "Barlow Condensed"';
     x.textAlign = 'right';
-    x.fillText(`${String(L.season || SEASON).toUpperCase()} · WEEK ${w.n} OF ${L.total || '?'}`, CW - 70, 108);
+    x.fillText(`${String(L.season || SEASON).toUpperCase()} · WEEK ${w.n} OF ${L.total || '?'}`, CW - 70, 108, 350);
     x.textAlign = 'left';
     card(70, 180, 500, 700);
     let y = 236;
@@ -172,7 +180,7 @@ async function drawWeek(n, fmt) {
       x.fillText(ord[r.f] || '', 620, y);
       x.fillStyle = INK;
       x.font = '900 italic 58px Kanit';
-      x.fillText(r.p.toUpperCase(), 668, y);
+      x.fillText(r.p.toUpperCase(), 668, y, 258);
       x.fillStyle = MUTED;
       x.font = '800 36px "Barlow Condensed"';
       x.textAlign = 'right';
@@ -198,7 +206,7 @@ async function drawWeek(n, fmt) {
     const hl = wkClamp(x, wkWrap(x, head.toUpperCase(), CW - 140), 2, CW - 140);
     let hy = 990;
     hl.forEach(l => {
-      x.fillText(l, 70, hy);
+      x.fillText(l, 70, hy, CW - 140);
       hy += 92;
     });
     if (w.moment) {
@@ -221,7 +229,7 @@ async function drawWeek(n, fmt) {
     brand(490, 104, 46);
     x.fillStyle = MUTED;
     x.font = '700 28px "Barlow Condensed"';
-    x.fillText(`${String(L.season || SEASON).toUpperCase()} · WEEK ${w.n} OF ${L.total || '?'}`, 490, 150);
+    x.fillText(`${String(L.season || SEASON).toUpperCase()} · WEEK ${w.n} OF ${L.total || '?'}`, 490, 150, CW - 545);
     x.fillStyle = INK;
     // the headline shrinks (74 to 56px) to fit in two lines before it is cut short; with two lines the podium rows
     // close up so the third stays clear of the address at the bottom (week 32's preview ran into it)
@@ -235,7 +243,7 @@ async function drawWeek(n, fmt) {
       two = hl.length > 1;
     let hy = 236;
     hl.forEach(l => {
-      x.fillText(l, 490, hy);
+      x.fillText(l, 490, hy, CW - 540);
       hy += hs;
     });
     let y = hy + (two ? 0 : 12);

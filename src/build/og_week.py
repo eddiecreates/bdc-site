@@ -22,8 +22,14 @@ card = os.path.join(assets, 'players', wk['key'] + '-card.webp')
 img = 'data:image/webp;base64,' + b64(card) if os.path.exists(card) else ''
 win = sorted(wk['r'], key=lambda r: r['f'])[0]['p']
 js = open(os.path.join(D, '..', 'app', 'js', 'app', '11-share-week.js'), encoding='utf-8').read().split('async function shareWeek')[0]  # the site's own drawing code
-acc = wk.get("acc", "#D9B64E")
-html = f"""<!doctype html><style>{css}:root{{--acc:{acc}}}</style><script>
+# Resolve raw season colours through the same palette as the homepage.
+theme = open(os.path.join(D, '..', 'app', 'js', 'app', '05b-clubhouse.js'), encoding='utf-8').read().split('function clubVerdict')[0]
+art = ['data:image/svg+xml;base64,' + b64(os.path.join(D, '..', 'app','assets','club', name + '.svg')) for name in ['Bodge-Yellow','BDC-Long-Yellow']]
+acc = wk.get('acc') or '#D9B64E'
+html = f"""<!doctype html><style>{css}:root{{--acc:var(--season-tone)}}</style><script>
+{theme}
+clubTheme({json.dumps({'acc':acc,'seasonNo':wk.get('seasonNo',1)})});
+globalThis.BDC_SHARE_ART={json.dumps(art)};
 const L = {json.dumps({'nights': [{'n': wk['n'], 'head': wk['head'], 'moment': wk.get('moment', ''), 'r': wk['r']}], 'season': wk['season'], 'total': wk['total'], 'nicks': wk.get('nicks', {})})};
 const SEASON = L.season, IMAGES = {{ {json.dumps(win)}: {{ img: {json.dumps(img)} }} }}, TABLE = {json.dumps(wk['table'])};
 const tableAt = () => TABLE;
@@ -31,7 +37,7 @@ const tableAt = () => TABLE;
 </script>"""
 out = os.path.join(assets, 'og'); os.makedirs(out, exist_ok=True)
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(); pg.set_content(html)
+    b = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None); pg = b.new_page(); pg.set_content(html)
     url = pg.evaluate(f"(async () => (await drawWeek({wk['n']}, 'og')).toDataURL('image/jpeg', .88))()")
     b.close()
 open(os.path.join(out, 'latest.jpg'), 'wb').write(base64.b64decode(url.split(',', 1)[1]))
