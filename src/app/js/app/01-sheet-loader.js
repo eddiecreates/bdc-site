@@ -104,7 +104,8 @@ async function loadSheet(S) {
     .filter(r => sn(r) !== null && (r.Name || '').trim())
     .map(r => ({
       no: sn(r),
-      name: r.Name.trim(),
+      // The published schedule can still say "Name TBC" when the trophy launches.
+      name: sn(r) === 2 && /^Name TBC$/i.test(r.Name.trim()) ? 'The Timewasters Cup' : r.Name.trim(),
       year: num(r.Year),
       acc: /^#[0-9a-f]{6}$/i.test(r.Colour || '') ? r.Colour : null,
       start: sheetDate(r['First Friday']),
@@ -114,7 +115,7 @@ async function loadSheet(S) {
         ? /^https?:/.test(r['Logo file'])
           ? r['Logo file']
           : 'https://eddiecreates.github.io/bdc-assets/seasons/' + r['Logo file'].trim()
-        : false,
+        : sn(r) === 2 ? 'assets/timewasters/badge.webp' : false,
       side: (r['Side games'] || '')
         .split(',')
         .map(s => s.trim())

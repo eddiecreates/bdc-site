@@ -5,7 +5,7 @@ function championshipStats(F, ch) {
     year: F.year,
     champion: F.champion,
     pts: F.pts != null ? F.pts : ch.pts,
-    logo: F.logo,
+    logo: F.logo || (+F.no === 2 ? 'assets/timewasters/badge.webp' : ''),
     capsule: F.capsule,
     nick: F.nick,
     acc: F.acc,
@@ -30,10 +30,13 @@ function championshipPair(F, ch, champA, pp, inClub = false) {
   const inspect = inClub ? `<button class="award-control award-open" type="button">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
     View in 3D</button>` : '';
+  const trophy = +F.no === 2
+    ? `<timewasters-room winner><img src="assets/timewasters/poster.webp" alt="Gold dartboard watch"></timewasters-room>`
+    : `<img src="assets/championship/Atlas.webp" alt="Gold globe trophy for ${esc(F.key)}" decoding="async">
+       <iframe title="Tap to spin the globe. Drag to turn the trophy." src="assets/championship/index.html"></iframe>`;
   return `<div class="award-pair">
     <div class="award-model">
-      <img src="assets/championship/Atlas.webp" alt="Gold globe trophy for ${esc(F.key)}" decoding="async">
-      <iframe title="Tap to spin the globe. Drag to turn the trophy." src="assets/championship/index.html"></iframe>
+      ${trophy}
       ${inspect}
     </div>
     <div class="award-card">
@@ -42,9 +45,7 @@ function championshipPair(F, ch, champA, pp, inClub = false) {
     </div>
   </div>`;
 }
-function championshipRoom() {
-  // Never treat an in-progress leader or an unresolved play-off as a title.
-  const F = finishedSeason() || archivedChampion();
+function championDisplay(F) {
   if (!F) return '';
   const ch = F.table.find(r => r.name === F.champion);
   if (!ch) return '';
@@ -53,17 +54,57 @@ function championshipRoom() {
   return `<section class="title-hero award-room" aria-label="Season ${F.no} trophy">
     <div class="award-copy">
       <div class="k">Season ${F.no} · ${esc(String(F.year || ''))}</div>
-      <h2>${esc(F.key)} <span>Trophy</span></h2>
+      <h2>${esc(F.key)}${+F.no === 2 ? '' : ' <span>Trophy</span>'}</h2>
       <p>Champion <b>${esc(F.champion)}</b></p>
       <div class="award-record">${esc(record.join(' · '))}</div>
       ${F.cur ? '<a href="#home" class="award-table">Final table</a>' : ''}
     </div>
     ${championshipPair(F, ch, champA, pp, true)}
-  </section><h2 class="award-heading">Club achievements</h2>`;
+  </section>`;
+}
+
+function championshipRoom() {
+  const result = finishedSeason();
+  // Home may still be celebrating Season 1 in December. A sealed lead, missing
+  // result or open play-off never replaces the mystery card with a player.
+  const pending = curNo() === 2
+    ? !(result?.cur && +result.no === 2)
+    : curNo() === 1 && result?.cur && +L.next?.no === 2;
+  const previous = result || archivedChampion();
+  const heading = '<h2 class="award-heading">Club achievements</h2>';
+  if (!pending) {
+    const display = championDisplay(previous);
+    return display ? display + heading : '';
+  }
+  const selector = +previous?.no === 1
+    ? '<button type="button" class="award-switch" aria-controls="season-prize">View Season 1 trophy</button>' : '';
+  return `<div id="season-prize"><timewasters-room>
+    <div class="cup-loading"><img src="assets/timewasters/poster.webp" alt="Gold dartboard watch">
+      <b>Season 2 · The Timewasters Cup</b></div>
+  </timewasters-room></div><div class="award-nav">${heading}${selector}</div>`;
 }
 
 let jumpFromTrophy = false;
 function mountChampionship() {
+  const switcher = document.querySelector('#app .award-switch');
+  if (switcher && !switcher.onclick) {
+    const stage = document.getElementById('season-prize');
+    const preview = stage.innerHTML;
+    switcher.onclick = () => {
+      const showFirst = !!stage.querySelector('timewasters-room');
+      stage.innerHTML = showFirst ? championDisplay(finishedSeason() || archivedChampion()) : preview;
+      switcher.textContent = showFirst ? 'View Season 2 trophy' : 'View Season 1 trophy';
+      mountChampionship();
+    };
+  }
+  const cup = document.querySelector('#app timewasters-room');
+  if (cup) {
+    import('./assets/timewasters/room.js').catch(() => {
+      // In a failed network load the poster remains visible and the real card still works.
+      const inspect = cup.parentElement?.querySelector('.award-open');
+      if (inspect) inspect.hidden = true;
+    });
+  }
   const root = document.querySelector('#app .award-pair');
   document.querySelector('dialog.award-detail')?.close();
   if (jumpFromTrophy) {
@@ -83,6 +124,10 @@ function mountChampionship() {
   // The existing slab click handler owns both faces, foil and the reverse stats.
   flip.onclick = () => flipSlab(slab);
   const inspect = root.querySelector('.award-open');
+  if (cup) {
+    if (inspect) inspect.onclick = () => cup.inspect?.(inspect);
+    return;
+  }
   if (inspect) inspect.onclick = () => {
     const dialog = document.createElement('dialog');
     dialog.className = 'award-detail';
