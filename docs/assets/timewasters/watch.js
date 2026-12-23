@@ -41,6 +41,8 @@ uniform float dist;
 uniform vec3 hands;
 uniform float paper;
 uniform float exhibit;
+// Screen ellipse of the paper disc. The plane passes through the bracelet centre.
+uniform vec4 coaster;
 out vec4 color;
 float sq(float x){return x*x;}
 float sat(float f){return clamp(f,0.,1.);}
@@ -87,6 +89,10 @@ vec2 basis(vec2 p, float angle){
     return mat2(c,s,-s,c)*p;
 }
 void main(){
+    if(coaster.z>0. && world.z<0.) {
+        vec2 delta=(gl_FragCoord.xy-coaster.xy)*coaster.zw;
+        if(dot(delta,delta)<1.)discard;
+    }
     vec3 N=normalize(normal),V=normalize(vec3(0.,0.,dist)-world);
     vec3 R=reflect(-V,N);
     float ndv=sat(dot(N,V)),fres=pow(1.-ndv,4.);
@@ -219,7 +225,7 @@ function setup(gl,model){
     gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
-    let loc={};for(let k of ['rot','spin','hinge','pan','scale','dist','mat','hands','paper','exhibit'])loc[k]=gl.getUniformLocation(pr,k);
+    let loc={};for(let k of ['rot','spin','hinge','pan','scale','dist','mat','hands','paper','exhibit','coaster'])loc[k]=gl.getUniformLocation(pr,k);
     const {images,data,accessor}=model;
     const textures=images.map(im=>{
         let t=gl.createTexture();
@@ -262,6 +268,9 @@ function setup(gl,model){
         const f=frameFor(state,w/h);
         gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.uniform1f(loc.dist,dist);gl.uniform1f(loc.paper,state.light?1:0);
+        const mat=state.coaster;
+        if(mat)gl.uniform4f(loc.coaster,mat[0]*w,(1-mat[1])*h,1/(mat[2]*w),1/(mat[3]*h));
+        else gl.uniform4f(loc.coaster,0,0,0,0);
         gl.uniform1f(loc.exhibit,state.exhibit?1:0);gl.uniform3fv(loc.hands,hands);
         gl.uniformMatrix3fv(loc.rot,false,f.r);
         gl.uniform3f(loc.pan,f.px,f.py,0);
@@ -386,7 +395,7 @@ function software(canvas,model){
         const ratio=state.exhibit?min(2,Math.sqrt(748000/pixels)):
              state.moving?min(1,Math.sqrt(405000/pixels)):min(2,Math.sqrt(2200000/pixels));
         const w=Math.round(canvas.width*ratio),h=Math.round(canvas.height*ratio);
-        const key=[w,h,state.yaw,state.pitch,state.roll,state.zoom,state.focus,state.inspect,state.light].join('/');
+        const key=[w,h,state.yaw,state.pitch,state.roll,state.zoom,state.focus,state.inspect,state.light,state.coaster].join('/');
         const changed=key!==prior;prior=key;
         if(w!==surface.width||h!==surface.height||!buffer){
             surface.width=w;surface.height=h;
@@ -395,6 +404,11 @@ function software(canvas,model){
         const rgba=buffer.data;
         if(changed){depth.fill(0);rgba.fill(0)}else{depth.set(stillZ);rgba.set(still)}
         const f=frameFor(state,w/h),proj=h/f.h,rot=f.r;
+        // In software the perspective factor is dist / (dist - z). A value
+        // below one is behind the disc. Compute its bounds once per frame.
+        const mat=state.coaster;
+        const matX=mat?mat[0]*w-.5:0,matY=mat?mat[1]*h-.5:0;
+        const invX=mat?1/(mat[2]*w):0,invY=mat?1/(mat[3]*h):0;
         let captured=!changed;
         for(let g of groups){
             if(!changed&&!g.dynamic)continue;
@@ -434,6 +448,10 @@ function software(canvas,model){
                         let a=1-b-c;
                         if(a<-.00001||b<-.00001||c<-.00001)continue;
                         const d=a*t[A+2]+b*t[B+2]+c*t[C+2];if(d<=depth[P])continue;
+                        if(mat&&d<1){
+                            const dx=(x-matX)*invX,dy=(y-matY)*invY;
+                            if(dx*dx+dy*dy<1)continue;
+                        }
                         depth[P]=d;
                         const p=P*4,U=a*t[A+3]+b*t[B+3]+c*t[C+3],V=a*t[A+4]+b*t[B+4]+c*t[C+4];
                         let q=a*t[A+5]+b*t[B+5]+c*t[C+5],source=map,index;
@@ -583,11 +601,23 @@ class DartWatch extends HTMLElement{
         const {signal}=this.events;
         const on=(e,k,fn)=>e.addEventListener(k,fn,{signal});
         this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(this);
+        const host=this.getRootNode().host;
+        this.mat=this.exhibit&&host?.matches('.cup-watch')?host.parentElement?.querySelector('.cup-mat'):null;
+        if(this.mat)this.ro.observe(this.mat);
         this.io=new IntersectionObserver(([e])=>{this.visible=e.isIntersecting;this.repaint()});
         this.io.observe(this);
         on(document,'visibilitychange',()=>this.repaint());
         on(window,'pageshow',()=>this.repaint());
         on(window,'resize',()=>this.resize());
+        // Re-rasterise once after a pinch. Never change the display rectangle.
+        if(this.mat&&window.visualViewport){
+            let pending;
+            on(window.visualViewport,'resize',()=>{
+                clearTimeout(pending);
+                pending=setTimeout(()=>{if(this.isConnected&&!signal.aborted)this.resize()},160);
+            });
+            on(signal,'abort',()=>clearTimeout(pending));
+        }
         on(this.canvas,'webglcontextlost',e=>{e.preventDefault();this.renderer=null;clearTimeout(this.timer)});
         on(this.canvas,'webglcontextrestored',()=>{if(this.model)this.install()});
         let area=this.canvas;
@@ -700,7 +730,26 @@ class DartWatch extends HTMLElement{
     }
     resize(){
         let w=this.clientWidth,h=this.clientHeight;if(!w||!h)return;
-        let d=min(window.devicePixelRatio||1,this.exhibit?2:2.65,Math.sqrt(2600000/(w*h)),3000/max(w,h));
+        // This is a stationary paper object. Only the watch turns. Measure
+        // after layout so the shared edge tracks every responsive breakpoint.
+        if(this.mat){
+            const rect=this.getBoundingClientRect(),mat=this.mat.getBoundingClientRect();
+            if(mat.width && mat.height && rect.width && rect.height){
+                const cx=mat.left+mat.width/2-rect.left,cy=mat.top+mat.height/2-rect.top;
+                const rx=mat.width/2,ry=mat.height/2;
+                this.state.coaster=[cx/rect.width,cy/rect.height,rx/rect.width,ry/rect.height];
+                this.parentElement.style.setProperty('--paper-edge',
+                    'radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px,transparent 99.65%,#000 100.25%)');
+            }
+        }
+        const ratio=window.devicePixelRatio||1;
+        let d=min(ratio,this.exhibit?2:2.65,Math.sqrt(2600000/(w*h)),3000/max(w,h));
+        // Keep CPU rendering inexpensive. A small WebGL canvas can afford
+        // native Retina detail, plus a little extra resolution on pinch zoom.
+        if(this.mat&&!this.cpu){
+            const zoom=max(1,window.visualViewport?.scale||1);
+            d=max(d,min(ratio*zoom,4,Math.sqrt(820000/(w*h)),3000/max(w,h)));
+        }
         w=Math.round(w*d);h=Math.round(h*d);
         if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;if(this.cpuCanvas){this.cpuCanvas.width=w;this.cpuCanvas.height=h}}
         this.repaint();

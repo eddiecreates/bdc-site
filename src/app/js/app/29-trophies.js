@@ -910,7 +910,44 @@ ${seasonReview(
   tb.map(x => x.name)
 )}${plaques}${story}${next}</div>`;
 }
+// The January cover shares the actual watch and clock with the Trophy Room.
+// No card or trophy-room access is supplied here until the scheduled start.
+function cupCountdown() {
+  const preview = unreleasedCup || L;
+  const name = preview.season || 'The Timewasters Cup';
+  const title = name === 'The Timewasters Cup' ? 'The Timewasters <span>Cup</span>' : esc(name);
+  const last = lastSeasonF();
+  const back = last || (L.archive || []).length
+    ? `<a href="#archive" class="btn me-go" data-look="${esc(last?.key || '')}">Look back at ${esc(last ? (+last.no === 1 ? 'GGPWDC' : last.key) : 'past seasons')}</a>`
+    : '';
+  const waiting = !!unreleasedCup;
+  const date = L.start || 'Soon';
+  const dateTitle = !L.start ? 'Starts soon' : date;
+  return `<section class="opening-night cup-cover" aria-label="Season 2">
+    <figure class="cup-exhibit">
+      <div class="cup-duo">
+        <div class="cup-mat"><div class="mat-face"><timewasters-cup class="cup-mark" round><img src="assets/timewasters/badge.webp" alt="${esc(name)}"></timewasters-cup></div></div>
+        <timewasters-room class="cup-watch" winner><img src="assets/timewasters/poster.webp" alt="The gold dartboard watch"></timewasters-room>
+      </div>
+      <button type="button" class="cup-inspect" aria-haspopup="dialog" hidden>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
+        View watch in 3D
+      </button>
+    </figure>
+    <div class="cup-info">
+      <div class="cup-kicker">Season 2</div>
+      <h1 class="cup-name">${title}</h1>
+      <div class="cup-when">${waiting && L.start ? 'Starts ' : ''}${esc(dateTitle)}</div>
+      ${cdHTML()}
+      <p class="cup-first">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}${waiting ? 'First results land here after week 1.' : 'Everyone starts on zero.'}</p>
+      <div class="cup-roster">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>
+      ${back}
+    </div>
+  </section>${clubVerdict('Walk-On', 'Season ' + L.seasonNo, 'Everyone’s level on points. Take a screenshot while you can.')}`;
+}
+
 function preseason() {
+  if (curNo() === 2) return cupCountdown();
   const H = Object.assign({}, HISTORY || {}, L.history || {}),
     prev = Object.keys(H);
   return `<section class="opening-night" style="text-align:center;padding:64px 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px">${L.logo ? `<img class="ps-logo" src="${esc(L.logo)}" alt="${esc(SEASON)}">` : ''}<div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--acc);text-transform:uppercase">${esc(SEASON)}</div><h1 class="hero-t" style="text-align:center">Season starts<br><span class="wk">${esc(L.start || 'soon')}</span></h1>${cdHTML()}<p style="color:var(--soft);max-width:520px;margin:0">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}First results land here after week 1.</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>${prev.length || (L.archive || []).length ? `${(s => `<a href="#archive" class="btn me-go" style="margin-top:10px;font-weight:600" data-look="${esc(s ? s.key : '')}">Look back at ${esc(s ? (s.no === 1 ? 'GGPWDC' : s.key) : 'past seasons')}</a>`)(lastSeasonF())}` : ''}</section>${clubVerdict('Walk-On', 'Season ' + L.seasonNo, 'Everyone’s level on points. Take a screenshot while you can.')}`;

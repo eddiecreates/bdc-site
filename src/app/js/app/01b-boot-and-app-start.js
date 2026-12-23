@@ -156,7 +156,8 @@ function bdcFresh(d) {
 }
 
 function app(L) {
-  // Mask the unreleased prize in the countdown, next-season links and cached visits.
+  // Only the Season 2 countdown shows the prize before the first Friday.
+  // Keep it out of the previous finale, next-season links and the Trophy Room.
   // The saved sheet and archive keep their real names and assets.
   if (+L.next?.no === 2) L = { ...L, next: { ...L.next, name: 'Season 2' } };
   let unreleasedCup = null;

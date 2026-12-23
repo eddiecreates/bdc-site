@@ -64,7 +64,13 @@ function mountChampionship() {
   document.querySelector('dialog.award-detail')?.close();
   const app = document.getElementById('app');
   if (app.querySelector('timewasters-room')) {
-    import('./assets/timewasters/room.js').catch(() => {
+    import('./assets/timewasters/room.js').then(() => {
+      const button = app.querySelector('.cup-cover .cup-inspect');
+      const watch = app.querySelector('.cup-cover .cup-watch');
+      if (!button || !watch?.inspect) return;
+      button.onclick = () => watch.inspect(button);
+      button.hidden = false;
+    }).catch(() => {
       // Leave the fallback image in place. Other prizes remain interactive.
       app.querySelectorAll('.award-model:has(timewasters-room) .award-open').forEach(b => b.hidden = true);
     });

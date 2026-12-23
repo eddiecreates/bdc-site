@@ -15,6 +15,10 @@ button svg,a svg,.tip svg{display:block;stroke:currentColor;stroke-width:1.8;fil
 .modal-header{justify-content:space-between}
 :host([winner]) .watch-shell{inset:0}
 :host([winner]) .watch-shell dart-watch{pointer-events:none}
+:host(.cup-watch) .poster{mask-image:var(--paper-edge,none);-webkit-mask-image:var(--paper-edge,none)}
+:host(.cup-watch) .watch-shell dart-watch,:host(.cup-watch) .poster{
+ filter:drop-shadow(.13cqw .21cqw .18cqw #04030080) drop-shadow(1.2cqw 1.5cqw .94cqw #0606049c)
+}
 :host([winner]) dialog{pointer-events:auto}
 h1,h2,p{margin:0}h1,h2{font:var(--heavy);text-transform:uppercase;letter-spacing:-.017em}
 .showcase{isolation:isolate;position:relative;display:grid;grid-template-columns:36.6% 63.4%;align-items:stretch;overflow:hidden;border-radius:15px;border:1px solid #d6c68e43;border-left:4px solid var(--gold);background:radial-gradient(ellipse 70% 105% at 70% 42%,#20534177,transparent 76%),linear-gradient(117deg,#0d271e,#0b1916 35%,#111e18 72%,#0a1310)}

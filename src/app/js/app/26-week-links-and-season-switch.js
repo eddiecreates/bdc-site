@@ -119,10 +119,12 @@ function cdTick() {
     return;
   }
   if (!el) return;
-  const d = Math.floor(ms / 864e5),
-    h = Math.floor(ms / 36e5) % 24,
-    m = Math.floor(ms / 6e4) % 60,
-    sc = Math.floor(ms / 1e3) % 60;
+  // Keep the last second visible until the clock actually reaches the target.
+  const seconds = Math.ceil(ms / 1000),
+    d = Math.floor(seconds / 86400),
+    h = Math.floor(seconds / 3600) % 24,
+    m = Math.floor(seconds / 60) % 60,
+    sc = seconds % 60;
   const u = (v, l) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`;
   el.innerHTML = ms
     ? u(d, d === 1 ? 'day' : 'days') + u(h, 'hours') + u(m, 'mins') + u(sc, 'secs')
