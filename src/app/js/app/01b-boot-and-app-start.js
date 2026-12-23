@@ -156,6 +156,14 @@ function bdcFresh(d) {
 }
 
 function app(L) {
+  // Mask the unreleased prize in the countdown, next-season links and cached visits.
+  // The saved sheet and archive keep their real names and assets.
+  if (+L.next?.no === 2) L = { ...L, next: { ...L.next, name: 'Season 2' } };
+  let unreleasedCup = null;
+  if (curNo() === 2 && !cupStarted()) {
+    unreleasedCup = { season: L.season, logo: L.logo };
+    L = { ...L, season: 'Season 2', logo: false };
+  }
   window.BDC = {
     L,
     st: () => ST,
@@ -207,7 +215,7 @@ function app(L) {
     };
     CUT[p] = k;
   });
-  const SEASON = L.season || 'GGPWDC';
+  let SEASON = L.season || 'GGPWDC';
 
   if (L.acc) {
     document.documentElement.style.setProperty('--acc', L.acc);
@@ -217,7 +225,7 @@ function app(L) {
     const da = !LIVE && localStorage.getItem('bdc_demo_acc');
     if (da) bdcAcc(da);
   } catch (e) {}
-  (() => {
+  function seasonFooter() {
     const f = document.getElementById('ftr'),
       l = document.getElementById('ftl');
     if (f)
@@ -225,7 +233,8 @@ function app(L) {
         ? `Data from the ${SEASON} sheet · week ${L.nights[L.nights.length - 1].n}`
         : `${SEASON} starts ${L.start || 'soon'}`;
     if (l) l.textContent = `Bad Darts Club · ${SEASON} · Updated every Friday`;
-  })();
+  }
+  seasonFooter();
   const HAS_GAMES = L.nights.some(n => n.games && n.games.length);
   const GL = [];
   L.nights.forEach(n => (n.games || []).forEach(g => GL.push(Object.assign({ n: n.n }, g))));

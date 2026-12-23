@@ -182,7 +182,7 @@ function champCard(a) {
 }
 function archive() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
-  const done = L.done && L.title && L.title.status === 'won' && ST[L.champion],
+  const done = N && L.done && L.title && L.title.status === 'won' && ST[L.champion],
     arc0 = (L.archive || []).slice();
   if (done && !arc0.some(a => a.season === SEASON)) {
     const c = ST[L.champion];
@@ -221,7 +221,8 @@ function archive() {
         records: seasonRecs()
       };
   }
-  const arch = arc0.sort((a, b) => (+b.year || 0) - (+a.year || 0));
+  const arch = arc0.sort((a, b) => (+b.year || 0) - (+a.year || 0) ||
+    (+H[b.season]?.seasonNo || 0) - (+H[a.season]?.seasonNo || 0));
   const chron = arch.slice().reverse(),
     sno = a => (H[a.season] && H[a.season].seasonNo) || chron.findIndex(x => x.season === a.season) + 1 || 1;
   const slabBack = a => {
@@ -245,7 +246,17 @@ function archive() {
       ? `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>Season ${sno(a)} Champion</span><b>★</b></div>`
       : `<div class="slab-lab"><i style="${slabLogo(a.logo)}"></i><span>${esc(a.champion)} · ${esc(a.season)}</span><b>${a.pts != null ? esc(String(a.pts)) : ''}</b></div>`;
   const champs = arch.length
-    ? `<div class="hof">${arch.map((a, i) => `<div class="hof-i rise" style="animation-delay:${i * 90}ms"><div class="slab3d" role="button" aria-label="Flip ${esc(a.champion)}'s case"><div class="slab-in"><div class="slab slab-f">${lab(a)}${cardHTML(champCard(a), 200)}<span class="slab-glare"></span></div><div class="slab slab-b">${lab(a, true)}${slabBack(a)}<span class="slab-glare"></span></div></div></div><div class="hof-p"><div class="hof-no">Season ${sno(a)} · ${esc(String(a.year || ''))}</div><div class="hof-s" style="color:${esc((H[a.season] || {}).acc || 'var(--acc)')}">${esc(a.season)}</div><div class="hof-n">${esc(a.champion)}</div><div class="hof-y">${a.pts != null ? `${esc(ptsW(+a.pts))}` : ''}</div></div></div>`).join('')}</div>${
+    ? `<div class="hof">${arch.map((entry, i) => {
+        const no = +sno(entry);
+        // A missing archive badge must not inherit the current season's logo.
+        const fallback = no === 1 ? IMG_BASE + 'seasons/ggpwdc-logo.webp' : no === 2 ? 'assets/timewasters/badge.webp' : '';
+        const a = { ...entry, logo: entry.logo || fallback };
+        const slab = `<div class="slab3d" role="button" aria-label="Flip ${esc(a.champion)}'s case"><div class="slab-in"><div class="slab slab-f">${lab(a)}${cardHTML(champCard(a), 200)}<span class="slab-glare"></span></div><div class="slab slab-b">${lab(a, true)}${slabBack(a)}<span class="slab-glare"></span></div></div></div>`;
+        return `<div class="hof-i rise" style="animation-delay:${i * 90}ms">
+          ${trophyWithCard(no, a.season, slab, true)}
+          <div class="hof-p"><div class="hof-no">Season ${sno(a)} · ${esc(String(a.year || ''))}</div><div class="hof-s" style="color:${esc((H[a.season] || {}).acc || 'var(--acc)')}">${esc(a.season)}</div><div class="hof-n">${esc(a.champion)}</div><div class="hof-y">${a.pts != null ? `${esc(ptsW(+a.pts))}` : ''}</div></div>
+        </div>`;
+      }).join('')}</div>${
         arch.some(a => a.note)
           ? `<p style="text-align:center;color:#6c7280;font-size:12px;margin:0">${arch
               .filter(a => a.note)

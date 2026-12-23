@@ -93,15 +93,32 @@ function cdTarget() {
     uk = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hourCycle: 'h23' }).format(new Date(t));
   return new Date(t - (uk - 13) * 36e5);
 }
+// First Friday at the same UK start time as the live countdown. If no date
+// was supplied, wait for the first checked results instead of guessing.
+function cupStarted() {
+  const target = cdTarget();
+  return target ? bdcNow() >= target : L.nights.length > 0;
+}
 function cdHTML() {
   return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : '';
 }
 function cdTick() {
-  const el = document.getElementById('cd'),
-    t = cdTarget();
-  if (!el || !t) return;
+  const el = document.getElementById('cd');
+  if (!el && !unreleasedCup) return;
+  const t = cdTarget();
+  if (!t) return;
   const now = bdcNow().getTime() + (window.BDC_TEST_NOW ? Date.now() - CD_T0 : 0),
     ms = Math.max(0, t - now);
+  if (!ms && unreleasedCup) {
+    Object.assign(L, unreleasedCup);
+    unreleasedCup = null;
+    SEASON = L.season;
+    seasonFooter();
+    // Reveal in an already-open room or countdown without disturbing other pages.
+    if (el || document.querySelector('#app .tr')) render();
+    return;
+  }
+  if (!el) return;
   const d = Math.floor(ms / 864e5),
     h = Math.floor(ms / 36e5) % 24,
     m = Math.floor(ms / 6e4) % 60,
