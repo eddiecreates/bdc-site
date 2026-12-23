@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold inlay globe · 3D viewer</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{color:#f6f1e6;background:radial-gradient(ellipse 68% 76% at 50% 46%,#403a2f 0%,#26241f 38%,#171716 72%,#101010 100%);font:500 14px/1.2 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent;}
+main{position:absolute;inset:0 0 calc(68px + env(safe-area-inset-bottom))}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}canvas:focus-visible{outline:1px solid #ecd09488;outline-offset:-5px}
+nav{display:flex;position:absolute;left:50%;transform:translate(-50%,0);bottom:calc(18px + env(safe-area-inset-bottom));align-items:center;border:1px solid #fff2;border-radius:60px;background:#1b1b19db;box-shadow:0 8px 25px #0003;padding:3px}
+i{height:18px;border-left:1px solid #ffffff24;margin:0 4px}
+button{border:0;background:none;color:inherit;padding:0;display:flex;align-items:center;justify-content:center;min-width:44px;height:42px;font:inherit;border-radius:30px;cursor:pointer;touch-action:manipulation;outline-offset:1px;transition:background .16s}
+button:focus-visible{outline:2px solid #ecd094}button:active{background:#ffffff21}
+button svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+button#spin{min-width:92px;gap:8px;color:#f1d798;justify-content:flex-start;padding:0 13px}#spin[aria-pressed=true]{background:#efcf8a17}
+#spin[aria-pressed=true] .play,#spin[aria-pressed=false] .pause{display:none}
+@media(hover:hover){button:hover{background:#ffffff0e}}
+@media(max-height:490px){main{inset:0 0 50px}nav{bottom:6px;transform:translate(-50%,0) scale(.9)}}
+@media(max-width:290px){nav{transform:translate(-50%,0) scale(.7)}}
+p{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);line-height:1.6;text-align:center;color:#decead;max-width:340px;width:80%}
+body.embed,body.clear{background:transparent}
+body.clean main,body.embed main{inset:0}
+body.clean nav,body.embed nav,[hidden]{display:none}
+</style><style>.offline main,.offline p,.offline nav,body:not(.offline) .poster{display:none}.poster{position:absolute;inset:0;object-fit:contain;height:100%;width:100%}</style><noscript><style>body main,body p,body nav{display:none}body .poster{display:block!important}</style></noscript></head>
+<body><img class="poster" alt="GGPWDC gold trophy" src="Atlas.webp">
+<main><canvas aria-label="Interactive 3D globe. Drag or use the arrow keys to rotate. Pinch, scroll or use plus and minus to zoom. Press Home to reset." tabindex="0"></canvas></main>
+<p role="status">Loading globe…</p>
+<nav aria-label="View controls" hidden>
+<button id="spin" aria-pressed="false" title="Rotate automatically">
+<svg class="play" viewBox="0 0 24 24"><path d="M6 4.8Q6 3.2 7.4 4L20 11.2Q21.2 12 20 12.8L7.4 20Q6 20.8 6 19.2Z" fill="currentColor" stroke="none"/></svg>
+<svg class="pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="3"/></svg><span>Spin</span></button>
+<i></i>
+<button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<i></i>
+<button id="home" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 10a9.1 9.1 0 1 1 1.9 8M3 4v6h6"/></svg></button>
+</nav>
+<script type="application/octet-stream" id="asset" data-src="Atlas.glb"></script>
+<script src="viewer.js"></script></body></html>

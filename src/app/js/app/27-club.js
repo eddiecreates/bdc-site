@@ -95,7 +95,7 @@ function trophyRoom() {
     return { a, k, who };
   }).sort((x, y) => (x.who.length || 999) - (y.who.length || 999) || x.k - y.k);
   const me = typeof meName === 'function' ? meName() : null;
-  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1><p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p>${meName() ? '' : '<button type="button" class="tr-sin" data-tr-signin>Sign in to track your next trophy →</button>'}<div class="tr-l">${rows
+  return `<section class="tr"><h1 class="pg-t pg-deck">Trophy room</h1>${championshipRoom()}<p class="tr-sub">Rarest first. Tap a trophy to see who won it and when.</p>${meName() ? '' : '<button type="button" class="tr-sin" data-tr-signin>Sign in to track your next trophy →</button>'}<div class="tr-l">${rows
     .map(({ a, who }) => {
       const myM = me && M[me] ? M[me].find(x => x.id === a[0]) : null,
         stOk = L.full || !TR_STATS.includes(a[0]);

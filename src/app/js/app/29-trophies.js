@@ -767,8 +767,36 @@ document.addEventListener('click', e => {
   b.textContent = open ? 'Close all' : 'Open all';
 });
 
-function finishedSeason() {
+function archivedChampion() {
   const H = Object.assign({}, HISTORY || {}, L.history || {});
+  const a = (L.archive || [])
+    .slice()
+    .sort((x, y) => (+y.year || 0) - (+x.year || 0))
+    .find(x => x.season !== SEASON && x.champion && H[x.season] && H[x.season].table);
+  if (!a) return null;
+  const h = H[a.season];
+  return {
+    review: a.review,
+    verdicts: a.verdicts,
+    key: a.season,
+    cur: false,
+    champion: a.champion,
+    year: a.year,
+    no: h.seasonNo || 1,
+    acc: h.acc || '',
+    logo: a.logo,
+    capsule: a.capsule,
+    pts: a.pts,
+    nick: a.nick,
+    table: h.table,
+    records: h.records || [],
+    weeks: h.weeks || [],
+    nights: h.nights || [],
+    line: (a.line || '').replace(/\s*\(Simulated\)/, ''),
+    moment: a.moment || ''
+  };
+}
+function finishedSeason() {
   if (N && L.done && L.title && L.title.status === 'won' && ST[L.champion]) {
     const c = ST[L.champion];
     return {
@@ -800,31 +828,7 @@ function finishedSeason() {
     };
   }
   if (!N && !preseasonTime()) {
-    const a = (L.archive || [])
-      .slice()
-      .sort((x, y) => (+y.year || 0) - (+x.year || 0))
-      .find(x => x.champion && H[x.season] && H[x.season].table);
-    if (!a) return null;
-    const h = H[a.season];
-    return {
-      review: a.review,
-      verdicts: a.verdicts,
-      key: a.season,
-      cur: false,
-      champion: a.champion,
-      year: a.year,
-      no: h.seasonNo || 1,
-      acc: h.acc || '',
-      logo: a.logo,
-      pts: a.pts,
-      nick: a.nick,
-      table: h.table,
-      records: h.records || [],
-      weeks: h.weeks || [],
-      nights: h.nights || [],
-      line: (a.line || '').replace(/\s*\(Simulated\)/, ''),
-      moment: a.moment || ''
-    };
+    return archivedChampion();
   }
   return null;
 }
@@ -851,17 +855,7 @@ function finishedHome(F) {
     ch = tb.find(x => x.name === F.champion) || tb[0] || {},
     second = tb.find(x => x.name !== F.champion) || null,
     margin = second ? ch.pts - second.pts : 0;
-  const champA = {
-    season: F.key,
-    year: F.year,
-    champion: F.champion,
-    pts: F.pts != null ? F.pts : ch.pts,
-    logo: F.logo,
-    nick: F.nick,
-    acc: F.acc,
-    stats: []
-  };
-  const pp = ch.ppn != null ? (+ch.ppn).toFixed(2) : ch.played ? (ch.pts / ch.played).toFixed(2) : '—';
+  const { champA, pp } = championshipStats(F, ch);
   const tiles = [
     ['Points', champA.pts],
     ['Weeks won', ch.wins],
@@ -878,17 +872,6 @@ function finishedHome(F) {
       : second
         ? `${champA.pts} points from ${ch.played} weeks, ${margin} clear of ${second.name}. Everyone else can start making excuses for next season.`
         : `${champA.pts} points. Champion.`);
-  const back = `<div class="sb-card"><div class="sb-n">${esc(F.champion)}</div><div class="sb-s">${esc(F.key)} champion · Season ${F.no} · ${esc(String(F.year || ''))}</div>${[
-    ['Points', champA.pts],
-    ['Weeks won', ch.wins],
-    ['Weeks played', ch.played],
-    ['Best week', ch.best != null ? ch.best + ' pts' : null],
-    ['Points per week', pp]
-  ]
-    .filter(r => r[1] != null && r[1] !== '')
-    .map(r => `<div class="sb-r"><span>${r[0]}</span><b>${esc(String(r[1]))}</b></div>`)
-    .join('')}</div>`;
-  const slab = `<div class="slab3d" role="button" aria-label="Flip ${esc(F.champion)}'s case"><div class="slab-in"><div class="slab slab-f"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>${esc(F.champion)} · ${esc(F.key)} · ${esc(String(F.year || ''))}</span><b>${esc(String(champA.pts))}</b></div>${cardHTML(champCard(champA), innerWidth < 560 ? 210 : 250)}<span class="slab-glare"></span></div><div class="slab slab-b"><div class="slab-lab"><i style="${slabLogo(champA.logo)}"></i><span>Season ${F.no} Champion</span><b>★</b></div>${back}<span class="slab-glare"></span></div></div></div>`;
   const wins = {};
   (F.weeks || []).forEach(w => (w.w || []).forEach(p => (wins[p] = (wins[p] || 0) + 1)));
   const lead = tb.length ? tb[0].pts : 0,
@@ -919,7 +902,7 @@ function finishedHome(F) {
   } else
     next = `<section class="fn-next"><div><div class="k">That's a wrap</div><h2>Season ${F.no + 1} is next</h2><p>New name, new colour, everyone back on zero. Details land here soon.</p></div><div class="fn-btns"><a class="btn" href="#deck">Final cards</a><a class="btn" href="#archive">Hall of fame</a></div></section>`;
   return `<div class="stack fin" style="--acc2:${esc(L.acc || getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#2FBF85')};${F.acc && /^#[0-9a-f]{6}$/i.test(F.acc) ? `--acc:${F.acc};` : ''}">
-<section class="fn-hero"><div class="fn-t"><div class="k">Season ${F.no} · ${esc(String(F.year || ''))} · Final table</div><h1 class="hero-t"><span class="hl">${esc(F.champion)}</span><br>wins ${esc(F.key)}</h1><p class="fn-why">${esc(why)}</p><div class="tiles">${tiles}</div></div><div class="fn-c">${slab}<span class="fn-tip">${TOUCH ? 'Tap' : 'Click'} the case to flip it</span></div></section>
+<section class="fn-hero title-hero"><div class="fn-t"><div class="k">Season ${F.no} · ${esc(String(F.year || ''))} · Final table</div><h1 class="hero-t"><span class="hl">${esc(F.champion)}</span><br> wins ${esc(F.key)}</h1><p class="fn-why">${esc(why)}</p><div class="tiles">${tiles}</div></div>${championshipPair(F, ch, champA, pp)}</section>
 <section class="fn-sec"><h2 class="pg-t wk-t">Final table</h2><div class="fn-tb box">${rows}</div></section>
 ${clubFinal(F)}
 ${seasonReview(

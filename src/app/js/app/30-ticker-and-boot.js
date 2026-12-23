@@ -309,6 +309,7 @@
       const WH = decodeURIComponent(location.hash.slice(1));
       if (/^wrapped\//.test(WH)) setTimeout(() => openWrapped(WH.slice(8)), 60);
     }
+    mountChampionship();
     watchCards();
     afterRender(key);
     meChrome();
@@ -428,7 +429,7 @@
     document.addEventListener(
       'click',
       e => {
-        if (e.target.closest && e.target.closest('#tabbar a, #nav a')) fresh = true;
+        if (e.target.closest && e.target.closest('#tabbar a, #nav a, .award-table')) fresh = true;
       },
       true
     );

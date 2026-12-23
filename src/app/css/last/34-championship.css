@@ -1,0 +1,103 @@
+/* Final table and Trophy room share a single scale for the globe, card and contact shadows. */
+html.muted.clubhouse #app .title-hero{--gold:#f7c748;--stock:#f7eedc;isolation:isolate;position:relative;min-width:0}
+html.muted.clubhouse body #app .fin .fn-hero.title-hero{grid-template-columns:46.7% 52.8%;gap:.5%;padding:clamp(24px,2.86vw,42px) 0;border-block-color:#ffffff21!important}
+html.muted.clubhouse #app .fin .title-hero:before{display:none!important}
+html.muted.clubhouse body #app .fin .title-hero .fn-t{gap:clamp(13px,1.52vw,22px)}
+html.muted.clubhouse body #app .fin .title-hero h1.hero-t{font-size:clamp(50px,6.64vw,96px)!important;color:var(--stock)!important;line-height:.98!important;letter-spacing:-.018em!important;margin-block:clamp(8px,1.55vw,23px)!important;overflow-wrap:anywhere}
+html.muted.clubhouse body #app .fin .title-hero .fn-why{font-size:clamp(15px,1.385vw,20px)!important;line-height:1.6;max-width:100%}
+html.muted.clubhouse body #app .fin .title-hero .tiles{width:100%!important;max-width:none!important}
+html.muted.clubhouse #app .fin .title-hero .tile .num{font-size:clamp(24px,2.42vw,35px)!important}
+html.muted.clubhouse #app .fin .title-hero .tile .lbl{font-size:clamp(12px,1vw,15px)!important;white-space:normal}
+#app .award-pair{position:relative;isolation:isolate;container-type:inline-size;width:100%;aspect-ratio:100/69.6;margin:auto;min-width:0}
+html.muted.clubhouse #app .title-hero .award-pair:before{
+ content:"GG";position:absolute;inset:-7.6% auto auto 2.5%;height:30cqw;width:60cqw;text-align:left;
+ font:italic 900 33cqw/.94 Kanit,sans-serif;letter-spacing:-.055em;
+ background:radial-gradient(circle at center,#c4863a 28%,transparent 46%) 0 0/.99cqw .99cqw!important;
+ color:transparent!important;-webkit-background-clip:text!important;background-clip:text!important;
+ mask-image:radial-gradient(ellipse 57% 58% at 40% 37%,#0007 2%,#0004 51%,transparent 99%);z-index:-2;
+}
+html.muted.clubhouse #app .award-pair:after{content:"";position:absolute;z-index:-3;inset:-10% 0 -10% -1%;background:radial-gradient(ellipse 39% 48% at 32% 44%,#ce80341f,transparent 100%),radial-gradient(ellipse 45% 15% at 49% 83%,#d4a5613a,transparent 97%),radial-gradient(ellipse 45% 10% at 37% 88%,#c8945529,transparent 95%),radial-gradient(ellipse 27% 9% at 21% 85%,#deb47e18,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 85%,transparent)}
+#app .award-model{position:absolute;top:14.4%;left:0;width:50.5%;z-index:2;aspect-ratio:1/1.141;pointer-events:none}
+#app .award-model:after{content:"";position:absolute;inset:auto -6% -6% -6%;height:36%;z-index:-1;background:radial-gradient(ellipse at 50% 36%,#0009 28%,transparent 66%)}
+#app .award-model :is(iframe,img){
+ position:absolute;border:0;width:134%;max-width:none;height:auto;aspect-ratio:1;bottom:-9.2%;left:-17%;color-scheme:light;
+ filter:contrast(1.15) saturate(1.065) brightness(.985) drop-shadow(.8cqw 1.25cqw 1.15cqw #000b) drop-shadow(.45cqw .35cqw .26cqw #09060377);
+ clip-path:inset(0 8% 0 8%);mask-image:linear-gradient(180deg,#000 92%,transparent 100%),linear-gradient(90deg,transparent 8%,#000 12%,#000 88%,transparent 92%);-webkit-mask-composite:source-in;mask-composite:intersect
+}
+#app .award-model iframe{opacity:0;transition:opacity .18s}
+#app .award-model.ready iframe{opacity:1;pointer-events:auto}
+#app .award-model.ready img{visibility:hidden}
+#app .award-card{position:absolute;top:2.5%;left:47.8%;width:42.4%;z-index:1}
+#app .award-case{position:relative;isolation:isolate;container-type:inline-size;transform:rotate(6deg) skewX(-1deg);width:100%;aspect-ratio:5/7}
+#app .award-case:before,#app .award-case:after{content:'';position:absolute;z-index:-1;pointer-events:none}
+html.muted.clubhouse #app .award-case:before{inset:95% -11% -15% -10%;background:radial-gradient(ellipse 46% 13% at 48% 22%,#000 64%,transparent 100%),radial-gradient(ellipse 44% 24% at 48% 23%,#000c 44%,transparent 100%),radial-gradient(ellipse 40% 34% at 52% 41%,#fbc8708f 5%,#dfab5b48 45%,transparent 98%)!important;filter:blur(.43cqw)}
+html.muted.clubhouse #app .award-case:after{inset:96% -5% -12% -5%;background:radial-gradient(ellipse 14% 41% at 79% 43%,#f7bc6785 5%,transparent 81%),radial-gradient(ellipse 15% 56% at 20% 42%,#ffce7d70 5%,transparent 80%)!important;filter:blur(1.2cqw)}
+#app .award-lean{transform-origin:50% 98%}
+html.muted.clubhouse #app .award-case :is(.award-lean,.slab3d,.slab-in,.slab-f,.pcard){width:100%!important;height:100%!important;min-width:0;min-height:0}
+html.muted.clubhouse #app .award-case .pcard{font-size:clamp(7px,1.56vw,21px)!important;font-size:6.95652174cqw!important;filter:saturate(1.11) contrast(1.065)}
+html.muted.clubhouse #app .award-case .slab-f{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;overflow:visible}
+#app .award-case .slab-f :is(.slab-lab,.slab-glare){display:none!important}
+html.muted.clubhouse #app .award-case .slab-f .pc-face{border-radius:.98em!important;box-shadow:0 10px 18px #000c,0 2.7px 3px #0009!important}
+html.muted.clubhouse #app .award-case .slab-b{border:.75cqw solid #f6d67b!important;background:#221e17!important;border-radius:6.4cqw;padding:3.6cqw}
+#app .award-case .slab-b .slab-lab{min-height:12cqw;margin-bottom:3cqw;gap:3.2cqw;padding:1.6cqw 3.2cqw;font-size:4.8cqw;border-radius:2cqw}
+#app .award-case .slab-lab i{width:6.8cqw;height:6.8cqw;box-shadow:0 0 0 .8cqw #0b0b0d,0 0 0 1.2cqw #c9a23f}
+#app .award-case .slab-lab b{font-size:6.4cqw}
+#app .award-case .sb-card{padding:3.2cqw;border-width:.72cqw;border-radius:4cqw;justify-content:center;background:#181614;min-height:0}
+#app .award-case .sb-n{font-size:9.6cqw}
+#app .award-case .sb-s{font-size:4.35cqw;margin:.8cqw 0 2.4cqw}
+#app .award-case .sb-r{font-size:4.92cqw;padding:2.8cqw 2cqw 2.8cqw 3.6cqw;line-height:1.55}
+html.muted.clubhouse #app .award-pair .award-control{display:flex;align-items:center;justify-content:center;gap:7px;position:absolute;z-index:3;white-space:nowrap;min-height:34px;font:500 clamp(13px,2.23cqw,16px)/1.2 "DM Sans",sans-serif;color:#f8f4e8;background:none;border:0;box-shadow:none;cursor:pointer;pointer-events:auto;padding:4px 0;user-select:none;-webkit-tap-highlight-color:transparent}
+#app .award-open{top:101.7%;left:50%;transform:translateX(-50%)}
+#app .award-open svg,html.muted.clubhouse #app .award-pair .award-control:hover{color:var(--gold)}
+#app .award-flip{top:109%;left:0;right:10%}
+#app .award-room .award-flip{top:114%}
+#app .award-room .award-control{font-size:14px}
+#app .award-control:focus-visible{outline:2px solid var(--gold)}
+#app .award-flip span:not(:first-child),#app .award-card:has(.flipped) .award-flip span{display:none}
+#app .award-card:has(.flipped) .award-flip span:last-child{display:inline}
+html.muted.clubhouse #app .title-hero.award-room{
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 62%;gap:1.4%;
+ background:linear-gradient(112deg,#252420,#191918 48%,#101113 95%)!important;padding:40px 26px 54px 36px;
+ border:1px solid #ffffff26;border-left:4px solid var(--gold);border-radius:14px;overflow:hidden;text-align:left
+}
+html.muted.clubhouse #app .tr:has(.award-room) > h1.pg-deck{font-size:clamp(38px,5.25vw,66px)!important;max-width:none!important;line-height:1.08!important;margin:0!important;padding:0!important}
+html.muted.clubhouse #app .tr:has(.award-room) > h1.pg-deck:before{display:none!important}
+#app .award-copy .k{font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.12em;color:#f4ebd9}
+#app .award-copy h2{font:italic 900 clamp(36px,5.1vw,64px)/.98 Kanit,sans-serif;letter-spacing:-.015em;text-transform:uppercase;margin:18px 0;overflow-wrap:anywhere}
+html.muted.clubhouse #app .award-copy h2 span{color:var(--gold)}
+#app .award-copy p{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin:0 0 2px}
+#app .award-copy b{font:italic 900 30px Kanit,sans-serif;color:#f7eedc}
+#app .award-record{font:500 15px "DM Sans",sans-serif}
+#app .award-table{display:inline-block;margin-top:14px;font:600 14px "DM Sans",sans-serif;color:var(--gold);border-bottom:1px solid}
+#app .award-heading{font:italic 900 25px Kanit,sans-serif;letter-spacing:-.01em;text-transform:uppercase;margin:18px 0 0}
+body dialog.award-detail{width:min(880px,96vw);height:min(860px,90vh);height:min(860px,90dvh);margin:auto;padding:0;background:#161617;border:1px solid #e0bb6477;border-radius:18px;overflow:hidden}
+.award-detail::backdrop{background:#050403d9}
+.award-detail iframe{width:100%;height:100%;border:0;display:block}
+.award-detail button{position:absolute;z-index:2;right:12px;top:12px;border-radius:50%;width:44px;height:44px;color:#fff;background:#111d;font:28px/1 sans-serif;border:1px solid #fff4;cursor:pointer}
+@media (min-width:761px) and (max-width:1070px){
+ html.muted.clubhouse body #app .fin .title-hero .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app .title-hero .tile{flex-direction:row;align-items:center;justify-content:space-between;gap:3px;display:flex;padding:6px 9px!important}
+ html.muted.clubhouse #app .fin .title-hero .tile .num{font-size:20px!important}
+ #app .title-hero .tile:nth-child(3){border-left:0!important}
+}
+@media (max-width:760px){
+ html.muted.clubhouse body #app .fin .fn-hero.title-hero,html.muted.clubhouse #app .title-hero.award-room{display:flex;flex-direction:column;gap:14px;align-items:center;padding:16px 0}
+ #app .title-hero .fn-t,#app .award-copy{display:contents}
+ html.muted.clubhouse #app .tr:has(.award-room) > h1.pg-deck{font-size:clamp(28px,9.3vw,45px)!important}
+ #app .title-hero .k{order:1;text-align:center;line-height:1.4}
+ html.muted.clubhouse body #app .fin .title-hero h1.hero-t,#app .award-copy h2{order:2;text-align:center;font-size:clamp(34px,10.8vw,56px)!important;max-width:100%!important;margin:6px auto!important}
+ #app .title-hero .award-pair{order:3;width:100%;max-width:450px;margin:3px auto 18px;left:1%}
+ #app .title-hero .fn-why,#app .award-copy p{order:4}
+ #app .title-hero .tiles,#app .award-record{order:5}
+ #app .award-table{order:6;margin:0 auto 5px}
+ html.muted.clubhouse #app .fin .title-hero .tile .num{font-size:22px!important}
+ html.muted.clubhouse #app .fin .title-hero .tile .lbl{font-size:12px!important}
+ #app .award-flip span:first-child{display:none}
+ #app .award-flip span:nth-child(2){display:inline}
+ html.muted.clubhouse #app .title-hero.award-room{border:1px solid #ffffff26;border-top:3px solid var(--gold);padding:16px 12px}
+ #app .award-copy h2{font-size:clamp(22px,8.35vw,44px)!important;margin:-4px auto 0!important}
+ #app .award-room .award-pair{margin-bottom:36px;left:2%}
+ #app .award-room .award-flip{top:112.7%}
+ #app .award-record{margin-top:-10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.award-pair *{animation:none!important;transition:none!important}}
