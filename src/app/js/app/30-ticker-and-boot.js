@@ -317,6 +317,7 @@
     youWon();
     psOpen();
     if (key === 'home') { meHome(); clubJump(); }
+    bodgeReactions.mount(key);
     setTimeout(meScroll, 120);
     const sb = document.getElementById('ssub');
     if (sb) {

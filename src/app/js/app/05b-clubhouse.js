@@ -20,7 +20,7 @@ function clubVerdict(pose, issue, copy) {
   const safe = ['26','Walk-On','Showboat'].find(p => p.toLowerCase() === String(pose).trim().toLowerCase()) || '26';
   const art = document.getElementById('pose-' + safe);
   return `<aside class="club-note" aria-label="Bodge’s verdict">
-    <div class="club-pose bodge-print" aria-hidden="true">${art ? art.innerHTML : ''}</div>
+    <button type="button" class="club-pose bodge-print" aria-label="Play Bodge’s reaction">${art ? art.innerHTML : ''}</button>
     <div class="club-copy"><h2>Bodge’s verdict</h2><p>${esc(copy)}</p></div>
     <div class="club-stamp" aria-hidden="true"><img alt="" src="assets/club/BDC-Initials.svg"><b>${esc(issue)}</b></div>
   </aside>`;
