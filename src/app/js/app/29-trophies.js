@@ -915,32 +915,23 @@ ${seasonReview(
 function cupCountdown() {
   const preview = unreleasedCup || L;
   const name = preview.season || 'The Timewasters Cup';
-  const title = name === 'The Timewasters Cup' ? 'The Timewasters <span>Cup</span>' : esc(name);
   const last = lastSeasonF();
   const back = last || (L.archive || []).length
     ? `<a href="#archive" class="btn me-go" data-look="${esc(last?.key || '')}">Look back at ${esc(last ? (+last.no === 1 ? 'GGPWDC' : last.key) : 'past seasons')}</a>`
     : '';
+  const target = cdTarget();
   const waiting = !!unreleasedCup;
-  const date = L.start || 'Soon';
-  const dateTitle = !L.start ? 'Starts soon' : date;
-  return `<section class="opening-night cup-cover" aria-label="Season 2">
-    <figure class="cup-exhibit">
-      <div class="cup-duo">
-        <div class="cup-mat"><div class="mat-face"><timewasters-cup class="cup-mark" round><img src="assets/timewasters/badge.webp" alt="${esc(name)}"></timewasters-cup></div></div>
-        <timewasters-room class="cup-watch" winner><img src="assets/timewasters/poster.webp" alt="The gold dartboard watch"></timewasters-room>
-      </div>
-      <button type="button" class="cup-inspect" aria-haspopup="dialog" hidden>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
-        View watch in 3D
-      </button>
-    </figure>
-    <div class="cup-info">
-      <div class="cup-kicker">Season 2</div>
-      <h1 class="cup-name">${title}</h1>
-      <div class="cup-when">${waiting && L.start ? 'Starts ' : ''}${esc(dateTitle)}</div>
-      ${cdHTML()}
-      <p class="cup-first">${L.total ? esc(String(L.total)) + ' Fridays. ' : ''}${waiting ? 'First results land here after week 1.' : 'Everyone starts on zero.'}</p>
-      <div class="cup-roster">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div>
+  const date = target ? target.toISOString() : '';
+  return `<section class="cup-opening" aria-label="Season 2">
+    <div class="cup-splash">
+      <timewasters-splash start="${date}" ${waiting ? '' : 'started'}>
+        <div class="cup-loading"><img src="assets/timewasters/poster.webp" alt="The gold dartboard watch">
+          <strong>${esc(name)} · ${esc(L.start || 'Starts soon')}</strong>${cdHTML()}
+        </div>
+      </timewasters-splash>
+    </div>
+    <div class="cup-more">
+      <details><summary>Players</summary><div class="cup-roster">${(L.players || []).map(p => `<span class="chip">${esc(p)}</span>`).join('')}</div></details>
       ${back}
     </div>
   </section>${clubVerdict('Walk-On', 'Season ' + L.seasonNo, 'Everyone’s level on points. Take a screenshot while you can.')}`;

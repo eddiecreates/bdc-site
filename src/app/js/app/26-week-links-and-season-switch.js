@@ -103,7 +103,9 @@ function cdHTML() {
   return cdTarget() ? '<div class="cd" id="cd" role="timer" aria-label="Time until the first week"></div>' : '';
 }
 function cdTick() {
-  const el = document.getElementById('cd');
+  // The splash upgrades in place. Its light-DOM clock is also the offline fallback.
+  const splash = document.querySelector('timewasters-splash[start]');
+  const el = splash?.shadowRoot?.getElementById('cd') || document.getElementById('cd');
   if (!el && !unreleasedCup) return;
   const t = cdTarget();
   if (!t) return;
@@ -115,7 +117,7 @@ function cdTick() {
     SEASON = L.season;
     seasonFooter();
     // Reveal in an already-open room or countdown without disturbing other pages.
-    if (el || document.querySelector('#app .tr')) render();
+    if (el || splash || document.querySelector('#app .tr')) render();
     return;
   }
   if (!el) return;

@@ -54,23 +54,23 @@ function trophyWithCard(no, name, slab, inHall = false) {
 function championshipRoom() {
   // The mystery card stays until the season is complete and any play-off is resolved.
   if (curNo() !== 2 || unreleasedCup || finishedSeason()?.cur) return '';
-  return `<div id="season-prize"><timewasters-room>
+  return `<div id="season-prize" class="cup-splash"><timewasters-splash room>
     <div class="cup-loading"><img src="assets/timewasters/poster.webp" alt="Gold dartboard watch">
       <b>Season 2 · The Timewasters Cup</b></div>
-  </timewasters-room></div><h2 class="award-heading">Club achievements</h2>`;
+  </timewasters-splash></div><h2 class="award-heading">Club achievements</h2>`;
 }
 
 function mountChampionship() {
   document.querySelector('dialog.award-detail')?.close();
   const app = document.getElementById('app');
+  if (app.querySelector('timewasters-splash')) {
+    // The sheet clock owns the launch. Repaint it after the custom element upgrades.
+    import('./assets/timewasters/splash.js').then(cdTick).catch(() => {
+      // A failed module request must leave the poster and the existing countdown usable.
+    });
+  }
   if (app.querySelector('timewasters-room')) {
-    import('./assets/timewasters/room.js').then(() => {
-      const button = app.querySelector('.cup-cover .cup-inspect');
-      const watch = app.querySelector('.cup-cover .cup-watch');
-      if (!button || !watch?.inspect) return;
-      button.onclick = () => watch.inspect(button);
-      button.hidden = false;
-    }).catch(() => {
+    import('./assets/timewasters/room.js').catch(() => {
       // Leave the fallback image in place. Other prizes remain interactive.
       app.querySelectorAll('.award-model:has(timewasters-room) .award-open').forEach(b => b.hidden = true);
     });

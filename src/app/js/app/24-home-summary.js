@@ -75,7 +75,7 @@ function meHome() {
   }
   if (!html) return;
   // after the race (else the podium strip) when there is one (the cover's story comes first), else after the hero
-  const hero = app.querySelector('.cov-strip + .club-note,.opening-night + .club-note') || app.querySelector('.cov-strip') || app.querySelector('.hero, .fin-hero, .fn-hero') || app.querySelector('section');
+  const hero = app.querySelector('.cov-strip + .club-note,.opening-night + .club-note,.cup-opening + .club-note') || app.querySelector('.cov-strip') || app.querySelector('.hero, .fin-hero, .fn-hero') || app.querySelector('section');
   if (hero) hero.insertAdjacentHTML('afterend', html);
   else app.insertAdjacentHTML('afterbegin', html);
 }
